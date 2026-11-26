@@ -1129,3 +1129,23 @@ Sub-Phase 60C (Visible Paywalls, Platform Superadmin Dashboard & Release Gate)
 
 ### Open Questions
 - None — specification and capability map approved by the user in Step 2.
+
+---
+
+## Sub-Phase 60D: SaaS Plan Management & Dynamic Landing (`saas_feature_flags_mvp`)
+
+### Overview
+Enable Platform Superadmins to create, edit (bilingual EN/ES names & descriptions, monthly EUR pricing, product/seat/photo caps, monthly AI credits, parameterized credit weights, and all 7 canonical feature flags), clone, publish/unpublish (`is_public`), and safely activate/deactivate (`is_active`) subscription plans directly inside `/platform-admin/plans/` without raw JSON, while migrating existing subscribers atomically when disabling a plan and driving `saas/landing.html` from live active+public database records per [`docs/prds/PRD-saas-plan-management.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_feature_flags_mvp/docs/prds/PRD-saas-plan-management.md).
+
+### Architecture Decisions
+1. **Plan Bilingual & Rollout Visibility Fields (`inventory/models.py`, Migration `0035`):**
+   - Add `name_es`, `description_es`, `is_public` (`default=False`), and `display_order` (`default=10`) to `Plan`; order by `["display_order", "monthly_price_eur", "id"]`; expose `get_localized_name()` and `get_localized_description()`.
+   - Seed launch defaults cleanly: `free-trial` (`is_active=True, is_public=True, is_default=True`), `solo-pro` (`is_active=False, is_public=False`), `shop-team` (`is_active=False, is_public=False`), and `unlimited` (`is_active=True, is_public=False, is_unlimited=True`). Migration `0035` preserves any plan that already holds active subscriptions.
+2. **Non-Clobbering Seeding & Default Lookup (`entitlements_service.py`, `seed_saas_plans.py`):**
+   - Switch `seed_default_plans(reset=False)` to `Plan.objects.get_or_create(...)` by default so runtime edits survive deploys/re-seeds, adding an explicit `--reset` flag on `manage.py seed_saas_plans`.
+   - Fix `get_default_plan(is_internal_store=False)` to resolve `is_default=True, is_active=True, is_unlimited=False` first.
+3. **Atomic Force-Migration & Guardrails (`inventory/services/plan_service.py`):**
+   - Disabling a plan locks the plan, active alternatives, and linked `Subscription` rows via `select_for_update()`. If subscribers exist, requires a distinct active non-unlimited `target_plan`, migrates subscriptions cleanly, keeps current-period `ai_credits_balance` by default unless `sync_credits=True` (recording an `AICreditLedger` `plan_migration_sync` entry), and promotes `is_default` when the disabled plan was default.
+   - Blocks disabling `is_unlimited` or the last remaining active non-unlimited plan, and blocks marking inactive or `is_unlimited` plans `is_public=True`.
+4. **Superadmin `/platform-admin/plans/` Console & Adaptive Landing (`views_platform_plans.py`, `views_saas.py`, templates):**
+   - Expose 7 `@platform_admin_required` views (`plans`, `new`, `edit`, `toggle-active`, `toggle-public`, `set-default`, `clone`), responsive OPPO A74-safe templates with `|unlocalize` numeric inputs, native `<dialog id="disablePlanModal">`, and centered adaptive 1/2/3+ column cards on `saas/landing.html` with live `default_plan` hero values.

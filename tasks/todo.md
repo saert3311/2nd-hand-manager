@@ -4682,3 +4682,36 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 - [x] `.venv\Scripts\python.exe manage.py test` passes 100% (including all 5 new SaaS test suites + all existing `storefront` and `inventory` suites).
 - [x] Mandatory Post-Implementation Audit (`.agents/skills/post-impl-audit/SKILL.md` Tier 1 + Tier 2 live browser critique on Desktop, `390×844`, `360×800`, `320×711`) completed with Merge Readiness Packet presented.
 - [ ] User approval requested before merging `saas_feature_flags_mvp` into `master`.
+
+---
+
+### Sub-Phase 60D: SaaS Plan Management & Dynamic Landing (`saas-plan-management`)
+
+#### Task 234: Domain Schema (`Plan`), Migration `0035`, Core Fixes & `plan_service.py` (`saas-plan-management`)
+**Description:** Add `name_es`, `description_es`, `is_public`, and `display_order` + `get_localized_name()`/`get_localized_description()` on `Plan`; create data+schema migration `0035_plan_management_fields.py`; fix `seed_default_plans(reset=False)` and `get_default_plan()` in `entitlements_service.py` + `--reset` option on `seed_saas_plans`; implement `inventory/services/plan_service.py` with full validation, force-migration on disable (preserving balance by default, optional `sync_credits` logged to `AICreditLedger`), `is_default` promotion, cloning, and hard guardrails; update `PlanAdmin`.
+**Acceptance criteria:**
+- [ ] `Plan` stores ES/EN names & descriptions, `is_public`, and `display_order`.
+- [ ] `seed_default_plans()` is non-clobbering unless `reset=True`; `solo-pro` and `shop-team` seed as `is_active=False, is_public=False`.
+- [ ] `get_default_plan()` honors `is_default=True, is_active=True` first.
+- [ ] `plan_service` enforces forced migration on disable and blocks invalid/last-active/unlimited mutations.
+**Verification:**
+- [ ] `C:\Users\Jose\antigravity\epic-tesla\.venv\Scripts\python.exe manage.py migrate`
+- [ ] `C:\Users\Jose\antigravity\epic-tesla\.venv\Scripts\python.exe manage.py check`
+
+---
+
+#### Task 235: Superadmin Plan Views, Landing Context, Templates & OPPO A74 UI (`saas-plan-management`)
+**Description:** Build `inventory/views_platform_plans.py` and wire 7 `@platform_admin_required` routes in `inventory/urls.py`; update `platform_admin_org_detail_view` plan selector; update `saas_landing_view` and `saas/landing.html` for live `default_plan` hero card + centered adaptive `1/2/3+`-col localized plan grid; build `platform_admin/plans_list.html` (with native `<dialog id="disablePlanModal">`) and `plan_form.html` (`|unlocalize`, `text-base sm:text-sm`, 7 feature flag toggles, 4 credit weights) and add navigation link on `platform_admin/dashboard.html` & `organization_detail.html`.
+**Acceptance criteria:**
+- [ ] All 7 `/platform-admin/plans/...` routes return `403` to non-superadmins and work cleanly for Platform Superadmins without raw JSON.
+- [ ] `saas/landing.html` shows only `is_active=True, is_public=True, is_unlimited=False` plans in adaptive layout with live hero limits.
+- [ ] All new templates maintain zero horizontal overflow at `360×800` and `320×711`.
+
+---
+
+#### Task 236: Plan Management Tests, ES/EN Locales, Changelog & Post-Impl Audit (`saas-plan-management`)
+**Description:** Update `tests/test_platform_admin.py` for phased `solo-pro` launch defaults, build comprehensive `tests/test_plan_management.py`, translate all new strings in `locale/es/LC_MESSAGES/django.po`, compile locales (`compile_locales`), update `CHANGELOG.md`, pass full CLI quality gate (`ruff`, `check`, `compile_locales`, `makemigrations --check --dry-run`, `test`), and pass Tier 1 (`code-reviewer`) + Tier 2 (live `browser` across 4 viewports) post-implementation audits.
+**Acceptance criteria:**
+- [ ] All automated CLI quality gates pass 100%.
+- [ ] Tier 1 fresh `code-reviewer` and Tier 2 live `browser` audits pass with all Critical/Required/Must-fix items resolved.
+- [ ] Step 6 Merge Readiness Packet presented for user merge approval.
