@@ -4401,14 +4401,14 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 #### Task 221: Hardened AI Prompt-Injection Firewall & `PromptAbuseLog` (`ai-prompt-firewall`)
 **Description:** Add `PromptAbuseLog` model and migration `0032_prompt_abuse_log.py` in `inventory/models.py`. Create `inventory/services/prompt_firewall.py` providing case-insensitive XML tag stripping (`strip_xml_tag_ci`), bounded text sanitization/fencing (`fence_untrusted_text`), fenced clarification formatting (`format_fenced_clarifications` with count/length caps), and heuristic prompt-injection pattern detection (`detect_prompt_injection_patterns`). Refactor `identify_intake_product()` and `generate_product_listing()` in `inventory/services/ai_service.py` to use native `system_instruction`, fence all untrusted notes/hints/clarifications, include anti-visual-injection directives, and log heuristic triggers to `PromptAbuseLog`. Update `merge_stage2_compliance_result()` in `inventory/services/compliance_service.py` so Stage 1 `CRITICAL`/`HIGH` deterministic hard-block hits cannot be overridden by LLM `compliance_passed=True` when untrusted injection signals are present.
 **Acceptance criteria:**
-- [ ] `PromptAbuseLog` model and migration `0032_prompt_abuse_log.py` created and applied cleanly.
-- [ ] `identify_intake_product` sends instructions via native `config.system_instruction` and strips closing tags case-insensitively (`</UNTRUSTED_FIELD_NOTES>`).
-- [ ] `generate_product_listing` fences `ProductClarification.question` and `.answer` inside `<untrusted_clarifications>` with bounded caps.
-- [ ] Anti-visual-injection directive is present in intake and staging system instructions, and Stage 1 `hard_block_keywords` hits remain non-overridable on Stage 2 piggyback/injection attempts.
+- [x] `PromptAbuseLog` model and migration `0032_prompt_abuse_log.py` created and applied cleanly.
+- [x] `identify_intake_product` sends instructions via native `config.system_instruction` and strips closing tags case-insensitively (`</UNTRUSTED_FIELD_NOTES>`).
+- [x] `generate_product_listing` fences `ProductClarification.question` and `.answer` inside `<untrusted_clarifications>` with bounded caps.
+- [x] Anti-visual-injection directive is present in intake and staging system instructions, and Stage 1 `hard_block_keywords` hits remain non-overridable on Stage 2 piggyback/injection attempts.
 **Verification:**
-- [ ] `.venv\Scripts\python.exe manage.py makemigrations --check --dry-run`
-- [ ] `.venv\Scripts\python.exe manage.py check`
-- [ ] `.venv\Scripts\ruff.exe check inventory/models.py inventory/services/prompt_firewall.py inventory/services/ai_service.py inventory/services/compliance_service.py`
+- [x] `.venv\Scripts\python.exe manage.py makemigrations --check --dry-run`
+- [x] `.venv\Scripts\python.exe manage.py check`
+- [x] `.venv\Scripts\ruff.exe check inventory/models.py inventory/services/prompt_firewall.py inventory/services/ai_service.py inventory/services/compliance_service.py`
 **Dependencies:** None
 **Files likely touched:**
 - `inventory/models.py`
@@ -4423,11 +4423,11 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 #### Task 222: `PromptAbuseLog` Admin Registration & Adversarial Prompt Firewall Test Suite (`ai-prompt-firewall`)
 **Description:** Register read-only `PromptAbuseLogAdmin` in `manager_admin_site` (`inventory/admin.py`) with `endpoint`, `was_blocked`, `created_at` filters. Build `tests/test_prompt_firewall.py` verifying case-insensitive XML breakout neutralization, fenced clarifications, native `system_instruction` invocation in `identify_intake_product`, non-overridable Stage 1 ClauseGuard hard-block rules, and `PromptAbuseLog` creation on injection payloads.
 **Acceptance criteria:**
-- [ ] `PromptAbuseLogAdmin` registered read-only in `manager_admin_site`.
-- [ ] `tests/test_prompt_firewall.py` covers XML breakout, clarification injection, native `system_instruction`, Stage 1 non-override, and `PromptAbuseLog` recording.
+- [x] `PromptAbuseLogAdmin` registered read-only in `manager_admin_site`.
+- [x] `tests/test_prompt_firewall.py` covers XML breakout, clarification injection, native `system_instruction`, Stage 1 non-override, and `PromptAbuseLog` recording.
 **Verification:**
-- [ ] `.venv\Scripts\python.exe manage.py test tests.test_prompt_firewall tests.test_ai_service tests.test_clauseguard_compliance`
-- [ ] `.venv\Scripts\ruff.exe check inventory/admin.py tests/test_prompt_firewall.py`
+- [x] `.venv\Scripts\python.exe manage.py test tests.test_prompt_firewall tests.test_ai_service tests.test_clauseguard_compliance`
+- [x] `.venv\Scripts\ruff.exe check inventory/admin.py tests/test_prompt_firewall.py`
 **Dependencies:** Task 221
 **Files likely touched:**
 - `inventory/admin.py`
@@ -4439,12 +4439,12 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 #### Task 223: PostgreSQL Support, `APP_MODE` Settings & Mailjet SMTP Configuration (`tenant-core`)
 **Description:** Add `psycopg[binary]>=3.2.0,<4.0.0` to `requirements.txt`. Extend `config/settings.py` and `.env.example` with `APP_MODE` (`storefront` default vs. `saas`), `SAAS_HOSTS`, `REQUIRE_ADMIN_APPROVAL`, `IS_SAAS_MODE` helper, Mailjet SMTP configuration (`in-v3.mailjet.com:587`, TLS via `MAILJET_API_KEY`, `MAILJET_SECRET_KEY`, `DEFAULT_FROM_EMAIL` with `console`/`locmem` fallback in `DEBUG`/`IS_TESTING`), and suppression of store-specific `GTM_CONTAINER_ID` when `APP_MODE=saas`. Implement `UnaccentIContains.as_postgresql` in `inventory/services/search_service.py` using standard SQL `translate(LOWER(...))` without requiring PostgreSQL `SUPERUSER` extensions.
 **Acceptance criteria:**
-- [ ] `psycopg[binary]` listed in `requirements.txt` and `config/settings.py` parses `APP_MODE`, `SAAS_HOSTS`, `REQUIRE_ADMIN_APPROVAL`, and Mailjet SMTP settings cleanly.
-- [ ] `GTM_CONTAINER_ID` is suppressed in SaaS mode (`APP_MODE=saas`), while `APP_MODE=storefront` defaults preserve existing behavior 100%.
-- [ ] `UnaccentIContains.as_postgresql` compiles SQL `translate(LOWER(...))` without requiring `unaccent` extension.
+- [x] `psycopg[binary]` listed in `requirements.txt` and `config/settings.py` parses `APP_MODE`, `SAAS_HOSTS`, `REQUIRE_ADMIN_APPROVAL`, and Mailjet SMTP settings cleanly.
+- [x] `GTM_CONTAINER_ID` is suppressed in SaaS mode (`APP_MODE=saas`), while `APP_MODE=storefront` defaults preserve existing behavior 100%.
+- [x] `UnaccentIContains.as_postgresql` compiles SQL `translate(LOWER(...))` without requiring `unaccent` extension.
 **Verification:**
-- [ ] `.venv\Scripts\python.exe manage.py check`
-- [ ] `.venv\Scripts\ruff.exe check config/settings.py inventory/services/search_service.py`
+- [x] `.venv\Scripts\python.exe manage.py check`
+- [x] `.venv\Scripts\ruff.exe check config/settings.py inventory/services/search_service.py`
 **Dependencies:** None
 **Files likely touched:**
 - `requirements.txt`
@@ -4458,14 +4458,14 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 #### Task 224: `Organization` & `OrganizationMembership` Schema, Per-Org Constraints & Tenant #1 Backfill (`tenant-core`)
 **Description:** Define `Organization` and `OrganizationMembership` (`owner`, `manager`, `assistant`) in `inventory/models.py` and add `organization` FKs to `Product`, `Pallet`, `Provider`, `IntakeBatchSession`, and `ProductStatusLog`. Replace global `unique=True` on `Pallet.number` and `Provider.name`/`slug` with per-organization `UniqueConstraint`s (`unique_org_pallet_number`, `unique_org_provider_name`, `unique_org_provider_slug`). Scope `ProductImage.image` `upload_to` via `product_image_upload_to` (`tenants/<org_id>/products/%Y/%m/<filename>`), add `ProductQuerySet.for_organization(org)`, and generate migration `0033_organization_and_tenant_scoping.py` (two-step backfill creating Tenant #1 `"Rápido Pack"` and assigning existing records + memberships). Update `inventory/services/origin_service.py` (`ensure_walkin_provider(organization=...)`) and register `OrganizationAdmin` / `OrganizationMembershipAdmin` in `inventory/admin.py`.
 **Acceptance criteria:**
-- [ ] `Organization` and `OrganizationMembership` models created; `Product`, `Pallet`, `Provider`, and `IntakeBatchSession` have non-null `organization` FKs.
-- [ ] Migration `0033_organization_and_tenant_scoping.py` creates Tenant #1 (`Rápido Pack`) and backfills all existing records without data loss.
-- [ ] Two organizations can independently use `Pallet #1` and their own walk-in `Provider` without unique constraint collisions.
-- [ ] `ProductImage` saves new uploads under `tenants/<org_id>/products/%Y/%m/`.
+- [x] `Organization` and `OrganizationMembership` models created; `Product`, `Pallet`, `Provider`, and `IntakeBatchSession` have non-null `organization` FKs.
+- [x] Migration `0033_organization_and_tenant_scoping.py` creates Tenant #1 (`Rápido Pack`) and backfills all existing records without data loss.
+- [x] Two organizations can independently use `Pallet #1` and their own walk-in `Provider` without unique constraint collisions.
+- [x] `ProductImage` saves new uploads under `tenants/<org_id>/products/%Y/%m/`.
 **Verification:**
-- [ ] `.venv\Scripts\python.exe manage.py migrate`
-- [ ] `.venv\Scripts\python.exe manage.py makemigrations --check --dry-run`
-- [ ] `.venv\Scripts\python.exe manage.py test tests.test_models tests.test_product_origins`
+- [x] `.venv\Scripts\python.exe manage.py migrate`
+- [x] `.venv\Scripts\python.exe manage.py makemigrations --check --dry-run`
+- [x] `.venv\Scripts\python.exe manage.py test tests.test_models tests.test_product_origins`
 **Dependencies:** Task 221, Task 223
 **Files likely touched:**
 - `inventory/models.py`
@@ -4479,12 +4479,12 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 #### Task 225: Tenant Context Middleware, Role Boundaries & Scoped Push/Badges (`tenant-core`)
 **Description:** Add `OrganizationContextMiddleware` in `inventory/middleware.py` (registered in `config/settings.py` if needed or sharing middleware module) resolving `request.organization` and `request.org_membership` for authenticated users (blocking suspended/inactive organizations cleanly). Refactor `inventory/permissions.py` to separate `is_platform_admin(user)` (`is_superuser` / `is_staff`) from tenant `is_manager(user, organization=None)` (`owner` or `manager` membership, or legacy `managers` group), adding `@platform_admin_required`. Scope `notifications` in `inventory/context_processors.py`, `send_push_to_group` / `_get_default_badge_count` in `inventory/services/push_service.py`, and `record_product_intake` / `process_pending_intake_batches` in `inventory/services/intake_batch_service.py` strictly by `organization`.
 **Acceptance criteria:**
-- [ ] `request.organization` resolves accurately per authenticated user; suspended/unapproved organizations are denied workspace access.
-- [ ] SaaS tenant owners (`is_staff=False`) pass `is_manager()` inside their workspace while failing `is_platform_admin()` and `ManagerAdminSite.has_permission()`.
-- [ ] Navbar unresolved clarification counts, Web Push targets, and `IntakeBatchSession` alerts never leak across organizations.
+- [x] `request.organization` resolves accurately per authenticated user; suspended/unapproved organizations are denied workspace access.
+- [x] SaaS tenant owners (`is_staff=False`) pass `is_manager()` inside their workspace while failing `is_platform_admin()` and `ManagerAdminSite.has_permission()`.
+- [x] Navbar unresolved clarification counts, Web Push targets, and `IntakeBatchSession` alerts never leak across organizations.
 **Verification:**
-- [ ] `.venv\Scripts\python.exe manage.py test tests.test_auth tests.test_pwa_push tests.test_intake_batch_notifications`
-- [ ] `.venv\Scripts\ruff.exe check inventory/middleware.py inventory/permissions.py inventory/context_processors.py inventory/services/push_service.py inventory/services/intake_batch_service.py`
+- [x] `.venv\Scripts\python.exe manage.py test tests.test_auth tests.test_pwa_push tests.test_intake_batch_notifications`
+- [x] `.venv\Scripts\ruff.exe check inventory/middleware.py inventory/permissions.py inventory/context_processors.py inventory/services/push_service.py inventory/services/intake_batch_service.py`
 **Dependencies:** Task 224
 **Files likely touched:**
 - `inventory/middleware.py`
@@ -4499,12 +4499,12 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 #### Task 226: Strict View/Form Tenant Scoping & Cross-Tenant IDOR Test Suite (`tenant-core`)
 **Description:** Scope all queries, `get_object_or_404` lookups, creations, and ZIP exports in `inventory/views.py` (dashboard, intake, product detail/edit/delete/restore/permanent-delete, image upload/delete/edit/reorder, clarifications, marketplace links, pallets, providers) and uniqueness/queryset checks in `inventory/forms.py` strictly to `request.organization` (returning `404` on cross-tenant PKs). Create `tests/test_tenant_isolation.py` testing cross-tenant IDOR prevention across every endpoint, search scoping, ZIP export, Web Push/badge isolation, Tenant #1 backfill integrity, and PostgreSQL `UnaccentIContains.as_postgresql` SQL generation.
 **Acceptance criteria:**
-- [ ] Every workspace view and form in `inventory/views.py` and `inventory/forms.py` scopes strictly to `request.organization`.
-- [ ] Cross-tenant GET/POST requests to another org's products, images, clarifications, pallets, providers, or ZIP downloads return `404`.
-- [ ] `tests/test_tenant_isolation.py` passes 100%.
+- [x] Every workspace view and form in `inventory/views.py` and `inventory/forms.py` scopes strictly to `request.organization`.
+- [x] Cross-tenant GET/POST requests to another org's products, images, clarifications, pallets, providers, or ZIP downloads return `404`.
+- [x] `tests/test_tenant_isolation.py` passes 100%.
 **Verification:**
-- [ ] `.venv\Scripts\python.exe manage.py test tests.test_tenant_isolation`
-- [ ] `.venv\Scripts\ruff.exe check inventory/views.py inventory/forms.py tests/test_tenant_isolation.py`
+- [x] `.venv\Scripts\python.exe manage.py test tests.test_tenant_isolation`
+- [x] `.venv\Scripts\ruff.exe check inventory/views.py inventory/forms.py tests/test_tenant_isolation.py`
 **Dependencies:** Task 225
 **Files likely touched:**
 - `inventory/views.py`
@@ -4515,9 +4515,9 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 ---
 
 ### Checkpoint 60A: Prompt Firewall & Multi-Tenant Core Verified
-- [ ] Prompt-injection firewall, native `system_instruction`, and non-overridable Stage 1 compliance pass `tests/test_prompt_firewall.py`.
-- [ ] Multi-tenant schema, Tenant #1 backfill, role separation, scoped notifications/push, and cross-tenant IDOR defenses pass `tests/test_tenant_isolation.py`.
-- [ ] Existing storefront and inventory regression suites pass (`manage.py test`, `manage.py check`, `ruff check .`).
+- [x] Prompt-injection firewall, native `system_instruction`, and non-overridable Stage 1 compliance pass `tests/test_prompt_firewall.py`.
+- [x] Multi-tenant schema, Tenant #1 backfill, role separation, scoped notifications/push, and cross-tenant IDOR defenses pass `tests/test_tenant_isolation.py`.
+- [x] Existing storefront and inventory regression suites pass (`manage.py test`, `manage.py check`, `ruff check .`).
 
 ---
 
