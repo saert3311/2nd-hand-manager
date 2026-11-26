@@ -1659,18 +1659,21 @@ class PlanAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
     list_display = (
         "code",
         "name",
+        "name_es",
         "monthly_price_eur",
         "max_active_products",
         "monthly_ai_credits",
         "max_seats",
+        "display_order",
         "is_default",
         "is_unlimited",
         "is_active",
+        "is_public",
     )
-    list_filter = ("is_default", "is_unlimited", "is_active")
-    search_fields = ("code", "name", "stripe_price_id")
+    list_filter = ("is_default", "is_unlimited", "is_active", "is_public")
+    search_fields = ("code", "name", "name_es", "stripe_price_id")
     readonly_fields = ("created_at", "updated_at")
-    ordering = ("monthly_price_eur", "id")
+    ordering = ("display_order", "monthly_price_eur", "id")
 
 
 @admin.register(Subscription, site=admin_site)

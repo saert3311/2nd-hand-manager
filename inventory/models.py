@@ -2944,10 +2944,21 @@ class Plan(models.Model):
         max_length=100,
         verbose_name=_("Plan Name"),
     )
+    name_es = models.CharField(
+        max_length=100,
+        blank=True,
+        default="",
+        verbose_name=_("Plan Name (Spanish)"),
+    )
     description = models.TextField(
         blank=True,
         default="",
         verbose_name=_("Description"),
+    )
+    description_es = models.TextField(
+        blank=True,
+        default="",
+        verbose_name=_("Description (Spanish)"),
     )
     monthly_price_eur = models.DecimalField(
         max_digits=8,
@@ -2988,6 +2999,11 @@ class Plan(models.Model):
         blank=True,
         verbose_name=_("AI Credit Weights"),
     )
+    display_order = models.PositiveSmallIntegerField(
+        default=10,
+        db_index=True,
+        verbose_name=_("Display Order"),
+    )
     is_default = models.BooleanField(
         default=False,
         db_index=True,
@@ -3002,16 +3018,33 @@ class Plan(models.Model):
         db_index=True,
         verbose_name=_("Is Active"),
     )
+    is_public = models.BooleanField(
+        default=False,
+        db_index=True,
+        verbose_name=_("Show on Public Landing"),
+    )
     created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Created At"))
     updated_at = models.DateTimeField(auto_now=True, verbose_name=_("Updated At"))
 
     class Meta:
-        ordering = ["monthly_price_eur", "id"]
+        ordering = ["display_order", "monthly_price_eur", "id"]
         verbose_name = _("Plan")
         verbose_name_plural = _("Plans")
 
     def __str__(self):
         return f"{self.name} ({self.code})"
+
+    def get_localized_name(self, lang: str | None = None) -> str:
+        active_lang = (lang or get_language() or "en").lower()
+        if active_lang.startswith("es") and (self.name_es or "").strip():
+            return self.name_es.strip()
+        return self.name
+
+    def get_localized_description(self, lang: str | None = None) -> str:
+        active_lang = (lang or get_language() or "en").lower()
+        if active_lang.startswith("es") and (self.description_es or "").strip():
+            return self.description_es.strip()
+        return self.description
 
 
 class Subscription(models.Model):

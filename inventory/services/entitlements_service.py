@@ -70,15 +70,19 @@ DEFAULT_PLANS_SPEC: tuple[dict, ...] = (
     {
         "code": "free-trial",
         "name": "Free Trial",
+        "name_es": "Prueba Gratis",
         "description": "Base starter plan with 50 active products and 100 monthly AI credits.",
+        "description_es": "Plan inicial básico con 50 productos activos y 100 créditos de IA al mes.",
         "monthly_price_eur": Decimal("0.00"),
         "max_active_products": 50,
         "monthly_ai_credits": 100,
         "max_photos_per_product": 10,
         "max_seats": 1,
+        "display_order": 10,
         "is_default": True,
         "is_unlimited": False,
         "is_active": True,
+        "is_public": True,
         "feature_flags": {
             "ai_pricing": False,
             "ai_web_search": False,
@@ -93,15 +97,19 @@ DEFAULT_PLANS_SPEC: tuple[dict, ...] = (
     {
         "code": "solo-pro",
         "name": "Solo Pro",
+        "name_es": "Solo Pro",
         "description": "Pro workspace for solo resellers with AI pricing, web search, and ClauseGuard.",
+        "description_es": "Espacio Pro para revendedores con precios IA, búsqueda web y ClauseGuard.",
         "monthly_price_eur": Decimal("19.00"),
         "max_active_products": 250,
         "monthly_ai_credits": 500,
         "max_photos_per_product": 10,
         "max_seats": 1,
+        "display_order": 20,
         "is_default": False,
         "is_unlimited": False,
-        "is_active": True,
+        "is_active": False,
+        "is_public": False,
         "feature_flags": {
             "ai_pricing": True,
             "ai_web_search": True,
@@ -116,15 +124,19 @@ DEFAULT_PLANS_SPEC: tuple[dict, ...] = (
     {
         "code": "shop-team",
         "name": "Shop & Team",
+        "name_es": "Tienda y Equipo",
         "description": "Multi-seat shop plan adding Pallets & Suppliers ROI and Assistant accounts.",
+        "description_es": "Plan multi-usuario con Lotes, Proveedores ROI y cuentas de Asistente.",
         "monthly_price_eur": Decimal("49.00"),
         "max_active_products": 1000,
         "monthly_ai_credits": 2000,
         "max_photos_per_product": 10,
         "max_seats": 5,
+        "display_order": 30,
         "is_default": False,
         "is_unlimited": False,
-        "is_active": True,
+        "is_active": False,
+        "is_public": False,
         "feature_flags": {
             "ai_pricing": True,
             "ai_web_search": True,
@@ -139,30 +151,37 @@ DEFAULT_PLANS_SPEC: tuple[dict, ...] = (
     {
         "code": "unlimited",
         "name": "Unlimited Internal",
+        "name_es": "Interno Ilimitado",
         "description": "Unrestricted internal store plan for Tenant #1 (Rápido Pack).",
+        "description_es": "Plan interno sin restricciones para Tenant #1 (Rápido Pack).",
         "monthly_price_eur": Decimal("0.00"),
         "max_active_products": 0,
         "monthly_ai_credits": 999999,
         "max_photos_per_product": 10,
         "max_seats": 99,
+        "display_order": 99,
         "is_default": False,
         "is_unlimited": True,
         "is_active": True,
+        "is_public": False,
         "feature_flags": {flag: True for flag in CANONICAL_FEATURE_FLAGS},
         "credit_weights": dict(DEFAULT_CREDIT_WEIGHTS),
     },
 )
 
 
-def seed_default_plans() -> dict[str, Plan]:
+def seed_default_plans(*, reset: bool = False) -> dict[str, Plan]:
     """
-    Idempotently creates or updates the canonical SaaS plans and ensures Tenant #1
-    is linked to the `unlimited` plan.
+    Idempotently creates canonical SaaS plans and ensures Tenant #1 is linked
+    to `unlimited`. Preserves runtime Superadmin edits unless `reset=True`.
     """
     plans: dict[str, Plan] = {}
     for spec in DEFAULT_PLANS_SPEC:
         defaults = {k: v for k, v in spec.items() if k != "code"}
-        plan, _created = Plan.objects.update_or_create(code=spec["code"], defaults=defaults)
+        if reset:
+            plan, _created = Plan.objects.update_or_create(code=spec["code"], defaults=defaults)
+        else:
+            plan, _created = Plan.objects.get_or_create(code=spec["code"], defaults=defaults)
         plans[spec["code"]] = plan
 
     default_org = get_default_organization()
@@ -180,17 +199,40 @@ def seed_default_plans() -> dict[str, Plan]:
 
 
 def get_default_plan(is_internal_store: bool = False) -> Plan:
-    """Returns `unlimited` for internal store or the default `free-trial` plan, seeding if needed."""
-    target_code = "unlimited" if is_internal_store else "free-trial"
-    plan = Plan.objects.filter(code=target_code).first()
+    """
+    Returns `unlimited` for internal store or the designated active default plan
+    (`is_default=True, is_active=True, is_unlimited=False`), falling back gracefully.
+    """
+    if is_internal_store:
+        plan = (
+            Plan.objects.filter(code="unlimited").first()
+            or Plan.objects.filter(is_unlimited=True, is_active=True).order_by("id").first()
+        )
+        if plan is not None:
+            return plan
+        return seed_default_plans()["unlimited"]
+
+    plan = (
+        Plan.objects.filter(is_default=True, is_active=True, is_unlimited=False)
+        .order_by("display_order", "id")
+        .first()
+    )
     if plan is not None:
         return plan
-    if not is_internal_store:
-        fallback_default = Plan.objects.filter(is_default=True, is_active=True).order_by("id").first()
-        if fallback_default is not None:
-            return fallback_default
-    seeded = seed_default_plans()
-    return seeded[target_code]
+
+    fallback_active = (
+        Plan.objects.filter(is_active=True, is_unlimited=False)
+        .order_by("display_order", "id")
+        .first()
+    )
+    if fallback_active is not None:
+        return fallback_active
+
+    free_trial = Plan.objects.filter(code="free-trial").first()
+    if free_trial is not None:
+        return free_trial
+
+    return seed_default_plans()["free-trial"]
 
 
 def get_or_create_subscription(organization: Organization) -> Subscription:
