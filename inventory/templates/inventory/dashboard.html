@@ -22,7 +22,21 @@
       <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">{% trans "Inventory Catalog" %}</h1>
       <p class="text-sm sm:text-base text-slate-500 mt-0.5">{% trans "Track, stage, and prepare marketplace listings." %}</p>
     </div>
-    <div class="flex items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2">
+      {% if org_entitlements and not org_entitlements.is_unlimited %}
+      <div id="saasUsageStrip" class="flex flex-wrap items-center gap-1.5">
+        {% if org_entitlements.max_active_products %}
+        <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-800 font-mono tabular-nums">
+          <span aria-hidden="true">📦</span> {{ org_entitlements.active_products_count }} / {{ org_entitlements.max_active_products }} {% trans "active" %}
+        </span>
+        {% endif %}
+        {% if not org_entitlements.unlimited_credits %}
+        <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-900 font-mono tabular-nums">
+          <span aria-hidden="true">⚡</span> {{ org_entitlements.ai_credits_balance }} / {{ org_entitlements.monthly_ai_credits }} {% trans "credits" %}
+        </span>
+        {% endif %}
+      </div>
+      {% endif %}
       <a href="{% url 'inventory:intake' %}"
          class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm sm:text-base font-bold rounded-xl shadow-sm transition">
         <span>📸</span> {% trans "New Intake" %}

@@ -154,12 +154,17 @@
       </div>
 
       <!-- Pre-flight Identification Trigger Button -->
-      <div class="flex items-center">
+      <div class="flex flex-wrap items-center gap-2.5 min-w-0">
         <button type="button" id="identifyBtn" disabled
                 class="inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-[background-color,color,border-color,box-shadow] duration-150 ease-out motion-reduce:transition-none border bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed min-h-[40px] max-w-full">
           <span id="identifyBtnIcon" class="shrink-0">🔍</span>
           <span id="identifyBtnText" class="min-w-0 break-words text-left">{% trans "Identify product" %}</span>
         </button>
+        {% if org_entitlements and not org_entitlements.unlimited_credits %}
+        <span id="intakeCreditCostPill" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 font-mono tabular-nums">
+          ⚡ {{ org_entitlements.credit_weights.intake_identify }} {% trans "cr" %} · {{ org_entitlements.ai_credits_balance }} {% trans "left" %}
+        </span>
+        {% endif %}
       </div>
 
       <!-- Non-Blocking AI Pre-flight Progress & Skeleton Placeholder -->
@@ -234,6 +239,19 @@
         </div>
 
         <!-- AI Valuation Estimates (New Retail MSRP & Used Resale) -->
+        {% if org_entitlements and not org_entitlements.flags.ai_pricing %}
+        <div class="mt-2.5 pt-2.5 border-t border-indigo-100/60 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-slate-700">
+            💰 {% trans "AI Retail & Resale Valuation Estimates" %}
+          </span>
+          <button type="button"
+                  data-locked-feature="ai_pricing"
+                  data-source-view="intake"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-bold transition min-h-[36px]">
+            🔒 Pro
+          </button>
+        </div>
+        {% endif %}
         <div id="advisoryValuationContainer" class="hidden mt-2.5 pt-2.5 border-t border-indigo-100/60 grid grid-cols-2 gap-2 text-xs">
           <div class="bg-white/85 rounded-xl p-2 sm:p-2.5 border border-indigo-100/80 shadow-xs flex flex-col justify-between">
             <span class="text-slate-500 font-semibold block text-xs uppercase tracking-wider">{% trans "Est. New Retail (MSRP)" %}</span>

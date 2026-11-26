@@ -1,26 +1,32 @@
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.tokens import default_token_generator
 from django.core.cache import cache
 from django.core.mail import send_mail
 from django.db import transaction
+from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy as _lazy
 from django.views.decorators.http import require_POST
 
 from .forms import SaaSRegistrationForm, extract_validated_client_ip
 from .middleware import resolve_user_organization
 from .models import (
+    CANONICAL_FEATURE_FLAGS,
+    FeatureDemandEvent,
     Organization,
     OrganizationApprovalStatus,
     OrganizationMembership,
     OrganizationRole,
     Plan,
 )
+from .permissions import require_active_organization
 from .services.entitlements_service import get_or_create_subscription
 from .services.origin_service import ensure_walkin_provider
 
@@ -202,3 +208,93 @@ def verify_email_resend_view(request):
         _("If an unverified account matches that email address, a new verification link has been sent."),
     )
     return redirect("inventory:verify_email_pending")
+
+
+FEATURE_PAYWALL_META: dict[str, dict] = {
+    "ai_pricing": {
+        "title": _lazy("AI Pricing & Valuation Benchmarks"),
+        "description": _lazy(
+            "Automatically estimate new retail price (MSRP) and recommended second-hand resale ranges directly from product photos."
+        ),
+    },
+    "ai_web_search": {
+        "title": _lazy("AI Live Web Research"),
+        "description": _lazy(
+            "Ground Gemini Vision copywriting with live Google Search model specs, technical sheets, and current market prices."
+        ),
+    },
+    "ai_policy_analyzer": {
+        "title": _lazy("ClauseGuard AI Policy Analyzer"),
+        "description": _lazy(
+            "Run targeted AI policy verification across Wallapop, Vinted, Milanuncios, and eBay listing rules before publishing."
+        ),
+    },
+    "inventory_pallets": {
+        "title": _lazy("Pallets & Suppliers ROI Hub"),
+        "description": _lazy(
+            "Track liquidation pallets, wholesale suppliers, acquisition costs, and per-pallet profit ROI across your stock."
+        ),
+    },
+    "marketplace_sync": {
+        "title": _lazy("Multi-Marketplace Sync Tracker"),
+        "description": _lazy(
+            "Track out-of-sync price, photo, and title updates across all active marketplace listings."
+        ),
+    },
+    "team_assistants": {
+        "title": _lazy("Team Assistants & Clarifications"),
+        "description": _lazy(
+            "Invite mobile intake assistants to photograph incoming stock and answer product clarifications."
+        ),
+    },
+}
+
+
+@login_required
+@require_POST
+def feature_demand_interest_view(request, feature_key):
+    """
+    Records a FeatureDemandEvent whenever a user clicks a visible locked Pro feature
+    and returns localized metadata for `#featurePaywallModal`.
+    """
+    org = require_active_organization(request)
+    if feature_key not in CANONICAL_FEATURE_FLAGS:
+        return JsonResponse({"success": False, "error": _("Unknown feature flag.")}, status=400)
+
+    source_view = ""
+    if request.content_type == "application/json" and request.body:
+        try:
+            import json
+
+            payload = json.loads(request.body.decode("utf-8"))
+            if isinstance(payload, dict):
+                source_view = str(payload.get("source_view") or "")
+        except (ValueError, UnicodeDecodeError):
+            source_view = ""
+    if not source_view:
+        source_view = request.POST.get("source_view", "")
+    source_view = source_view.strip()[:80]
+
+    FeatureDemandEvent.objects.create(
+        organization=org,
+        user=request.user,
+        feature_key=feature_key,
+        source_view=source_view,
+    )
+
+    meta = FEATURE_PAYWALL_META.get(feature_key) or {
+        "title": feature_key.replace("_", " ").title(),
+        "description": _("Upgrade your plan or request beta access from the workspace administrator."),
+    }
+    return JsonResponse(
+        {
+            "success": True,
+            "feature_key": feature_key,
+            "title": str(meta["title"]),
+            "description": str(meta["description"]),
+            "message": str(
+                _("Thanks! We recorded your interest in this Pro feature and will notify you when beta access opens.")
+            ),
+        }
+    )
+

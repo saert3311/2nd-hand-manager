@@ -39,6 +39,7 @@ from .views import (
     service_worker_view,
 )
 from .views_saas import (
+    feature_demand_interest_view,
     register_view,
     verify_email_confirm_view,
     verify_email_pending_view,
@@ -55,6 +56,11 @@ urlpatterns = [
     path("api/push/subscribe/", push_subscribe_view, name="push_subscribe"),
     path("api/push/unsubscribe/", push_unsubscribe_view, name="push_unsubscribe"),
     path("api/push/test/", push_test_view, name="push_test"),
+    path(
+        "api/features/<slug:feature_key>/interest/",
+        feature_demand_interest_view,
+        name="feature_demand_interest",
+    ),
     path("login/", CustomLoginView.as_view(), name="login"),
     path("logout/", CustomLogoutView.as_view(), name="logout"),
     path("register/", register_view, name="register"),

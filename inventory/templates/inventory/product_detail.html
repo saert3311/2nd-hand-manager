@@ -578,6 +578,7 @@
           <form method="post" action="{% url 'inventory:generate_ai' product.pk %}" id="aiForm" data-no-loading="true" class="space-y-2 min-w-0">
             {% csrf_token %}
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 min-w-0">
+              {% if not org_entitlements or org_entitlements.flags.ai_web_search %}
               <label for="id_use_web_search"
                      class="inline-flex items-center gap-2.5 px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 cursor-pointer select-none min-h-[40px] min-w-0 max-w-full shadow-2xs transition-colors">
                 <input type="checkbox"
@@ -591,6 +592,17 @@
                   <span aria-hidden="true">🌐</span> {% trans "Web Research (AliExpress / Web)" %}
                 </span>
               </label>
+              {% else %}
+              <button type="button"
+                      id="lockedWebResearchBtn"
+                      data-locked-feature="ai_web_search"
+                      data-source-view="product_detail"
+                      class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-950 font-semibold text-xs sm:text-sm min-h-[40px] min-w-0 max-w-full transition">
+                <span aria-hidden="true">🌐</span>
+                <span class="min-w-0 break-words text-left">{% trans "Web Research (AliExpress / Web)" %}</span>
+                <span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-950 font-bold text-xs shrink-0">🔒 Pro</span>
+              </button>
+              {% endif %}
 
               <button type="submit" id="aiBtn"
                       data-default-text="{% if product.ai_title or product.ai_description %}{% trans 'Regenerate with AI' %}{% else %}{% trans 'Generate with AI' %}{% endif %}"
@@ -846,6 +858,19 @@
                 <p role="alert" class="text-xs text-rose-600 font-semibold mt-1">{{ form.sale_price.errors.0 }}</p>
                 {% endif %}
                 <!-- Benchmark Valuation References -->
+                {% if org_entitlements and not org_entitlements.flags.ai_pricing %}
+                <div class="mt-2">
+                  <button type="button"
+                          id="lockedAiPricingBtn"
+                          data-locked-feature="ai_pricing"
+                          data-source-view="product_detail"
+                          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 text-xs font-bold transition min-h-[36px]">
+                    <span aria-hidden="true">✨</span>
+                    <span>{% trans "AI Pricing Estimates" %}</span>
+                    <span>· 🔒 Pro</span>
+                  </button>
+                </div>
+                {% endif %}
                 {% if product.estimated_retail_price is not None or product.estimated_resale_price is not None %}
                 <div class="mt-2 space-y-1.5" id="detail-valuation-benchmarks">
                   <div class="flex flex-wrap items-center gap-1.5 text-xs">
@@ -1703,6 +1728,7 @@
                 {% trans "Evaluated locally via Stage 1 rules." %}
               {% endif %}
             </span>
+            {% if not org_entitlements or org_entitlements.flags.ai_policy_analyzer %}
             <form method="post" action="{% url 'inventory:product_verify_compliance' product.pk %}" class="shrink-0">
               {% csrf_token %}
               <button type="submit" id="verifyComplianceBtn"
@@ -1712,6 +1738,17 @@
                 <span>{% trans "Verify Compliance (AI)" %}</span>
               </button>
             </form>
+            {% else %}
+            <button type="button"
+                    id="lockedVerifyComplianceBtn"
+                    data-locked-feature="ai_policy_analyzer"
+                    data-source-view="product_detail"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs sm:text-sm font-bold rounded-xl shadow-2xs transition cursor-pointer min-h-[38px]">
+              <span aria-hidden="true">🛡️</span>
+              <span>{% trans "Verify Compliance (AI)" %}</span>
+              <span>· 🔒 Pro</span>
+            </button>
+            {% endif %}
           </div>
           {% endif %}
         </div>
