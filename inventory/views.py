@@ -57,6 +57,16 @@ from .services.compliance_service import (
     evaluate_stage1_local_for_product,
     verify_product_compliance_ai,
 )
+from .services.entitlements_service import (
+    InsufficientCreditsError,
+    QuotaExceededError,
+    check_product_quota,
+    consume_credits,
+    get_action_credit_cost,
+    get_limit,
+    has_feature,
+    refund_credits,
+)
 from .services.image_service import (
     MAX_IMAGES_PER_PRODUCT,
     process_and_convert_to_webp,
@@ -119,6 +129,16 @@ def _get_request_org(request):
     return require_active_organization(request)
 
 
+def _entitlement_denied_response(request, message, status_code=403, code="feature_disabled"):
+    """Returns structured JSON for AJAX/API callers or HTTP 402/403 text with user feedback."""
+    accept_header = request.headers.get("Accept", "")
+    is_json = request.headers.get("X-Requested-With") == "XMLHttpRequest" or "application/json" in accept_header
+    if is_json:
+        return JsonResponse({"success": False, "code": code, "error": str(message)}, status=status_code)
+    messages.error(request, str(message))
+    return HttpResponse(str(message), status=status_code, content_type="text/plain; charset=utf-8")
+
+
 class CustomLoginView(LoginView):
     template_name = "registration/login.html"
     authentication_form = TurnstileAuthenticationForm
@@ -157,14 +177,22 @@ def product_intake_view(request):
     Maintains sticky pallet selection across consecutive requests via session.
     """
     org = _get_request_org(request)
+    quota_exceeded = False
     if request.method == "POST":
         form = ProductIntakeForm(request.POST, organization=org)
         files = request.FILES.getlist("images")
 
         # Validate photos
         has_file_errors = False
+        max_photos = get_limit(org, "max_photos_per_product") or MAX_IMAGES_PER_PRODUCT
         if not files:
             form.add_error(None, _("Please attach at least one photo of the product."))
+            has_file_errors = True
+        elif len(files) > max_photos:
+            form.add_error(
+                None,
+                _("Photo limit exceeded (maximum %(limit)d photos per product on your plan).") % {"limit": max_photos},
+            )
             has_file_errors = True
         else:
             try:
@@ -176,6 +204,13 @@ def product_intake_view(request):
                 has_file_errors = True
 
         if form.is_valid() and not has_file_errors:
+            try:
+                check_product_quota(org)
+            except QuotaExceededError as exc:
+                form.add_error(None, str(exc))
+                quota_exceeded = True
+
+        if form.is_valid() and not has_file_errors and not quota_exceeded:
             try:
                 with transaction.atomic():
                     product = form.save(commit=False)
@@ -245,10 +280,10 @@ def product_intake_view(request):
 
     context = {
         "form": form,
-        "max_images": MAX_IMAGES_PER_PRODUCT,
+        "max_images": get_limit(org, "max_photos_per_product") or MAX_IMAGES_PER_PRODUCT,
         "recent_products": recent_products,
     }
-    return render(request, "inventory/intake.html", context)
+    return render(request, "inventory/intake.html", context, status=402 if quota_exceeded else 200)
 
 
 @login_required
@@ -286,18 +321,40 @@ def intake_identify_view(request):
             status=400,
         )
 
+    try:
+        cost, remaining = consume_credits(org, "intake_identify", user=request.user)
+    except InsufficientCreditsError as exc:
+        return JsonResponse(
+            {"success": False, "code": "insufficient_credits", "error": str(exc)},
+            status=402,
+        )
+
     raw_note = request.POST.get("raw_note", "").strip()[:5000]
     language = get_language() or "es"
 
     images_bytes = [f.read() for f in files[:3]]
-    result = identify_intake_product(
-        images_bytes=images_bytes,
-        raw_note=raw_note,
-        language=language,
-        user=request.user,
-        organization=org,
-    )
+    try:
+        result = identify_intake_product(
+            images_bytes=images_bytes,
+            raw_note=raw_note,
+            language=language,
+            user=request.user,
+            organization=org,
+        )
+    except Exception as exc:
+        if cost > 0:
+            remaining = refund_credits(org, cost, user=request.user, reason=str(exc))
+        return JsonResponse({"success": False, "error": str(exc)}, status=500)
 
+    if not result.get("success") and cost > 0:
+        remaining = refund_credits(org, cost, user=request.user, reason=str(result.get("error") or "intake_failed"))
+
+    if result.get("success") and not has_feature(org, "ai_pricing"):
+        result["estimated_retail_price"] = None
+        result["estimated_resale_price"] = None
+        result["pricing_locked"] = True
+
+    result["ai_credits_remaining"] = remaining
     return JsonResponse(result, status=200)
 
 
@@ -1011,6 +1068,11 @@ def product_restore_view(request, pk):
 
     org = _get_request_org(request)
     product = get_object_or_404(Product.objects.for_organization(org), pk=pk)
+    if product.is_deleted and not product.is_sold and product.status != ProductStatus.SOLD:
+        try:
+            check_product_quota(org)
+        except QuotaExceededError as exc:
+            return _entitlement_denied_response(request, exc, status_code=402, code="quota_exceeded")
     product.restore(user=request.user)
     messages.success(request, _("Product successfully restored to catalog."))
     return redirect("inventory:product_detail", pk=pk)
@@ -1088,11 +1150,25 @@ def generate_ai_view(request, pk):
         return redirect("inventory:product_detail", pk=pk)
 
     org = _get_request_org(request)
+    product = get_object_or_404(Product.objects.for_organization(org).prefetch_related("images"), pk=pk)
     if _is_ai_rate_limited(request.user.pk):
         messages.error(request, _("Too many AI requests. Please wait a moment and try again."))
         return redirect("inventory:product_detail", pk=pk)
 
-    product = get_object_or_404(Product.objects.for_organization(org).prefetch_related("images"), pk=pk)
+    use_web_search = request.POST.get("use_web_search", "").strip().lower() in ("1", "true", "on", "yes")
+    if use_web_search and not has_feature(org, "ai_web_search"):
+        return _entitlement_denied_response(
+            request,
+            _("AI Web Research is a Pro feature not enabled on your current plan."),
+            status_code=403,
+            code="feature_disabled",
+        )
+
+    action_key = "web_search_research" if use_web_search else "copywriting"
+    try:
+        cost, _bal = consume_credits(org, action_key, user=request.user, product=product)
+    except InsufficientCreditsError as exc:
+        return _entitlement_denied_response(request, exc, status_code=402, code="insufficient_credits")
 
     try:
         from .services.ai_service import (
@@ -1102,7 +1178,6 @@ def generate_ai_view(request, pk):
         )
 
         active_language = get_language() or "en"
-        use_web_search = request.POST.get("use_web_search", "").strip().lower() in ("1", "true", "on", "yes")
         search_hint = request.POST.get("search_hint", "").strip()[:200] if use_web_search else ""
         listing_data = generate_product_listing(
             product,
@@ -1135,15 +1210,16 @@ def generate_ai_view(request, pk):
             product.condition = cond_code
             update_fields.append("condition")
 
-        est_retail = listing_data.get("estimated_retail_price")
-        if est_retail is not None:
-            product.estimated_retail_price = Decimal(f"{float(est_retail):.2f}")
-            update_fields.append("estimated_retail_price")
+        if has_feature(org, "ai_pricing"):
+            est_retail = listing_data.get("estimated_retail_price")
+            if est_retail is not None:
+                product.estimated_retail_price = Decimal(f"{float(est_retail):.2f}")
+                update_fields.append("estimated_retail_price")
 
-        est_resale = listing_data.get("estimated_resale_price")
-        if est_resale is not None:
-            product.estimated_resale_price = Decimal(f"{float(est_resale):.2f}")
-            update_fields.append("estimated_resale_price")
+            est_resale = listing_data.get("estimated_resale_price")
+            if est_resale is not None:
+                product.estimated_resale_price = Decimal(f"{float(est_resale):.2f}")
+                update_fields.append("estimated_resale_price")
 
         research_data = listing_data.get("research_data")
         if isinstance(research_data, dict) and research_data:
@@ -1157,6 +1233,17 @@ def generate_ai_view(request, pk):
         else:
             product.save(update_fields=update_fields)
 
+        if use_web_search and listing_data.get("web_search_fallback") and cost > 0:
+            copy_cost = get_action_credit_cost(org, "copywriting")
+            if cost > copy_cost:
+                refund_credits(
+                    org,
+                    cost - copy_cost,
+                    user=request.user,
+                    product=product,
+                    reason="web_search_fallback",
+                )
+
         if listing_data.get("web_search_fallback"):
             messages.warning(
                 request,
@@ -1167,8 +1254,12 @@ def generate_ai_view(request, pk):
         else:
             messages.success(request, _("AI listing successfully generated from photos and notes!"))
     except AIServiceError as e:
+        if cost > 0:
+            refund_credits(org, cost, user=request.user, product=product, reason=str(e))
         messages.error(request, str(e))
     except Exception as exc:
+        if cost > 0:
+            refund_credits(org, cost, user=request.user, product=product, reason=str(exc))
         messages.error(request, _("Unexpected error during AI generation: %(error)s") % {"error": exc})
 
     return redirect("inventory:product_detail", pk=pk)
@@ -1184,14 +1275,39 @@ def product_verify_compliance_view(request, pk):
     """
     org = _get_request_org(request)
     product = get_object_or_404(Product.objects.for_organization(org), pk=pk)
-    active_language = get_language() or "es"
+    if not has_feature(org, "ai_policy_analyzer"):
+        return _entitlement_denied_response(
+            request,
+            _("AI Policy Analyzer is a Pro feature not enabled on your current plan."),
+            status_code=403,
+            code="feature_disabled",
+        )
+    if _is_ai_rate_limited(request.user.pk):
+        return _entitlement_denied_response(
+            request,
+            _("Too many AI requests. Please wait a moment and try again."),
+            status_code=429,
+            code="rate_limited",
+        )
+    try:
+        cost, _bal = consume_credits(org, "verify_compliance", user=request.user, product=product)
+    except InsufficientCreditsError as exc:
+        return _entitlement_denied_response(request, exc, status_code=402, code="insufficient_credits")
 
-    result = verify_product_compliance_ai(
-        product,
-        language=active_language,
-        user=request.user,
-        organization=org,
-    )
+    active_language = get_language() or "es"
+    try:
+        result = verify_product_compliance_ai(
+            product,
+            language=active_language,
+            user=request.user,
+            organization=org,
+        )
+    except Exception as exc:
+        if cost > 0:
+            refund_credits(org, cost, user=request.user, product=product, reason=str(exc))
+        messages.error(request, _("ClauseGuard verification failed: %(error)s") % {"error": exc})
+        return redirect(f"{reverse('inventory:product_detail', kwargs={'pk': pk})}#clauseGuardCard")
+
     product.apply_compliance_result(result, commit=True, update_fields=["updated_at"])
 
     telemetry = (product.compliance_report or {}).get("telemetry") or {}
@@ -1644,6 +1760,13 @@ def pallets_view(request):
     Unified Manager hub for listing and creating liquidation pallets and origin providers.
     """
     org = _get_request_org(request)
+    if not has_feature(org, "inventory_pallets"):
+        return _entitlement_denied_response(
+            request,
+            _("Pallets & Providers ROI Hub is a Pro feature not enabled on your current plan."),
+            status_code=403,
+            code="feature_disabled",
+        )
     pallet_form = None
     if request.method == "POST":
         pallet_form = PalletForm(request.POST, organization=org)
@@ -1667,6 +1790,13 @@ def pallet_edit_view(request, pk):
     """
     org = _get_request_org(request)
     pallet = get_object_or_404(Pallet, pk=pk, organization=org)
+    if not has_feature(org, "inventory_pallets"):
+        return _entitlement_denied_response(
+            request,
+            _("Pallets & Providers ROI Hub is a Pro feature not enabled on your current plan."),
+            status_code=403,
+            code="feature_disabled",
+        )
 
     if request.method == "POST":
         form = PalletForm(request.POST, instance=pallet, organization=org)
@@ -1695,6 +1825,13 @@ def pallet_delete_view(request, pk):
     """
     org = _get_request_org(request)
     pallet = get_object_or_404(Pallet, pk=pk, organization=org)
+    if not has_feature(org, "inventory_pallets"):
+        return _entitlement_denied_response(
+            request,
+            _("Pallets & Providers ROI Hub is a Pro feature not enabled on your current plan."),
+            status_code=403,
+            code="feature_disabled",
+        )
     number = pallet.number
     pallet.delete()
     messages.success(request, _("Pallet #%(number)s deleted.") % {"number": number})
@@ -1709,6 +1846,13 @@ def provider_create_view(request):
     Manager endpoint to create a commercial origin provider from the Pallets & Providers Hub.
     """
     org = _get_request_org(request)
+    if not has_feature(org, "inventory_pallets"):
+        return _entitlement_denied_response(
+            request,
+            _("Pallets & Providers ROI Hub is a Pro feature not enabled on your current plan."),
+            status_code=403,
+            code="feature_disabled",
+        )
     provider_form = ProviderForm(request.POST, auto_id="id_provider_%s", organization=org)
     if provider_form.is_valid():
         provider = provider_form.save(commit=False)
@@ -1735,6 +1879,13 @@ def provider_edit_view(request, pk):
     """
     org = _get_request_org(request)
     provider = get_object_or_404(Provider, pk=pk, organization=org)
+    if not has_feature(org, "inventory_pallets"):
+        return _entitlement_denied_response(
+            request,
+            _("Pallets & Providers ROI Hub is a Pro feature not enabled on your current plan."),
+            status_code=403,
+            code="feature_disabled",
+        )
 
     if request.method == "POST":
         form = ProviderForm(request.POST, instance=provider, organization=org)
@@ -1765,6 +1916,13 @@ def provider_delete_view(request, pk):
     """
     org = _get_request_org(request)
     provider = get_object_or_404(Provider, pk=pk, organization=org)
+    if not has_feature(org, "inventory_pallets"):
+        return _entitlement_denied_response(
+            request,
+            _("Pallets & Providers ROI Hub is a Pro feature not enabled on your current plan."),
+            status_code=403,
+            code="feature_disabled",
+        )
     name = provider.name
     provider.delete()
     messages.success(request, _("Provider '%(name)s' deleted.") % {"name": name})

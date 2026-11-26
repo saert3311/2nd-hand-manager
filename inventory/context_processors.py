@@ -3,6 +3,7 @@ from django.conf import settings
 from inventory.middleware import resolve_user_organization
 from inventory.models import ClarificationStatus, ProductClarification, ProductStatus
 from inventory.permissions import is_manager, is_platform_admin
+from inventory.services.entitlements_service import get_entitlement_snapshot
 
 
 def notifications(request):
@@ -51,6 +52,11 @@ def saas_context(request):
     return {
         "is_platform_admin": is_platform_admin(user),
         "current_organization": org if (user and user.is_authenticated) else None,
+        "org_entitlements": (
+            get_entitlement_snapshot(org)
+            if (user and user.is_authenticated and org is not None)
+            else None
+        ),
         "IS_SAAS_MODE": getattr(settings, "IS_SAAS_MODE", False),
         "SAAS_BRAND_NAME": getattr(settings, "SAAS_BRAND_NAME", "Rápido Pack"),
     }
