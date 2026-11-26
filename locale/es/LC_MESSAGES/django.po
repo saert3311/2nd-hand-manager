@@ -4575,20 +4575,32 @@ msgstr "Ver solo con stock"
 msgid "1. Pickup in Alfafar"
 msgstr "1. Recogida en Alfafar"
 
-msgid "Hold 24h free via WhatsApp, test in store with power, and pay by Cash, Bizum, or Card."
-msgstr "Reserva 24h gratis por WhatsApp, pruébalo con enchufe y paga con Efectivo, Bizum o Tarjeta."
+msgid ""
+"Hold 24h free via WhatsApp, test in store with power, and pay by Cash, "
+"Bizum, or Card."
+msgstr ""
+"Reserva 24h gratis por WhatsApp, pruébalo con enchufe y paga con Efectivo, "
+"Bizum o Tarjeta."
 
 msgid "2. Protected shipping"
 msgstr "2. Envío protegido"
 
-msgid "Available on items listed on Wallapop, Vinted, or Milanuncios with escrow protection and shock-proof packaging."
-msgstr "Disponible en artículos publicados en Wallapop, Vinted o Milanuncios con pago seguro y embalaje protector."
+msgid ""
+"Available on items listed on Wallapop, Vinted, or Milanuncios with escrow "
+"protection and shock-proof packaging."
+msgstr ""
+"Disponible en artículos publicados en Wallapop, Vinted o Milanuncios con "
+"pago seguro y embalaje protector."
 
 msgid "3. Inspected & real photos"
 msgstr "3. Revisado y fotos reales"
 
-msgid "Every unit is checked in Alfafar. Need extra photos or video? Ask us directly on WhatsApp."
-msgstr "Cada unidad se revisa en Alfafar. ¿Quieres más fotos o vídeo? Pídenoslo por WhatsApp."
+msgid ""
+"Every unit is checked in Alfafar. Need extra photos or video? Ask us "
+"directly on WhatsApp."
+msgstr ""
+"Cada unidad se revisa en Alfafar. ¿Quieres más fotos o vídeo? Pídenoslo por "
+"WhatsApp."
 
 msgid "Privacy"
 msgstr "Privacidad"
@@ -4608,14 +4620,23 @@ msgstr "Control de Cookies"
 msgid "Temporarily close cookie notice"
 msgstr "Cerrar aviso de cookies temporalmente"
 
-msgid "At Rápido Pack Valencia we use essential technical cookies for secure operation and Google analytics cookies to measure visits in aggregate and improve our catalog."
-msgstr "En Rápido Pack Valencia utilizamos cookies técnicas necesarias para el funcionamiento seguro del sitio y cookies analíticas de Google para medir de forma agregada las visitas y mejorar nuestro catálogo."
+msgid ""
+"At Rápido Pack Valencia we use essential technical cookies for secure "
+"operation and Google analytics cookies to measure visits in aggregate and "
+"improve our catalog."
+msgstr ""
+"En Rápido Pack Valencia utilizamos cookies técnicas necesarias para el "
+"funcionamiento seguro del sitio y cookies analíticas de Google para medir de"
+" forma agregada las visitas y mejorar nuestro catálogo."
 
 msgid "Technical & Security Cookies"
 msgstr "Cookies Técnicas y Seguridad"
 
-msgid "Essential for navigation, Turnstile anti-spam, and saving your preferences."
-msgstr "Imprescindibles para navegación, Turnstile anti-spam y guardar tus preferencias."
+msgid ""
+"Essential for navigation, Turnstile anti-spam, and saving your preferences."
+msgstr ""
+"Imprescindibles para navegación, Turnstile anti-spam y guardar tus "
+"preferencias."
 
 msgid "Mandatory"
 msgstr "Obligatorias"
@@ -4623,7 +4644,8 @@ msgstr "Obligatorias"
 msgid "Analytics Cookies (Google)"
 msgstr "Cookies Analíticas (Google)"
 
-msgid "Anonymous aggregated measurement of web traffic and most viewed sections."
+msgid ""
+"Anonymous aggregated measurement of web traffic and most viewed sections."
 msgstr "Medición agregada anónima de tráfico web y secciones más vistas."
 
 msgid "Read Cookies Policy"
@@ -4641,14 +4663,23 @@ msgstr "Rechazar"
 msgid "Configure preferences"
 msgstr "Configurar preferencias"
 
-msgid "%(category)s at Rápido Pack Valencia (Alfafar): inspected second-hand and outlet items, free 24h WhatsApp hold, in-store testing benches, and protected shipping across Spain."
-msgstr "%(category)s en Rápido Pack Valencia (Alfafar): artículos revisados de segunda mano y outlet, reserva gratis 24h por WhatsApp, bancos de prueba con enchufe y envío protegido a toda España."
+msgid ""
+"%(category)s at Rápido Pack Valencia (Alfafar): inspected second-hand and "
+"outlet items, free 24h WhatsApp hold, in-store testing benches, and "
+"protected shipping across Spain."
+msgstr ""
+"%(category)s en Rápido Pack Valencia (Alfafar): artículos revisados de "
+"segunda mano y outlet, reserva gratis 24h por WhatsApp, bancos de prueba con"
+" enchufe y envío protegido a toda España."
 
 msgid "Catalog products"
 msgstr "Productos del catálogo"
 
-msgid "Too many failed login attempts. Please wait a few minutes and try again."
-msgstr "Demasiados intentos de inicio de sesión fallidos. Espera unos minutos e inténtalo de nuevo."
+msgid ""
+"Too many failed login attempts. Please wait a few minutes and try again."
+msgstr ""
+"Demasiados intentos de inicio de sesión fallidos. Espera unos minutos e "
+"inténtalo de nuevo."
 
 msgid "Too many AI requests. Please wait a moment and try again."
 msgstr "Demasiadas solicitudes de IA. Espera un momento e inténtalo de nuevo."
@@ -4665,11 +4696,16 @@ msgstr "Mostrar %(count)s productos por página"
 msgid "AI Web Research Data"
 msgstr "Datos de Investigación Web con IA"
 
-msgid "Structured brand/model identification, technical specifications, and web reference sources from Gemini Google Search Grounding"
-msgstr "Identificación estructurada de marca/modelo, especificaciones técnicas y fuentes web de referencia mediante Gemini Google Search Grounding"
+msgid ""
+"Structured brand/model identification, technical specifications, and web "
+"reference sources from Gemini Google Search Grounding"
+msgstr ""
+"Identificación estructurada de marca/modelo, especificaciones técnicas y "
+"fuentes web de referencia mediante Gemini Google Search Grounding"
 
 msgid "AI listing successfully generated with live web research!"
-msgstr "¡Anuncio con IA generado con éxito mediante investigación web en vivo!"
+msgstr ""
+"¡Anuncio con IA generado con éxito mediante investigación web en vivo!"
 
 msgid "Web Research (AliExpress / Web)"
 msgstr "Investigar en Web (AliExpress / Web)"
@@ -4686,8 +4722,12 @@ msgstr "Pista de búsqueda o código de modelo (opcional)"
 msgid "e.g. HY300, Magcubic, EAN or AliExpress keyword..."
 msgstr "ej. HY300, Magcubic, EAN o palabra clave de AliExpress..."
 
-msgid "Optional hint to guide Google Search toward the exact model, AliExpress listing, or spec sheet."
-msgstr "Pista opcional para orientar la búsqueda en Google hacia el modelo exacto, anuncio en AliExpress o ficha técnica."
+msgid ""
+"Optional hint to guide Google Search toward the exact model, AliExpress "
+"listing, or spec sheet."
+msgstr ""
+"Pista opcional para orientar la búsqueda en Google hacia el modelo exacto, "
+"anuncio en AliExpress o ficha técnica."
 
 msgid "Web Research Insights"
 msgstr "Hallazgos de Investigación Web"
@@ -4719,9 +4759,856 @@ msgstr "Buscando en AliExpress, Amazon y catálogos web..."
 msgid "Drafting grounded specs, pricing & listing copy..."
 msgstr "Redactando ficha técnica, tasación y texto del anuncio..."
 
-msgid "Web search was temporarily unavailable; AI listing was generated using standard photo analysis."
-msgstr "La búsqueda web no estaba disponible temporalmente; el anuncio con IA se generó usando el análisis estándar de fotos."
+msgid ""
+"Web search was temporarily unavailable; AI listing was generated using "
+"standard photo analysis."
+msgstr ""
+"La búsqueda web no estaba disponible temporalmente; el anuncio con IA se "
+"generó usando el análisis estándar de fotos."
 
-msgid "Sampling temperature between 0.0 and 1.0 (use 0.0–0.1 for strict template consistency across runs)."
-msgstr "Temperatura de muestreo entre 0.0 y 1.0 (usa 0.0–0.1 para mantener consistencia estricta de plantilla entre ejecuciones)."
+msgid ""
+"Sampling temperature between 0.0 and 1.0 (use 0.0–0.1 for strict template "
+"consistency across runs)."
+msgstr ""
+"Temperatura de muestreo entre 0.0 y 1.0 (usa 0.0–0.1 para mantener "
+"consistencia estricta de plantilla entre ejecuciones)."
 
+msgid "%(brand)s — Confirm your email address"
+msgstr "%(brand)s — Confirma tu dirección de correo"
+
+msgid ""
+"1 credit per standard identification or copywriting draft. Upgrade or "
+"customize limits anytime."
+msgstr ""
+"1 crédito por identificación estándar o borrador de anuncio. Mejora de plan "
+"o personaliza límites en cualquier momento."
+
+msgid "A pallet with this number already exists in your workspace."
+msgstr "Ya existe un palet con este número en tu espacio de trabajo."
+
+msgid "A provider with this name already exists in your workspace."
+msgstr "Ya existe un proveedor con este nombre en tu espacio de trabajo."
+
+msgid "AI Credit Balance"
+msgstr "Saldo de Créditos IA"
+
+msgid "AI Credits"
+msgstr "Créditos IA"
+
+msgid "AI Live Web Research"
+msgstr "Investigación Web con IA en Vivo"
+
+msgid "AI Policy Analyzer is a Pro feature not enabled on your current plan."
+msgstr ""
+"El Analizador de Políticas IA es una función Pro no habilitada en tu plan "
+"actual."
+
+msgid "AI Pricing & Valuation Benchmarks"
+msgstr "Tasación y Referencias de Precio con IA"
+
+msgid "AI Pricing Estimates"
+msgstr "Estimaciones de Precio IA"
+
+msgid "AI Retail & Resale Valuation Estimates"
+msgstr "Estimaciones IA de PVP Nuevo y Reventa"
+
+msgid "AI Second-Hand Inventory & Listing SaaS"
+msgstr "SaaS de Inventario y Anuncios de Segunda Mano con IA"
+
+msgid "AI Web Research is a Pro feature not enabled on your current plan."
+msgstr ""
+"La Investigación Web con IA es una función Pro no habilitada en tu plan "
+"actual."
+
+msgid "AI product identification & bilingual copywriting"
+msgstr "Identificación IA de productos y redacción bilingüe"
+
+msgid "Account created! Check your inbox to confirm %(email)s."
+msgstr ""
+"¡Cuenta creada! Revisa tu bandeja de entrada para confirmar %(email)s."
+
+msgid "Actions"
+msgstr "Acciones"
+
+msgid "Active Catalog"
+msgstr "Catálogo Activo"
+
+msgid "Active Items"
+msgstr "Artículos Activos"
+
+msgid "Active Products"
+msgstr "Productos Activos"
+
+msgid ""
+"Active product limit reached (%(current)d / %(limit)d). Mark sold items or "
+"archive drafts to free capacity."
+msgstr ""
+"Límite de productos activos alcanzado (%(current)d / %(limit)d). Marca "
+"artículos vendidos o archiva borradores para liberar espacio."
+
+msgid "Active products"
+msgstr "Productos activos"
+
+msgid "Active products used"
+msgstr "Productos activos usados"
+
+msgid "Add Assistant or Manager Seat"
+msgstr "Añadir Asistente o Responsable"
+
+msgid "All Statuses"
+msgstr "Todos los estados"
+
+msgid "Already have an account?"
+msgstr "¿Ya tienes una cuenta?"
+
+msgid ""
+"An account with this email already exists. Try signing in or resetting your "
+"password."
+msgstr ""
+"Ya existe una cuenta con este correo. Prueba a iniciar sesión o restablecer "
+"tu contraseña."
+
+msgid "Approval status"
+msgstr "Estado de aprobación"
+
+msgid "Approve Workspace"
+msgstr "Aprobar espacio"
+
+msgid "Attach / Create Seat"
+msgstr "Vincular / Crear usuario"
+
+msgid "Attached %(email)s to %(org)s as %(role)s."
+msgstr "Se vinculó a %(email)s en %(org)s como %(role)s."
+
+msgid "Auto-generate if blank"
+msgstr "Generar automáticamente si está vacío"
+
+msgid ""
+"Automatically estimate new retail price (MSRP) and recommended second-hand "
+"resale ranges directly from product photos."
+msgstr ""
+"Estima automáticamente el precio nuevo (PVP) y el rango recomendado de "
+"reventa directamente desde las fotos del producto."
+
+msgid "Back to Platform Control Plane"
+msgstr "Volver al Panel de Control de Plataforma"
+
+msgid "Back to Sign In"
+msgstr "Volver a Iniciar Sesión"
+
+msgid "Base Free Trial Allowance"
+msgstr "Capacidad Base de Prueba Gratuita"
+
+msgid "Built for Second-Hand Shops & Resellers"
+msgstr "Diseñado para Tiendas de Segunda Mano y Vendedores"
+
+msgid "Capture"
+msgstr "Captura"
+
+msgid ""
+"Catalog second-hand inventory faster with AI photo identification, "
+"marketplace copywriting, and listing compliance checks."
+msgstr ""
+"Cataloga inventario de segunda mano más rápido con identificación por foto "
+"con IA, redacción de anuncios y revisión de políticas."
+
+msgid "Check Your Email"
+msgstr "Revisa tu Correo"
+
+msgid "Check your inbox and click the activation link to verify your account."
+msgstr ""
+"Revisa tu bandeja de entrada y haz clic en el enlace de activación para "
+"verificar tu cuenta."
+
+msgid "Choose New Password"
+msgstr "Elegir Nueva Contraseña"
+
+msgid "Choose a new password by opening this link:"
+msgstr "Elige una nueva contraseña abriendo este enlace:"
+
+msgid "ClauseGuard AI Policy Analyzer"
+msgstr "Analizador de Políticas ClauseGuard IA"
+
+msgid "ClauseGuard verification failed: %(error)s"
+msgstr "Error en la verificación ClauseGuard: %(error)s"
+
+msgid "Confirm New Password"
+msgstr "Confirmar Nueva Contraseña"
+
+msgid "Confirm workspace slug"
+msgstr "Confirmar slug del espacio"
+
+msgid "Confirm your email address"
+msgstr "Confirma tu dirección de correo"
+
+msgid "Confirmation slug did not match %(slug)s. Purge aborted."
+msgstr ""
+"El slug de confirmación no coincide con %(slug)s. Eliminación cancelada."
+
+msgid "Create Account"
+msgstr "Crear Cuenta"
+
+msgid "Create Free Account"
+msgstr "Crear Cuenta Gratuita"
+
+msgid "Create free workspace"
+msgstr "Crear espacio gratuito"
+
+msgid "Create your workspace"
+msgstr "Crea tu espacio de trabajo"
+
+msgid "Created %(role)s account %(email)s with temporary password: %(pw)s"
+msgstr "Cuenta %(role)s creada para %(email)s con contraseña temporal: %(pw)s"
+
+msgid "Created %(role)s account for %(email)s."
+msgstr "Cuenta %(role)s creada para %(email)s."
+
+msgid "Credit adjustment delta must be a whole integer."
+msgstr "El ajuste de créditos debe ser un número entero."
+
+msgid "Credits Used"
+msgstr "Créditos Usados"
+
+msgid "Django Admin"
+msgstr "Admin de Django"
+
+msgid ""
+"Draft persuasive Spanish or English listings, set prices, and organize "
+"Wallapop, Vinted, or Milanuncios links."
+msgstr ""
+"Redacta anuncios atractivos en español o inglés, fija precios y organiza "
+"enlaces de Wallapop, Vinted o Milanuncios."
+
+msgid "Effective:"
+msgstr "Vigente:"
+
+msgid "Email"
+msgstr "Correo electrónico"
+
+msgid "Email Address"
+msgstr "Dirección de Correo"
+
+msgid ""
+"Enter your account email address and we will send a password reset link."
+msgstr ""
+"Introduce el correo de tu cuenta y te enviaremos un enlace para restablecer "
+"la contraseña."
+
+msgid "Enter your new password below to regain access to your workspace."
+msgstr ""
+"Introduce tu nueva contraseña para recuperar el acceso a tu espacio de "
+"trabajo."
+
+msgid "Feature Flag Overrides"
+msgstr "Anulación de Feature Flags"
+
+msgid "Filter"
+msgstr "Filtrar"
+
+msgid "Filter by workspace, slug, or owner email..."
+msgstr "Filtrar por espacio, slug o correo del propietario..."
+
+msgid "Firewall Hits"
+msgstr "Alertas Firewall"
+
+msgid "Force Disable (OFF)"
+msgstr "Forzar Desactivar (OFF)"
+
+msgid "Force Enable (ON)"
+msgstr "Forzar Activar (ON)"
+
+msgid "Forgot password?"
+msgstr "¿Olvidaste tu contraseña?"
+
+msgid ""
+"Free Trial includes 50 active products and 100 monthly AI credits — no "
+"credit card required."
+msgstr ""
+"La Prueba Gratuita incluye 50 productos activos y 100 créditos IA al mes — "
+"sin tarjeta de crédito."
+
+msgid "Full Name"
+msgstr "Nombre Completo"
+
+msgid "Generate listings & track sync"
+msgstr "Genera anuncios y controla sincronización"
+
+msgid "Get Started"
+msgstr "Empezar"
+
+msgid "Go to Workspace"
+msgstr "Ir al Espacio de Trabajo"
+
+msgid "Got it"
+msgstr "Entendido"
+
+msgid "Grant / Deduct AI Credits (+/-)"
+msgstr "Otorgar / Descontar Créditos IA (+/-)"
+
+msgid ""
+"Ground Gemini Vision copywriting with live Google Search model specs, "
+"technical sheets, and current market prices."
+msgstr ""
+"Respalda la redacción de Gemini Vision con fichas técnicas y precios de "
+"mercado reales vía Google Search."
+
+msgid "Hello,"
+msgstr "Hola,"
+
+msgid ""
+"Hello %(name)s,\n"
+"\n"
+"Thank you for creating your %(workspace)s workspace on %(brand)s.\n"
+"Click the link below to verify your email address and activate your account:\n"
+"\n"
+"%(url)s\n"
+"\n"
+"If you did not request this account, you can safely ignore this message.\n"
+msgstr ""
+"Hola %(name)s,\n"
+"\n"
+"Gracias por crear tu espacio %(workspace)s en %(brand)s.\n"
+"Haz clic en el siguiente enlace para verificar tu correo y activar tu cuenta:\n"
+"\n"
+"%(url)s\n"
+"\n"
+"Si no solicitaste esta cuenta, puedes ignorar este mensaje.\n"
+
+msgid "Heuristic prompt-injection detections logged across AI endpoints."
+msgstr ""
+"Detecciones heurísticas de inyección de prompts registradas en los endpoints"
+" IA."
+
+msgid "Hide"
+msgstr "Ocultar"
+
+msgid ""
+"If an account exists for that email address, you will receive instructions "
+"to set a new password shortly."
+msgstr ""
+"Si existe una cuenta asociada a ese correo, recibirás instrucciones para "
+"crear una nueva contraseña en unos minutos."
+
+msgid ""
+"If an unverified account matches that email address, a new verification link"
+" has been sent."
+msgstr ""
+"Si existe una cuenta sin verificar con ese correo, hemos enviado un nuevo "
+"enlace de activación."
+
+msgid "If you did not request this change, you can ignore this email."
+msgstr "Si no solicitaste este cambio, puedes ignorar este correo."
+
+msgid "Inherit Plan"
+msgstr "Heredar del Plan"
+
+msgid ""
+"Insufficient AI credits for this action (requires %(required)d, remaining "
+"balance %(balance)d)."
+msgstr ""
+"Créditos IA insuficientes para esta acción (requiere %(required)d, saldo "
+"restante %(balance)d)."
+
+msgid "Internal"
+msgstr "Interno"
+
+msgid "Internal Notes"
+msgstr "Notas Internas"
+
+msgid "Invalid credit weight for %(action)s."
+msgstr "Peso de crédito no válido para %(action)s."
+
+msgid "Invalid numeric value for %(field)s."
+msgstr "Valor numérico no válido para %(field)s."
+
+msgid ""
+"Invite mobile intake assistants to photograph incoming stock and answer "
+"product clarifications."
+msgstr ""
+"Invita a asistentes móviles para fotografiar mercancía entrante y responder "
+"dudas de productos."
+
+msgid ""
+"Leave numeric override inputs blank to inherit defaults from the selected "
+"plan."
+msgstr ""
+"Deja en blanco las anulaciones numéricas para heredar los valores del plan "
+"seleccionado."
+
+msgid "Ledger Reason"
+msgstr "Motivo del Movimiento"
+
+msgid "Locked Pro features clicked by tenant users across workspaces."
+msgstr "Funciones Pro bloqueadas pulsadas por usuarios en los espacios."
+
+msgid "Manage"
+msgstr "Gestionar"
+
+msgid ""
+"Manage SaaS tenants, feature flags, parameterized AI credits, Pro demand "
+"radar, and prompt firewall logs."
+msgstr ""
+"Gestiona clientes SaaS, feature flags, créditos IA parametrizados, radar de "
+"demanda Pro y alertas del firewall de prompts."
+
+msgid "Max Active Products Override"
+msgstr "Anular Máx. Productos Activos"
+
+msgid "Max Photos / Product Override"
+msgstr "Anular Máx. Fotos / Producto"
+
+msgid "Max Seats Override"
+msgstr "Anular Máx. Usuarios"
+
+msgid "Member email address is required."
+msgstr "El correo electrónico del miembro es obligatorio."
+
+msgid "Minimum 8 characters. Use a unique password."
+msgstr "Mínimo 8 caracteres. Usa una contraseña única."
+
+msgid "Mobile photo intake with automatic WebP compression"
+msgstr "Captura móvil de fotos con compresión automática WebP"
+
+msgid "Monthly AI Credits Override"
+msgstr "Anular Créditos IA Mensuales"
+
+msgid "Monthly AI credits"
+msgstr "Créditos IA mensuales"
+
+msgid "Multi-Marketplace Sync Tracker"
+msgstr "Seguimiento de Sincronización Multicanal"
+
+msgid "Multi-channel sales tracking & trash recovery"
+msgstr "Seguimiento de ventas multicanal y papelera recuperable"
+
+msgid "New Password"
+msgstr "Nueva Contraseña"
+
+msgid "New here?"
+msgstr "¿Nuevo aquí?"
+
+msgid "No AI credit transactions yet."
+msgstr "Aún no hay movimientos de créditos IA."
+
+msgid "No active workspace organization is assigned to your account."
+msgstr "No tienes ningún espacio de trabajo activo asignado a tu cuenta."
+
+msgid "No locked-feature interest events recorded yet."
+msgstr "Aún no se han registrado clics en funciones Pro bloqueadas."
+
+msgid "No organizations matched your filter."
+msgstr "Ninguna organización coincide con tu filtro."
+
+msgid "No prompt firewall alerts recorded."
+msgstr "No hay alertas del firewall de prompts registradas."
+
+msgid ""
+"Note: Private beta workspaces also require administrator approval before "
+"first sign-in."
+msgstr ""
+"Nota: Los espacios en beta privada también requieren aprobación del "
+"administrador antes del primer acceso."
+
+msgid "OFF"
+msgstr "OFF"
+
+msgid "ON"
+msgstr "ON"
+
+msgid ""
+"Pallets & Providers ROI Hub is a Pro feature not enabled on your current "
+"plan."
+msgstr ""
+"El Centro de Palets y Proveedores ROI es una función Pro no habilitada en tu"
+" plan actual."
+
+msgid "Pallets & Suppliers ROI Hub"
+msgstr "Centro ROI de Palets y Proveedores"
+
+msgid "Parameterized AI Credit Cost Overrides"
+msgstr "Costes Parametrizados por Acción IA"
+
+msgid "Password (optional)"
+msgstr "Contraseña (opcional)"
+
+msgid "Password Updated"
+msgstr "Contraseña Actualizada"
+
+msgid "Password reset sent"
+msgstr "Enlace de restablecimiento enviado"
+
+msgid "Password reset — Rápido Pack"
+msgstr "Restablecer contraseña — Rápido Pack"
+
+msgid "Password updated successfully"
+msgstr "Contraseña actualizada correctamente"
+
+msgid "Pending Approval"
+msgstr "Pendiente de Aprobación"
+
+msgid "Permanently Purge Workspace"
+msgstr "Eliminar Espacio Permanentemente"
+
+msgid ""
+"Photo limit exceeded (maximum %(limit)d photos per product on your plan)."
+msgstr ""
+"Límite de fotos superado (máximo %(limit)d fotos por producto en tu plan)."
+
+msgid "Plan"
+msgstr "Plan"
+
+msgid "Plan, Feature Flags & Parameterized Limits"
+msgstr "Plan, Feature Flags y Límites Parametrizados"
+
+msgid "Platform"
+msgstr "Plataforma"
+
+msgid "Platform Control Plane"
+msgstr "Panel de Control de Plataforma"
+
+msgid "Platform administrator privileges required."
+msgstr "Se requieren privilegios de administrador de plataforma."
+
+msgid "Platform superusers cannot be attached as standard tenant seats."
+msgstr ""
+"Los superadministradores de plataforma no pueden vincularse como usuarios "
+"estándar de tienda."
+
+msgid "Pro Clicks"
+msgstr "Clics Pro"
+
+msgid "Pro Feature"
+msgstr "Función Pro"
+
+msgid "Pro Feature Demand Radar"
+msgstr "Radar de Demanda Funciones Pro"
+
+msgid "Pro access can be enabled by the workspace administrator."
+msgstr "El administrador de la plataforma puede habilitar el acceso Pro."
+
+msgid "Purge Forever"
+msgstr "Eliminar para siempre"
+
+msgid "Purge Tenant"
+msgstr "Eliminar Cliente"
+
+msgid "Purged workspace %(name)s and deleted %(files)d stored media file(s)."
+msgstr "Se eliminó el espacio %(name)s y %(files)d archivo(s) multimedia."
+
+msgid "Reactivate"
+msgstr "Reactivar"
+
+msgid "Recent AI Credit Ledger"
+msgstr "Historial Reciente de Créditos IA"
+
+msgid "Recent Prompt Firewall Alerts"
+msgstr "Alertas Recientes del Firewall IA"
+
+msgid "Recording your early-access interest..."
+msgstr "Registrando tu interés en acceso anticipado..."
+
+msgid "Remaining AI credits"
+msgstr "Créditos IA restantes"
+
+msgid "Request New Link"
+msgstr "Solicitar Nuevo Enlace"
+
+msgid "Resend Verification Email"
+msgstr "Reenviar Correo de Verificación"
+
+msgid "Reset Password"
+msgstr "Restablecer Contraseña"
+
+msgid "Reset link invalid or expired"
+msgstr "Enlace de restablecimiento inválido o caducado"
+
+msgid "Reset your password"
+msgstr "Restablece tu contraseña"
+
+msgid "Return to Sign In"
+msgstr "Volver a Iniciar Sesión"
+
+msgid ""
+"Run targeted AI policy verification across Wallapop, Vinted, Milanuncios, "
+"and eBay listing rules before publishing."
+msgstr ""
+"Ejecuta verificaciones de cumplimiento IA en Wallapop, Vinted, Milanuncios y"
+" eBay antes de publicar."
+
+msgid "SaaS navigation"
+msgstr "Navegación SaaS"
+
+msgid "Save Entitlements & Overrides"
+msgstr "Guardar Plan y Anulaciones"
+
+msgid "Save New Password"
+msgstr "Guardar Nueva Contraseña"
+
+msgid "Scale when you need Pro"
+msgstr "Escala cuando necesites Pro"
+
+msgid "Seats"
+msgstr "Usuarios"
+
+msgid "Second-Hand Staging & AI Listing Hub"
+msgstr "Plataforma de Staging y Anuncios IA"
+
+msgid "Send Reset Link"
+msgstr "Enviar Enlace de Restablecimiento"
+
+msgid "Set a new password"
+msgstr "Establece una nueva contraseña"
+
+msgid "Show"
+msgstr "Mostrar"
+
+msgid "Simple, transparent plans"
+msgstr "Planes simples y transparentes"
+
+msgid ""
+"Snap items in seconds, generate structured bilingual titles and descriptions"
+" with Gemini Vision, keep marketplace links organized, and track sales "
+"across channels in one lightweight hub."
+msgstr ""
+"Fotografía artículos en segundos, genera títulos y descripciones bilingües "
+"con Gemini Vision, organiza tus enlaces y controla tus ventas multicanal en "
+"un solo panel."
+
+msgid "Snap photos from your phone"
+msgstr "Haz fotos desde el móvil"
+
+msgid "Stage"
+msgstr "Prepara"
+
+msgid "Start Free"
+msgstr "Empezar Gratis"
+
+msgid ""
+"Start with 50 active items and 100 AI credits free. Unlock web price "
+"research, policy checks, and team seats anytime."
+msgstr ""
+"Empieza gratis con 50 artículos activos y 100 créditos IA. Desbloquea "
+"búsqueda web de precios, control de políticas y equipo cuando quieras."
+
+msgid "Start with 50 active products and 100 AI credits free."
+msgstr "Empieza gratis con 50 productos activos y 100 créditos IA."
+
+msgid "Starter"
+msgstr "Inicial"
+
+msgid "Store or Workspace Name"
+msgstr "Nombre de Tienda o Espacio"
+
+msgid "Subscription Plan"
+msgstr "Plan de Suscripción"
+
+msgid "Subscription Status"
+msgstr "Estado de Suscripción"
+
+msgid "Suspend"
+msgstr "Suspender"
+
+msgid "Suspended"
+msgstr "Suspendido"
+
+msgid "Team Assistants & Clarifications"
+msgstr "Asistentes de Equipo y Dudas"
+
+msgid "Team seats"
+msgstr "Usuarios del equipo"
+
+msgid "Tenant #1 internal store cannot be purged."
+msgstr "La tienda interna principal (#1) no puede eliminarse."
+
+msgid "Tenant #1 internal store cannot be suspended."
+msgstr "La tienda interna principal (#1) no puede suspenderse."
+
+msgid "Tenant Settings"
+msgstr "Configuración del Cliente"
+
+msgid ""
+"Thanks! We recorded your interest in this Pro feature and will notify you "
+"when beta access opens."
+msgstr ""
+"¡Gracias! Hemos registrado tu interés en esta función Pro y te avisaremos "
+"cuando se abra la beta."
+
+msgid "This capability is part of our Pro workspace plan."
+msgstr "Esta funcionalidad forma parte de nuestro plan Pro."
+
+msgid "This feature is not enabled on your current plan."
+msgstr "Esta función no está activada en tu plan actual."
+
+msgid ""
+"This password reset link is no longer valid. Please request a new reset "
+"email."
+msgstr ""
+"Este enlace para restablecer la contraseña ya no es válido. Solicita uno "
+"nuevo."
+
+msgid ""
+"This permanently deletes all products, logs, and stored photos for this "
+"workspace. Type <strong>%(slug)s</strong> below to confirm."
+msgstr ""
+"Esto elimina permanentemente todos los productos, historiales y fotos "
+"almacenadas de este espacio. Escribe <strong>%(slug)s</strong> debajo para "
+"confirmar."
+
+msgid ""
+"This verification link is invalid or has expired. Request a new verification"
+" email below."
+msgstr ""
+"Este enlace de verificación no es válido o ha caducado. Solicita un nuevo "
+"correo abajo."
+
+msgid "This workspace account is suspended or inactive."
+msgstr "Este espacio de trabajo está suspendido o inactivo."
+
+msgid "Three steps from arrival to sale"
+msgstr "Tres pasos desde la entrada hasta la venta"
+
+msgid ""
+"Too many registration attempts. Please wait a few minutes and try again."
+msgstr ""
+"Demasiados intentos de registro. Espera unos minutos e inténtalo de nuevo."
+
+msgid ""
+"Track liquidation pallets, wholesale suppliers, acquisition costs, and per-"
+"pallet profit ROI across your stock."
+msgstr ""
+"Controla palets de liquidación, proveedores, costes de compra y rentabilidad"
+" ROI por palet."
+
+msgid ""
+"Track out-of-sync price, photo, and title updates across all active "
+"marketplace listings."
+msgstr ""
+"Controla anuncios desactualizados en precio, fotos o título en todas tus "
+"plataformas."
+
+msgid "Turn quick product photos into ready-to-publish marketplace listings."
+msgstr ""
+"Convierte fotos rápidas de productos en anuncios listos para publicar."
+
+msgid "Unknown feature flag."
+msgstr "Identificador de función desconocido."
+
+msgid "Unlock Pro Capabilities"
+msgstr "Desbloquea Funciones Pro"
+
+msgid "Unsupported status action."
+msgstr "Acción de estado no soportada."
+
+msgid "Updated plan, feature flags, and AI credit settings for %(org)s."
+msgstr "Plan, feature flags y créditos IA actualizados para %(org)s."
+
+msgid ""
+"Upgrade your plan or request beta access from the workspace administrator."
+msgstr "Mejora tu plan o solicita acceso anticipado al administrador."
+
+msgid ""
+"Upload photos and field notes cleanly. AI pre-flight extracts item model, "
+"condition, and missing details."
+msgstr ""
+"Sube fotos y notas rápidas. La pre-identificación IA detecta modelo, estado "
+"y detalles clave."
+
+msgid "Used This Period"
+msgstr "Usados este Periodo"
+
+msgid "Username or Email"
+msgstr "Usuario o Correo"
+
+msgid "Verify Your Email"
+msgstr "Verifica tu Correo"
+
+msgid ""
+"We sent an activation link to <strong>%(email)s</strong>. Open the link to "
+"activate your account."
+msgstr ""
+"Hemos enviado un enlace de activación a <strong>%(email)s</strong>. Ábrelo "
+"para activar tu cuenta."
+
+msgid "Work Email"
+msgstr "Correo Profesional"
+
+msgid "Workspace %(org)s approved."
+msgstr "Espacio %(org)s aprobado."
+
+msgid "Workspace %(org)s reactivated."
+msgstr "Espacio %(org)s reactivado."
+
+msgid "Workspace %(org)s suspended."
+msgstr "Espacio %(org)s suspendido."
+
+msgid "Workspace Members & Pilot Seat Provisioning"
+msgstr "Miembros del Espacio y Altas Piloto"
+
+msgid "Workspace plan usage"
+msgstr "Uso del plan del espacio"
+
+msgid "Workspaces"
+msgstr "Espacios"
+
+msgid ""
+"You are receiving this email because you requested a password reset for your"
+" workspace account."
+msgstr ""
+"Recibes este correo porque solicitaste restablecer la contraseña de tu "
+"cuenta."
+
+msgid "You can now sign in with your new password."
+msgstr "Ya puedes iniciar sesión con tu nueva contraseña."
+
+msgid "Your account is pending administrator approval."
+msgstr "Tu cuenta está pendiente de aprobación por un administrador."
+
+msgid "Your email has been verified! You can now sign in to your workspace."
+msgstr ""
+"¡Correo verificado! Ya puedes iniciar sesión en tu espacio de trabajo."
+
+msgid ""
+"Your email is verified! Your workspace is awaiting administrator approval "
+"before sign-in."
+msgstr ""
+"¡Correo verificado! Tu espacio está pendiente de aprobación por el "
+"administrador antes de entrar."
+
+msgid "Your sign-in identifier:"
+msgstr "Tu identificador de acceso:"
+
+msgid "active"
+msgstr "activos"
+
+msgid "cr"
+msgstr "cr"
+
+msgid "credits"
+msgstr "créditos"
+
+msgid "e.g. Laura Martínez"
+msgstr "ej. Laura Martínez"
+
+msgid "e.g. Pilot beta bonus credits"
+msgstr "ej. Créditos extra piloto beta"
+
+msgid "e.g. Vintage Valencia"
+msgstr "ej. Vintage Valencia"
+
+msgid "identify + copy"
+msgstr "identificar + redacción"
+
+msgid "left"
+msgstr "restantes"
+
+msgid "live products"
+msgstr "productos activos"
+
+msgid "mo"
+msgstr "mes"
+
+msgid "month"
+msgstr "mes"
+
+msgid "orgs"
+msgstr "tiendas"
