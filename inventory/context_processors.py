@@ -1,31 +1,46 @@
 from django.conf import settings
 
 from inventory.models import ClarificationStatus, ProductClarification, ProductStatus
-from inventory.permissions import is_manager
+from inventory.permissions import is_manager, is_platform_admin
 
 
 def notifications(request):
     """
-    Global context processor providing count of unresolved clarification questions
-    and manager access status.
-    Returns 0 and False for unauthenticated users. Excludes sold products.
+    Global context processor providing tenant-scoped count of unresolved clarification
+    questions and manager / platform admin access flags.
+    Returns 0 and False for unauthenticated users or requests without an organization.
     """
-    if getattr(request, "user", None) and request.user.is_authenticated:
-        count = (
-            ProductClarification.objects.filter(
-                status=ClarificationStatus.PENDING,
-                product__is_sold=False,
+    user = getattr(request, "user", None)
+    org = getattr(request, "organization", None)
+    if user and user.is_authenticated:
+        if org is not None:
+            count = (
+                ProductClarification.objects.filter(
+                    status=ClarificationStatus.PENDING,
+                    product__organization=org,
+                    product__is_deleted=False,
+                    product__is_sold=False,
+                )
+                .exclude(product__status=ProductStatus.SOLD)
+                .count()
             )
-            .exclude(product__status=ProductStatus.SOLD)
-            .count()
-        )
+        else:
+            count = 0
         return {
             "pending_clarifications_count": count,
-            "can_manage": is_manager(request.user),
+            "can_manage": is_manager(user, organization=org),
+            "is_platform_admin": is_platform_admin(user),
+            "current_organization": org,
+            "IS_SAAS_MODE": getattr(settings, "IS_SAAS_MODE", False),
+            "SAAS_BRAND_NAME": getattr(settings, "SAAS_BRAND_NAME", "Rápido Pack"),
         }
     return {
         "pending_clarifications_count": 0,
         "can_manage": False,
+        "is_platform_admin": False,
+        "current_organization": None,
+        "IS_SAAS_MODE": getattr(settings, "IS_SAAS_MODE", False),
+        "SAAS_BRAND_NAME": getattr(settings, "SAAS_BRAND_NAME", "Rápido Pack"),
     }
 
 
@@ -67,5 +82,3 @@ def build_info(request):
     from inventory.services.version_service import get_build_info
 
     return {"build_info": get_build_info()}
-
-

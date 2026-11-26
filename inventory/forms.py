@@ -23,6 +23,7 @@ from .models import (
     Provider,
     ProviderType,
     SaleChannelType,
+    get_default_organization,
 )
 from .services.origin_service import build_intake_origin_choices, parse_origin_token
 from .services.turnstile_service import verify_turnstile_token
@@ -208,17 +209,22 @@ class ProductIntakeForm(forms.ModelForm):
             "estimated_resale_price",
         ]
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, organization=None, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["origin"].choices = build_intake_origin_choices()
-        self.fields["pallet"].queryset = Pallet.objects.select_related("provider").order_by("-number")
+        self.organization = organization or get_default_organization()
+        self.fields["origin"].choices = build_intake_origin_choices(organization=self.organization)
+        self.fields["pallet"].queryset = (
+            Pallet.objects.filter(organization=self.organization)
+            .select_related("provider")
+            .order_by("-number")
+        )
 
     def clean(self):
         cleaned_data = super().clean()
         if "origin" in self.data:
             raw_origin = cleaned_data.get("origin", "")
             try:
-                pallet, provider = parse_origin_token(raw_origin)
+                pallet, provider = parse_origin_token(raw_origin, organization=self.organization)
             except ValidationError as exc:
                 self.add_error("origin", exc)
                 return cleaned_data
@@ -231,6 +237,7 @@ class ProductIntakeForm(forms.ModelForm):
 
     def save(self, commit=True):
         instance = super().save(commit=False)
+        instance.organization = self.organization
         if not instance.pallet_id:
             instance.provider = self.cleaned_data.get("_resolved_provider")
         if commit:
@@ -400,17 +407,26 @@ class ProductUpdateForm(forms.ModelForm):
             }),
         }
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, organization=None, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["pallet"].queryset = Pallet.objects.select_related("provider").order_by("-number")
+        self.organization = (
+            organization
+            or (getattr(self.instance, "organization", None) if getattr(self.instance, "pk", None) else None)
+            or get_default_organization()
+        )
+        self.fields["pallet"].queryset = (
+            Pallet.objects.filter(organization=self.organization)
+            .select_related("provider")
+            .order_by("-number")
+        )
         if self.instance and self.instance.sold_marketplace_id:
             self.fields["sold_marketplace"].queryset = MarketplaceSite.objects.filter(
                 Q(is_active=True) | Q(id=self.instance.sold_marketplace_id)
             ).order_by("order", "name")
+        provider_filter = Q(is_active=True, organization=self.organization)
         if self.instance and self.instance.provider_id:
-            self.fields["provider"].queryset = Provider.objects.filter(
-                Q(is_active=True) | Q(id=self.instance.provider_id)
-            ).order_by("name")
+            provider_filter = provider_filter | Q(id=self.instance.provider_id)
+        self.fields["provider"].queryset = Provider.objects.filter(provider_filter).order_by("name")
 
     def clean(self):
         cleaned_data = super().clean()
@@ -605,12 +621,34 @@ class PalletForm(forms.ModelForm):
             "notes",
         ]
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, organization=None, **kwargs):
         super().__init__(*args, **kwargs)
+        self.organization = (
+            organization
+            or (getattr(self.instance, "organization", None) if getattr(self.instance, "pk", None) else None)
+            or get_default_organization()
+        )
+        provider_filter = Q(is_active=True, organization=self.organization)
         if self.instance and self.instance.provider_id:
-            self.fields["provider"].queryset = Provider.objects.filter(
-                Q(is_active=True) | Q(id=self.instance.provider_id)
-            ).order_by("name")
+            provider_filter = provider_filter | Q(id=self.instance.provider_id)
+        self.fields["provider"].queryset = Provider.objects.filter(provider_filter).order_by("name")
+
+    def clean_number(self):
+        number = self.cleaned_data.get("number")
+        if number is not None:
+            qs = Pallet.objects.filter(organization=self.organization, number=number)
+            if self.instance and self.instance.pk:
+                qs = qs.exclude(pk=self.instance.pk)
+            if qs.exists():
+                raise ValidationError(_("A pallet with this number already exists in your workspace."))
+        return number
+
+    def save(self, commit=True):
+        instance = super().save(commit=False)
+        instance.organization = self.organization
+        if commit:
+            instance.save()
+        return instance
 
 
 class ProviderForm(forms.ModelForm):
@@ -669,3 +707,28 @@ class ProviderForm(forms.ModelForm):
                 "class": "w-5 h-5 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500 transition cursor-pointer",
             }),
         }
+
+    def __init__(self, *args, organization=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.organization = (
+            organization
+            or (getattr(self.instance, "organization", None) if getattr(self.instance, "pk", None) else None)
+            or get_default_organization()
+        )
+
+    def clean_name(self):
+        name = (self.cleaned_data.get("name") or "").strip()
+        if name:
+            qs = Provider.objects.filter(organization=self.organization, name=name)
+            if self.instance and self.instance.pk:
+                qs = qs.exclude(pk=self.instance.pk)
+            if qs.exists():
+                raise ValidationError(_("A provider with this name already exists in your workspace."))
+        return name
+
+    def save(self, commit=True):
+        instance = super().save(commit=False)
+        instance.organization = self.organization
+        if commit:
+            instance.save()
+        return instance

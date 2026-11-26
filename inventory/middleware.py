@@ -3,6 +3,7 @@ from contextvars import ContextVar
 from django.conf import settings
 
 _current_user: ContextVar = ContextVar("current_user", default=None)
+_current_organization: ContextVar = ContextVar("current_organization", default=None)
 
 
 def get_current_user():
@@ -24,6 +25,48 @@ def set_current_user(user):
 def reset_current_user(token):
     """Resets the context variable to the state before set_current_user was called."""
     _current_user.reset(token)
+
+
+def get_current_organization():
+    """Returns the resolved Organization for the current request context, or None."""
+    return _current_organization.get()
+
+
+def set_current_organization(organization):
+    """Sets the Organization for the current context and returns a reset token."""
+    return _current_organization.set(organization)
+
+
+def reset_current_organization(token):
+    """Resets the organization context variable using the given token."""
+    _current_organization.reset(token)
+
+
+def resolve_user_organization(user):
+    """
+    Resolves `(organization, membership)` for an authenticated user.
+    - Active `OrganizationMembership` takes precedence.
+    - Users without memberships fall back to Tenant #1 (`Rápido Pack`) only when running
+      in storefront mode or when the user is a platform admin (`is_staff`/`is_superuser`).
+    """
+    if not user or not getattr(user, "is_authenticated", False):
+        return None, None
+
+    from inventory.models import OrganizationMembership, get_default_organization
+
+    membership = (
+        OrganizationMembership.objects.select_related("organization")
+        .filter(user=user, is_active=True)
+        .order_by("id")
+        .first()
+    )
+    if membership is not None:
+        return membership.organization, membership
+
+    if not getattr(settings, "IS_SAAS_MODE", False) or user.is_superuser or user.is_staff:
+        return get_default_organization(), None
+
+    return None, None
 
 
 class CurrentUserMiddleware:
@@ -57,4 +100,32 @@ class CurrentUserMiddleware:
             response = self.get_response(request)
         finally:
             _current_user.reset(token)
+        return response
+
+
+class OrganizationContextMiddleware:
+    """
+    Resolves `request.organization` and `request.org_membership` for authenticated users
+    and binds the active organization in a thread-safe ContextVar.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if CurrentUserMiddleware._is_stateless_request(request.path):
+            request.organization = None
+            request.org_membership = None
+            return self.get_response(request)
+
+        user = getattr(request, "user", None)
+        organization, membership = resolve_user_organization(user)
+        request.organization = organization
+        request.org_membership = membership
+
+        token = _current_organization.set(organization)
+        try:
+            response = self.get_response(request)
+        finally:
+            _current_organization.reset(token)
         return response

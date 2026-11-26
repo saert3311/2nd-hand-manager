@@ -22,17 +22,24 @@ def get_trash_retention_days() -> int:
         return 30
 
 
-def get_trash_metrics(days: int | None = None) -> dict:
+def get_trash_metrics(days: int | None = None, organization=None) -> dict:
     """
     Returns operational metrics for soft-deleted items currently in the trash.
+    Optionally scoped to a specific `organization`.
     """
     retention_days = days if days is not None else get_trash_retention_days()
     cutoff = timezone.now() - timedelta(days=retention_days)
 
     trash_qs = Product.objects.filter(is_deleted=True)
+    img_qs = ProductImage.objects.filter(product__is_deleted=True)
+    if organization is not None:
+        org_id = organization.pk if hasattr(organization, "pk") else organization
+        trash_qs = trash_qs.filter(organization_id=org_id)
+        img_qs = img_qs.filter(product__organization_id=org_id)
+
     trash_count = trash_qs.count()
     expired_count = trash_qs.filter(deleted_at__lte=cutoff).count()
-    total_images = ProductImage.objects.filter(product__is_deleted=True).count()
+    total_images = img_qs.count()
 
     return {
         "trash_count": trash_count,
@@ -45,12 +52,6 @@ def get_trash_metrics(days: int | None = None) -> dict:
 def purge_product_and_media(product: Product, user=None) -> dict:
     """
     Permanently purges a soft-deleted product and all its attached media from cloud storage.
-
-    Safety invariants:
-    1. Product must be soft-deleted (is_deleted=True). Active products cannot be purged directly.
-    2. Physical image files (.webp) are deleted from default_storage (OCI bucket / media).
-    3. An immutable ProductStatusLog tombstone is created before product record deletion.
-    4. Database record is deleted with clean cascade.
     """
     if not getattr(product, "is_deleted", False):
         raise ValueError(_("Cannot permanently delete an active product. Move to trash first."))
@@ -58,11 +59,10 @@ def purge_product_and_media(product: Product, user=None) -> dict:
     product_id = product.pk
     product_title = product.display_title
     from_status = product.status
+    org_id = getattr(product, "organization_id", None)
 
-    # Gather image file names prior to deletion
     image_names = [img.image.name for img in product.images.all() if img.image and img.image.name]
 
-    # 1. Delete physical files from cloud/media storage
     deleted_files_count = 0
     for name in image_names:
         try:
@@ -78,8 +78,8 @@ def purge_product_and_media(product: Product, user=None) -> dict:
     )
 
     with transaction.atomic():
-        # 2. Record permanent audit tombstone
         ProductStatusLog.objects.create(
+            organization_id=org_id,
             product=None,
             product_id_snapshot=product_id,
             product_title_snapshot=product_title,
@@ -89,8 +89,6 @@ def purge_product_and_media(product: Product, user=None) -> dict:
             trigger="permanently_purged",
             notes=notes,
         )
-
-        # 3. Delete product database record (cascading related links, images, clarifications)
         product.delete()
 
     logger.info("Successfully purged Product #%s ('%s') and %d photos.", product_id, product_title, deleted_files_count)
@@ -102,7 +100,7 @@ def purge_product_and_media(product: Product, user=None) -> dict:
     }
 
 
-def purge_expired_trash(days: int | None = None, dry_run: bool = False, user=None) -> dict:
+def purge_expired_trash(days: int | None = None, dry_run: bool = False, user=None, organization=None) -> dict:
     """
     Purges all products soft-deleted prior to the retention cutoff date.
     When dry_run=True, simulates the operation without deleting any records or files.
@@ -110,11 +108,12 @@ def purge_expired_trash(days: int | None = None, dry_run: bool = False, user=Non
     retention_days = days if days is not None else get_trash_retention_days()
     cutoff = timezone.now() - timedelta(days=retention_days)
 
-    expired_products = list(
-        Product.objects.filter(is_deleted=True, deleted_at__lte=cutoff)
-        .prefetch_related("images")
-        .order_by("deleted_at")
-    )
+    qs = Product.objects.filter(is_deleted=True, deleted_at__lte=cutoff)
+    if organization is not None:
+        org_id = organization.pk if hasattr(organization, "pk") else organization
+        qs = qs.filter(organization_id=org_id)
+
+    expired_products = list(qs.prefetch_related("images").order_by("deleted_at"))
 
     if dry_run:
         total_images = sum(p.images.count() for p in expired_products)
@@ -151,11 +150,17 @@ def purge_expired_trash(days: int | None = None, dry_run: bool = False, user=Non
     }
 
 
-def empty_all_trash(user=None) -> dict:
+def empty_all_trash(user=None, organization=None) -> dict:
     """
-    Purges all products currently in the trash (is_deleted=True) regardless of deletion age.
+    Purges all products currently in the trash (is_deleted=True) regardless of deletion age,
+    optionally scoped to `organization`.
     """
-    all_trash = list(Product.objects.filter(is_deleted=True).prefetch_related("images"))
+    qs = Product.objects.filter(is_deleted=True)
+    if organization is not None:
+        org_id = organization.pk if hasattr(organization, "pk") else organization
+        qs = qs.filter(organization_id=org_id)
+
+    all_trash = list(qs.prefetch_related("images"))
     purged_count = 0
     total_images_purged = 0
 

@@ -7,7 +7,13 @@ from django.db.models import Q
 from django.utils.translation import gettext as _
 from pywebpush import WebPushException, webpush
 
-from inventory.models import ClarificationStatus, ProductClarification, ProductStatus, PushSubscription
+from inventory.models import (
+    ClarificationStatus,
+    OrganizationRole,
+    ProductClarification,
+    ProductStatus,
+    PushSubscription,
+)
 from inventory.permissions import ROLE_MANAGER
 
 logger = logging.getLogger(__name__)
@@ -20,17 +26,18 @@ def is_push_configured() -> bool:
     return bool(pub and priv)
 
 
-def _get_default_badge_count() -> int:
+def _get_default_badge_count(organization=None) -> int:
     """Return current count of unresolved clarification questions on active products."""
     try:
-        return (
-            ProductClarification.objects.filter(
-                status=ClarificationStatus.PENDING,
-                product__is_sold=False,
-            )
-            .exclude(product__status=ProductStatus.SOLD)
-            .count()
-        )
+        qs = ProductClarification.objects.filter(
+            status=ClarificationStatus.PENDING,
+            product__is_deleted=False,
+            product__is_sold=False,
+        ).exclude(product__status=ProductStatus.SOLD)
+        if organization is not None:
+            org_id = organization.pk if hasattr(organization, "pk") else organization
+            qs = qs.filter(product__organization_id=org_id)
+        return qs.count()
     except Exception:
         return 0
 
@@ -42,6 +49,7 @@ def send_push_to_subscription(
     url: str = "/dashboard/",
     tag: str = "",
     badge_count: int | None = None,
+    organization=None,
 ) -> bool:
     """
     Send an encrypted Web Push notification payload to a single PushSubscription.
@@ -52,7 +60,7 @@ def send_push_to_subscription(
         return False
 
     if badge_count is None:
-        badge_count = _get_default_badge_count()
+        badge_count = _get_default_badge_count(organization=organization)
 
     payload = {
         "title": title,
@@ -112,6 +120,7 @@ def send_push_to_user(
     url: str = "/dashboard/",
     tag: str = "",
     badge_count: int | None = None,
+    organization=None,
 ) -> int:
     """
     Send a Web Push notification to all active device subscriptions of a given user.
@@ -130,9 +139,51 @@ def send_push_to_user(
             url=url,
             tag=tag,
             badge_count=badge_count,
+            organization=organization,
         ):
             sent_count += 1
     return sent_count
+
+
+def _resolve_group_users_for_push(group_name: str, organization=None):
+    User = get_user_model()
+    if organization is not None:
+        org_id = organization.pk if hasattr(organization, "pk") else organization
+        is_internal = bool(getattr(organization, "is_internal_store", False))
+        if group_name == ROLE_MANAGER:
+            org_q = Q(
+                org_memberships__organization_id=org_id,
+                org_memberships__is_active=True,
+                org_memberships__role__in=(OrganizationRole.OWNER, OrganizationRole.MANAGER),
+            )
+            if is_internal:
+                legacy_q = Q(
+                    Q(groups__name=group_name) | Q(is_staff=True) | Q(is_superuser=True)
+                ) & ~Q(org_memberships__is_active=True, org_memberships__organization__is_internal_store=False)
+                return User.objects.filter(is_active=True).filter(org_q | legacy_q).distinct()
+            return User.objects.filter(is_active=True).filter(org_q).distinct()
+
+        org_q = Q(
+            org_memberships__organization_id=org_id,
+            org_memberships__is_active=True,
+            org_memberships__role=OrganizationRole.ASSISTANT,
+        )
+        if is_internal:
+            legacy_q = Q(groups__name=group_name) & ~Q(
+                org_memberships__is_active=True,
+                org_memberships__organization__is_internal_store=False,
+            )
+            return User.objects.filter(is_active=True).filter(org_q | legacy_q).distinct()
+        return User.objects.filter(is_active=True).filter(org_q).distinct()
+
+    if group_name == ROLE_MANAGER:
+        return User.objects.filter(
+            is_active=True,
+        ).filter(Q(groups__name=group_name) | Q(is_staff=True) | Q(is_superuser=True)).distinct()
+    return User.objects.filter(
+        is_active=True,
+        groups__name=group_name,
+    ).distinct()
 
 
 def send_push_to_group(
@@ -142,26 +193,16 @@ def send_push_to_group(
     url: str = "/dashboard/",
     tag: str = "",
     badge_count: int | None = None,
+    organization=None,
 ) -> int:
     """
-    Send a Web Push notification to all active subscriptions of users belonging to `group_name`.
-    For the managers group, also includes active staff and superuser accounts.
-    Returns the number of successfully delivered notifications.
+    Send a Web Push notification to all active subscriptions of users belonging to `group_name`,
+    strictly scoped to `organization` when supplied so tenants never receive cross-org alerts.
     """
     if not is_push_configured():
         return 0
 
-    User = get_user_model()
-    if group_name == ROLE_MANAGER:
-        users = User.objects.filter(
-            is_active=True,
-        ).filter(Q(groups__name=group_name) | Q(is_staff=True) | Q(is_superuser=True)).distinct()
-    else:
-        users = User.objects.filter(
-            is_active=True,
-            groups__name=group_name,
-        ).distinct()
-
+    users = _resolve_group_users_for_push(group_name, organization=organization)
     subscriptions = list(
         PushSubscription.objects.filter(
             user__in=users,
@@ -177,6 +218,7 @@ def send_push_to_group(
             url=url,
             tag=tag,
             badge_count=badge_count,
+            organization=organization,
         ):
             sent_count += 1
     return sent_count
@@ -184,8 +226,8 @@ def send_push_to_group(
 
 def send_out_of_sync_notification(product, trigger_reason: str | None = None) -> int:
     """
-    Send Web Push notification to all active Store Managers when a published product
-    transitions to out of sync with external platforms.
+    Send Web Push notification to active Managers of `product.organization` when a
+    published product transitions to out of sync with external platforms.
     """
     if not getattr(settings, "PUSH_NOTIFICATIONS_LIVE_SIGNALS", False):
         return 0
@@ -210,5 +252,5 @@ def send_out_of_sync_notification(product, trigger_reason: str | None = None) ->
         body=body,
         url=url,
         tag=tag,
+        organization=getattr(product, "organization", None),
     )
-
