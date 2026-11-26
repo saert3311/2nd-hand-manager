@@ -188,15 +188,14 @@ def product_intake_view(request):
         if not files:
             form.add_error(None, _("Please attach at least one photo of the product."))
             has_file_errors = True
-        elif len(files) > max_photos:
-            form.add_error(
-                None,
-                _("Photo limit exceeded (maximum %(limit)d photos per product on your plan).") % {"limit": max_photos},
-            )
-            has_file_errors = True
         else:
             try:
                 validate_images_count(files)
+                if max_photos < MAX_IMAGES_PER_PRODUCT and len(files) > max_photos:
+                    raise ValidationError(
+                        _("Photo limit exceeded (maximum %(limit)d photos per product on your plan).")
+                        % {"limit": max_photos}
+                    )
                 for f in files:
                     validate_image_file(f)
             except ValidationError as e:

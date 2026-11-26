@@ -120,21 +120,21 @@
         </div>
 
         <!-- Desktop Navigation Bar (≥ 1024px / lg:) -->
-        <div class="hidden lg:flex items-center gap-4">
+        <div class="hidden lg:flex items-center gap-2 xl:gap-4 min-w-0">
 
           <!-- Language Selector -->
-          <form action="{% url 'set_language' %}" method="post" class="inline-flex items-center">
+          <form action="{% url 'set_language' %}" method="post" class="inline-flex items-center shrink-0">
             {% csrf_token %}
             <input name="next" type="hidden" value="{{ request.get_full_path }}">
             {% get_current_language as CURRENT_LANG %}
             <div class="flex items-center bg-slate-100 rounded-lg p-0.5 text-xs font-bold border border-slate-200">
               <button type="submit" name="language" value="en"
-                      class="px-2 py-1 rounded-md transition {% if CURRENT_LANG == 'en' %}bg-white text-slate-900 shadow-sm{% else %}text-slate-500 hover:text-slate-900{% endif %}"
+                      class="px-1.5 xl:px-2 py-1 rounded-md transition {% if CURRENT_LANG == 'en' %}bg-white text-slate-900 shadow-sm{% else %}text-slate-500 hover:text-slate-900{% endif %}"
                       title="English">
                 🇬🇧 EN
               </button>
               <button type="submit" name="language" value="es"
-                      class="px-2 py-1 rounded-md transition {% if CURRENT_LANG == 'es' %}bg-white text-emerald-800 shadow-sm{% else %}text-slate-500 hover:text-slate-900{% endif %}"
+                      class="px-1.5 xl:px-2 py-1 rounded-md transition {% if CURRENT_LANG == 'es' %}bg-white text-emerald-800 shadow-sm{% else %}text-slate-500 hover:text-slate-900{% endif %}"
                       title="Español">
                 🇪🇸 ES
               </button>
@@ -142,17 +142,17 @@
           </form>
 
           {% if user.is_authenticated %}
-          <nav id="desktop-nav" class="flex items-center gap-2 sm:gap-3" aria-label="{% trans 'Primary' %}">
-            <a href="{% url 'inventory:intake' %}" class="flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition border border-emerald-200">
+          <nav id="desktop-nav" class="flex items-center gap-1.5 xl:gap-2.5 min-w-0" aria-label="{% trans 'Primary' %}">
+            <a href="{% url 'inventory:intake' %}" class="flex items-center gap-1 px-2.5 xl:px-3 py-1.5 text-xs xl:text-sm font-semibold rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition border border-emerald-200 whitespace-nowrap">
               <span aria-hidden="true">📷</span>
               <span>{% trans "New Intake" %}</span>
             </a>
-            <a href="{% url 'inventory:dashboard' %}" class="px-3 py-1.5 text-sm font-medium text-slate-700 hover:text-emerald-600 hover:bg-slate-50 rounded-lg transition">
+            <a href="{% url 'inventory:dashboard' %}" class="px-2 xl:px-3 py-1.5 text-xs xl:text-sm font-medium text-slate-700 hover:text-emerald-600 hover:bg-slate-50 rounded-lg transition whitespace-nowrap">
               {% trans "Dashboard" %}
             </a>
             {% if can_manage %}
               {% if not org_entitlements or org_entitlements.flags.inventory_pallets %}
-              <a href="{% url 'inventory:pallets' %}" class="px-3 py-1.5 text-sm font-medium text-slate-700 hover:text-emerald-600 hover:bg-slate-50 rounded-lg transition">
+              <a href="{% url 'inventory:pallets' %}" class="px-2 xl:px-3 py-1.5 text-xs xl:text-sm font-medium text-slate-700 hover:text-emerald-600 hover:bg-slate-50 rounded-lg transition whitespace-nowrap">
                 <span aria-hidden="true">📦</span> {% trans "Pallets" %}
               </a>
               {% else %}
@@ -170,14 +170,14 @@
             <a href="{% url 'storefront:catalog' %}"
                target="_blank"
                rel="noopener noreferrer"
-               class="px-3 py-1.5 text-sm font-medium text-slate-700 hover:text-emerald-600 hover:bg-slate-50 rounded-lg transition">
+               class="px-2 xl:px-3 py-1.5 text-xs xl:text-sm font-medium text-slate-700 hover:text-emerald-600 hover:bg-slate-50 rounded-lg transition whitespace-nowrap">
               <span aria-hidden="true">🏪</span> {% trans "Storefront" %}
             </a>
             {% endif %}
             {% if pending_clarifications_count > 0 %}
             <a href="{% url 'inventory:dashboard' %}?status=awaiting_info"
                id="badge-pending-clarifications"
-               class="badge-pending-clarifications flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold rounded-lg bg-amber-100 text-amber-800 hover:bg-amber-200 border border-amber-300 transition shadow-sm animate-pulse"
+               class="badge-pending-clarifications flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold rounded-lg bg-amber-100 text-amber-800 hover:bg-amber-200 border border-amber-300 transition shadow-sm animate-pulse whitespace-nowrap"
                title="{% trans 'Pending clarifications from manager' %}">
               <span aria-hidden="true">❓</span>
               <span>{% trans "Doubts" %}</span>
@@ -185,12 +185,12 @@
             </a>
             {% endif %}
             {% if is_platform_admin %}
-            <a href="{% url 'inventory:platform_admin_dashboard' %}" class="px-2.5 py-1.5 text-xs font-bold rounded-lg bg-slate-900 text-white hover:bg-slate-800 transition whitespace-nowrap">
-              🛡️ {% trans "Platform" %}
+            <a href="{% url 'inventory:platform_admin_dashboard' %}" class="px-2 py-1 text-xs font-bold rounded-lg bg-slate-900 text-white hover:bg-slate-800 transition whitespace-nowrap">
+              🛡️ <span class="hidden xl:inline">{% trans "Platform" %}</span>
             </a>
             {% endif %}
             {% if user.is_staff %}
-            <a href="{% url 'admin:index' %}" class="px-3 py-1.5 text-sm font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-50 rounded-lg transition">
+            <a href="{% url 'admin:index' %}" class="px-2 xl:px-3 py-1.5 text-xs xl:text-sm font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-50 rounded-lg transition whitespace-nowrap">
               {% trans "Admin" %}
             </a>
             {% endif %}
@@ -234,13 +234,13 @@
             </div>
 
             <!-- User Menu & Logout -->
-            <div class="flex items-center gap-2 border-l border-slate-200 pl-3 ml-1">
-              <span class="text-xs font-medium text-slate-600">
+            <div class="flex items-center gap-1.5 xl:gap-2 border-l border-slate-200 pl-2 xl:pl-3 ml-0.5 shrink-0">
+              <span class="hidden xl:inline text-xs font-medium text-slate-600">
                 {{ user.username }}
               </span>
               <form action="{% url 'inventory:logout' %}" method="post" class="inline">
                 {% csrf_token %}
-                <button type="submit" class="text-xs text-slate-500 hover:text-rose-600 px-2 py-1 rounded transition hover:bg-rose-50" title="{% trans 'Sign Out' %}">
+                <button type="submit" class="text-xs text-slate-500 hover:text-rose-600 px-2 py-1 rounded transition hover:bg-rose-50 whitespace-nowrap" title="{% trans 'Sign Out' %}">
                   {% trans "Sign Out" %}
                 </button>
               </form>
