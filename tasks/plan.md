@@ -1054,3 +1054,78 @@ Task 216 (Domain Model Product.ai_research_data, Migration 0031 & Admin Exposure
 
 ### Open Questions
 - None — design and scope confirmed by the user.
+
+
+
+---
+
+## Phase 60: Multi-Tenant SaaS MVP, Feature Flags, Parameterized AI Credits & Prompt Firewall (`saas_feature_flags_mvp`)
+
+### Overview
+Transform the single-store **2ndHand Staging Hub** into the **Rápido Pack SaaS MVP** (`rapidopack.es`) using **Direction B (`APP_MODE` Twin Deployment)** from one unified codebase and Docker image per [`docs/prds/PRD-saas-feature-flags-mvp.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_feature_flags_mvp/docs/prds/PRD-saas-feature-flags-mvp.md). `APP_MODE=storefront` (default) preserves the physical store (`rapidopackvalencia.es`, Tenant #1 with all features unlocked) with zero regressions, while `APP_MODE=saas` serves a lean bilingual SaaS landing page (`/`), Turnstile + Mailjet email-verified self-registration, isolated PostgreSQL (`DATABASE_URL`), tenant-prefixed OCI storage, a decoupled Entitlements Engine + Parameterized AI Credit Wallet (`50` base active products, `100` base credits, `1` intake / `1` copywriting / `1` compliance / `3` web search), visible locked-feature `FeatureDemandEvent` telemetry, a dedicated `/platform-admin/` Superadmin control plane, and a hardened AI prompt-injection firewall.
+
+### Architecture Decisions
+1. **Twin-Deployment Runtime (`config/settings.py`, `config/urls.py`, `config/urls_saas.py`):**
+   - Controlled via `APP_MODE` (`storefront` default vs. `saas`) and `SAAS_HOSTS`.
+   - Under `APP_MODE=saas`, `GET /` renders the bilingual SaaS landing page (`HTTP 200 OK` so Docker `HEALTHCHECK` passes cleanly), physical storefront routes (`/tienda/`, `/como-comprar/`, `/go/whatsapp/`, `/go/link/`) return `404`, and physical store `GTM_CONTAINER_ID`, store address, and storefront navbar links are suppressed.
+2. **PostgreSQL & Mailjet Parity (`requirements.txt`, `config/settings.py`, `inventory/services/search_service.py`):**
+   - Add `psycopg[binary]>=3.2.0,<4.0.0` to `requirements.txt` for PostgreSQL (`DATABASE_URL`), while retaining SQLite for `APP_MODE=storefront` and fast unit tests.
+   - Implement `UnaccentIContains.as_postgresql` using native SQL `translate(LOWER(...))` so managed PostgreSQL instances work without `SUPERUSER` `unaccent` extension privileges.
+   - Configure **Mailjet** SMTP (`in-v3.mailjet.com:587`, TLS via `MAILJET_API_KEY`, `MAILJET_SECRET_KEY`, `DEFAULT_FROM_EMAIL`) for verification and password resets, falling back automatically to `console`/`locmem` in `DEBUG`/`IS_TESTING`.
+3. **Multi-Tenant Isolation & Tenant #1 Backfill (`inventory/models.py`, `inventory/middleware.py`, `inventory/services/push_service.py`):**
+   - Introduce `Organization` and `OrganizationMembership` (`owner`, `manager`, `assistant`).
+   - Add non-null `organization` FKs via two-step nullable → Tenant #1 (`"Rápido Pack"`) backfill → non-null migration on `Product`, `Pallet`, `Provider`, and `IntakeBatchSession` (plus nullable `organization` snapshot on `ProductStatusLog`), replacing global `unique=True` on `Pallet.number` and `Provider.name`/`slug` with per-organization `UniqueConstraint`s.
+   - Scope `ProductImage` upload paths to `tenants/<org_id>/products/%Y/%m/`, add `ProductQuerySet.for_organization(org)`, resolve `request.organization` in `OrganizationContextMiddleware`, and scope `context_processors.notifications`, `push_service.py`, and `intake_batch_service.py` strictly per tenant.
+4. **Three-Tier Role Boundary (`inventory/permissions.py`):**
+   - Separate **Platform Superadmin** (`is_platform_admin`: `is_superuser`/`is_staff`, allowed on `/admin/` and `/platform-admin/`) from **Tenant Owner / Manager** (`is_staff=False, is_superuser=False`, `OrganizationMembership.role in ('owner', 'manager')`, strictly blocked from `/admin/` and `/platform-admin/`) and **Tenant Assistant**.
+5. **Entitlements, Parameterized AI Credits & Stripe Seam (`inventory/services/entitlements_service.py`):**
+   - Model `Plan`, Stripe-ready `Subscription` (nullable `stripe_customer_id`, `stripe_subscription_id`, `stripe_price_id`, `billing_provider`, `status`, `current_period_start`, `current_period_end`), `OrganizationFeatureOverride`, and `AICreditLedger`.
+   - Enforce `max_active_products = 50` (non-deleted, non-sold) and atomic `select_for_update` + `F()` credit deductions (`1` intake, `1` copywriting, `1` compliance verify, `3` web search), automatically refunding credits if `AIServiceError` occurs.
+6. **Hardened AI Prompt-Injection Firewall (`inventory/services/prompt_firewall.py`, `ai_service.py`, `compliance_service.py`):**
+   - Refactor `identify_intake_product` to use Gemini's native `system_instruction` parameter, replace case-sensitive tag stripping with case-insensitive `strip_xml_tag_ci`, fence `raw_note`, `search_hint`, and `ProductClarification.question`/`.answer` inside explicit untrusted XML data tags with length/count caps, add anti-visual-injection instructions, prevent LLM overrides of Stage 1 ClauseGuard hard-block matches (`prevent_hard_block_clear`) when injection signatures trigger, enforce per-user burst rate-limiting before deducting credits, and log detections to `PromptAbuseLog`.
+7. **Visible Locked-Feature Telemetry & Mobile Ergonomics (`views_saas.py`, `views_platform_admin.py`, templates):**
+   - Render disabled premium features (`ai_pricing`, `ai_web_search`, `ai_policy_analyzer`, `inventory_pallets`, `team_assistants`) as visible `🔒 Pro` affordances logging `FeatureDemandEvent` + opening accessible `#featurePaywallModal` (`role="dialog"`).
+   - Apply `|unlocalize` on numeric override inputs, `text-base sm:text-sm` (`>=16px` mobile inputs), and `min-w-0 flex-wrap` across all new SaaS and `/platform-admin/` templates for zero horizontal overflow on OPPO A74 (`360×800` & `320×711`).
+
+### Dependency Graph & Task Index
+```text
+Sub-Phase 60A (Foundation: Prompt Firewall & Multi-Tenant Core)
+├── Task 221 (Prompt Firewall Service, Native Intake System Instruction & PromptAbuseLog)
+│       └── Task 222 (PromptAbuseLog Admin & Adversarial Firewall Tests)
+├── Task 223 (PostgreSQL psycopg, UnaccentIContains.as_postgresql, APP_MODE & Mailjet SMTP)
+└── Task 224 (Organization & Membership Schema, Per-Org Constraints & Tenant #1 Backfill)
+        └── Task 225 (OrganizationContextMiddleware, Role Boundaries & Scoped Push/Badges)
+                └── Task 226 (Strict View/Form Tenant Scoping & Cross-Tenant IDOR Tests)
+                        └── Checkpoint 60A
+
+Sub-Phase 60B (Entitlements, Parameterized AI Credits & SaaS Identity)
+└── Task 227 (Plan, Subscription, Override, AICreditLedger & entitlements_service)
+        └── Task 228 (Server-Side Quota, Burst Rate-Limit & Atomic Credit Enforcement in Views)
+                └── Task 229 (APP_MODE=saas URLs, Turnstile Register, Mailjet Verify & Password Reset)
+                        └── Task 230 (Bilingual SaaS Landing/Auth Templates & Auth Isolation Tests)
+                                └── Checkpoint 60B
+
+Sub-Phase 60C (Visible Paywalls, Platform Superadmin Dashboard & Release Gate)
+└── Task 231 (Visible Locked-Feature UI, Credit Badges & FeatureDemandEvent Telemetry)
+        └── Task 232 (Platform Superadmin Control Plane /platform-admin/ & Tests)
+                └── Task 233 (Bilingual ES/EN Catalogs, Changelog & Post-Implementation Audit)
+                        └── Checkpoint 60 (Quality Gate & Merge Approval Request)
+```
+
+### Parallelization Opportunities
+- **Independent work:** `Task 221`/`222` (`ai-prompt-firewall`) and `Task 223` (PostgreSQL/Mailjet/`APP_MODE` settings) touch disjoint files (`prompt_firewall.py`/`ai_service.py` vs. `requirements.txt`/`settings.py`/`search_service.py`) and can be verified independently.
+- **Sequential constraints:** Schema migrations (`0032` in Task 221, `0033` in Task 224, `0034` in Task 227) must run strictly in order so Django migration history remains linear without merge migrations.
+
+### Risks and Mitigations
+| Risk | Impact | Mitigation |
+|---|---|---|
+| Global `unique=True` on `Pallet.number` or `Provider.name`/`slug` collides across tenants | High | Replace with per-organization `UniqueConstraint(fields=["organization", ...])` in migration `0033` and validate uniqueness per org in `forms.py`. |
+| Cross-tenant leakage via Web Push alerts, navbar badge counts, or ZIP downloads | High | Scope `notifications` context processor, `push_service.py`, `intake_batch_service.py`, and every `get_object_or_404` queryset via `for_organization(request.organization)`; lock with `test_tenant_isolation.py`. |
+| Managed PostgreSQL lacks `SUPERUSER` for `CREATE EXTENSION unaccent` | Med | Implement `UnaccentIContains.as_postgresql` using standard SQL `translate(LOWER(...))` with zero extension dependencies. |
+| Failed Gemini API calls burn a tenant's monthly AI credits | High | Wrap AI calls with atomic credit deduction (`consume_credits`) + automatic `refund_credits` on `AIServiceError`, verified by unit tests. |
+| Docker `HEALTHCHECK` (`curl -f http://127.0.0.1:8000/`) fails under `APP_MODE=saas` | High | Ensure `GET /` (`saas_landing_view`) always returns `HTTP 200 OK` without redirecting anonymous healthcheck requests. |
+| Spanish locale decimal formatting wipes numeric inputs in `/platform-admin/` overrides | Med | Apply `{% load l10n %}` and `|unlocalize` on all `<input type="number">` override values (`AGENTS.md` Section 4). |
+| Horizontal overflow on OPPO A74 (`360×800` & `320×711`) on SaaS landing or Superadmin tables | Med | Use `min-w-0`, `flex-wrap`, responsive card layouts / `overflow-x-auto` tables, `text-base sm:text-sm` inputs, and Tier 2 Playwright browser verification. |
+
+### Open Questions
+- None — specification and capability map approved by the user in Step 2.

@@ -4389,3 +4389,296 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 - [x] `.venv\Scripts\python.exe manage.py test` passes 100%.
 - [x] Mandatory Post-Implementation Audit (`.agents/skills/post-impl-audit/SKILL.md` Tier 1 + Tier 2) completed.
 - [ ] User approval requested before merging `feat/ai-web-research-identification` into `master`.
+
+
+
+---
+
+## Phase 60: Multi-Tenant SaaS MVP, Feature Flags, Parameterized AI Credits & Prompt Firewall (`saas_feature_flags_mvp`)
+
+### Sub-Phase 60A: Foundation — Prompt Firewall & Multi-Tenant Core
+
+#### Task 221: Hardened AI Prompt-Injection Firewall & `PromptAbuseLog` (`ai-prompt-firewall`)
+**Description:** Add `PromptAbuseLog` model and migration `0032_prompt_abuse_log.py` in `inventory/models.py`. Create `inventory/services/prompt_firewall.py` providing case-insensitive XML tag stripping (`strip_xml_tag_ci`), bounded text sanitization/fencing (`fence_untrusted_text`), fenced clarification formatting (`format_fenced_clarifications` with count/length caps), and heuristic prompt-injection pattern detection (`detect_prompt_injection_patterns`). Refactor `identify_intake_product()` and `generate_product_listing()` in `inventory/services/ai_service.py` to use native `system_instruction`, fence all untrusted notes/hints/clarifications, include anti-visual-injection directives, and log heuristic triggers to `PromptAbuseLog`. Update `merge_stage2_compliance_result()` in `inventory/services/compliance_service.py` so Stage 1 `CRITICAL`/`HIGH` deterministic hard-block hits cannot be overridden by LLM `compliance_passed=True` when untrusted injection signals are present.
+**Acceptance criteria:**
+- [ ] `PromptAbuseLog` model and migration `0032_prompt_abuse_log.py` created and applied cleanly.
+- [ ] `identify_intake_product` sends instructions via native `config.system_instruction` and strips closing tags case-insensitively (`</UNTRUSTED_FIELD_NOTES>`).
+- [ ] `generate_product_listing` fences `ProductClarification.question` and `.answer` inside `<untrusted_clarifications>` with bounded caps.
+- [ ] Anti-visual-injection directive is present in intake and staging system instructions, and Stage 1 `hard_block_keywords` hits remain non-overridable on Stage 2 piggyback/injection attempts.
+**Verification:**
+- [ ] `.venv\Scripts\python.exe manage.py makemigrations --check --dry-run`
+- [ ] `.venv\Scripts\python.exe manage.py check`
+- [ ] `.venv\Scripts\ruff.exe check inventory/models.py inventory/services/prompt_firewall.py inventory/services/ai_service.py inventory/services/compliance_service.py`
+**Dependencies:** None
+**Files likely touched:**
+- `inventory/models.py`
+- `inventory/migrations/0032_prompt_abuse_log.py`
+- `inventory/services/prompt_firewall.py`
+- `inventory/services/ai_service.py`
+- `inventory/services/compliance_service.py`
+**Estimated scope:** Medium (5 files)
+
+---
+
+#### Task 222: `PromptAbuseLog` Admin Registration & Adversarial Prompt Firewall Test Suite (`ai-prompt-firewall`)
+**Description:** Register read-only `PromptAbuseLogAdmin` in `manager_admin_site` (`inventory/admin.py`) with `endpoint`, `was_blocked`, `created_at` filters. Build `tests/test_prompt_firewall.py` verifying case-insensitive XML breakout neutralization, fenced clarifications, native `system_instruction` invocation in `identify_intake_product`, non-overridable Stage 1 ClauseGuard hard-block rules, and `PromptAbuseLog` creation on injection payloads.
+**Acceptance criteria:**
+- [ ] `PromptAbuseLogAdmin` registered read-only in `manager_admin_site`.
+- [ ] `tests/test_prompt_firewall.py` covers XML breakout, clarification injection, native `system_instruction`, Stage 1 non-override, and `PromptAbuseLog` recording.
+**Verification:**
+- [ ] `.venv\Scripts\python.exe manage.py test tests.test_prompt_firewall tests.test_ai_service tests.test_clauseguard_compliance`
+- [ ] `.venv\Scripts\ruff.exe check inventory/admin.py tests/test_prompt_firewall.py`
+**Dependencies:** Task 221
+**Files likely touched:**
+- `inventory/admin.py`
+- `tests/test_prompt_firewall.py`
+**Estimated scope:** Small (2 files)
+
+---
+
+#### Task 223: PostgreSQL Support, `APP_MODE` Settings & Mailjet SMTP Configuration (`tenant-core`)
+**Description:** Add `psycopg[binary]>=3.2.0,<4.0.0` to `requirements.txt`. Extend `config/settings.py` and `.env.example` with `APP_MODE` (`storefront` default vs. `saas`), `SAAS_HOSTS`, `REQUIRE_ADMIN_APPROVAL`, `IS_SAAS_MODE` helper, Mailjet SMTP configuration (`in-v3.mailjet.com:587`, TLS via `MAILJET_API_KEY`, `MAILJET_SECRET_KEY`, `DEFAULT_FROM_EMAIL` with `console`/`locmem` fallback in `DEBUG`/`IS_TESTING`), and suppression of store-specific `GTM_CONTAINER_ID` when `APP_MODE=saas`. Implement `UnaccentIContains.as_postgresql` in `inventory/services/search_service.py` using standard SQL `translate(LOWER(...))` without requiring PostgreSQL `SUPERUSER` extensions.
+**Acceptance criteria:**
+- [ ] `psycopg[binary]` listed in `requirements.txt` and `config/settings.py` parses `APP_MODE`, `SAAS_HOSTS`, `REQUIRE_ADMIN_APPROVAL`, and Mailjet SMTP settings cleanly.
+- [ ] `GTM_CONTAINER_ID` is suppressed in SaaS mode (`APP_MODE=saas`), while `APP_MODE=storefront` defaults preserve existing behavior 100%.
+- [ ] `UnaccentIContains.as_postgresql` compiles SQL `translate(LOWER(...))` without requiring `unaccent` extension.
+**Verification:**
+- [ ] `.venv\Scripts\python.exe manage.py check`
+- [ ] `.venv\Scripts\ruff.exe check config/settings.py inventory/services/search_service.py`
+**Dependencies:** None
+**Files likely touched:**
+- `requirements.txt`
+- `config/settings.py`
+- `.env.example`
+- `inventory/services/search_service.py`
+**Estimated scope:** Medium (4 files)
+
+---
+
+#### Task 224: `Organization` & `OrganizationMembership` Schema, Per-Org Constraints & Tenant #1 Backfill (`tenant-core`)
+**Description:** Define `Organization` and `OrganizationMembership` (`owner`, `manager`, `assistant`) in `inventory/models.py` and add `organization` FKs to `Product`, `Pallet`, `Provider`, `IntakeBatchSession`, and `ProductStatusLog`. Replace global `unique=True` on `Pallet.number` and `Provider.name`/`slug` with per-organization `UniqueConstraint`s (`unique_org_pallet_number`, `unique_org_provider_name`, `unique_org_provider_slug`). Scope `ProductImage.image` `upload_to` via `product_image_upload_to` (`tenants/<org_id>/products/%Y/%m/<filename>`), add `ProductQuerySet.for_organization(org)`, and generate migration `0033_organization_and_tenant_scoping.py` (two-step backfill creating Tenant #1 `"Rápido Pack"` and assigning existing records + memberships). Update `inventory/services/origin_service.py` (`ensure_walkin_provider(organization=...)`) and register `OrganizationAdmin` / `OrganizationMembershipAdmin` in `inventory/admin.py`.
+**Acceptance criteria:**
+- [ ] `Organization` and `OrganizationMembership` models created; `Product`, `Pallet`, `Provider`, and `IntakeBatchSession` have non-null `organization` FKs.
+- [ ] Migration `0033_organization_and_tenant_scoping.py` creates Tenant #1 (`Rápido Pack`) and backfills all existing records without data loss.
+- [ ] Two organizations can independently use `Pallet #1` and their own walk-in `Provider` without unique constraint collisions.
+- [ ] `ProductImage` saves new uploads under `tenants/<org_id>/products/%Y/%m/`.
+**Verification:**
+- [ ] `.venv\Scripts\python.exe manage.py migrate`
+- [ ] `.venv\Scripts\python.exe manage.py makemigrations --check --dry-run`
+- [ ] `.venv\Scripts\python.exe manage.py test tests.test_models tests.test_product_origins`
+**Dependencies:** Task 221, Task 223
+**Files likely touched:**
+- `inventory/models.py`
+- `inventory/migrations/0033_organization_and_tenant_scoping.py`
+- `inventory/services/origin_service.py`
+- `inventory/admin.py`
+**Estimated scope:** Medium (4 files)
+
+---
+
+#### Task 225: Tenant Context Middleware, Role Boundaries & Scoped Push/Badges (`tenant-core`)
+**Description:** Add `OrganizationContextMiddleware` in `inventory/middleware.py` (registered in `config/settings.py` if needed or sharing middleware module) resolving `request.organization` and `request.org_membership` for authenticated users (blocking suspended/inactive organizations cleanly). Refactor `inventory/permissions.py` to separate `is_platform_admin(user)` (`is_superuser` / `is_staff`) from tenant `is_manager(user, organization=None)` (`owner` or `manager` membership, or legacy `managers` group), adding `@platform_admin_required`. Scope `notifications` in `inventory/context_processors.py`, `send_push_to_group` / `_get_default_badge_count` in `inventory/services/push_service.py`, and `record_product_intake` / `process_pending_intake_batches` in `inventory/services/intake_batch_service.py` strictly by `organization`.
+**Acceptance criteria:**
+- [ ] `request.organization` resolves accurately per authenticated user; suspended/unapproved organizations are denied workspace access.
+- [ ] SaaS tenant owners (`is_staff=False`) pass `is_manager()` inside their workspace while failing `is_platform_admin()` and `ManagerAdminSite.has_permission()`.
+- [ ] Navbar unresolved clarification counts, Web Push targets, and `IntakeBatchSession` alerts never leak across organizations.
+**Verification:**
+- [ ] `.venv\Scripts\python.exe manage.py test tests.test_auth tests.test_pwa_push tests.test_intake_batch_notifications`
+- [ ] `.venv\Scripts\ruff.exe check inventory/middleware.py inventory/permissions.py inventory/context_processors.py inventory/services/push_service.py inventory/services/intake_batch_service.py`
+**Dependencies:** Task 224
+**Files likely touched:**
+- `inventory/middleware.py`
+- `inventory/permissions.py`
+- `inventory/context_processors.py`
+- `inventory/services/push_service.py`
+- `inventory/services/intake_batch_service.py`
+**Estimated scope:** Medium (5 files)
+
+---
+
+#### Task 226: Strict View/Form Tenant Scoping & Cross-Tenant IDOR Test Suite (`tenant-core`)
+**Description:** Scope all queries, `get_object_or_404` lookups, creations, and ZIP exports in `inventory/views.py` (dashboard, intake, product detail/edit/delete/restore/permanent-delete, image upload/delete/edit/reorder, clarifications, marketplace links, pallets, providers) and uniqueness/queryset checks in `inventory/forms.py` strictly to `request.organization` (returning `404` on cross-tenant PKs). Create `tests/test_tenant_isolation.py` testing cross-tenant IDOR prevention across every endpoint, search scoping, ZIP export, Web Push/badge isolation, Tenant #1 backfill integrity, and PostgreSQL `UnaccentIContains.as_postgresql` SQL generation.
+**Acceptance criteria:**
+- [ ] Every workspace view and form in `inventory/views.py` and `inventory/forms.py` scopes strictly to `request.organization`.
+- [ ] Cross-tenant GET/POST requests to another org's products, images, clarifications, pallets, providers, or ZIP downloads return `404`.
+- [ ] `tests/test_tenant_isolation.py` passes 100%.
+**Verification:**
+- [ ] `.venv\Scripts\python.exe manage.py test tests.test_tenant_isolation`
+- [ ] `.venv\Scripts\ruff.exe check inventory/views.py inventory/forms.py tests/test_tenant_isolation.py`
+**Dependencies:** Task 225
+**Files likely touched:**
+- `inventory/views.py`
+- `inventory/forms.py`
+- `tests/test_tenant_isolation.py`
+**Estimated scope:** Medium (3 files)
+
+---
+
+### Checkpoint 60A: Prompt Firewall & Multi-Tenant Core Verified
+- [ ] Prompt-injection firewall, native `system_instruction`, and non-overridable Stage 1 compliance pass `tests/test_prompt_firewall.py`.
+- [ ] Multi-tenant schema, Tenant #1 backfill, role separation, scoped notifications/push, and cross-tenant IDOR defenses pass `tests/test_tenant_isolation.py`.
+- [ ] Existing storefront and inventory regression suites pass (`manage.py test`, `manage.py check`, `ruff check .`).
+
+---
+
+### Sub-Phase 60B: Entitlements Engine, Parameterized AI Credits & SaaS Identity
+
+#### Task 227: Entitlements Models, Parameterized `AICreditLedger`, Seed Command & Service (`entitlements-credits`)
+**Description:** Add `Plan`, Stripe-ready `Subscription` (nullable `stripe_customer_id`, `stripe_subscription_id`, `stripe_price_id`, `billing_provider`, `status`, `current_period_start`, `current_period_end`, `ai_credits_balance`, `ai_credits_used_period`), `OrganizationFeatureOverride`, `AICreditLedger`, and `FeatureDemandEvent` in `inventory/models.py` with migration `0034_plans_subscriptions_and_credits.py` (seeding `free-trial` [`max_active_products=50`, `monthly_ai_credits=100`, `credit_weights={"intake_identify": 1, "copywriting": 1, "verify_compliance": 1, "web_search_research": 3}`], `solo-pro`, `shop-team`, and `unlimited` linked to Tenant #1). Create `inventory/management/commands/seed_saas_plans.py` and `inventory/services/entitlements_service.py` implementing `has_feature`, `get_limit`, `get_action_credit_cost`, `check_product_quota`, `consume_credits` (`select_for_update` + `F()`), `refund_credits`, `grant_credits`, and `get_entitlement_snapshot`. Add model/service unit tests in `tests/test_entitlements_credits.py`.
+**Acceptance criteria:**
+- [ ] Migration `0034_plans_subscriptions_and_credits.py` creates all 5 models and assigns Tenant #1 to `unlimited` plan.
+- [ ] Base `free-trial` plan enforces `50` active products and `100` parameterized AI credits (`1` intake, `1` copywriting, `1` compliance, `3` web search), overridable via `OrganizationFeatureOverride`.
+- [ ] `consume_credits()` and `refund_credits()` update `Subscription.ai_credits_balance` atomically and append immutable `AICreditLedger` entries.
+**Verification:**
+- [ ] `.venv\Scripts\python.exe manage.py migrate`
+- [ ] `.venv\Scripts\python.exe manage.py seed_saas_plans`
+- [ ] `.venv\Scripts\python.exe manage.py test tests.test_entitlements_credits`
+**Dependencies:** Task 224
+**Files likely touched:**
+- `inventory/models.py`
+- `inventory/migrations/0034_plans_subscriptions_and_credits.py`
+- `inventory/services/entitlements_service.py`
+- `inventory/management/commands/seed_saas_plans.py`
+- `tests/test_entitlements_credits.py`
+**Estimated scope:** Medium (5 files)
+
+---
+
+#### Task 228: Server-Side Quota, Burst Rate-Limit & AI Credit Enforcement Across Views (`entitlements-credits`)
+**Description:** Enforce `check_product_quota` on product intake creation and product restore (`is_deleted=False, is_sold=False`), burst rate-limiting + atomic `consume_credits` (with automatic `refund_credits` on `AIServiceError`) in `intake_identify_view`, `generate_ai_view` (requiring `ai_web_search` and charging `web_search_research` weight when `use_web_search=True`), and `product_verify_compliance_view` (requiring `ai_policy_analyzer`). Strip MSRP/resale estimates when `ai_pricing` is `False`, gate `/pallets/` and origin creation on `inventory_pallets`, gate `marketplace_sync` clearance/UI flags cleanly, and expose `org_entitlements` in `inventory/context_processors.py`. Expand `tests/test_entitlements_credits.py` with view-level enforcement, quota boundary (`50` active products ignoring sold/erased), and credit rollback tests.
+**Acceptance criteria:**
+- [ ] Reaching `max_active_products` blocks creating/restoring a 51st active product (`sold` and `erased` products do not count toward the cap).
+- [ ] Exhausted AI credits or disabled feature flags return clear HTTP `402`/`403` responses without invoking Gemini.
+- [ ] Failed Gemini API calls (`AIServiceError`) automatically refund deducted credits to `Subscription.ai_credits_balance`.
+- [ ] `org_entitlements` (flags, limits, remaining credits, active product count) is available in templates.
+**Verification:**
+- [ ] `.venv\Scripts\python.exe manage.py test tests.test_entitlements_credits`
+- [ ] `.venv\Scripts\ruff.exe check inventory/views.py inventory/context_processors.py tests/test_entitlements_credits.py`
+**Dependencies:** Task 226, Task 227
+**Files likely touched:**
+- `inventory/views.py`
+- `inventory/context_processors.py`
+- `tests/test_entitlements_credits.py`
+**Estimated scope:** Medium (3 files)
+
+---
+
+#### Task 229: `APP_MODE=saas` URL Routing, Registration, Mailjet Verification & Password Reset (`saas-identity`)
+**Description:** Create `config/urls_saas.py` (used by `config/urls.py` when `APP_MODE=saas`, omitting all `storefront/` routes so `/tienda/`, `/como-comprar/`, `/go/whatsapp/` return `404` and `GET /` serves `saas_landing_view` with `HTTP 200 OK`). Implement `SaaSRegistrationForm` in `inventory/forms.py` (Turnstile-validated, unique email, workspace name, password) and views in `inventory/views_saas.py` (`saas_landing_view`, `register_view`, `verify_email_pending_view`, `verify_email_confirm_view`, `verify_email_resend_view`, plus Django password reset views) wired into `inventory/urls.py`. Provision each new verified registrant with `is_staff=False`, a 1-seat `Organization` (`approval_status='pending'` when `REQUIRE_ADMIN_APPROVAL=True`), `OrganizationMembership(role='owner')`, default `free-trial` `Subscription`, and default walk-in `Provider`, sending verification links via Django's Mailjet SMTP backend.
+**Acceptance criteria:**
+- [ ] When `APP_MODE=saas`, `GET /` returns `200 OK` with SaaS landing content and `/tienda/` returns `404`.
+- [ ] `/register/` validates Turnstile, creates an unverified user (`is_active=False`, `is_staff=False`), sends a signed Mailjet verification email, and provisions `Organization` + `Subscription` + `Provider`.
+- [ ] Clicking `/verify-email/<uidb64>/<token>/` activates the user (respecting `REQUIRE_ADMIN_APPROVAL`) and allows login; password reset views complete end-to-end.
+**Verification:**
+- [ ] `.venv\Scripts\python.exe manage.py check`
+- [ ] `.venv\Scripts\ruff.exe check config/urls.py config/urls_saas.py inventory/urls.py inventory/forms.py inventory/views_saas.py`
+**Dependencies:** Task 223, Task 227
+**Files likely touched:**
+- `config/urls.py`
+- `config/urls_saas.py`
+- `inventory/urls.py`
+- `inventory/forms.py`
+- `inventory/views_saas.py`
+**Estimated scope:** Medium (5 files)
+
+---
+
+#### Task 230: Bilingual SaaS Landing & Auth Templates + `tests/test_saas_auth.py` (`saas-identity`)
+**Description:** Consult `gemini-frontend-design` and `modern-web-guidance` skills, then build responsive, OPPO A74-safe (`360×800` & `320×711`, `text-base sm:text-sm` inputs, zero horizontal overflow) templates under `inventory/templates/saas/` (`landing.html`, `register.html`, `verify_email_pending.html`, `password_reset.html` + reset flow templates). Build `tests/test_saas_auth.py` testing `APP_MODE=saas` vs `APP_MODE=storefront` routing, registration + Turnstile validation, Mailjet outbox email verification & resend, password reset, `REQUIRE_ADMIN_APPROVAL`, and `403`/redirect isolation keeping SaaS Owners out of `/admin/` and `/platform-admin/`.
+**Acceptance criteria:**
+- [ ] Bilingual SaaS landing page and auth screens render cleanly without horizontal overflow down to `320×711` and suppress Rápido Pack store GTM/address/storefront links.
+- [ ] `tests/test_saas_auth.py` verifies `APP_MODE` routing, Mailjet verification emails, password reset, approval toggle, and `/admin/` isolation.
+**Verification:**
+- [ ] `.venv\Scripts\python.exe manage.py test tests.test_saas_auth tests.test_storefront`
+- [ ] `.venv\Scripts\ruff.exe check tests/test_saas_auth.py`
+**Dependencies:** Task 229
+**Files likely touched:**
+- `inventory/templates/saas/landing.html`
+- `inventory/templates/saas/register.html`
+- `inventory/templates/saas/verify_email_pending.html`
+- `inventory/templates/saas/password_reset.html`
+- `tests/test_saas_auth.py`
+**Estimated scope:** Medium (5 files)
+
+---
+
+### Checkpoint 60B: Entitlements, Credits & SaaS Identity Verified
+- [ ] Base `50` active product quota and parameterized atomic AI credit ledger pass `tests/test_entitlements_credits.py`.
+- [ ] `APP_MODE=saas` domain isolation, registration, Mailjet verification, password reset, and `/admin/` separation pass `tests/test_saas_auth.py`.
+- [ ] `APP_MODE=storefront` (`tests/test_storefront.py`) remains 100% green.
+
+---
+
+### Sub-Phase 60C: Visible Paywall Telemetry, Platform Superadmin Dashboard & Release Gate
+
+#### Task 231: Visible Locked-Feature UI, Credit Badges & `FeatureDemandEvent` Telemetry (`superadmin-paywall`)
+**Description:** Add `feature_demand_interest_view` (`POST /api/features/<slug:feature_key>/interest/`) in `inventory/views_saas.py` recording `FeatureDemandEvent(organization, user, feature_key, source_view)` and returning JSON for the paywall modal. Update `inventory/templates/inventory/base.html`, `intake.html`, `product_detail.html`, and `dashboard.html` to: (1) display live AI Credits (`⚡ X / Y`) and Active Products (`📦 A / B`) pills; (2) hide physical storefront links and `GTM_CONTAINER_ID` when `IS_SAAS_MODE=True`; (3) render visible `🔒 Pro` locked affordances on `ai_pricing`, `ai_web_search`, `ai_policy_analyzer`, and `inventory_pallets` that log demand and open accessible `#featurePaywallModal` (`role="dialog"`, no `alert()`/`confirm()`).
+**Acceptance criteria:**
+- [ ] Clicking any locked feature affordance records a `FeatureDemandEvent` row and opens `#featurePaywallModal` cleanly across desktop and mobile (`360×800` & `320×711`).
+- [ ] Credit balance and active product usage pills reflect real-time organization state; `base.html` suppresses storefront links in SaaS mode.
+- [ ] Existing PWA/dashboard/intake workflows remain non-blocking and accessible.
+**Verification:**
+- [ ] `.venv\Scripts\python.exe manage.py check`
+- [ ] `.venv\Scripts\python.exe manage.py test tests.test_entitlements_credits tests.test_pwa_push tests.test_dashboard`
+**Dependencies:** Task 228, Task 230
+**Files likely touched:**
+- `inventory/views_saas.py`
+- `inventory/templates/inventory/base.html`
+- `inventory/templates/inventory/intake.html`
+- `inventory/templates/inventory/product_detail.html`
+- `inventory/templates/inventory/dashboard.html`
+**Estimated scope:** Medium (5 files)
+
+---
+
+#### Task 232: Platform Superadmin Control Plane (`/platform-admin/`) & Tests (`superadmin-paywall`)
+**Description:** Build `inventory/views_platform_admin.py`, register routes in `inventory/urls.py` (`/platform-admin/`, `/platform-admin/organizations/<int:org_id>/`, and POST actions for `update-entitlements`, `members/add`, `status`, and `purge`), and create responsive templates `inventory/templates/platform_admin/dashboard.html` and `organization_detail.html` (using `{% load l10n %}` + `|unlocalize` on numeric inputs, `text-base sm:text-sm`, and `role="dialog"` delete confirmation). Provide full visibility and live controls over tenants/users, active product counts, AI credit burn, plan assignment, boolean feature flag toggles, parameterized `monthly_ai_credits_override` / `max_active_products_override` / `credit_weights_override`, manual bonus credit grants (`AICreditLedger`), pilot shop Assistant creation/attachment, `FeatureDemandEvent` demand ranking, `PromptAbuseLog` inspection, account approval/suspension, and tenant + OCI media purge. Build `tests/test_platform_admin.py` covering `@platform_admin_required` (`403` for SaaS owners), overrides, credit grants, pilot assistant provisioning, demand ranking, and tenant purge.
+**Acceptance criteria:**
+- [ ] `/platform-admin/` is strictly inaccessible (`403`) to Tenant Owners and Assistants and accessible to Platform Superadmins.
+- [ ] Superadmin can adjust parameterized AI credit allowances, grant/deduct credits, override `max_active_products` and credit weights, toggle feature flags, approve/suspend orgs, and attach Assistant seats for pilot shops.
+- [ ] `FeatureDemandEvent` leaderboard and `PromptAbuseLog` feed render accurate real-time data, and tenant purge deletes OCI objects safely.
+- [ ] `tests/test_platform_admin.py` passes 100%.
+**Verification:**
+- [ ] `.venv\Scripts\python.exe manage.py test tests.test_platform_admin`
+- [ ] `.venv\Scripts\ruff.exe check inventory/views_platform_admin.py inventory/urls.py tests/test_platform_admin.py`
+**Dependencies:** Task 222, Task 228, Task 231
+**Files likely touched:**
+- `inventory/views_platform_admin.py`
+- `inventory/urls.py`
+- `inventory/templates/platform_admin/dashboard.html`
+- `inventory/templates/platform_admin/organization_detail.html`
+- `tests/test_platform_admin.py`
+**Estimated scope:** Medium (5 files)
+
+---
+
+#### Task 233: Bilingual ES/EN Translations, Changelog & Post-Implementation Audit (`superadmin-paywall`)
+**Description:** Add Spanish and English message catalog entries in `locale/es/LC_MESSAGES/django.po` and `locale/en/LC_MESSAGES/django.po` for all new SaaS landing, registration, verification, paywall, AI credit, prompt firewall, and `/platform-admin/` strings; compile `.mo` catalogs with `manage.py compile_locales`. Update `CHANGELOG.md` under `## [Unreleased]` and check off `tasks/todo.md`. Run the full zero-failure quality gate (`ruff check .`, `manage.py check`, `manage.py compile_locales`, full `manage.py test`), then execute `.agents/skills/post-impl-audit/SKILL.md` (Tier 1 fresh `code-reviewer` subagent + Tier 2 live `browser` viewport audit across Desktop, `390×844`, `360×800`, `320×711` in EN and ES).
+**Acceptance criteria:**
+- [ ] All user-facing strings translated in ES/EN and compiled cleanly (`compile_locales`) with zero fuzzy/missing regressions.
+- [ ] `CHANGELOG.md` updated and `tasks/todo.md` tasks checked off.
+- [ ] Full automated test suite (`manage.py test`), `manage.py check`, and `ruff check .` pass with 0 failures/warnings.
+- [ ] Post-implementation audit (Tier 1 + Tier 2 live browser critique across Desktop, `390×844`, `360×800`, `320×711`) passes and all Critical/Required/Must-fix findings are resolved.
+**Verification:**
+- [ ] `.venv\Scripts\python.exe manage.py compile_locales`
+- [ ] `.venv\Scripts\ruff.exe check .`
+- [ ] `.venv\Scripts\python.exe manage.py check`
+- [ ] `.venv\Scripts\python.exe manage.py test`
+**Dependencies:** Task 232
+**Files likely touched:**
+- `locale/es/LC_MESSAGES/django.po`
+- `locale/es/LC_MESSAGES/django.mo`
+- `locale/en/LC_MESSAGES/django.po`
+- `CHANGELOG.md`
+- `tasks/todo.md`
+**Estimated scope:** Medium (5 files)
+
+---
+
+### Checkpoint 60: Phase 60 Complete, Post-Implementation Audit & Merge Readiness Packet
+- [ ] `.venv\Scripts\ruff.exe check .` passes with 0 errors/warnings.
+- [ ] `.venv\Scripts\python.exe manage.py check` passes with 0 issues.
+- [ ] `.venv\Scripts\python.exe manage.py compile_locales` succeeds cleanly.
+- [ ] `.venv\Scripts\python.exe manage.py test` passes 100% (including all 5 new SaaS test suites + all existing `storefront` and `inventory` suites).
+- [ ] Mandatory Post-Implementation Audit (`.agents/skills/post-impl-audit/SKILL.md` Tier 1 + Tier 2 live browser critique on Desktop, `390×844`, `360×800`, `320×711`) completed with Merge Readiness Packet presented.
+- [ ] User approval requested before merging `saas_feature_flags_mvp` into `master`.
