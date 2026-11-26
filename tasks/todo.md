@@ -4526,13 +4526,13 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 #### Task 227: Entitlements Models, Parameterized `AICreditLedger`, Seed Command & Service (`entitlements-credits`)
 **Description:** Add `Plan`, Stripe-ready `Subscription` (nullable `stripe_customer_id`, `stripe_subscription_id`, `stripe_price_id`, `billing_provider`, `status`, `current_period_start`, `current_period_end`, `ai_credits_balance`, `ai_credits_used_period`), `OrganizationFeatureOverride`, `AICreditLedger`, and `FeatureDemandEvent` in `inventory/models.py` with migration `0034_plans_subscriptions_and_credits.py` (seeding `free-trial` [`max_active_products=50`, `monthly_ai_credits=100`, `credit_weights={"intake_identify": 1, "copywriting": 1, "verify_compliance": 1, "web_search_research": 3}`], `solo-pro`, `shop-team`, and `unlimited` linked to Tenant #1). Create `inventory/management/commands/seed_saas_plans.py` and `inventory/services/entitlements_service.py` implementing `has_feature`, `get_limit`, `get_action_credit_cost`, `check_product_quota`, `consume_credits` (`select_for_update` + `F()`), `refund_credits`, `grant_credits`, and `get_entitlement_snapshot`. Add model/service unit tests in `tests/test_entitlements_credits.py`.
 **Acceptance criteria:**
-- [ ] Migration `0034_plans_subscriptions_and_credits.py` creates all 5 models and assigns Tenant #1 to `unlimited` plan.
-- [ ] Base `free-trial` plan enforces `50` active products and `100` parameterized AI credits (`1` intake, `1` copywriting, `1` compliance, `3` web search), overridable via `OrganizationFeatureOverride`.
-- [ ] `consume_credits()` and `refund_credits()` update `Subscription.ai_credits_balance` atomically and append immutable `AICreditLedger` entries.
+- [x] Migration `0034_plans_subscriptions_and_credits.py` creates all 5 models and assigns Tenant #1 to `unlimited` plan.
+- [x] Base `free-trial` plan enforces `50` active products and `100` parameterized AI credits (`1` intake, `1` copywriting, `1` compliance, `3` web search), overridable via `OrganizationFeatureOverride`.
+- [x] `consume_credits()` and `refund_credits()` update `Subscription.ai_credits_balance` atomically and append immutable `AICreditLedger` entries.
 **Verification:**
-- [ ] `.venv\Scripts\python.exe manage.py migrate`
-- [ ] `.venv\Scripts\python.exe manage.py seed_saas_plans`
-- [ ] `.venv\Scripts\python.exe manage.py test tests.test_entitlements_credits`
+- [x] `.venv\Scripts\python.exe manage.py migrate`
+- [x] `.venv\Scripts\python.exe manage.py seed_saas_plans`
+- [x] `.venv\Scripts\python.exe manage.py test tests.test_entitlements_credits`
 **Dependencies:** Task 224
 **Files likely touched:**
 - `inventory/models.py`
@@ -4547,13 +4547,13 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 #### Task 228: Server-Side Quota, Burst Rate-Limit & AI Credit Enforcement Across Views (`entitlements-credits`)
 **Description:** Enforce `check_product_quota` on product intake creation and product restore (`is_deleted=False, is_sold=False`), burst rate-limiting + atomic `consume_credits` (with automatic `refund_credits` on `AIServiceError`) in `intake_identify_view`, `generate_ai_view` (requiring `ai_web_search` and charging `web_search_research` weight when `use_web_search=True`), and `product_verify_compliance_view` (requiring `ai_policy_analyzer`). Strip MSRP/resale estimates when `ai_pricing` is `False`, gate `/pallets/` and origin creation on `inventory_pallets`, gate `marketplace_sync` clearance/UI flags cleanly, and expose `org_entitlements` in `inventory/context_processors.py`. Expand `tests/test_entitlements_credits.py` with view-level enforcement, quota boundary (`50` active products ignoring sold/erased), and credit rollback tests.
 **Acceptance criteria:**
-- [ ] Reaching `max_active_products` blocks creating/restoring a 51st active product (`sold` and `erased` products do not count toward the cap).
-- [ ] Exhausted AI credits or disabled feature flags return clear HTTP `402`/`403` responses without invoking Gemini.
-- [ ] Failed Gemini API calls (`AIServiceError`) automatically refund deducted credits to `Subscription.ai_credits_balance`.
-- [ ] `org_entitlements` (flags, limits, remaining credits, active product count) is available in templates.
+- [x] Reaching `max_active_products` blocks creating/restoring a 51st active product (`sold` and `erased` products do not count toward the cap).
+- [x] Exhausted AI credits or disabled feature flags return clear HTTP `402`/`403` responses without invoking Gemini.
+- [x] Failed Gemini API calls (`AIServiceError`) automatically refund deducted credits to `Subscription.ai_credits_balance`.
+- [x] `org_entitlements` (flags, limits, remaining credits, active product count) is available in templates.
 **Verification:**
-- [ ] `.venv\Scripts\python.exe manage.py test tests.test_entitlements_credits`
-- [ ] `.venv\Scripts\ruff.exe check inventory/views.py inventory/context_processors.py tests/test_entitlements_credits.py`
+- [x] `.venv\Scripts\python.exe manage.py test tests.test_entitlements_credits`
+- [x] `.venv\Scripts\ruff.exe check inventory/views.py inventory/context_processors.py tests/test_entitlements_credits.py`
 **Dependencies:** Task 226, Task 227
 **Files likely touched:**
 - `inventory/views.py`
@@ -4566,12 +4566,12 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 #### Task 229: `APP_MODE=saas` URL Routing, Registration, Mailjet Verification & Password Reset (`saas-identity`)
 **Description:** Create `config/urls_saas.py` (used by `config/urls.py` when `APP_MODE=saas`, omitting all `storefront/` routes so `/tienda/`, `/como-comprar/`, `/go/whatsapp/` return `404` and `GET /` serves `saas_landing_view` with `HTTP 200 OK`). Implement `SaaSRegistrationForm` in `inventory/forms.py` (Turnstile-validated, unique email, workspace name, password) and views in `inventory/views_saas.py` (`saas_landing_view`, `register_view`, `verify_email_pending_view`, `verify_email_confirm_view`, `verify_email_resend_view`, plus Django password reset views) wired into `inventory/urls.py`. Provision each new verified registrant with `is_staff=False`, a 1-seat `Organization` (`approval_status='pending'` when `REQUIRE_ADMIN_APPROVAL=True`), `OrganizationMembership(role='owner')`, default `free-trial` `Subscription`, and default walk-in `Provider`, sending verification links via Django's Mailjet SMTP backend.
 **Acceptance criteria:**
-- [ ] When `APP_MODE=saas`, `GET /` returns `200 OK` with SaaS landing content and `/tienda/` returns `404`.
-- [ ] `/register/` validates Turnstile, creates an unverified user (`is_active=False`, `is_staff=False`), sends a signed Mailjet verification email, and provisions `Organization` + `Subscription` + `Provider`.
-- [ ] Clicking `/verify-email/<uidb64>/<token>/` activates the user (respecting `REQUIRE_ADMIN_APPROVAL`) and allows login; password reset views complete end-to-end.
+- [x] When `APP_MODE=saas`, `GET /` returns `200 OK` with SaaS landing content and `/tienda/` returns `404`.
+- [x] `/register/` validates Turnstile, creates an unverified user (`is_active=False`, `is_staff=False`), sends a signed Mailjet verification email, and provisions `Organization` + `Subscription` + `Provider`.
+- [x] Clicking `/verify-email/<uidb64>/<token>/` activates the user (respecting `REQUIRE_ADMIN_APPROVAL`) and allows login; password reset views complete end-to-end.
 **Verification:**
-- [ ] `.venv\Scripts\python.exe manage.py check`
-- [ ] `.venv\Scripts\ruff.exe check config/urls.py config/urls_saas.py inventory/urls.py inventory/forms.py inventory/views_saas.py`
+- [x] `.venv\Scripts\python.exe manage.py check`
+- [x] `.venv\Scripts\ruff.exe check config/urls.py config/urls_saas.py inventory/urls.py inventory/forms.py inventory/views_saas.py`
 **Dependencies:** Task 223, Task 227
 **Files likely touched:**
 - `config/urls.py`
@@ -4586,11 +4586,11 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 #### Task 230: Bilingual SaaS Landing & Auth Templates + `tests/test_saas_auth.py` (`saas-identity`)
 **Description:** Consult `gemini-frontend-design` and `modern-web-guidance` skills, then build responsive, OPPO A74-safe (`360×800` & `320×711`, `text-base sm:text-sm` inputs, zero horizontal overflow) templates under `inventory/templates/saas/` (`landing.html`, `register.html`, `verify_email_pending.html`, `password_reset.html` + reset flow templates). Build `tests/test_saas_auth.py` testing `APP_MODE=saas` vs `APP_MODE=storefront` routing, registration + Turnstile validation, Mailjet outbox email verification & resend, password reset, `REQUIRE_ADMIN_APPROVAL`, and `403`/redirect isolation keeping SaaS Owners out of `/admin/` and `/platform-admin/`.
 **Acceptance criteria:**
-- [ ] Bilingual SaaS landing page and auth screens render cleanly without horizontal overflow down to `320×711` and suppress Rápido Pack store GTM/address/storefront links.
-- [ ] `tests/test_saas_auth.py` verifies `APP_MODE` routing, Mailjet verification emails, password reset, approval toggle, and `/admin/` isolation.
+- [x] Bilingual SaaS landing page and auth screens render cleanly without horizontal overflow down to `320×711` and suppress Rápido Pack store GTM/address/storefront links.
+- [x] `tests/test_saas_auth.py` verifies `APP_MODE` routing, Mailjet verification emails, password reset, approval toggle, and `/admin/` isolation.
 **Verification:**
-- [ ] `.venv\Scripts\python.exe manage.py test tests.test_saas_auth tests.test_storefront`
-- [ ] `.venv\Scripts\ruff.exe check tests/test_saas_auth.py`
+- [x] `.venv\Scripts\python.exe manage.py test tests.test_saas_auth tests.test_storefront`
+- [x] `.venv\Scripts\ruff.exe check tests/test_saas_auth.py`
 **Dependencies:** Task 229
 **Files likely touched:**
 - `inventory/templates/saas/landing.html`
@@ -4603,9 +4603,9 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 ---
 
 ### Checkpoint 60B: Entitlements, Credits & SaaS Identity Verified
-- [ ] Base `50` active product quota and parameterized atomic AI credit ledger pass `tests/test_entitlements_credits.py`.
-- [ ] `APP_MODE=saas` domain isolation, registration, Mailjet verification, password reset, and `/admin/` separation pass `tests/test_saas_auth.py`.
-- [ ] `APP_MODE=storefront` (`tests/test_storefront.py`) remains 100% green.
+- [x] Base `50` active product quota and parameterized atomic AI credit ledger pass `tests/test_entitlements_credits.py`.
+- [x] `APP_MODE=saas` domain isolation, registration, Mailjet verification, password reset, and `/admin/` separation pass `tests/test_saas_auth.py`.
+- [x] `APP_MODE=storefront` (`tests/test_storefront.py`) remains 100% green.
 
 ---
 
