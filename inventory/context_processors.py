@@ -1,5 +1,6 @@
 from django.conf import settings
 
+from inventory.middleware import resolve_user_organization
 from inventory.models import ClarificationStatus, ProductClarification, ProductStatus
 from inventory.permissions import is_manager, is_platform_admin
 
@@ -7,12 +8,14 @@ from inventory.permissions import is_manager, is_platform_admin
 def notifications(request):
     """
     Global context processor providing tenant-scoped count of unresolved clarification
-    questions and manager / platform admin access flags.
+    questions and manager access status.
     Returns 0 and False for unauthenticated users or requests without an organization.
     """
     user = getattr(request, "user", None)
-    org = getattr(request, "organization", None)
     if user and user.is_authenticated:
+        org = getattr(request, "organization", None)
+        if org is None:
+            org, _ = resolve_user_organization(user)
         if org is not None:
             count = (
                 ProductClarification.objects.filter(
@@ -29,16 +32,25 @@ def notifications(request):
         return {
             "pending_clarifications_count": count,
             "can_manage": is_manager(user, organization=org),
-            "is_platform_admin": is_platform_admin(user),
-            "current_organization": org,
-            "IS_SAAS_MODE": getattr(settings, "IS_SAAS_MODE", False),
-            "SAAS_BRAND_NAME": getattr(settings, "SAAS_BRAND_NAME", "Rápido Pack"),
         }
     return {
         "pending_clarifications_count": 0,
         "can_manage": False,
-        "is_platform_admin": False,
-        "current_organization": None,
+    }
+
+
+def saas_context(request):
+    """
+    Global context processor exposing tenant workspace metadata, platform admin flag,
+    and SaaS runtime mode toggles without altering `notifications()` return contract.
+    """
+    user = getattr(request, "user", None)
+    org = getattr(request, "organization", None)
+    if user and user.is_authenticated and org is None:
+        org, _ = resolve_user_organization(user)
+    return {
+        "is_platform_admin": is_platform_admin(user),
+        "current_organization": org if (user and user.is_authenticated) else None,
         "IS_SAAS_MODE": getattr(settings, "IS_SAAS_MODE", False),
         "SAAS_BRAND_NAME": getattr(settings, "SAAS_BRAND_NAME", "Rápido Pack"),
     }

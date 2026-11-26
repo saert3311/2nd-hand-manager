@@ -120,10 +120,9 @@ class PromptFirewallTests(TestCase):
 
         generate_product_listing(product, language="es", user=self.manager)
         call_args = mock_client.models.generate_content.call_args
-        config = call_args.kwargs.get("config")
         prompt_text = call_args.kwargs.get("contents")[0]
 
-        self.assertIn("SEGURIDAD Y AISLAMIENTO DE DATOS", config.system_instruction)
+        self.assertIn("SEGURIDAD Y AISLAMIENTO DE DATOS", prompt_text)
         self.assertIn("<untrusted_clarifications>", prompt_text)
         self.assertEqual(prompt_text.count("</untrusted_clarifications>"), 1)
         # Per-item clarification answer capped to 500 chars

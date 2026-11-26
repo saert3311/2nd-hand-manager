@@ -117,6 +117,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'django.template.context_processors.i18n',
                 'inventory.context_processors.notifications',
+                'inventory.context_processors.saas_context',
                 'inventory.context_processors.turnstile',
                 'inventory.context_processors.pwa_push',
                 'inventory.context_processors.build_info',
