@@ -46,6 +46,15 @@ from .views_platform_admin import (
     platform_admin_org_status_view,
     platform_admin_update_entitlements_view,
 )
+from .views_platform_plans import (
+    platform_admin_plan_clone_view,
+    platform_admin_plan_create_view,
+    platform_admin_plan_edit_view,
+    platform_admin_plan_set_default_view,
+    platform_admin_plan_toggle_active_view,
+    platform_admin_plan_toggle_public_view,
+    platform_admin_plans_list_view,
+)
 from .views_saas import (
     feature_demand_interest_view,
     register_view,
@@ -132,6 +141,29 @@ urlpatterns = [
         "platform-admin/organizations/<int:org_id>/purge/",
         platform_admin_org_purge_view,
         name="platform_admin_org_purge",
+    ),
+    path("platform-admin/plans/", platform_admin_plans_list_view, name="platform_admin_plans"),
+    path("platform-admin/plans/new/", platform_admin_plan_create_view, name="platform_admin_plan_create"),
+    path("platform-admin/plans/<int:plan_id>/", platform_admin_plan_edit_view, name="platform_admin_plan_edit"),
+    path(
+        "platform-admin/plans/<int:plan_id>/toggle-active/",
+        platform_admin_plan_toggle_active_view,
+        name="platform_admin_plan_toggle_active",
+    ),
+    path(
+        "platform-admin/plans/<int:plan_id>/toggle-public/",
+        platform_admin_plan_toggle_public_view,
+        name="platform_admin_plan_toggle_public",
+    ),
+    path(
+        "platform-admin/plans/<int:plan_id>/set-default/",
+        platform_admin_plan_set_default_view,
+        name="platform_admin_plan_set_default",
+    ),
+    path(
+        "platform-admin/plans/<int:plan_id>/clone/",
+        platform_admin_plan_clone_view,
+        name="platform_admin_plan_clone",
     ),
     path("intake/", product_intake_view, name="intake"),
     path("intake/identify/", intake_identify_view, name="intake_identify"),

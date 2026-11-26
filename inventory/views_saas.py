@@ -13,6 +13,7 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
+from django.utils.translation import get_language
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy as _lazy
 from django.views.decorators.http import require_POST
@@ -29,8 +30,9 @@ from .models import (
     Plan,
 )
 from .permissions import require_active_organization
-from .services.entitlements_service import get_or_create_subscription
+from .services.entitlements_service import get_default_plan, get_or_create_subscription
 from .services.origin_service import ensure_walkin_provider
+from .services.plan_service import FEATURE_FLAG_META
 
 logger = logging.getLogger(__name__)
 User = get_user_model()
@@ -71,17 +73,39 @@ def _send_verification_email(request, user, organization) -> None:
     )
 
 
+def _annotate_landing_plan(plan: Plan, active_lang: str) -> Plan:
+    """Attaches localized display text and enabled Pro highlight labels for `saas/landing.html`."""
+    flags = plan.feature_flags or {}
+    plan.display_name = plan.get_localized_name(active_lang)
+    plan.display_description = plan.get_localized_description(active_lang)
+    plan.enabled_feature_labels = [
+        meta["label"]
+        for meta in FEATURE_FLAG_META
+        if meta["key"] != "public_storefront" and flags.get(meta["key"])
+    ]
+    return plan
+
+
 def saas_landing_view(request):
     """
     Public SaaS landing page at GET / when APP_MODE=saas.
     Always returns HTTP 200 for anonymous requests so Docker HEALTHCHECK passes.
     """
-    plans = Plan.objects.filter(is_active=True, is_unlimited=False).order_by("monthly_price_eur", "id")
+    active_lang = (get_language() or "en").lower()
+    public_plans = [
+        _annotate_landing_plan(plan, active_lang)
+        for plan in Plan.objects.filter(
+            is_active=True, is_public=True, is_unlimited=False
+        ).order_by("display_order", "monthly_price_eur", "id")
+    ]
+    default_plan = _annotate_landing_plan(get_default_plan(is_internal_store=False), active_lang)
     return render(
         request,
         "saas/landing.html",
         {
-            "plans": plans,
+            "plans": public_plans,
+            "default_plan": default_plan,
+            "public_plan_count": len(public_plans),
         },
         status=200,
     )

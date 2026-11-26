@@ -143,7 +143,11 @@ def platform_admin_org_detail_view(request, org_id):
     subscription = get_or_create_subscription(org)
     override = get_feature_override(org)
     entitlements = get_entitlement_snapshot(org)
-    plans = list(Plan.objects.filter(is_active=True).order_by("monthly_price_eur", "id"))
+    plans = list(
+        Plan.objects.filter(Q(is_active=True) | Q(pk=subscription.plan_id)).order_by(
+            "display_order", "monthly_price_eur", "id"
+        )
+    )
     memberships = list(
         OrganizationMembership.objects.select_related("user")
         .filter(organization=org)
