@@ -1,0 +1,443 @@
+import secrets
+
+from django.contrib import messages
+from django.contrib.auth import get_user_model
+from django.core.files.storage import default_storage
+from django.db import transaction
+from django.db.models import Count, Q, Sum
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.translation import gettext as _
+from django.views.decorators.http import require_POST
+
+from .models import (
+    CANONICAL_FEATURE_FLAGS,
+    DEFAULT_CREDIT_WEIGHTS,
+    AICreditLedger,
+    FeatureDemandEvent,
+    Organization,
+    OrganizationApprovalStatus,
+    OrganizationFeatureOverride,
+    OrganizationMembership,
+    OrganizationRole,
+    Plan,
+    Product,
+    ProductImage,
+    ProductStatus,
+    PromptAbuseLog,
+    Subscription,
+    SubscriptionStatus,
+)
+from .permissions import platform_admin_required
+from .services.entitlements_service import (
+    get_entitlement_snapshot,
+    get_feature_override,
+    get_or_create_subscription,
+    grant_credits,
+)
+
+User = get_user_model()
+
+
+def _parse_optional_non_negative_int(raw_val: str | None) -> tuple[bool, int | None]:
+    """Parses optional blank or non-negative integer input (`(valid, value)`)."""
+    cleaned = (raw_val or "").strip()
+    if cleaned == "":
+        return True, None
+    try:
+        parsed = int(cleaned)
+    except ValueError:
+        return False, None
+    if parsed < 0:
+        return False, None
+    return True, parsed
+
+
+@platform_admin_required
+def platform_admin_dashboard_view(request):
+    """
+    Platform Superadmin Control Plane dashboard (/platform-admin/):
+    tenant directory, active catalog & AI credit burn KPIs, FeatureDemandEvent
+    leaderboard, and PromptAbuseLog security feed.
+    """
+    status_filter = request.GET.get("status", "all").strip().lower()
+    search_query = request.GET.get("q", "").strip()
+
+    orgs_qs = (
+        Organization.objects.select_related("owner", "subscription__plan", "feature_override")
+        .annotate(
+            active_products_count=Count(
+                "products",
+                filter=Q(products__is_deleted=False, products__is_sold=False)
+                & ~Q(products__status=ProductStatus.SOLD),
+                distinct=True,
+            ),
+            members_count=Count(
+                "memberships",
+                filter=Q(memberships__is_active=True),
+                distinct=True,
+            ),
+        )
+        .order_by("id")
+    )
+
+    if status_filter in (
+        OrganizationApprovalStatus.PENDING,
+        OrganizationApprovalStatus.APPROVED,
+        OrganizationApprovalStatus.SUSPENDED,
+    ):
+        orgs_qs = orgs_qs.filter(approval_status=status_filter)
+
+    if search_query:
+        orgs_qs = orgs_qs.filter(
+            Q(name__icontains=search_query)
+            | Q(slug__icontains=search_query)
+            | Q(owner__email__icontains=search_query)
+            | Q(owner__username__icontains=search_query)
+        )
+
+    organizations = list(orgs_qs)
+
+    kpis = {
+        "total_orgs": Organization.objects.count(),
+        "pending_orgs": Organization.objects.filter(approval_status=OrganizationApprovalStatus.PENDING).count(),
+        "active_products": (
+            Product.objects.filter(is_deleted=False, is_sold=False).exclude(status=ProductStatus.SOLD).count()
+        ),
+        "credits_used_period": Subscription.objects.aggregate(total=Sum("ai_credits_used_period"))["total"] or 0,
+        "demand_clicks": FeatureDemandEvent.objects.count(),
+        "abuse_events": PromptAbuseLog.objects.count(),
+    }
+
+    demand_leaderboard = list(
+        FeatureDemandEvent.objects.values("feature_key")
+        .annotate(
+            clicks=Count("id"),
+            unique_orgs=Count("organization", distinct=True),
+        )
+        .order_by("-clicks", "feature_key")
+    )
+    abuse_logs = list(
+        PromptAbuseLog.objects.select_related("organization", "user").order_by("-created_at")[:25]
+    )
+
+    return render(
+        request,
+        "platform_admin/dashboard.html",
+        {
+            "organizations": organizations,
+            "kpis": kpis,
+            "demand_leaderboard": demand_leaderboard,
+            "abuse_logs": abuse_logs,
+            "status_filter": status_filter,
+            "search_query": search_query,
+        },
+    )
+
+
+@platform_admin_required
+def platform_admin_org_detail_view(request, org_id):
+    """
+    Inspect and configure a single tenant organization's plan, feature flag overrides,
+    parameterized AI credit allowance & weights, pilot team members, ledger, and logs.
+    """
+    org = get_object_or_404(Organization.objects.select_related("owner"), pk=org_id)
+    subscription = get_or_create_subscription(org)
+    override = get_feature_override(org)
+    entitlements = get_entitlement_snapshot(org)
+    plans = list(Plan.objects.filter(is_active=True).order_by("monthly_price_eur", "id"))
+    memberships = list(
+        OrganizationMembership.objects.select_related("user")
+        .filter(organization=org)
+        .order_by("id")
+    )
+    credit_ledger = list(
+        AICreditLedger.objects.select_related("user", "product")
+        .filter(organization=org)
+        .order_by("-created_at", "-id")[:40]
+    )
+    demand_events = list(
+        FeatureDemandEvent.objects.select_related("user")
+        .filter(organization=org)
+        .order_by("-created_at", "-id")[:20]
+    )
+    abuse_logs = list(
+        PromptAbuseLog.objects.select_related("user")
+        .filter(organization=org)
+        .order_by("-created_at")[:20]
+    )
+
+    override_flags = (override.feature_flags_override or {}) if override else {}
+    canonical_flag_rows = []
+    for key in CANONICAL_FEATURE_FLAGS:
+        if key in override_flags:
+            override_state = "on" if override_flags[key] else "off"
+        else:
+            override_state = "inherit"
+        canonical_flag_rows.append(
+            {
+                "key": key,
+                "label": key.replace("_", " ").title(),
+                "effective": entitlements["flags"].get(key, False),
+                "override_state": override_state,
+            }
+        )
+
+    override_weights = (override.credit_weights_override or {}) if override else {}
+    credit_weight_rows = []
+    for action_key in DEFAULT_CREDIT_WEIGHTS:
+        credit_weight_rows.append(
+            {
+                "key": action_key,
+                "label": action_key.replace("_", " ").title(),
+                "effective": entitlements["credit_weights"].get(action_key, 1),
+                "override_val": override_weights.get(action_key),
+            }
+        )
+
+    return render(
+        request,
+        "platform_admin/organization_detail.html",
+        {
+            "org": org,
+            "subscription": subscription,
+            "override": override,
+            "entitlements": entitlements,
+            "plans": plans,
+            "subscription_statuses": SubscriptionStatus.choices,
+            "memberships": memberships,
+            "credit_ledger": credit_ledger,
+            "demand_events": demand_events,
+            "abuse_logs": abuse_logs,
+            "canonical_flag_rows": canonical_flag_rows,
+            "credit_weight_rows": credit_weight_rows,
+            "member_roles": OrganizationRole.choices,
+        },
+    )
+
+
+@platform_admin_required
+@require_POST
+def platform_admin_update_entitlements_view(request, org_id):
+    """
+    Updates plan assignment, feature flag overrides, parameterized limits/weights,
+    and optional manual AI credit grants for a tenant organization.
+    """
+    org = get_object_or_404(Organization, pk=org_id)
+    subscription = get_or_create_subscription(org)
+
+    plan_id = request.POST.get("plan_id")
+    if plan_id:
+        plan = Plan.objects.filter(pk=plan_id, is_active=True).first()
+        if plan is not None and plan.pk != subscription.plan_id:
+            subscription.plan = plan
+
+    new_status = (request.POST.get("subscription_status") or "").strip()
+    if new_status in dict(SubscriptionStatus.choices):
+        subscription.status = new_status
+    subscription.save()
+
+    new_flags_override: dict[str, bool] = {}
+    for flag_key in CANONICAL_FEATURE_FLAGS:
+        choice = (request.POST.get(f"flag_{flag_key}") or "inherit").strip().lower()
+        if choice == "on":
+            new_flags_override[flag_key] = True
+        elif choice == "off":
+            new_flags_override[flag_key] = False
+
+    override_fields = {}
+    for field_name in (
+        "max_active_products_override",
+        "monthly_ai_credits_override",
+        "max_photos_per_product_override",
+        "max_seats_override",
+    ):
+        ok, parsed = _parse_optional_non_negative_int(request.POST.get(field_name))
+        if not ok:
+            messages.error(request, _("Invalid numeric value for %(field)s.") % {"field": field_name})
+            return redirect("inventory:platform_admin_org_detail", org_id=org.pk)
+        override_fields[field_name] = parsed
+
+    new_weights_override: dict[str, int] = {}
+    for action_key in DEFAULT_CREDIT_WEIGHTS:
+        ok, parsed = _parse_optional_non_negative_int(request.POST.get(f"weight_{action_key}"))
+        if not ok:
+            messages.error(request, _("Invalid credit weight for %(action)s.") % {"action": action_key})
+            return redirect("inventory:platform_admin_org_detail", org_id=org.pk)
+        if parsed is not None:
+            new_weights_override[action_key] = parsed
+
+    override, _created = OrganizationFeatureOverride.objects.get_or_create(organization=org)
+    override.feature_flags_override = new_flags_override
+    for fname, fval in override_fields.items():
+        setattr(override, fname, fval)
+    override.credit_weights_override = new_weights_override
+    override.notes = (request.POST.get("notes") or "")[:2000]
+    override.updated_by = request.user
+    override.save()
+
+    raw_delta = (request.POST.get("credit_grant_delta") or "").strip()
+    if raw_delta:
+        try:
+            delta = int(raw_delta)
+        except ValueError:
+            messages.error(request, _("Credit adjustment delta must be a whole integer."))
+            return redirect("inventory:platform_admin_org_detail", org_id=org.pk)
+        if delta != 0:
+            reason = (request.POST.get("credit_grant_reason") or "superadmin_adjustment").strip()[:200]
+            grant_credits(org, delta, action_key="admin_grant", user=request.user, reason=reason)
+
+    messages.success(
+        request,
+        _("Updated plan, feature flags, and AI credit settings for %(org)s.") % {"org": org.name},
+    )
+    return redirect("inventory:platform_admin_org_detail", org_id=org.pk)
+
+
+@platform_admin_required
+@require_POST
+def platform_admin_add_member_view(request, org_id):
+    """
+    Admin-assisted pilot shop member provisioning (Assistant or Manager seat without `is_staff`).
+    """
+    org = get_object_or_404(Organization, pk=org_id)
+    email = (request.POST.get("email") or "").strip().lower()
+    full_name = " ".join((request.POST.get("full_name") or "").split())[:150]
+    role = (request.POST.get("role") or OrganizationRole.ASSISTANT).strip().lower()
+    raw_password = (request.POST.get("password") or "").strip()
+
+    if not email:
+        messages.error(request, _("Member email address is required."))
+        return redirect("inventory:platform_admin_org_detail", org_id=org.pk)
+
+    if role not in (OrganizationRole.ASSISTANT, OrganizationRole.MANAGER, OrganizationRole.OWNER):
+        role = OrganizationRole.ASSISTANT
+
+    existing_user = User.objects.filter(Q(email__iexact=email) | Q(username__iexact=email)).first()
+    if existing_user is not None:
+        if existing_user.is_superuser:
+            messages.error(request, _("Platform superusers cannot be attached as standard tenant seats."))
+            return redirect("inventory:platform_admin_org_detail", org_id=org.pk)
+        OrganizationMembership.objects.update_or_create(
+            organization=org,
+            user=existing_user,
+            defaults={"role": role, "is_active": True},
+        )
+        messages.success(
+            request,
+            _("Attached %(email)s to %(org)s as %(role)s.")
+            % {"email": existing_user.email or existing_user.username, "org": org.name, "role": role},
+        )
+    else:
+        generated_pw = raw_password or secrets.token_urlsafe(12)
+        new_user = User.objects.create_user(
+            username=email,
+            email=email,
+            password=generated_pw,
+            first_name=full_name,
+            is_active=True,
+            is_staff=False,
+            is_superuser=False,
+        )
+        OrganizationMembership.objects.create(
+            organization=org,
+            user=new_user,
+            role=role,
+            is_active=True,
+        )
+        if raw_password:
+            messages.success(
+                request,
+                _("Created %(role)s account for %(email)s.") % {"role": role, "email": email},
+            )
+        else:
+            messages.success(
+                request,
+                _("Created %(role)s account %(email)s with temporary password: %(pw)s")
+                % {"role": role, "email": email, "pw": generated_pw},
+            )
+
+    return redirect("inventory:platform_admin_org_detail", org_id=org.pk)
+
+
+@platform_admin_required
+@require_POST
+def platform_admin_org_status_view(request, org_id):
+    """Approves, suspends, or reactivates a SaaS organization."""
+    org = get_object_or_404(Organization, pk=org_id)
+    action = (request.POST.get("action") or "").strip().lower()
+
+    if org.is_internal_store and action == "suspend":
+        messages.error(request, _("Tenant #1 internal store cannot be suspended."))
+        return redirect("inventory:platform_admin_org_detail", org_id=org.pk)
+
+    if action == "approve":
+        org.approval_status = OrganizationApprovalStatus.APPROVED
+        org.is_active = True
+        org.save(update_fields=["approval_status", "is_active", "updated_at"])
+        messages.success(request, _("Workspace %(org)s approved.") % {"org": org.name})
+    elif action == "suspend":
+        org.approval_status = OrganizationApprovalStatus.SUSPENDED
+        org.is_active = False
+        org.save(update_fields=["approval_status", "is_active", "updated_at"])
+        messages.warning(request, _("Workspace %(org)s suspended.") % {"org": org.name})
+    elif action == "reactivate":
+        org.approval_status = OrganizationApprovalStatus.APPROVED
+        org.is_active = True
+        org.save(update_fields=["approval_status", "is_active", "updated_at"])
+        messages.success(request, _("Workspace %(org)s reactivated.") % {"org": org.name})
+    else:
+        messages.error(request, _("Unsupported status action."))
+
+    return redirect("inventory:platform_admin_org_detail", org_id=org.pk)
+
+
+@platform_admin_required
+@require_POST
+def platform_admin_org_purge_view(request, org_id):
+    """
+    Permanently purges a SaaS organization, all its database records, and all stored
+    `ProductImage` media objects. Protects Tenant #1 from deletion.
+    """
+    org = get_object_or_404(Organization, pk=org_id)
+    if org.is_internal_store:
+        messages.error(request, _("Tenant #1 internal store cannot be purged."))
+        return redirect("inventory:platform_admin_org_detail", org_id=org.pk)
+
+    confirm_slug = (request.POST.get("confirm_slug") or "").strip()
+    if confirm_slug != org.slug:
+        messages.error(request, _("Confirmation slug did not match %(slug)s. Purge aborted.") % {"slug": org.slug})
+        return redirect("inventory:platform_admin_org_detail", org_id=org.pk)
+
+    image_paths = list(
+        ProductImage.objects.filter(product__organization=org)
+        .exclude(image="")
+        .values_list("image", flat=True)
+    )
+    member_user_ids = list(
+        OrganizationMembership.objects.filter(organization=org).values_list("user_id", flat=True)
+    )
+    org_name = org.name
+
+    with transaction.atomic():
+        org.delete()
+        if member_user_ids:
+            orphan_candidates = User.objects.filter(
+                pk__in=member_user_ids, is_superuser=False, is_staff=False
+            ).exclude(org_memberships__is_active=True)
+            orphan_candidates.update(is_active=False)
+
+    deleted_files = 0
+    for path in image_paths:
+        try:
+            if path and default_storage.exists(path):
+                default_storage.delete(path)
+                deleted_files += 1
+        except Exception:
+            continue
+
+    messages.success(
+        request,
+        _("Purged workspace %(name)s and deleted %(files)d stored media file(s).")
+        % {"name": org_name, "files": deleted_files},
+    )
+    return redirect("inventory:platform_admin_dashboard")

@@ -38,6 +38,14 @@ from .views import (
     root_redirect_view,
     service_worker_view,
 )
+from .views_platform_admin import (
+    platform_admin_add_member_view,
+    platform_admin_dashboard_view,
+    platform_admin_org_detail_view,
+    platform_admin_org_purge_view,
+    platform_admin_org_status_view,
+    platform_admin_update_entitlements_view,
+)
 from .views_saas import (
     feature_demand_interest_view,
     register_view,
@@ -98,6 +106,32 @@ urlpatterns = [
             template_name="saas/password_reset_complete.html",
         ),
         name="password_reset_complete",
+    ),
+    path("platform-admin/", platform_admin_dashboard_view, name="platform_admin_dashboard"),
+    path(
+        "platform-admin/organizations/<int:org_id>/",
+        platform_admin_org_detail_view,
+        name="platform_admin_org_detail",
+    ),
+    path(
+        "platform-admin/organizations/<int:org_id>/update-entitlements/",
+        platform_admin_update_entitlements_view,
+        name="platform_admin_update_entitlements",
+    ),
+    path(
+        "platform-admin/organizations/<int:org_id>/members/add/",
+        platform_admin_add_member_view,
+        name="platform_admin_add_member",
+    ),
+    path(
+        "platform-admin/organizations/<int:org_id>/status/",
+        platform_admin_org_status_view,
+        name="platform_admin_org_status",
+    ),
+    path(
+        "platform-admin/organizations/<int:org_id>/purge/",
+        platform_admin_org_purge_view,
+        name="platform_admin_org_purge",
     ),
     path("intake/", product_intake_view, name="intake"),
     path("intake/identify/", intake_identify_view, name="intake_identify"),
