@@ -24,6 +24,8 @@ from .models import (
     DatabaseBackupLog,
     IntakeBatchSession,
     MarketplaceSite,
+    Organization,
+    OrganizationMembership,
     Pallet,
     PolicyClause,
     PolicySeverity,
@@ -80,7 +82,14 @@ class ManagerAdminSite(admin.AdminSite):
         return context
 
     def has_permission(self, request):
-        return bool(request.user and request.user.is_active and is_manager(request.user))
+        user = getattr(request, "user", None)
+        if not user or not user.is_authenticated or not user.is_active:
+            return False
+        return bool(
+            user.is_superuser
+            or user.is_staff
+            or user.groups.filter(name=ROLE_MANAGER).exists()
+        )
 
     def admin_view(self, view, cacheable=False):
         parent_func = super().admin_view(view, cacheable=cacheable)
@@ -401,6 +410,7 @@ class ProductStatusLogInline(admin.TabularInline):
 class ProductAdmin(admin.ModelAdmin):
     list_display = (
         "id",
+        "organization",
         "display_title",
         "category",
         "provider",
@@ -426,6 +436,7 @@ class ProductAdmin(admin.ModelAdmin):
         "created_at",
     )
     list_filter = (
+        "organization",
         "status",
         "compliance_status",
         "category",
@@ -442,7 +453,7 @@ class ProductAdmin(admin.ModelAdmin):
         "sold_marketplace",
         "created_at",
     )
-    search_fields = ("ai_title", "raw_note", "ai_description", "provider__name")
+    search_fields = ("ai_title", "raw_note", "ai_description", "provider__name", "organization__name")
     inlines = [ProductImageInline, ProductListingLinkInline, ProductClarificationInline, ProductStatusLogInline]
     readonly_fields = (
         "created_at",
@@ -459,7 +470,7 @@ class ProductAdmin(admin.ModelAdmin):
         "whatsapp_clicks",
     )
     actions = ["soft_delete_selected", "restore_selected", "recheck_stage1_compliance"]
-    list_select_related = ("category", "provider", "pallet", "created_by", "batch_session", "sold_marketplace")
+    list_select_related = ("organization", "category", "provider", "pallet", "created_by", "batch_session", "sold_marketplace")
 
     def has_module_permission(self, request):
         return bool(request.user and request.user.is_active and is_manager(request.user))
@@ -1024,6 +1035,7 @@ class CategoryAdmin(admin.ModelAdmin):
 class ProviderAdmin(admin.ModelAdmin):
     list_display = (
         "name",
+        "organization",
         "provider_type",
         "pallets_count",
         "products_count",
@@ -1031,8 +1043,8 @@ class ProviderAdmin(admin.ModelAdmin):
         "created_by",
         "created_at",
     )
-    list_filter = ("provider_type", "is_active", "created_at")
-    search_fields = ("name", "slug", "contact_info", "notes")
+    list_filter = ("organization", "provider_type", "is_active", "created_at")
+    search_fields = ("name", "slug", "contact_info", "notes", "organization__name")
     prepopulated_fields = {"slug": ("name",)}
     readonly_fields = ("created_at", "updated_at")
     ordering = ["name"]
@@ -1079,6 +1091,7 @@ class ProviderAdmin(admin.ModelAdmin):
 class PalletAdmin(admin.ModelAdmin):
     list_display = (
         "number",
+        "organization",
         "provider",
         "received_date",
         "products_count",
@@ -1087,9 +1100,9 @@ class PalletAdmin(admin.ModelAdmin):
         "created_by",
         "created_at",
     )
-    list_filter = ("provider", "received_date", "created_at")
-    search_fields = ("number", "notes", "provider__name", "created_by__username")
-    list_select_related = ("provider", "created_by")
+    list_filter = ("organization", "provider", "received_date", "created_at")
+    search_fields = ("number", "notes", "provider__name", "created_by__username", "organization__name")
+    list_select_related = ("organization", "provider", "created_by")
     readonly_fields = ("created_at", "updated_at")
     ordering = ["-number"]
 
@@ -1554,10 +1567,10 @@ class IntakeBatchSessionAdmin(admin.ModelAdmin):
 
 @admin.register(PromptAbuseLog, site=admin_site)
 class PromptAbuseLogAdmin(admin.ModelAdmin):
-    list_display = ("id", "endpoint", "user", "matched_rules_display", "was_blocked", "created_at")
-    list_filter = ("endpoint", "was_blocked", "created_at")
-    search_fields = ("endpoint", "excerpt", "user__username", "user__email")
-    readonly_fields = ("user", "endpoint", "matched_rules", "excerpt", "was_blocked", "created_at")
+    list_display = ("id", "organization", "endpoint", "user", "matched_rules_display", "was_blocked", "created_at")
+    list_filter = ("organization", "endpoint", "was_blocked", "created_at")
+    search_fields = ("endpoint", "excerpt", "user__username", "user__email", "organization__name")
+    readonly_fields = ("organization", "user", "endpoint", "matched_rules", "excerpt", "was_blocked", "created_at")
     ordering = ("-created_at",)
 
     def matched_rules_display(self, obj):
@@ -1579,3 +1592,59 @@ class PromptAbuseLogAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return bool(request.user and request.user.is_superuser)
+
+
+class OrganizationMembershipInline(admin.TabularInline):
+    model = OrganizationMembership
+    extra = 0
+    autocomplete_fields = ("user",)
+
+
+@admin.register(Organization, site=admin_site)
+class OrganizationAdmin(admin.ModelAdmin):
+    list_display = ("id", "name", "slug", "owner", "approval_status", "is_active", "is_internal_store", "created_at")
+    list_filter = ("approval_status", "is_active", "is_internal_store", "created_at")
+    search_fields = ("name", "slug", "owner__username", "owner__email")
+    prepopulated_fields = {"slug": ("name",)}
+    readonly_fields = ("created_at", "updated_at")
+    inlines = [OrganizationMembershipInline]
+    ordering = ("id",)
+
+    def has_module_permission(self, request):
+        return bool(request.user and request.user.is_active and request.user.is_superuser)
+
+    def has_view_permission(self, request, obj=None):
+        return bool(request.user and request.user.is_active and request.user.is_superuser)
+
+    def has_change_permission(self, request, obj=None):
+        return bool(request.user and request.user.is_active and request.user.is_superuser)
+
+    def has_add_permission(self, request):
+        return bool(request.user and request.user.is_active and request.user.is_superuser)
+
+    def has_delete_permission(self, request, obj=None):
+        return bool(request.user and request.user.is_active and request.user.is_superuser)
+
+
+@admin.register(OrganizationMembership, site=admin_site)
+class OrganizationMembershipAdmin(admin.ModelAdmin):
+    list_display = ("id", "organization", "user", "role", "is_active", "created_at")
+    list_filter = ("role", "is_active", "organization")
+    search_fields = ("organization__name", "user__username", "user__email")
+    readonly_fields = ("created_at",)
+    ordering = ("organization_id", "id")
+
+    def has_module_permission(self, request):
+        return bool(request.user and request.user.is_active and request.user.is_superuser)
+
+    def has_view_permission(self, request, obj=None):
+        return bool(request.user and request.user.is_active and request.user.is_superuser)
+
+    def has_change_permission(self, request, obj=None):
+        return bool(request.user and request.user.is_active and request.user.is_superuser)
+
+    def has_add_permission(self, request):
+        return bool(request.user and request.user.is_active and request.user.is_superuser)
+
+    def has_delete_permission(self, request, obj=None):
+        return bool(request.user and request.user.is_active and request.user.is_superuser)
