@@ -1599,7 +1599,10 @@ def product_upload_images_view(request, pk):
             _("Cannot upload %(new)d photo(s). Product already has %(current)d photo(s) (maximum is %(max)d).")
             % {"new": len(files), "current": current_count, "max": max_photos}
         )
-        return _entitlement_denied_response(request, msg, status_code=402, code="quota_exceeded")
+        if max_photos < MAX_IMAGES_PER_PRODUCT:
+            return _entitlement_denied_response(request, msg, status_code=402, code="quota_exceeded")
+        messages.error(request, msg)
+        return redirect("inventory:product_detail", pk=pk)
 
     try:
         with transaction.atomic():
