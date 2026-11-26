@@ -336,6 +336,41 @@ APP_VERSION = os.getenv('APP_VERSION', '2.11.0').strip()
 APP_ENV = os.getenv('APP_ENV', '').strip()
 
 # Google Tag Manager Container ID (shared across rapidopackvalencia.es and store subdomain)
-GTM_CONTAINER_ID = os.getenv('GTM_CONTAINER_ID', 'GTM-PGBXBVXJ').strip()
+# Suppressed automatically in SaaS mode unless explicitly overridden via SAAS_GTM_CONTAINER_ID
+APP_MODE = os.getenv('APP_MODE', 'storefront').strip().lower()
+if APP_MODE not in ('storefront', 'saas'):
+    APP_MODE = 'storefront'
+IS_SAAS_MODE = APP_MODE == 'saas'
+
+SAAS_BRAND_NAME = os.getenv('SAAS_BRAND_NAME', 'Rápido Pack').strip() or 'Rápido Pack'
+SAAS_DOMAIN = os.getenv('SAAS_DOMAIN', 'rapidopack.es').strip() or 'rapidopack.es'
+SAAS_HOSTS = [
+    h.strip().lower()
+    for h in os.getenv('SAAS_HOSTS', '').split(',')
+    if h.strip()
+]
+REQUIRE_ADMIN_APPROVAL = os.getenv('REQUIRE_ADMIN_APPROVAL', 'False').lower() in ('true', '1', 'yes')
+
+# Transactional Email Configuration (Mailjet SMTP in production; locmem/console fallback in dev/tests)
+MAILJET_API_KEY = os.getenv('MAILJET_API_KEY', '').strip()
+MAILJET_SECRET_KEY = os.getenv('MAILJET_SECRET_KEY', '').strip()
+DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'Rápido Pack <no-reply@rapidopack.es>').strip()
+if IS_TESTING:
+    EMAIL_BACKEND = 'django.core.mail.backends.locmem.EmailBackend'
+elif MAILJET_API_KEY and MAILJET_SECRET_KEY:
+    EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+    EMAIL_HOST = os.getenv('EMAIL_HOST', 'in-v3.mailjet.com').strip()
+    EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587'))
+    EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'True').lower() in ('true', '1', 'yes')
+    EMAIL_HOST_USER = MAILJET_API_KEY
+    EMAIL_HOST_PASSWORD = MAILJET_SECRET_KEY
+    EMAIL_TIMEOUT = int(os.getenv('EMAIL_TIMEOUT', '10'))
+else:
+    EMAIL_BACKEND = os.getenv('EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend')
+
+if IS_SAAS_MODE:
+    GTM_CONTAINER_ID = os.getenv('SAAS_GTM_CONTAINER_ID', '').strip()
+else:
+    GTM_CONTAINER_ID = os.getenv('GTM_CONTAINER_ID', 'GTM-PGBXBVXJ').strip()
 
 
