@@ -1,4 +1,5 @@
 import re
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.core import mail
@@ -212,3 +213,35 @@ class SaaSAuthAndRoutingTests(TestCase):
 
         user.refresh_from_db()
         self.assertTrue(user.check_password("NewStr0ng!Password88"))
+
+    @override_settings(ROOT_URLCONF="config.urls", IS_SAAS_MODE=False, APP_MODE="storefront")
+    def test_storefront_mode_returns_404_on_saas_registration_and_verification_routes(self):
+        self.assertEqual(self.client.get(reverse("inventory:register")).status_code, 404)
+        self.assertEqual(self.client.post(reverse("inventory:register"), {}).status_code, 404)
+        self.assertEqual(
+            self.client.post(reverse("inventory:verify_email_resend"), {"email": "x@example.com"}).status_code,
+            404,
+        )
+        self.assertEqual(self.client.get(reverse("inventory:verify_email_pending")).status_code, 404)
+
+    @override_settings(
+        ROOT_URLCONF="config.urls_saas",
+        IS_SAAS_MODE=True,
+        APP_MODE="saas",
+        TURNSTILE_ENABLED=False,
+    )
+    @patch("inventory.views_saas.send_mail", side_effect=OSError("Mailjet SMTP unreachable"))
+    def test_registration_rolls_back_atomically_when_email_delivery_fails(self, mock_send):
+        resp = self.client.post(
+            reverse("inventory:register"),
+            {
+                "full_name": "Elena SMTP",
+                "workspace_name": "SMTP Shop",
+                "email": "elena_smtp@example.com",
+                "password": "Str0ng!Password99",
+            },
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertTrue(mock_send.called)
+        self.assertFalse(User.objects.filter(email="elena_smtp@example.com").exists())
+        self.assertFalse(Organization.objects.filter(name="SMTP Shop").exists())

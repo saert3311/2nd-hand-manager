@@ -74,18 +74,33 @@ _INJECTION_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
 )
 
 
+_PROTECTED_XML_TAGS_RE = re.compile(
+    r"</?\s*(?:untrusted_[a-z0-9_]+|verified_product_facts|system|assistant|instruction|prompt)\b[^>]*>",
+    re.IGNORECASE,
+)
+
+
+def get_effective_max_note_chars() -> int:
+    """Returns tighter untrusted note length cap (2,000 chars) when running in APP_MODE=saas."""
+    from django.conf import settings
+
+    if getattr(settings, "IS_SAAS_MODE", False):
+        return MAX_SAAS_NOTE_CHARS
+    return MAX_INTAKE_NOTE_CHARS
+
+
 def strip_xml_tag_ci(text: str, *tags: str) -> str:
     """
     Strips opening and closing XML-like delimiter tags case-insensitively to prevent
-    prompt tag breakout. Always strips generic `untrusted_*` tags as well.
+    prompt tag breakout. Always strips `untrusted_*` and protected prompt tags as well.
     """
     if not text:
         return ""
     cleaned = str(text)
     for tag in tags:
         if tag:
-            cleaned = re.sub(rf"</?{re.escape(tag)}\b[^>]*>", "", cleaned, flags=re.IGNORECASE)
-    cleaned = re.sub(r"</?untrusted_[a-z0-9_]+\b[^>]*>", "", cleaned, flags=re.IGNORECASE)
+            cleaned = re.sub(rf"</?\s*{re.escape(tag)}\b[^>]*>", "", cleaned, flags=re.IGNORECASE)
+    cleaned = _PROTECTED_XML_TAGS_RE.sub("", cleaned)
     return cleaned
 
 

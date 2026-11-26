@@ -5132,3 +5132,59 @@ msgstr "month"
 
 msgid "orgs"
 msgstr "orgs"
+
+msgid "Workspace"
+msgstr "Workspace"
+
+msgid "Plan Limit or Pro Feature"
+msgstr "Plan Limit or Pro Feature"
+
+msgid "AI credits exhausted"
+msgstr "AI credits exhausted"
+
+msgid "Active product limit reached"
+msgstr "Active product limit reached"
+
+msgid "Pro Feature Required"
+msgstr "Pro Feature Required"
+
+msgid "Catalog Taxonomy & Flags"
+msgstr "Catalog Taxonomy & Flags"
+
+msgid "Leave blank to auto-generate"
+msgstr "Leave blank to auto-generate"
+
+msgid "Platform administrators cannot be attached as standard tenant seats."
+msgstr "Platform administrators cannot be attached as standard tenant seats."
+
+msgid "This user already belongs to another active workspace."
+msgstr "This user already belongs to another active workspace."
+
+msgid "Unable to send verification email right now. Please try again shortly."
+msgstr ""
+"Unable to send verification email right now. Please try again shortly."
+
+msgid "Your workspace subscription is currently paused or canceled."
+msgstr "Your workspace subscription is currently paused or canceled."
+
+msgid ""
+"Cannot upload %(new)d photo(s). Product already has %(current)d photo(s) "
+"(maximum is %(max)d)."
+msgstr ""
+"Cannot upload %(new)d photo(s). Product already has %(current)d photo(s) "
+"(maximum is %(max)d)."
+
+msgid "Base starter plan with 50 active products and 100 monthly AI credits."
+msgstr "Base starter plan with 50 active products and 100 monthly AI credits."
+
+msgid ""
+"Pro workspace for solo resellers with AI pricing, web search, and "
+"ClauseGuard."
+msgstr ""
+"Pro workspace for solo resellers with AI pricing, web search, and "
+"ClauseGuard."
+
+msgid ""
+"Multi-seat shop plan adding Pallets & Suppliers ROI and Assistant accounts."
+msgstr ""
+"Multi-seat shop plan adding Pallets & Suppliers ROI and Assistant accounts."

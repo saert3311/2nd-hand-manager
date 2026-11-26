@@ -130,13 +130,29 @@ def _get_request_org(request):
 
 
 def _entitlement_denied_response(request, message, status_code=403, code="feature_disabled"):
-    """Returns structured JSON for AJAX/API callers or HTTP 402/403 text with user feedback."""
+    """Returns structured JSON for AJAX/API callers or a styled HTML page at HTTP 402/403."""
     accept_header = request.headers.get("Accept", "")
     is_json = request.headers.get("X-Requested-With") == "XMLHttpRequest" or "application/json" in accept_header
     if is_json:
         return JsonResponse({"success": False, "code": code, "error": str(message)}, status=status_code)
     messages.error(request, str(message))
-    return HttpResponse(str(message), status=status_code, content_type="text/plain; charset=utf-8")
+    return render(
+        request,
+        "inventory/entitlement_denied.html",
+        {
+            "denied_message": str(message),
+            "denied_code": code,
+            "status_code": status_code,
+        },
+        status=status_code,
+    )
+
+
+def _require_feature(request, organization, feature_key: str, message: str):
+    """Returns None if `feature_key` is enabled for `organization`, else an HTTP 403 denied response."""
+    if has_feature(organization, feature_key):
+        return None
+    return _entitlement_denied_response(request, message, status_code=403, code="feature_disabled")
 
 
 class CustomLoginView(LoginView):
@@ -204,14 +220,8 @@ def product_intake_view(request):
 
         if form.is_valid() and not has_file_errors:
             try:
-                check_product_quota(org)
-            except QuotaExceededError as exc:
-                form.add_error(None, str(exc))
-                quota_exceeded = True
-
-        if form.is_valid() and not has_file_errors and not quota_exceeded:
-            try:
                 with transaction.atomic():
+                    check_product_quota(org, lock=True)
                     product = form.save(commit=False)
                     product.organization = org
                     product.created_by = request.user
@@ -243,6 +253,9 @@ def product_intake_view(request):
                     },
                 )
                 return redirect("inventory:intake")
+            except QuotaExceededError as exc:
+                form.add_error(None, str(exc))
+                quota_exceeded = True
             except Exception as exc:
                 form.add_error(None, _("Error saving product: %(error)s") % {"error": exc})
     else:
@@ -702,10 +715,11 @@ def product_detail_view(request, pk):
                     updated_product.reserved_until = None
             updated_product.save(changed_by=request.user)
 
+            max_photos = get_limit(org, "max_photos_per_product") or MAX_IMAGES_PER_PRODUCT
             files = request.FILES.getlist("images")
             if files:
                 current_count = product.images.count()
-                if current_count + len(files) <= 10:
+                if current_count + len(files) <= max_photos:
                     with transaction.atomic():
                         max_order = product.images.aggregate(m=Max("order"))["m"]
                         start_order = 0 if max_order is None else max_order + 1
@@ -757,7 +771,8 @@ def product_detail_view(request, pk):
     resolved_clarifications = [c for c in all_clarifications if c.status == ClarificationStatus.RESOLVED]
     has_unapplied_clarifications = bool(resolved_clarifications)
 
-    available_slots = max(0, 10 - product.images.count())
+    max_photos = get_limit(org, "max_photos_per_product") or MAX_IMAGES_PER_PRODUCT
+    available_slots = max(0, max_photos - product.images.count())
     pallet_provider_map = (
         {
             str(p.pk): (str(p.provider_id) if p.provider_id else "")
@@ -1069,10 +1084,13 @@ def product_restore_view(request, pk):
     product = get_object_or_404(Product.objects.for_organization(org), pk=pk)
     if product.is_deleted and not product.is_sold and product.status != ProductStatus.SOLD:
         try:
-            check_product_quota(org)
+            with transaction.atomic():
+                check_product_quota(org, lock=True)
+                product.restore(user=request.user)
         except QuotaExceededError as exc:
             return _entitlement_denied_response(request, exc, status_code=402, code="quota_exceeded")
-    product.restore(user=request.user)
+    else:
+        product.restore(user=request.user)
     messages.success(request, _("Product successfully restored to catalog."))
     return redirect("inventory:product_detail", pk=pk)
 
@@ -1574,14 +1592,14 @@ def product_upload_images_view(request, pk):
         messages.error(request, _("Please select at least one photo to upload."))
         return redirect("inventory:product_detail", pk=pk)
 
+    max_photos = get_limit(org, "max_photos_per_product") or MAX_IMAGES_PER_PRODUCT
     current_count = product.images.count()
-    if current_count + len(files) > 10:
-        messages.error(
-            request,
-            _("Cannot upload %(new)d photo(s). Product already has %(current)d photo(s) (maximum is 10).")
-            % {"new": len(files), "current": current_count},
+    if current_count + len(files) > max_photos:
+        msg = (
+            _("Cannot upload %(new)d photo(s). Product already has %(current)d photo(s) (maximum is %(max)d).")
+            % {"new": len(files), "current": current_count, "max": max_photos}
         )
-        return redirect("inventory:product_detail", pk=pk)
+        return _entitlement_denied_response(request, msg, status_code=402, code="quota_exceeded")
 
     try:
         with transaction.atomic():
@@ -1752,6 +1770,9 @@ def _build_pallets_hub_context(request, pallet_form=None, provider_form=None, ac
     }
 
 
+_PALLETS_PRO_MSG = _("Pallets & Providers ROI Hub is a Pro feature not enabled on your current plan.")
+
+
 @login_required
 @manager_required
 def pallets_view(request):
@@ -1759,13 +1780,8 @@ def pallets_view(request):
     Unified Manager hub for listing and creating liquidation pallets and origin providers.
     """
     org = _get_request_org(request)
-    if not has_feature(org, "inventory_pallets"):
-        return _entitlement_denied_response(
-            request,
-            _("Pallets & Providers ROI Hub is a Pro feature not enabled on your current plan."),
-            status_code=403,
-            code="feature_disabled",
-        )
+    if denied := _require_feature(request, org, "inventory_pallets", _PALLETS_PRO_MSG):
+        return denied
     pallet_form = None
     if request.method == "POST":
         pallet_form = PalletForm(request.POST, organization=org)
@@ -1789,13 +1805,8 @@ def pallet_edit_view(request, pk):
     """
     org = _get_request_org(request)
     pallet = get_object_or_404(Pallet, pk=pk, organization=org)
-    if not has_feature(org, "inventory_pallets"):
-        return _entitlement_denied_response(
-            request,
-            _("Pallets & Providers ROI Hub is a Pro feature not enabled on your current plan."),
-            status_code=403,
-            code="feature_disabled",
-        )
+    if denied := _require_feature(request, org, "inventory_pallets", _PALLETS_PRO_MSG):
+        return denied
 
     if request.method == "POST":
         form = PalletForm(request.POST, instance=pallet, organization=org)
@@ -1824,13 +1835,8 @@ def pallet_delete_view(request, pk):
     """
     org = _get_request_org(request)
     pallet = get_object_or_404(Pallet, pk=pk, organization=org)
-    if not has_feature(org, "inventory_pallets"):
-        return _entitlement_denied_response(
-            request,
-            _("Pallets & Providers ROI Hub is a Pro feature not enabled on your current plan."),
-            status_code=403,
-            code="feature_disabled",
-        )
+    if denied := _require_feature(request, org, "inventory_pallets", _PALLETS_PRO_MSG):
+        return denied
     number = pallet.number
     pallet.delete()
     messages.success(request, _("Pallet #%(number)s deleted.") % {"number": number})
@@ -1845,13 +1851,8 @@ def provider_create_view(request):
     Manager endpoint to create a commercial origin provider from the Pallets & Providers Hub.
     """
     org = _get_request_org(request)
-    if not has_feature(org, "inventory_pallets"):
-        return _entitlement_denied_response(
-            request,
-            _("Pallets & Providers ROI Hub is a Pro feature not enabled on your current plan."),
-            status_code=403,
-            code="feature_disabled",
-        )
+    if denied := _require_feature(request, org, "inventory_pallets", _PALLETS_PRO_MSG):
+        return denied
     provider_form = ProviderForm(request.POST, auto_id="id_provider_%s", organization=org)
     if provider_form.is_valid():
         provider = provider_form.save(commit=False)
@@ -1878,13 +1879,8 @@ def provider_edit_view(request, pk):
     """
     org = _get_request_org(request)
     provider = get_object_or_404(Provider, pk=pk, organization=org)
-    if not has_feature(org, "inventory_pallets"):
-        return _entitlement_denied_response(
-            request,
-            _("Pallets & Providers ROI Hub is a Pro feature not enabled on your current plan."),
-            status_code=403,
-            code="feature_disabled",
-        )
+    if denied := _require_feature(request, org, "inventory_pallets", _PALLETS_PRO_MSG):
+        return denied
 
     if request.method == "POST":
         form = ProviderForm(request.POST, instance=provider, organization=org)
@@ -1915,13 +1911,8 @@ def provider_delete_view(request, pk):
     """
     org = _get_request_org(request)
     provider = get_object_or_404(Provider, pk=pk, organization=org)
-    if not has_feature(org, "inventory_pallets"):
-        return _entitlement_denied_response(
-            request,
-            _("Pallets & Providers ROI Hub is a Pro feature not enabled on your current plan."),
-            status_code=403,
-            code="feature_disabled",
-        )
+    if denied := _require_feature(request, org, "inventory_pallets", _PALLETS_PRO_MSG):
+        return denied
     name = provider.name
     provider.delete()
     messages.success(request, _("Provider '%(name)s' deleted.") % {"name": name})

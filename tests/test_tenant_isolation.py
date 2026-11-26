@@ -260,3 +260,15 @@ class TenantIsolationTests(TestCase):
         self.assertIn("translate(LOWER(", sql)
         self.assertIn("ESCAPE '\\'", sql)
         self.assertTrue(any("camara" in str(p).lower() for p in params))
+
+    def test_legacy_group_manager_does_not_have_manager_rights_on_non_internal_saas_org(self):
+        from django.contrib.auth.models import Group
+
+        legacy_mgr = User.objects.create_user(
+            username="legacy_mgr", email="lmgr@example.com", password="pw", is_staff=False
+        )
+        mgr_group, _ = Group.objects.get_or_create(name=ROLE_MANAGER)
+        legacy_mgr.groups.add(mgr_group)
+
+        self.assertTrue(is_manager(legacy_mgr, organization=self.org_default))
+        self.assertFalse(is_manager(legacy_mgr, organization=self.org_a))

@@ -25,8 +25,11 @@ def is_manager(user, organization=None) -> bool:
     """
     if not user or not getattr(user, "is_authenticated", False):
         return False
-    if is_platform_admin(user) or user.groups.filter(name=ROLE_MANAGER).exists():
+    if is_platform_admin(user):
         return True
+    if organization is None or getattr(organization, "is_internal_store", False):
+        if user.groups.filter(name=ROLE_MANAGER).exists():
+            return True
 
     from inventory.models import OrganizationMembership, OrganizationRole
 
@@ -48,8 +51,9 @@ def is_assistant(user, organization=None) -> bool:
     """
     if not user or not getattr(user, "is_authenticated", False):
         return False
-    if user.groups.filter(name=ROLE_ASSISTANT).exists():
-        return True
+    if organization is None or getattr(organization, "is_internal_store", False):
+        if user.groups.filter(name=ROLE_ASSISTANT).exists():
+            return True
 
     from inventory.models import OrganizationMembership, OrganizationRole
 

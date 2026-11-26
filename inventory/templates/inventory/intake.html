@@ -1374,6 +1374,18 @@
         }
 
         aiAdvisoryBanner.classList.remove('hidden');
+        if (typeof data.ai_credits_remaining === 'number') {
+          const intakePill = document.getElementById('intakeCreditCostPill');
+          if (intakePill) {
+            const costText = intakePill.textContent.split('·')[0].trim();
+            intakePill.textContent = `${costText} · ${data.ai_credits_remaining} {% trans 'left' %}`;
+          }
+          const navPill = document.getElementById('navAiCreditsPill');
+          if (navPill && navPill.textContent.includes('/')) {
+            const denom = navPill.textContent.split('/')[1].trim();
+            navPill.textContent = `⚡${data.ai_credits_remaining}/${denom}`;
+          }
+        }
         if (identifyHelpText) identifyHelpText.textContent = "{% trans 'Analysis completed!' %}";
       } else {
         // Non-blocking notice display

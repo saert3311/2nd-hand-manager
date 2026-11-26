@@ -15,7 +15,9 @@ from inventory.models import (
     OrganizationRole,
     Plan,
     Product,
+    ProductImage,
     ProductStatus,
+    SubscriptionStatus,
     get_default_organization,
 )
 from inventory.services.ai_service import AIServiceError
@@ -25,6 +27,7 @@ from inventory.services.entitlements_service import (
     check_product_quota,
     consume_credits,
     get_action_credit_cost,
+    get_entitlement_snapshot,
     get_limit,
     get_or_create_subscription,
     grant_credits,
@@ -248,3 +251,46 @@ class EntitlementsAndCreditsTests(TestCase):
         self.assertEqual(dash_resp.status_code, 200)
         self.assertIsNotNone(dash_resp.context["org_entitlements"])
         self.assertEqual(dash_resp.context["org_entitlements"]["ai_credits_balance"], 100)
+
+        # HTML denied page renders styled HTML instead of raw text/plain
+        pallets_resp = self.client.get(reverse("inventory:pallets"))
+        self.assertEqual(pallets_resp.status_code, 403)
+        self.assertIn("text/html", pallets_resp["Content-Type"])
+        self.assertContains(pallets_resp, "Pro Feature Required", status_code=403)
+
+    def test_max_photos_override_enforced_on_upload_and_snapshot_query_budget(self):
+        get_or_create_subscription(self.org_trial)
+        OrganizationFeatureOverride.objects.create(
+            organization=self.org_trial,
+            max_photos_per_product_override=2,
+        )
+        prod = Product.objects.create(organization=self.org_trial, raw_note="Camera")
+        for idx in range(2):
+            ProductImage.objects.create(
+                product=prod,
+                image=SimpleUploadedFile(f"p{idx}.webp", make_test_image_bytes(), content_type="image/webp"),
+                order=idx,
+            )
+
+        self.client.force_login(self.owner_trial)
+        upload_resp = self.client.post(
+            reverse("inventory:product_upload_images", kwargs={"pk": prod.pk}),
+            {
+                "images": SimpleUploadedFile("p3.webp", make_test_image_bytes(), content_type="image/webp"),
+            },
+        )
+        self.assertEqual(upload_resp.status_code, 402)
+        self.assertEqual(prod.images.count(), 2)
+
+        # Snapshot executes compactly in <= 4 queries (instead of ~33)
+        with self.assertNumQueries(3):
+            snapshot = get_entitlement_snapshot(self.org_trial)
+            self.assertEqual(snapshot["max_photos_per_product"], 2)
+
+        # Canceled subscription blocks features & consume_credits
+        sub = get_or_create_subscription(self.org_trial)
+        sub.status = SubscriptionStatus.CANCELED
+        sub.save(update_fields=["status"])
+        self.assertFalse(has_feature(self.org_trial, "ai_pricing"))
+        with self.assertRaises(InsufficientCreditsError):
+            consume_credits(self.org_trial, "intake_identify", user=self.owner_trial)

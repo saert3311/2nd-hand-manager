@@ -39,6 +39,7 @@ from inventory.services.prompt_firewall import (
     MAX_SEARCH_HINT_CHARS,
     fence_untrusted_text,
     format_fenced_clarifications,
+    get_effective_max_note_chars,
     record_prompt_abuse,
     strip_xml_tag_ci,
 )
@@ -678,11 +679,12 @@ def generate_product_listing(
     notes_header = "NOTAS DE CAMPO DE LA ENTRADA:" if is_es else "FIELD NOTES FROM INTAKE:"
     notes_fallback = "No se proporcionaron notas." if is_es else "None provided."
     has_raw_note = bool(product.raw_note and product.raw_note.strip())
-    raw_trimmed = product.raw_note.strip()[:MAX_INTAKE_NOTE_CHARS] if has_raw_note else ""
+    max_note_chars = get_effective_max_note_chars()
+    raw_trimmed = product.raw_note.strip()[:max_note_chars] if has_raw_note else ""
     fenced_notes = fence_untrusted_text(
         raw_trimmed,
         "untrusted_field_notes",
-        max_length=MAX_INTAKE_NOTE_CHARS,
+        max_length=max_note_chars,
         fallback=notes_fallback,
     )
     raw_hint = (search_hint or "").strip()[:MAX_SEARCH_HINT_CHARS]
@@ -706,7 +708,7 @@ def generate_product_listing(
 
     effective_org = organization or getattr(product, "organization", None)
     abuse_scan_inputs = [raw_trimmed, raw_hint, *clarif_raw_texts]
-    matched_abuse_rules = record_prompt_abuse(
+    record_prompt_abuse(
         texts=abuse_scan_inputs,
         endpoint="generate_ai",
         user=user,
@@ -864,7 +866,6 @@ def generate_product_listing(
             stage=ComplianceStage.STAGE_2_PIGGYBACK,
             tokens_used=total_tokens,
             language=language,
-            prevent_hard_block_clear=bool(matched_abuse_rules),
         )
         return {
             "title": generated_title,
@@ -922,7 +923,8 @@ def identify_intake_product(
     Does not raise unhandled exceptions; returns { 'success': False, 'error': ... } on failure.
     """
     valid_images = [b for b in (images_bytes or []) if b][:3]
-    note_clean = (raw_note or "").strip()[:MAX_INTAKE_NOTE_CHARS]
+    max_note_chars = get_effective_max_note_chars()
+    note_clean = (raw_note or "").strip()[:max_note_chars]
 
     is_es = str(language).lower().startswith("es")
     if not valid_images and not note_clean:
@@ -938,7 +940,7 @@ def identify_intake_product(
             "error": "GEMINI_API_KEY is not configured in environment or settings.",
         }
 
-    matched_abuse_rules = record_prompt_abuse(
+    record_prompt_abuse(
         texts=[note_clean],
         endpoint="intake_identify",
         user=user,
@@ -955,7 +957,7 @@ def identify_intake_product(
     fenced_notes = fence_untrusted_text(
         note_clean,
         "untrusted_field_notes",
-        max_length=MAX_INTAKE_NOTE_CHARS,
+        max_length=max_note_chars,
         fallback=notes_fallback,
     )
     notes_guard = (
@@ -1019,7 +1021,6 @@ def identify_intake_product(
             stage=ComplianceStage.STAGE_2_PIGGYBACK,
             tokens_used=tokens_used,
             language=language,
-            prevent_hard_block_clear=bool(matched_abuse_rules),
         )
         local_flag_labels = [
             f"[{m['code']}] {m['title']}" for m in merged_comp["report"].get("matched_clauses", [])

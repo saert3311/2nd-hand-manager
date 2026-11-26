@@ -8,7 +8,10 @@ from django.urls import reverse
 
 from inventory.models import (
     AICreditLedger,
+    ClarificationCategory,
+    ClarificationStatus,
     FeatureDemandEvent,
+    MarketplaceSite,
     Organization,
     OrganizationApprovalStatus,
     OrganizationFeatureOverride,
@@ -16,8 +19,12 @@ from inventory.models import (
     OrganizationRole,
     Plan,
     Product,
+    ProductClarification,
     ProductImage,
+    ProductListingLink,
     PromptAbuseLog,
+    Subscription,
+    SubscriptionStatus,
     get_default_organization,
 )
 from inventory.services.entitlements_service import (
@@ -208,16 +215,28 @@ class PlatformAdminControlPlaneTests(TestCase):
         )
         self.assertTrue(Organization.objects.filter(pk=self.org_default.pk).exists())
 
-        # Purge SaaS org and verify media cleanup
+        # Purge SaaS org including listing links, clarifications, and images without status log FK errors
         prod = Product.objects.create(organization=self.saas_org, raw_note="Item to purge")
+        site, _ = MarketplaceSite.objects.get_or_create(slug="wallapop", defaults={"name": "Wallapop"})
+        ProductListingLink.objects.create(
+            product=prod,
+            site=site,
+            url="https://es.wallapop.com/item/purge-test",
+            is_active=True,
+        )
+        ProductClarification.objects.create(
+            product=prod,
+            category=ClarificationCategory.GENERAL,
+            question="Does charger work?",
+            status=ClarificationStatus.PENDING,
+            asked_by=self.saas_owner,
+        )
         ProductImage.objects.create(
             product=prod,
             image=SimpleUploadedFile("purge.webp", make_test_image_bytes(), content_type="image/webp"),
             order=0,
         )
-        with patch("inventory.views_platform_admin.default_storage.exists", return_value=True), patch(
-            "inventory.views_platform_admin.default_storage.delete"
-        ) as mock_del:
+        with patch("django.core.files.storage.default_storage.delete") as mock_del:
             purge_resp = self.client.post(
                 reverse("inventory:platform_admin_org_purge", kwargs={"org_id": self.saas_org.pk}),
                 {"confirm_slug": self.saas_org.slug},
@@ -228,3 +247,40 @@ class PlatformAdminControlPlaneTests(TestCase):
         self.assertFalse(Organization.objects.filter(pk=self.saas_org.pk).exists())
         helper.refresh_from_db()
         self.assertFalse(helper.is_active)
+
+    def test_add_member_rejects_staff_and_cross_org_users_and_canceled_sub_blocks_pro(self):
+        other_org = Organization.objects.create(name="Other Org", slug="other-org")
+        other_user = User.objects.create_user(
+            username="other@org.es", email="other@org.es", password="pw", is_staff=False
+        )
+        OrganizationMembership.objects.create(
+            organization=other_org, user=other_user, role=OrganizationRole.OWNER
+        )
+        staff_user = User.objects.create_user(
+            username="staff@platform.es", email="staff@platform.es", password="pw", is_staff=True
+        )
+
+        self.client.force_login(self.superadmin)
+        self.client.post(
+            reverse("inventory:platform_admin_add_member", kwargs={"org_id": self.saas_org.pk}),
+            {"email": "staff@platform.es", "role": OrganizationRole.MANAGER},
+        )
+        self.assertFalse(
+            OrganizationMembership.objects.filter(organization=self.saas_org, user=staff_user).exists()
+        )
+
+        self.client.post(
+            reverse("inventory:platform_admin_add_member", kwargs={"org_id": self.saas_org.pk}),
+            {"email": "other@org.es", "role": OrganizationRole.ASSISTANT},
+        )
+        self.assertFalse(
+            OrganizationMembership.objects.filter(organization=self.saas_org, user=other_user).exists()
+        )
+
+        # Canceled subscription disables Pro features
+        solo_pro = Plan.objects.get(code="solo-pro")
+        sub = Subscription.objects.get(organization=self.saas_org)
+        sub.plan = solo_pro
+        sub.status = SubscriptionStatus.CANCELED
+        sub.save(update_fields=["plan", "status"])
+        self.assertFalse(has_feature(self.saas_org, "ai_pricing"))

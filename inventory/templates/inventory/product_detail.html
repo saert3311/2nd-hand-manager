@@ -98,6 +98,7 @@
       </div>
 
       <div class="flex items-center gap-1.5 w-full sm:w-auto sm:gap-2">
+        {% if not IS_SAAS_MODE %}
         <!-- Public Storefront Preview Button -->
         <a href="{{ product.get_public_url }}" target="_blank" rel="noopener noreferrer"
            class="flex-1 min-w-0 sm:flex-initial inline-flex items-center justify-center gap-1 px-2.5 py-2 sm:px-3.5 sm:py-2 bg-teal-700 hover:bg-teal-800 active:scale-[0.98] text-white text-xs sm:text-sm font-bold rounded-xl shadow-xs transition text-center min-h-[38px]">
@@ -105,6 +106,7 @@
           <span class="sm:hidden">{% trans "Store" %}</span>
           <span class="hidden sm:inline">{% trans "View in Storefront" %}</span>
         </a>
+        {% endif %}
 
         <!-- ZIP Download Button -->
         {% if product.images.exists %}
@@ -1206,7 +1208,11 @@
               <input type="hidden" name="storefront_controls_present" value="1">
               <div class="flex items-center justify-between">
                 <h3 class="text-xs sm:text-sm font-bold text-teal-900 uppercase tracking-wider flex items-center gap-1.5">
+                  {% if IS_SAAS_MODE %}
+                  <span>🏷️</span> {% trans "Catalog Taxonomy & Flags" %}
+                  {% else %}
                   <span>🏪</span> {% trans "Public Storefront & Taxonomy (Rápido Pack)" %}
+                  {% endif %}
                 </h3>
                 <span class="text-xs font-mono text-slate-500">{{ product.public_reference }}</span>
               </div>

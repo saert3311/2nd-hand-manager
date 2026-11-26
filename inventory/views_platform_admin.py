@@ -2,7 +2,6 @@ import secrets
 
 from django.contrib import messages
 from django.contrib.auth import get_user_model
-from django.core.files.storage import default_storage
 from django.db import transaction
 from django.db.models import Count, Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
@@ -27,7 +26,7 @@ from .models import (
     Subscription,
     SubscriptionStatus,
 )
-from .permissions import platform_admin_required
+from .permissions import is_platform_admin, platform_admin_required
 from .services.entitlements_service import (
     get_entitlement_snapshot,
     get_feature_override,
@@ -314,8 +313,11 @@ def platform_admin_add_member_view(request, org_id):
 
     existing_user = User.objects.filter(Q(email__iexact=email) | Q(username__iexact=email)).first()
     if existing_user is not None:
-        if existing_user.is_superuser:
-            messages.error(request, _("Platform superusers cannot be attached as standard tenant seats."))
+        if is_platform_admin(existing_user):
+            messages.error(request, _("Platform administrators cannot be attached as standard tenant seats."))
+            return redirect("inventory:platform_admin_org_detail", org_id=org.pk)
+        if OrganizationMembership.objects.filter(user=existing_user, is_active=True).exclude(organization=org).exists():
+            messages.error(request, _("This user already belongs to another active workspace."))
             return redirect("inventory:platform_admin_org_detail", org_id=org.pk)
         OrganizationMembership.objects.update_or_create(
             organization=org,
@@ -408,17 +410,16 @@ def platform_admin_org_purge_view(request, org_id):
         messages.error(request, _("Confirmation slug did not match %(slug)s. Purge aborted.") % {"slug": org.slug})
         return redirect("inventory:platform_admin_org_detail", org_id=org.pk)
 
-    image_paths = list(
-        ProductImage.objects.filter(product__organization=org)
-        .exclude(image="")
-        .values_list("image", flat=True)
-    )
+    image_count = ProductImage.objects.filter(product__organization=org).exclude(image="").count()
     member_user_ids = list(
         OrganizationMembership.objects.filter(organization=org).values_list("user_id", flat=True)
     )
     org_name = org.name
 
     with transaction.atomic():
+        # Use ProductQuerySet.delete() first so _deleting_product_pks suppresses
+        # cascading ProductStatusLog mutations and triggers image cleanup signals safely.
+        Product.objects.for_organization(org).delete()
         org.delete()
         if member_user_ids:
             orphan_candidates = User.objects.filter(
@@ -426,18 +427,9 @@ def platform_admin_org_purge_view(request, org_id):
             ).exclude(org_memberships__is_active=True)
             orphan_candidates.update(is_active=False)
 
-    deleted_files = 0
-    for path in image_paths:
-        try:
-            if path and default_storage.exists(path):
-                default_storage.delete(path)
-                deleted_files += 1
-        except Exception:
-            continue
-
     messages.success(
         request,
         _("Purged workspace %(name)s and deleted %(files)d stored media file(s).")
-        % {"name": org_name, "files": deleted_files},
+        % {"name": org_name, "files": image_count},
     )
     return redirect("inventory:platform_admin_dashboard")

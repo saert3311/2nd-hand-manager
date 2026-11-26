@@ -1,3 +1,5 @@
+import logging
+
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
@@ -5,8 +7,8 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.tokens import default_token_generator
 from django.core.cache import cache
 from django.core.mail import send_mail
-from django.db import transaction
-from django.http import JsonResponse
+from django.db import IntegrityError, transaction
+from django.http import Http404, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.encoding import force_bytes, force_str
@@ -30,7 +32,14 @@ from .permissions import require_active_organization
 from .services.entitlements_service import get_or_create_subscription
 from .services.origin_service import ensure_walkin_provider
 
+logger = logging.getLogger(__name__)
 User = get_user_model()
+
+
+def _require_saas_mode() -> None:
+    """Prevents public SaaS signup/verification endpoints from mounting active forms under APP_MODE=storefront."""
+    if not getattr(settings, "IS_SAAS_MODE", False):
+        raise Http404("Not found")
 
 
 def _send_verification_email(request, user, organization) -> None:
@@ -85,6 +94,7 @@ def register_view(request):
     default `free-trial` `Subscription` (50 products / 100 AI credits),
     walk-in `Provider`, and dispatches verification email via Mailjet SMTP.
     """
+    _require_saas_mode()
     if request.user.is_authenticated:
         return redirect("inventory:dashboard")
 
@@ -100,39 +110,51 @@ def register_view(request):
                 if getattr(settings, "REQUIRE_ADMIN_APPROVAL", False)
                 else OrganizationApprovalStatus.APPROVED
             )
-            with transaction.atomic():
-                user = User.objects.create_user(
-                    username=email,
-                    email=email,
-                    password=password,
-                    first_name=full_name[:150],
-                    is_active=False,
-                    is_staff=False,
-                    is_superuser=False,
-                )
-                organization = Organization.objects.create(
-                    name=workspace_name,
-                    owner=user,
-                    is_internal_store=False,
-                    is_active=True,
-                    approval_status=approval_status,
-                )
-                OrganizationMembership.objects.create(
-                    organization=organization,
-                    user=user,
-                    role=OrganizationRole.OWNER,
-                    is_active=True,
-                )
-                get_or_create_subscription(organization)
-                ensure_walkin_provider(organization)
+            try:
+                with transaction.atomic():
+                    user = User.objects.create_user(
+                        username=email,
+                        email=email,
+                        password=password,
+                        first_name=full_name[:150],
+                        is_active=False,
+                        is_staff=False,
+                        is_superuser=False,
+                    )
+                    organization = Organization.objects.create(
+                        name=workspace_name,
+                        owner=user,
+                        is_internal_store=False,
+                        is_active=True,
+                        approval_status=approval_status,
+                    )
+                    OrganizationMembership.objects.create(
+                        organization=organization,
+                        user=user,
+                        role=OrganizationRole.OWNER,
+                        is_active=True,
+                    )
+                    get_or_create_subscription(organization)
+                    ensure_walkin_provider(organization)
+                    _send_verification_email(request, user, organization)
 
-            _send_verification_email(request, user, organization)
-            request.session["pending_verify_email"] = email
-            messages.success(
-                request,
-                _("Account created! Check your inbox to confirm %(email)s.") % {"email": email},
-            )
-            return redirect("inventory:verify_email_pending")
+                request.session["pending_verify_email"] = email
+                messages.success(
+                    request,
+                    _("Account created! Check your inbox to confirm %(email)s.") % {"email": email},
+                )
+                return redirect("inventory:verify_email_pending")
+            except IntegrityError:
+                form.add_error(
+                    "email",
+                    _("An account with this email already exists. Try signing in or resetting your password."),
+                )
+            except Exception as exc:
+                logger.error("Failed SaaS registration/verification email delivery for %s: %s", email, exc)
+                form.add_error(
+                    None,
+                    _("Unable to send verification email right now. Please try again shortly."),
+                )
     else:
         form = SaaSRegistrationForm(request=request)
 
@@ -141,6 +163,7 @@ def register_view(request):
 
 def verify_email_pending_view(request):
     """Renders verification pending instructions and resend option."""
+    _require_saas_mode()
     pending_email = (request.session.get("pending_verify_email") or "").strip()
     return render(
         request,
@@ -154,6 +177,7 @@ def verify_email_pending_view(request):
 
 def verify_email_confirm_view(request, uidb64, token):
     """Validates email token, activates account, and respects REQUIRE_ADMIN_APPROVAL."""
+    _require_saas_mode()
     user = None
     try:
         uid = force_str(urlsafe_base64_decode(uidb64))
@@ -187,7 +211,8 @@ def verify_email_confirm_view(request, uidb64, token):
 
 @require_POST
 def verify_email_resend_view(request):
-    """Resends a verification email without leaking whether an email address exists."""
+    """Resends a verification email strictly for an active org membership without leaking account existence."""
+    _require_saas_mode()
     email = (
         request.POST.get("email") or request.session.get("pending_verify_email") or ""
     ).strip().lower()
@@ -199,9 +224,14 @@ def verify_email_resend_view(request):
         request.session["pending_verify_email"] = email
         user = User.objects.filter(email__iexact=email, is_active=False).first()
         if user is not None:
-            org, _membership = resolve_user_organization(user)
-            if org is not None:
-                _send_verification_email(request, user, org)
+            membership = (
+                OrganizationMembership.objects.select_related("organization")
+                .filter(user=user, is_active=True)
+                .order_by("id")
+                .first()
+            )
+            if membership is not None:
+                _send_verification_email(request, user, membership.organization)
 
     messages.success(
         request,

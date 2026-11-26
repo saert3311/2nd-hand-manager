@@ -221,6 +221,9 @@ def get_or_create_subscription(organization: Organization) -> Subscription:
     return Subscription.objects.select_related("plan").get(pk=sub.pk)
 
 
+_UNSET = object()
+
+
 def get_feature_override(organization: Organization) -> OrganizationFeatureOverride | None:
     if organization is None:
         return None
@@ -236,56 +239,88 @@ def is_unlimited_organization(organization: Organization, subscription: Subscrip
     return bool(sub.plan.is_unlimited)
 
 
-def has_feature(organization: Organization, feature_key: str) -> bool:
+def is_subscription_active(organization: Organization, subscription: Subscription | None = None) -> bool:
+    """Returns True when organization is internal or its subscription is in an active/trialing state."""
+    if organization is None or organization.is_internal_store:
+        return True
+    sub = subscription or get_or_create_subscription(organization)
+    return sub.status in (SubscriptionStatus.TRIALING, SubscriptionStatus.ACTIVE)
+
+
+def has_feature(
+    organization: Organization,
+    feature_key: str,
+    *,
+    subscription=_UNSET,
+    override=_UNSET,
+) -> bool:
     """
     Evaluates whether `organization` has access to `feature_key`.
-    Precedence: explicit OrganizationFeatureOverride -> unlimited plan / internal store -> Plan flags.
+    Precedence: inactive subscription -> explicit override -> unlimited/internal -> Plan flags.
     """
     if organization is None:
         return False
-    override = get_feature_override(organization)
-    if override and isinstance(override.feature_flags_override, dict):
-        if feature_key in override.feature_flags_override:
-            return bool(override.feature_flags_override[feature_key])
+    sub = get_or_create_subscription(organization) if subscription is _UNSET else subscription
+    if not is_subscription_active(organization, sub):
+        return False
 
-    sub = get_or_create_subscription(organization)
+    eff_override = get_feature_override(organization) if override is _UNSET else override
+    if eff_override and isinstance(eff_override.feature_flags_override, dict):
+        if feature_key in eff_override.feature_flags_override:
+            return bool(eff_override.feature_flags_override[feature_key])
+
     if is_unlimited_organization(organization, sub):
         return True
     return bool((sub.plan.feature_flags or {}).get(feature_key, False))
 
 
-def get_limit(organization: Organization, limit_key: str) -> int | None:
+def get_limit(
+    organization: Organization,
+    limit_key: str,
+    *,
+    subscription=_UNSET,
+    override=_UNSET,
+) -> int | None:
     """
     Returns effective numeric cap for `max_active_products`, `monthly_ai_credits`,
     `max_photos_per_product`, or `max_seats`, returning None when unlimited.
     """
     if organization is None:
         return None
-    override = get_feature_override(organization)
+    eff_override = get_feature_override(organization) if override is _UNSET else override
     override_field = f"{limit_key}_override"
-    if override is not None and hasattr(override, override_field):
-        override_val = getattr(override, override_field)
+    if eff_override is not None and hasattr(eff_override, override_field):
+        override_val = getattr(eff_override, override_field)
         if override_val is not None:
             return int(override_val)
 
-    sub = get_or_create_subscription(organization)
+    sub = get_or_create_subscription(organization) if subscription is _UNSET else subscription
     if limit_key in ("max_active_products", "monthly_ai_credits") and is_unlimited_organization(organization, sub):
         return None
     return int(getattr(sub.plan, limit_key))
 
 
-def get_action_credit_cost(organization: Organization, action_key: str) -> int:
+def get_action_credit_cost(
+    organization: Organization,
+    action_key: str,
+    *,
+    subscription=_UNSET,
+    override=_UNSET,
+) -> int:
     """
     Resolves parameterized AI credit weight for `action_key`.
     Precedence: OrganizationFeatureOverride -> Plan.credit_weights -> DEFAULT_CREDIT_WEIGHTS.
     """
     if organization is not None:
-        override = get_feature_override(organization)
-        if override and isinstance(override.credit_weights_override, dict):
-            if action_key in override.credit_weights_override and override.credit_weights_override[action_key] is not None:
-                return max(0, int(override.credit_weights_override[action_key]))
+        eff_override = get_feature_override(organization) if override is _UNSET else override
+        if eff_override and isinstance(eff_override.credit_weights_override, dict):
+            if (
+                action_key in eff_override.credit_weights_override
+                and eff_override.credit_weights_override[action_key] is not None
+            ):
+                return max(0, int(eff_override.credit_weights_override[action_key]))
 
-        sub = get_or_create_subscription(organization)
+        sub = get_or_create_subscription(organization) if subscription is _UNSET else subscription
         if isinstance(sub.plan.credit_weights, dict) and action_key in sub.plan.credit_weights:
             return max(0, int(sub.plan.credit_weights[action_key]))
 
@@ -304,13 +339,22 @@ def get_active_product_count(organization: Organization) -> int:
     )
 
 
-def check_product_quota(organization: Organization, additional: int = 1) -> tuple[int, int | None]:
+def check_product_quota(
+    organization: Organization,
+    additional: int = 1,
+    *,
+    lock: bool = False,
+) -> tuple[int, int | None]:
     """
     Verifies `organization` can add/restore `additional` active products without exceeding
-    its `max_active_products` cap. Returns `(current_count, limit)`.
+    its `max_active_products` cap. Pass `lock=True` inside `transaction.atomic()` to
+    serialize concurrent quota checks against `Subscription`.
     """
+    sub = get_or_create_subscription(organization)
+    if lock:
+        sub = Subscription.objects.select_for_update().select_related("plan").get(organization=organization)
+    cap = get_limit(organization, "max_active_products", subscription=sub)
     current = get_active_product_count(organization)
-    cap = get_limit(organization, "max_active_products")
     if cap is not None and current + additional > cap:
         raise QuotaExceededError(current=current, limit=cap)
     return current, cap
@@ -331,7 +375,14 @@ def consume_credits(
     Unlimited organizations without a `monthly_ai_credits_override` bypass deduction with cost=0.
     """
     sub = get_or_create_subscription(organization)
-    if get_limit(organization, "monthly_ai_credits") is None:
+    if not is_subscription_active(organization, sub):
+        raise InsufficientCreditsError(
+            action_key=action_key,
+            required=1,
+            balance=int(sub.ai_credits_balance),
+            message=_("Your workspace subscription is currently paused or canceled."),
+        )
+    if get_limit(organization, "monthly_ai_credits", subscription=sub) is None:
         return 0, int(sub.ai_credits_balance)
 
     cost = max(0, int(cost_override)) if cost_override is not None else get_action_credit_cost(organization, action_key)
@@ -435,13 +486,19 @@ def grant_credits(
 
 
 def get_entitlement_snapshot(organization: Organization) -> dict:
-    """Returns a complete template-friendly entitlement, usage, and credit snapshot."""
+    """Returns a complete template-friendly entitlement, usage, and credit snapshot in 3 queries."""
     sub = get_or_create_subscription(organization)
     override = get_feature_override(organization)
-    flags = {flag: has_feature(organization, flag) for flag in CANONICAL_FEATURE_FLAGS}
-    weights = {key: get_action_credit_cost(organization, key) for key in DEFAULT_CREDIT_WEIGHTS}
-    max_products = get_limit(organization, "max_active_products")
-    monthly_credits = get_limit(organization, "monthly_ai_credits")
+    flags = {
+        flag: has_feature(organization, flag, subscription=sub, override=override)
+        for flag in CANONICAL_FEATURE_FLAGS
+    }
+    weights = {
+        key: get_action_credit_cost(organization, key, subscription=sub, override=override)
+        for key in DEFAULT_CREDIT_WEIGHTS
+    }
+    max_products = get_limit(organization, "max_active_products", subscription=sub, override=override)
+    monthly_credits = get_limit(organization, "monthly_ai_credits", subscription=sub, override=override)
     unlimited_credits = monthly_credits is None
 
     return {
@@ -457,7 +514,7 @@ def get_entitlement_snapshot(organization: Organization) -> dict:
         "monthly_ai_credits": monthly_credits,
         "ai_credits_used_period": int(sub.ai_credits_used_period),
         "credit_weights": weights,
-        "max_photos_per_product": get_limit(organization, "max_photos_per_product") or 10,
-        "max_seats": get_limit(organization, "max_seats") or 1,
+        "max_photos_per_product": get_limit(organization, "max_photos_per_product", subscription=sub, override=override) or 10,
+        "max_seats": get_limit(organization, "max_seats", subscription=sub, override=override) or 1,
         "has_override": override is not None,
     }

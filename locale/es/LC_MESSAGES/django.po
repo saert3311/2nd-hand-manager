@@ -5612,3 +5612,63 @@ msgstr "mes"
 
 msgid "orgs"
 msgstr "tiendas"
+
+msgid "Workspace"
+msgstr "Espacio"
+
+msgid "Plan Limit or Pro Feature"
+msgstr "Límite del Plan o Función Pro"
+
+msgid "AI credits exhausted"
+msgstr "Créditos IA agotados"
+
+msgid "Active product limit reached"
+msgstr "Límite de productos activos alcanzado"
+
+msgid "Pro Feature Required"
+msgstr "Función Pro Requerida"
+
+msgid "Catalog Taxonomy & Flags"
+msgstr "Taxonomía y Etiquetas del Catálogo"
+
+msgid "Leave blank to auto-generate"
+msgstr "Vacío = autogenerar"
+
+msgid "Platform administrators cannot be attached as standard tenant seats."
+msgstr ""
+"Los administradores de plataforma no pueden vincularse como usuarios "
+"estándar de tienda."
+
+msgid "This user already belongs to another active workspace."
+msgstr "Este usuario ya pertenece a otro espacio de trabajo activo."
+
+msgid "Unable to send verification email right now. Please try again shortly."
+msgstr ""
+"No se pudo enviar el correo de verificación en este momento. Inténtalo de "
+"nuevo en breve."
+
+msgid "Your workspace subscription is currently paused or canceled."
+msgstr "La suscripción de tu espacio de trabajo está pausada o cancelada."
+
+msgid ""
+"Cannot upload %(new)d photo(s). Product already has %(current)d photo(s) "
+"(maximum is %(max)d)."
+msgstr ""
+"No se pueden subir %(new)d foto(s). El producto ya tiene %(current)d foto(s)"
+" (máximo %(max)d)."
+
+msgid "Base starter plan with 50 active products and 100 monthly AI credits."
+msgstr "Plan inicial base con 50 productos activos y 100 créditos IA al mes."
+
+msgid ""
+"Pro workspace for solo resellers with AI pricing, web search, and "
+"ClauseGuard."
+msgstr ""
+"Espacio Pro para vendedores independientes con tasación IA, búsqueda web y "
+"ClauseGuard."
+
+msgid ""
+"Multi-seat shop plan adding Pallets & Suppliers ROI and Assistant accounts."
+msgstr ""
+"Plan multi-usuario para tiendas con centro ROI de palets, proveedores y "
+"asistentes."

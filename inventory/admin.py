@@ -1599,6 +1599,35 @@ class PromptAbuseLogAdmin(admin.ModelAdmin):
         return bool(request.user and request.user.is_superuser)
 
 
+class SuperuserOnlyAdminMixin:
+    """Restricts Django Admin access strictly to active superusers."""
+
+    def has_module_permission(self, request):
+        return bool(request.user and request.user.is_active and request.user.is_superuser)
+
+    def has_view_permission(self, request, obj=None):
+        return bool(request.user and request.user.is_active and request.user.is_superuser)
+
+    def has_change_permission(self, request, obj=None):
+        return bool(request.user and request.user.is_active and request.user.is_superuser)
+
+    def has_add_permission(self, request):
+        return bool(request.user and request.user.is_active and request.user.is_superuser)
+
+    def has_delete_permission(self, request, obj=None):
+        return bool(request.user and request.user.is_active and request.user.is_superuser)
+
+
+class ReadOnlySuperuserAdminMixin(SuperuserOnlyAdminMixin):
+    """Superuser-only read-only audit ledger mixin."""
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+
 class OrganizationMembershipInline(admin.TabularInline):
     model = OrganizationMembership
     extra = 0
@@ -1606,7 +1635,7 @@ class OrganizationMembershipInline(admin.TabularInline):
 
 
 @admin.register(Organization, site=admin_site)
-class OrganizationAdmin(admin.ModelAdmin):
+class OrganizationAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
     list_display = ("id", "name", "slug", "owner", "approval_status", "is_active", "is_internal_store", "created_at")
     list_filter = ("approval_status", "is_active", "is_internal_store", "created_at")
     search_fields = ("name", "slug", "owner__username", "owner__email")
@@ -1615,49 +1644,18 @@ class OrganizationAdmin(admin.ModelAdmin):
     inlines = [OrganizationMembershipInline]
     ordering = ("id",)
 
-    def has_module_permission(self, request):
-        return bool(request.user and request.user.is_active and request.user.is_superuser)
-
-    def has_view_permission(self, request, obj=None):
-        return bool(request.user and request.user.is_active and request.user.is_superuser)
-
-    def has_change_permission(self, request, obj=None):
-        return bool(request.user and request.user.is_active and request.user.is_superuser)
-
-    def has_add_permission(self, request):
-        return bool(request.user and request.user.is_active and request.user.is_superuser)
-
-    def has_delete_permission(self, request, obj=None):
-        return bool(request.user and request.user.is_active and request.user.is_superuser)
-
 
 @admin.register(OrganizationMembership, site=admin_site)
-class OrganizationMembershipAdmin(admin.ModelAdmin):
+class OrganizationMembershipAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
     list_display = ("id", "organization", "user", "role", "is_active", "created_at")
     list_filter = ("role", "is_active", "organization")
     search_fields = ("organization__name", "user__username", "user__email")
     readonly_fields = ("created_at",)
     ordering = ("organization_id", "id")
 
-    def has_module_permission(self, request):
-        return bool(request.user and request.user.is_active and request.user.is_superuser)
-
-    def has_view_permission(self, request, obj=None):
-        return bool(request.user and request.user.is_active and request.user.is_superuser)
-
-    def has_change_permission(self, request, obj=None):
-        return bool(request.user and request.user.is_active and request.user.is_superuser)
-
-    def has_add_permission(self, request):
-        return bool(request.user and request.user.is_active and request.user.is_superuser)
-
-    def has_delete_permission(self, request, obj=None):
-        return bool(request.user and request.user.is_active and request.user.is_superuser)
-
-
 
 @admin.register(Plan, site=admin_site)
-class PlanAdmin(admin.ModelAdmin):
+class PlanAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
     list_display = (
         "code",
         "name",
@@ -1674,24 +1672,9 @@ class PlanAdmin(admin.ModelAdmin):
     readonly_fields = ("created_at", "updated_at")
     ordering = ("monthly_price_eur", "id")
 
-    def has_module_permission(self, request):
-        return bool(request.user and request.user.is_active and request.user.is_superuser)
-
-    def has_view_permission(self, request, obj=None):
-        return bool(request.user and request.user.is_active and request.user.is_superuser)
-
-    def has_change_permission(self, request, obj=None):
-        return bool(request.user and request.user.is_active and request.user.is_superuser)
-
-    def has_add_permission(self, request):
-        return bool(request.user and request.user.is_active and request.user.is_superuser)
-
-    def has_delete_permission(self, request, obj=None):
-        return bool(request.user and request.user.is_active and request.user.is_superuser)
-
 
 @admin.register(Subscription, site=admin_site)
-class SubscriptionAdmin(admin.ModelAdmin):
+class SubscriptionAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
     list_display = (
         "organization",
         "plan",
@@ -1705,24 +1688,9 @@ class SubscriptionAdmin(admin.ModelAdmin):
     search_fields = ("organization__name", "stripe_customer_id", "stripe_subscription_id")
     readonly_fields = ("created_at", "updated_at")
 
-    def has_module_permission(self, request):
-        return bool(request.user and request.user.is_active and request.user.is_superuser)
-
-    def has_view_permission(self, request, obj=None):
-        return bool(request.user and request.user.is_active and request.user.is_superuser)
-
-    def has_change_permission(self, request, obj=None):
-        return bool(request.user and request.user.is_active and request.user.is_superuser)
-
-    def has_add_permission(self, request):
-        return bool(request.user and request.user.is_active and request.user.is_superuser)
-
-    def has_delete_permission(self, request, obj=None):
-        return bool(request.user and request.user.is_active and request.user.is_superuser)
-
 
 @admin.register(OrganizationFeatureOverride, site=admin_site)
-class OrganizationFeatureOverrideAdmin(admin.ModelAdmin):
+class OrganizationFeatureOverrideAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
     list_display = (
         "organization",
         "max_active_products_override",
@@ -1734,65 +1702,20 @@ class OrganizationFeatureOverrideAdmin(admin.ModelAdmin):
     search_fields = ("organization__name", "notes")
     readonly_fields = ("updated_at",)
 
-    def has_module_permission(self, request):
-        return bool(request.user and request.user.is_active and request.user.is_superuser)
-
-    def has_view_permission(self, request, obj=None):
-        return bool(request.user and request.user.is_active and request.user.is_superuser)
-
-    def has_change_permission(self, request, obj=None):
-        return bool(request.user and request.user.is_active and request.user.is_superuser)
-
-    def has_add_permission(self, request):
-        return bool(request.user and request.user.is_active and request.user.is_superuser)
-
-    def has_delete_permission(self, request, obj=None):
-        return bool(request.user and request.user.is_active and request.user.is_superuser)
-
 
 @admin.register(AICreditLedger, site=admin_site)
-class AICreditLedgerAdmin(admin.ModelAdmin):
+class AICreditLedgerAdmin(ReadOnlySuperuserAdminMixin, admin.ModelAdmin):
     list_display = ("id", "organization", "action_key", "delta", "balance_after", "user", "product", "created_at")
     list_filter = ("action_key", "organization", "created_at")
     search_fields = ("organization__name", "user__username", "action_key")
     readonly_fields = ("organization", "user", "product", "action_key", "delta", "balance_after", "metadata", "created_at")
     ordering = ("-created_at", "-id")
 
-    def has_module_permission(self, request):
-        return bool(request.user and request.user.is_active and request.user.is_superuser)
-
-    def has_view_permission(self, request, obj=None):
-        return bool(request.user and request.user.is_active and request.user.is_superuser)
-
-    def has_add_permission(self, request):
-        return False
-
-    def has_change_permission(self, request, obj=None):
-        return False
-
-    def has_delete_permission(self, request, obj=None):
-        return bool(request.user and request.user.is_active and request.user.is_superuser)
-
 
 @admin.register(FeatureDemandEvent, site=admin_site)
-class FeatureDemandEventAdmin(admin.ModelAdmin):
+class FeatureDemandEventAdmin(ReadOnlySuperuserAdminMixin, admin.ModelAdmin):
     list_display = ("id", "organization", "feature_key", "source_view", "user", "created_at")
     list_filter = ("feature_key", "source_view", "organization", "created_at")
     search_fields = ("organization__name", "feature_key", "user__username")
     readonly_fields = ("organization", "user", "feature_key", "source_view", "created_at")
     ordering = ("-created_at", "-id")
-
-    def has_module_permission(self, request):
-        return bool(request.user and request.user.is_active and request.user.is_superuser)
-
-    def has_view_permission(self, request, obj=None):
-        return bool(request.user and request.user.is_active and request.user.is_superuser)
-
-    def has_add_permission(self, request):
-        return False
-
-    def has_change_permission(self, request, obj=None):
-        return False
-
-    def has_delete_permission(self, request, obj=None):
-        return bool(request.user and request.user.is_active and request.user.is_superuser)

@@ -198,7 +198,17 @@
             <div class="mt-3 font-display text-3xl font-extrabold text-[#111820]">
               {{ plan.monthly_price_eur }} € <span class="text-sm font-medium text-slate-600">/ {% trans "month" %}</span>
             </div>
-            <p class="mt-2 text-sm text-slate-700">{{ plan.description }}</p>
+            <p class="mt-2 text-sm text-slate-700">
+              {% if plan.code == 'free-trial' %}
+                {% trans "Base starter plan with 50 active products and 100 monthly AI credits." %}
+              {% elif plan.code == 'solo-pro' %}
+                {% trans "Pro workspace for solo resellers with AI pricing, web search, and ClauseGuard." %}
+              {% elif plan.code == 'shop-team' %}
+                {% trans "Multi-seat shop plan adding Pallets & Suppliers ROI and Assistant accounts." %}
+              {% else %}
+                {{ plan.description }}
+              {% endif %}
+            </p>
             <dl class="mt-4 pt-4 border-t border-slate-200 space-y-2 text-sm">
               <div class="flex justify-between gap-2">
                 <dt class="text-slate-600">{% trans "Active products" %}</dt>
