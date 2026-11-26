@@ -4614,12 +4614,12 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 #### Task 231: Visible Locked-Feature UI, Credit Badges & `FeatureDemandEvent` Telemetry (`superadmin-paywall`)
 **Description:** Add `feature_demand_interest_view` (`POST /api/features/<slug:feature_key>/interest/`) in `inventory/views_saas.py` recording `FeatureDemandEvent(organization, user, feature_key, source_view)` and returning JSON for the paywall modal. Update `inventory/templates/inventory/base.html`, `intake.html`, `product_detail.html`, and `dashboard.html` to: (1) display live AI Credits (`⚡ X / Y`) and Active Products (`📦 A / B`) pills; (2) hide physical storefront links and `GTM_CONTAINER_ID` when `IS_SAAS_MODE=True`; (3) render visible `🔒 Pro` locked affordances on `ai_pricing`, `ai_web_search`, `ai_policy_analyzer`, and `inventory_pallets` that log demand and open accessible `#featurePaywallModal` (`role="dialog"`, no `alert()`/`confirm()`).
 **Acceptance criteria:**
-- [ ] Clicking any locked feature affordance records a `FeatureDemandEvent` row and opens `#featurePaywallModal` cleanly across desktop and mobile (`360×800` & `320×711`).
-- [ ] Credit balance and active product usage pills reflect real-time organization state; `base.html` suppresses storefront links in SaaS mode.
-- [ ] Existing PWA/dashboard/intake workflows remain non-blocking and accessible.
+- [x] Clicking any locked feature affordance records a `FeatureDemandEvent` row and opens `#featurePaywallModal` cleanly across desktop and mobile (`360×800` & `320×711`).
+- [x] Credit balance and active product usage pills reflect real-time organization state; `base.html` suppresses storefront links in SaaS mode.
+- [x] Existing PWA/dashboard/intake workflows remain non-blocking and accessible.
 **Verification:**
-- [ ] `.venv\Scripts\python.exe manage.py check`
-- [ ] `.venv\Scripts\python.exe manage.py test tests.test_entitlements_credits tests.test_pwa_push tests.test_dashboard`
+- [x] `.venv\Scripts\python.exe manage.py check`
+- [x] `.venv\Scripts\python.exe manage.py test tests.test_entitlements_credits tests.test_pwa_push tests.test_dashboard`
 **Dependencies:** Task 228, Task 230
 **Files likely touched:**
 - `inventory/views_saas.py`
@@ -4634,13 +4634,13 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 #### Task 232: Platform Superadmin Control Plane (`/platform-admin/`) & Tests (`superadmin-paywall`)
 **Description:** Build `inventory/views_platform_admin.py`, register routes in `inventory/urls.py` (`/platform-admin/`, `/platform-admin/organizations/<int:org_id>/`, and POST actions for `update-entitlements`, `members/add`, `status`, and `purge`), and create responsive templates `inventory/templates/platform_admin/dashboard.html` and `organization_detail.html` (using `{% load l10n %}` + `|unlocalize` on numeric inputs, `text-base sm:text-sm`, and `role="dialog"` delete confirmation). Provide full visibility and live controls over tenants/users, active product counts, AI credit burn, plan assignment, boolean feature flag toggles, parameterized `monthly_ai_credits_override` / `max_active_products_override` / `credit_weights_override`, manual bonus credit grants (`AICreditLedger`), pilot shop Assistant creation/attachment, `FeatureDemandEvent` demand ranking, `PromptAbuseLog` inspection, account approval/suspension, and tenant + OCI media purge. Build `tests/test_platform_admin.py` covering `@platform_admin_required` (`403` for SaaS owners), overrides, credit grants, pilot assistant provisioning, demand ranking, and tenant purge.
 **Acceptance criteria:**
-- [ ] `/platform-admin/` is strictly inaccessible (`403`) to Tenant Owners and Assistants and accessible to Platform Superadmins.
-- [ ] Superadmin can adjust parameterized AI credit allowances, grant/deduct credits, override `max_active_products` and credit weights, toggle feature flags, approve/suspend orgs, and attach Assistant seats for pilot shops.
-- [ ] `FeatureDemandEvent` leaderboard and `PromptAbuseLog` feed render accurate real-time data, and tenant purge deletes OCI objects safely.
-- [ ] `tests/test_platform_admin.py` passes 100%.
+- [x] `/platform-admin/` is strictly inaccessible (`403`) to Tenant Owners and Assistants and accessible to Platform Superadmins.
+- [x] Superadmin can adjust parameterized AI credit allowances, grant/deduct credits, override `max_active_products` and credit weights, toggle feature flags, approve/suspend orgs, and attach Assistant seats for pilot shops.
+- [x] `FeatureDemandEvent` leaderboard and `PromptAbuseLog` feed render accurate real-time data, and tenant purge deletes OCI objects safely.
+- [x] `tests/test_platform_admin.py` passes 100%.
 **Verification:**
-- [ ] `.venv\Scripts\python.exe manage.py test tests.test_platform_admin`
-- [ ] `.venv\Scripts\ruff.exe check inventory/views_platform_admin.py inventory/urls.py tests/test_platform_admin.py`
+- [x] `.venv\Scripts\python.exe manage.py test tests.test_platform_admin`
+- [x] `.venv\Scripts\ruff.exe check inventory/views_platform_admin.py inventory/urls.py tests/test_platform_admin.py`
 **Dependencies:** Task 222, Task 228, Task 231
 **Files likely touched:**
 - `inventory/views_platform_admin.py`
@@ -4655,15 +4655,15 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 #### Task 233: Bilingual ES/EN Translations, Changelog & Post-Implementation Audit (`superadmin-paywall`)
 **Description:** Add Spanish and English message catalog entries in `locale/es/LC_MESSAGES/django.po` and `locale/en/LC_MESSAGES/django.po` for all new SaaS landing, registration, verification, paywall, AI credit, prompt firewall, and `/platform-admin/` strings; compile `.mo` catalogs with `manage.py compile_locales`. Update `CHANGELOG.md` under `## [Unreleased]` and check off `tasks/todo.md`. Run the full zero-failure quality gate (`ruff check .`, `manage.py check`, `manage.py compile_locales`, full `manage.py test`), then execute `.agents/skills/post-impl-audit/SKILL.md` (Tier 1 fresh `code-reviewer` subagent + Tier 2 live `browser` viewport audit across Desktop, `390×844`, `360×800`, `320×711` in EN and ES).
 **Acceptance criteria:**
-- [ ] All user-facing strings translated in ES/EN and compiled cleanly (`compile_locales`) with zero fuzzy/missing regressions.
-- [ ] `CHANGELOG.md` updated and `tasks/todo.md` tasks checked off.
-- [ ] Full automated test suite (`manage.py test`), `manage.py check`, and `ruff check .` pass with 0 failures/warnings.
-- [ ] Post-implementation audit (Tier 1 + Tier 2 live browser critique across Desktop, `390×844`, `360×800`, `320×711`) passes and all Critical/Required/Must-fix findings are resolved.
+- [x] All user-facing strings translated in ES/EN and compiled cleanly (`compile_locales`) with zero fuzzy/missing regressions.
+- [x] `CHANGELOG.md` updated and `tasks/todo.md` tasks checked off.
+- [x] Full automated test suite (`manage.py test`), `manage.py check`, and `ruff check .` pass with 0 failures/warnings.
+- [x] Post-implementation audit (Tier 1 + Tier 2 live browser critique across Desktop, `390×844`, `360×800`, `320×711`) passes and all Critical/Required/Must-fix findings are resolved.
 **Verification:**
-- [ ] `.venv\Scripts\python.exe manage.py compile_locales`
-- [ ] `.venv\Scripts\ruff.exe check .`
-- [ ] `.venv\Scripts\python.exe manage.py check`
-- [ ] `.venv\Scripts\python.exe manage.py test`
+- [x] `.venv\Scripts\python.exe manage.py compile_locales`
+- [x] `.venv\Scripts\ruff.exe check .`
+- [x] `.venv\Scripts\python.exe manage.py check`
+- [x] `.venv\Scripts\python.exe manage.py test`
 **Dependencies:** Task 232
 **Files likely touched:**
 - `locale/es/LC_MESSAGES/django.po`
@@ -4676,9 +4676,9 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 ---
 
 ### Checkpoint 60: Phase 60 Complete, Post-Implementation Audit & Merge Readiness Packet
-- [ ] `.venv\Scripts\ruff.exe check .` passes with 0 errors/warnings.
-- [ ] `.venv\Scripts\python.exe manage.py check` passes with 0 issues.
-- [ ] `.venv\Scripts\python.exe manage.py compile_locales` succeeds cleanly.
-- [ ] `.venv\Scripts\python.exe manage.py test` passes 100% (including all 5 new SaaS test suites + all existing `storefront` and `inventory` suites).
-- [ ] Mandatory Post-Implementation Audit (`.agents/skills/post-impl-audit/SKILL.md` Tier 1 + Tier 2 live browser critique on Desktop, `390×844`, `360×800`, `320×711`) completed with Merge Readiness Packet presented.
+- [x] `.venv\Scripts\ruff.exe check .` passes with 0 errors/warnings.
+- [x] `.venv\Scripts\python.exe manage.py check` passes with 0 issues.
+- [x] `.venv\Scripts\python.exe manage.py compile_locales` succeeds cleanly.
+- [x] `.venv\Scripts\python.exe manage.py test` passes 100% (including all 5 new SaaS test suites + all existing `storefront` and `inventory` suites).
+- [x] Mandatory Post-Implementation Audit (`.agents/skills/post-impl-audit/SKILL.md` Tier 1 + Tier 2 live browser critique on Desktop, `390×844`, `360×800`, `320×711`) completed with Merge Readiness Packet presented.
 - [ ] User approval requested before merging `saas_feature_flags_mvp` into `master`.
