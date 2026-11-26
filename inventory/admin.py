@@ -16,17 +16,21 @@ from django.utils.translation import gettext_lazy as _
 
 from .forms import TurnstileAdminAuthenticationForm
 from .models import (
+    AICreditLedger,
     AIPromptConfiguration,
     BackupStatus,
     BackupTriggerType,
     Category,
     ComplianceVerdict,
     DatabaseBackupLog,
+    FeatureDemandEvent,
     IntakeBatchSession,
     MarketplaceSite,
     Organization,
+    OrganizationFeatureOverride,
     OrganizationMembership,
     Pallet,
+    Plan,
     PolicyClause,
     PolicySeverity,
     Product,
@@ -40,6 +44,7 @@ from .models import (
     PushSubscription,
     SaleChannelType,
     StorefrontConfiguration,
+    Subscription,
 )
 from .permissions import ROLE_ASSISTANT, ROLE_MANAGER, is_assistant, is_manager
 from .services.backup_service import backup_database
@@ -1645,6 +1650,149 @@ class OrganizationMembershipAdmin(admin.ModelAdmin):
 
     def has_add_permission(self, request):
         return bool(request.user and request.user.is_active and request.user.is_superuser)
+
+    def has_delete_permission(self, request, obj=None):
+        return bool(request.user and request.user.is_active and request.user.is_superuser)
+
+
+
+@admin.register(Plan, site=admin_site)
+class PlanAdmin(admin.ModelAdmin):
+    list_display = (
+        "code",
+        "name",
+        "monthly_price_eur",
+        "max_active_products",
+        "monthly_ai_credits",
+        "max_seats",
+        "is_default",
+        "is_unlimited",
+        "is_active",
+    )
+    list_filter = ("is_default", "is_unlimited", "is_active")
+    search_fields = ("code", "name", "stripe_price_id")
+    readonly_fields = ("created_at", "updated_at")
+    ordering = ("monthly_price_eur", "id")
+
+    def has_module_permission(self, request):
+        return bool(request.user and request.user.is_active and request.user.is_superuser)
+
+    def has_view_permission(self, request, obj=None):
+        return bool(request.user and request.user.is_active and request.user.is_superuser)
+
+    def has_change_permission(self, request, obj=None):
+        return bool(request.user and request.user.is_active and request.user.is_superuser)
+
+    def has_add_permission(self, request):
+        return bool(request.user and request.user.is_active and request.user.is_superuser)
+
+    def has_delete_permission(self, request, obj=None):
+        return bool(request.user and request.user.is_active and request.user.is_superuser)
+
+
+@admin.register(Subscription, site=admin_site)
+class SubscriptionAdmin(admin.ModelAdmin):
+    list_display = (
+        "organization",
+        "plan",
+        "status",
+        "billing_provider",
+        "ai_credits_balance",
+        "ai_credits_used_period",
+        "current_period_end",
+    )
+    list_filter = ("status", "billing_provider", "plan")
+    search_fields = ("organization__name", "stripe_customer_id", "stripe_subscription_id")
+    readonly_fields = ("created_at", "updated_at")
+
+    def has_module_permission(self, request):
+        return bool(request.user and request.user.is_active and request.user.is_superuser)
+
+    def has_view_permission(self, request, obj=None):
+        return bool(request.user and request.user.is_active and request.user.is_superuser)
+
+    def has_change_permission(self, request, obj=None):
+        return bool(request.user and request.user.is_active and request.user.is_superuser)
+
+    def has_add_permission(self, request):
+        return bool(request.user and request.user.is_active and request.user.is_superuser)
+
+    def has_delete_permission(self, request, obj=None):
+        return bool(request.user and request.user.is_active and request.user.is_superuser)
+
+
+@admin.register(OrganizationFeatureOverride, site=admin_site)
+class OrganizationFeatureOverrideAdmin(admin.ModelAdmin):
+    list_display = (
+        "organization",
+        "max_active_products_override",
+        "monthly_ai_credits_override",
+        "max_seats_override",
+        "updated_by",
+        "updated_at",
+    )
+    search_fields = ("organization__name", "notes")
+    readonly_fields = ("updated_at",)
+
+    def has_module_permission(self, request):
+        return bool(request.user and request.user.is_active and request.user.is_superuser)
+
+    def has_view_permission(self, request, obj=None):
+        return bool(request.user and request.user.is_active and request.user.is_superuser)
+
+    def has_change_permission(self, request, obj=None):
+        return bool(request.user and request.user.is_active and request.user.is_superuser)
+
+    def has_add_permission(self, request):
+        return bool(request.user and request.user.is_active and request.user.is_superuser)
+
+    def has_delete_permission(self, request, obj=None):
+        return bool(request.user and request.user.is_active and request.user.is_superuser)
+
+
+@admin.register(AICreditLedger, site=admin_site)
+class AICreditLedgerAdmin(admin.ModelAdmin):
+    list_display = ("id", "organization", "action_key", "delta", "balance_after", "user", "product", "created_at")
+    list_filter = ("action_key", "organization", "created_at")
+    search_fields = ("organization__name", "user__username", "action_key")
+    readonly_fields = ("organization", "user", "product", "action_key", "delta", "balance_after", "metadata", "created_at")
+    ordering = ("-created_at", "-id")
+
+    def has_module_permission(self, request):
+        return bool(request.user and request.user.is_active and request.user.is_superuser)
+
+    def has_view_permission(self, request, obj=None):
+        return bool(request.user and request.user.is_active and request.user.is_superuser)
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return bool(request.user and request.user.is_active and request.user.is_superuser)
+
+
+@admin.register(FeatureDemandEvent, site=admin_site)
+class FeatureDemandEventAdmin(admin.ModelAdmin):
+    list_display = ("id", "organization", "feature_key", "source_view", "user", "created_at")
+    list_filter = ("feature_key", "source_view", "organization", "created_at")
+    search_fields = ("organization__name", "feature_key", "user__username")
+    readonly_fields = ("organization", "user", "feature_key", "source_view", "created_at")
+    ordering = ("-created_at", "-id")
+
+    def has_module_permission(self, request):
+        return bool(request.user and request.user.is_active and request.user.is_superuser)
+
+    def has_view_permission(self, request, obj=None):
+        return bool(request.user and request.user.is_active and request.user.is_superuser)
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
 
     def has_delete_permission(self, request, obj=None):
         return bool(request.user and request.user.is_active and request.user.is_superuser)

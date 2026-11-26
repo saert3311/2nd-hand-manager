@@ -2903,4 +2903,342 @@ class PromptAbuseLog(models.Model):
         return f"[{self.endpoint}] {rules_str} ({self.created_at:%Y-%m-%d %H:%M})"
 
 
+class SubscriptionStatus(models.TextChoices):
+    TRIALING = "trialing", _("Trialing")
+    ACTIVE = "active", _("Active")
+    PAST_DUE = "past_due", _("Past Due")
+    CANCELED = "canceled", _("Canceled")
+    PAUSED = "paused", _("Paused")
+
+
+class BillingProvider(models.TextChoices):
+    MANUAL = "manual", _("Manual / Admin")
+    STRIPE = "stripe", _("Stripe")
+
+
+CANONICAL_FEATURE_FLAGS: tuple[str, ...] = (
+    "ai_pricing",
+    "ai_web_search",
+    "ai_policy_analyzer",
+    "inventory_pallets",
+    "marketplace_sync",
+    "team_assistants",
+    "public_storefront",
+)
+
+DEFAULT_CREDIT_WEIGHTS: dict[str, int] = {
+    "intake_identify": 1,
+    "copywriting": 1,
+    "verify_compliance": 1,
+    "web_search_research": 3,
+}
+
+
+class Plan(models.Model):
+    code = models.SlugField(
+        max_length=50,
+        unique=True,
+        verbose_name=_("Plan Code"),
+    )
+    name = models.CharField(
+        max_length=100,
+        verbose_name=_("Plan Name"),
+    )
+    description = models.TextField(
+        blank=True,
+        default="",
+        verbose_name=_("Description"),
+    )
+    monthly_price_eur = models.DecimalField(
+        max_digits=8,
+        decimal_places=2,
+        default=Decimal("0.00"),
+        verbose_name=_("Monthly Price (€)"),
+    )
+    stripe_price_id = models.CharField(
+        max_length=120,
+        blank=True,
+        default="",
+        verbose_name=_("Stripe Price ID"),
+    )
+    max_active_products = models.PositiveIntegerField(
+        default=50,
+        verbose_name=_("Max Active Products"),
+        help_text=_("Base cap on non-deleted, non-sold products (0 when unlimited)"),
+    )
+    monthly_ai_credits = models.PositiveIntegerField(
+        default=100,
+        verbose_name=_("Monthly AI Credits"),
+    )
+    max_photos_per_product = models.PositiveIntegerField(
+        default=10,
+        verbose_name=_("Max Photos per Product"),
+    )
+    max_seats = models.PositiveIntegerField(
+        default=1,
+        verbose_name=_("Max Team Seats"),
+    )
+    feature_flags = models.JSONField(
+        default=dict,
+        blank=True,
+        verbose_name=_("Feature Flags"),
+    )
+    credit_weights = models.JSONField(
+        default=dict,
+        blank=True,
+        verbose_name=_("AI Credit Weights"),
+    )
+    is_default = models.BooleanField(
+        default=False,
+        db_index=True,
+        verbose_name=_("Is Default Plan"),
+    )
+    is_unlimited = models.BooleanField(
+        default=False,
+        verbose_name=_("Is Unlimited"),
+    )
+    is_active = models.BooleanField(
+        default=True,
+        db_index=True,
+        verbose_name=_("Is Active"),
+    )
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Created At"))
+    updated_at = models.DateTimeField(auto_now=True, verbose_name=_("Updated At"))
+
+    class Meta:
+        ordering = ["monthly_price_eur", "id"]
+        verbose_name = _("Plan")
+        verbose_name_plural = _("Plans")
+
+    def __str__(self):
+        return f"{self.name} ({self.code})"
+
+
+class Subscription(models.Model):
+    organization = models.OneToOneField(
+        Organization,
+        on_delete=models.CASCADE,
+        related_name="subscription",
+        verbose_name=_("Organization"),
+    )
+    plan = models.ForeignKey(
+        Plan,
+        on_delete=models.PROTECT,
+        related_name="subscriptions",
+        verbose_name=_("Plan"),
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=SubscriptionStatus.choices,
+        default=SubscriptionStatus.TRIALING,
+        db_index=True,
+        verbose_name=_("Status"),
+    )
+    billing_provider = models.CharField(
+        max_length=20,
+        choices=BillingProvider.choices,
+        default=BillingProvider.MANUAL,
+        verbose_name=_("Billing Provider"),
+    )
+    stripe_customer_id = models.CharField(
+        max_length=120,
+        null=True,
+        blank=True,
+        db_index=True,
+        verbose_name=_("Stripe Customer ID"),
+    )
+    stripe_subscription_id = models.CharField(
+        max_length=120,
+        null=True,
+        blank=True,
+        unique=True,
+        verbose_name=_("Stripe Subscription ID"),
+    )
+    stripe_price_id = models.CharField(
+        max_length=120,
+        null=True,
+        blank=True,
+        verbose_name=_("Stripe Price ID Snapshot"),
+    )
+    current_period_start = models.DateTimeField(
+        default=timezone.now,
+        verbose_name=_("Current Period Start"),
+    )
+    current_period_end = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name=_("Current Period End"),
+    )
+    ai_credits_balance = models.IntegerField(
+        default=100,
+        verbose_name=_("AI Credits Balance"),
+    )
+    ai_credits_used_period = models.PositiveIntegerField(
+        default=0,
+        verbose_name=_("AI Credits Used in Period"),
+    )
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Created At"))
+    updated_at = models.DateTimeField(auto_now=True, verbose_name=_("Updated At"))
+
+    class Meta:
+        ordering = ["organization_id"]
+        verbose_name = _("Subscription")
+        verbose_name_plural = _("Subscriptions")
+
+    def __str__(self):
+        return f"{self.organization} — {self.plan.code} ({self.status})"
+
+
+class OrganizationFeatureOverride(models.Model):
+    organization = models.OneToOneField(
+        Organization,
+        on_delete=models.CASCADE,
+        related_name="feature_override",
+        verbose_name=_("Organization"),
+    )
+    feature_flags_override = models.JSONField(
+        default=dict,
+        blank=True,
+        verbose_name=_("Feature Flag Overrides"),
+    )
+    max_active_products_override = models.PositiveIntegerField(
+        null=True,
+        blank=True,
+        verbose_name=_("Max Active Products Override"),
+    )
+    monthly_ai_credits_override = models.PositiveIntegerField(
+        null=True,
+        blank=True,
+        verbose_name=_("Monthly AI Credits Override"),
+    )
+    max_photos_per_product_override = models.PositiveIntegerField(
+        null=True,
+        blank=True,
+        verbose_name=_("Max Photos per Product Override"),
+    )
+    max_seats_override = models.PositiveIntegerField(
+        null=True,
+        blank=True,
+        verbose_name=_("Max Seats Override"),
+    )
+    credit_weights_override = models.JSONField(
+        default=dict,
+        blank=True,
+        verbose_name=_("AI Credit Weight Overrides"),
+    )
+    notes = models.TextField(
+        blank=True,
+        default="",
+        verbose_name=_("Internal Notes"),
+    )
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="updated_org_overrides",
+        verbose_name=_("Updated By"),
+    )
+    updated_at = models.DateTimeField(auto_now=True, verbose_name=_("Updated At"))
+
+    class Meta:
+        verbose_name = _("Organization Feature Override")
+        verbose_name_plural = _("Organization Feature Overrides")
+
+    def __str__(self):
+        return f"Overrides for {self.organization}"
+
+
+class AICreditLedger(models.Model):
+    organization = models.ForeignKey(
+        Organization,
+        on_delete=models.CASCADE,
+        related_name="credit_ledger",
+        verbose_name=_("Organization"),
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="ai_credit_events",
+        verbose_name=_("User"),
+    )
+    product = models.ForeignKey(
+        Product,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="ai_credit_events",
+        verbose_name=_("Product"),
+    )
+    action_key = models.CharField(
+        max_length=40,
+        db_index=True,
+        verbose_name=_("Action Key"),
+    )
+    delta = models.IntegerField(verbose_name=_("Credit Delta"))
+    balance_after = models.IntegerField(verbose_name=_("Balance After"))
+    metadata = models.JSONField(
+        default=dict,
+        blank=True,
+        verbose_name=_("Metadata"),
+    )
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+        db_index=True,
+        verbose_name=_("Created At"),
+    )
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        verbose_name = _("AI Credit Ledger Entry")
+        verbose_name_plural = _("AI Credit Ledger")
+
+    def __str__(self):
+        sign = "+" if self.delta > 0 else ""
+        return f"{self.organization} [{self.action_key}] {sign}{self.delta} -> {self.balance_after}"
+
+
+class FeatureDemandEvent(models.Model):
+    organization = models.ForeignKey(
+        Organization,
+        on_delete=models.CASCADE,
+        related_name="demand_events",
+        verbose_name=_("Organization"),
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="feature_demand_events",
+        verbose_name=_("User"),
+    )
+    feature_key = models.CharField(
+        max_length=50,
+        db_index=True,
+        verbose_name=_("Feature Key"),
+    )
+    source_view = models.CharField(
+        max_length=80,
+        blank=True,
+        default="",
+        verbose_name=_("Source View"),
+    )
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+        db_index=True,
+        verbose_name=_("Created At"),
+    )
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        verbose_name = _("Feature Demand Event")
+        verbose_name_plural = _("Feature Demand Events")
+
+    def __str__(self):
+        return f"{self.organization} clicked {self.feature_key} ({self.source_view or 'app'})"
+
+
 
