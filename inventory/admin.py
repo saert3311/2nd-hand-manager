@@ -33,6 +33,7 @@ from .models import (
     ProductListingLink,
     ProductStatus,
     ProductStatusLog,
+    PromptAbuseLog,
     Provider,
     PushSubscription,
     SaleChannelType,
@@ -1549,3 +1550,32 @@ class IntakeBatchSessionAdmin(admin.ModelAdmin):
 
 
 
+
+
+@admin.register(PromptAbuseLog, site=admin_site)
+class PromptAbuseLogAdmin(admin.ModelAdmin):
+    list_display = ("id", "endpoint", "user", "matched_rules_display", "was_blocked", "created_at")
+    list_filter = ("endpoint", "was_blocked", "created_at")
+    search_fields = ("endpoint", "excerpt", "user__username", "user__email")
+    readonly_fields = ("user", "endpoint", "matched_rules", "excerpt", "was_blocked", "created_at")
+    ordering = ("-created_at",)
+
+    def matched_rules_display(self, obj):
+        return ", ".join(obj.matched_rules or []) or "-"
+
+    matched_rules_display.short_description = _("Matched Rules")
+
+    def has_module_permission(self, request):
+        return bool(request.user and request.user.is_active and is_manager(request.user))
+
+    def has_view_permission(self, request, obj=None):
+        return bool(request.user and request.user.is_active and is_manager(request.user))
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return bool(request.user and request.user.is_superuser)

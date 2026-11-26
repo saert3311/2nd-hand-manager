@@ -2592,3 +2592,51 @@ class IntakeBatchSession(models.Model):
         return f"Batch #{self.pk} by {assistant_name} ({self.product_count} items) - {status_label}"
 
 
+class PromptAbuseLog(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="prompt_abuse_logs",
+        verbose_name=_("User"),
+    )
+    endpoint = models.CharField(
+        max_length=60,
+        db_index=True,
+        verbose_name=_("Endpoint"),
+        help_text=_("AI endpoint where the suspicious input was submitted"),
+    )
+    matched_rules = models.JSONField(
+        default=list,
+        blank=True,
+        verbose_name=_("Matched Firewall Rules"),
+    )
+    excerpt = models.CharField(
+        max_length=300,
+        blank=True,
+        default="",
+        verbose_name=_("Input Excerpt"),
+    )
+    was_blocked = models.BooleanField(
+        default=False,
+        db_index=True,
+        verbose_name=_("Was Blocked"),
+    )
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+        db_index=True,
+        verbose_name=_("Created At"),
+    )
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = _("Prompt Abuse Log")
+        verbose_name_plural = _("Prompt Abuse Logs")
+
+    def __str__(self):
+        rules_str = ", ".join(self.matched_rules or []) or "heuristic"
+        return f"[{self.endpoint}] {rules_str} ({self.created_at:%Y-%m-%d %H:%M})"
+
+
+
