@@ -1,0 +1,204 @@
+from django.conf import settings
+from django.contrib import messages
+from django.contrib.auth import get_user_model
+from django.contrib.auth.tokens import default_token_generator
+from django.core.cache import cache
+from django.core.mail import send_mail
+from django.db import transaction
+from django.shortcuts import redirect, render
+from django.urls import reverse
+from django.utils.encoding import force_bytes, force_str
+from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
+from django.utils.translation import gettext as _
+from django.views.decorators.http import require_POST
+
+from .forms import SaaSRegistrationForm, extract_validated_client_ip
+from .middleware import resolve_user_organization
+from .models import (
+    Organization,
+    OrganizationApprovalStatus,
+    OrganizationMembership,
+    OrganizationRole,
+    Plan,
+)
+from .services.entitlements_service import get_or_create_subscription
+from .services.origin_service import ensure_walkin_provider
+
+User = get_user_model()
+
+
+def _send_verification_email(request, user, organization) -> None:
+    """Sends a signed account activation email through the configured transactional backend (Mailjet SMTP)."""
+    uidb64 = urlsafe_base64_encode(force_bytes(user.pk))
+    token = default_token_generator.make_token(user)
+    verify_path = reverse("inventory:verify_email_confirm", kwargs={"uidb64": uidb64, "token": token})
+    verify_url = request.build_absolute_uri(verify_path)
+    brand_name = getattr(settings, "SAAS_BRAND_NAME", "Rápido Pack")
+    subject = _("%(brand)s — Confirm your email address") % {"brand": brand_name}
+    body = _(
+        "Hello %(name)s,\n\n"
+        "Thank you for creating your %(workspace)s workspace on %(brand)s.\n"
+        "Click the link below to verify your email address and activate your account:\n\n"
+        "%(url)s\n\n"
+        "If you did not request this account, you can safely ignore this message.\n"
+    ) % {
+        "name": user.first_name or user.email,
+        "workspace": organization.name,
+        "brand": brand_name,
+        "url": verify_url,
+    }
+    send_mail(
+        subject=str(subject),
+        message=str(body),
+        from_email=getattr(settings, "DEFAULT_FROM_EMAIL", "Rápido Pack <no-reply@rapidopack.es>"),
+        recipient_list=[user.email],
+        fail_silently=False,
+    )
+
+
+def saas_landing_view(request):
+    """
+    Public SaaS landing page at GET / when APP_MODE=saas.
+    Always returns HTTP 200 for anonymous requests so Docker HEALTHCHECK passes.
+    """
+    plans = Plan.objects.filter(is_active=True, is_unlimited=False).order_by("monthly_price_eur", "id")
+    return render(
+        request,
+        "saas/landing.html",
+        {
+            "plans": plans,
+        },
+        status=200,
+    )
+
+
+def register_view(request):
+    """
+    Self-service SaaS registration view (/register/).
+    Creates an unverified `is_staff=False` Owner user, 1-seat `Organization`,
+    default `free-trial` `Subscription` (50 products / 100 AI credits),
+    walk-in `Provider`, and dispatches verification email via Mailjet SMTP.
+    """
+    if request.user.is_authenticated:
+        return redirect("inventory:dashboard")
+
+    if request.method == "POST":
+        form = SaaSRegistrationForm(request.POST, request=request)
+        if form.is_valid():
+            email = form.cleaned_data["email"]
+            full_name = form.cleaned_data["full_name"]
+            workspace_name = form.cleaned_data["workspace_name"]
+            password = form.cleaned_data["password"]
+            approval_status = (
+                OrganizationApprovalStatus.PENDING
+                if getattr(settings, "REQUIRE_ADMIN_APPROVAL", False)
+                else OrganizationApprovalStatus.APPROVED
+            )
+            with transaction.atomic():
+                user = User.objects.create_user(
+                    username=email,
+                    email=email,
+                    password=password,
+                    first_name=full_name[:150],
+                    is_active=False,
+                    is_staff=False,
+                    is_superuser=False,
+                )
+                organization = Organization.objects.create(
+                    name=workspace_name,
+                    owner=user,
+                    is_internal_store=False,
+                    is_active=True,
+                    approval_status=approval_status,
+                )
+                OrganizationMembership.objects.create(
+                    organization=organization,
+                    user=user,
+                    role=OrganizationRole.OWNER,
+                    is_active=True,
+                )
+                get_or_create_subscription(organization)
+                ensure_walkin_provider(organization)
+
+            _send_verification_email(request, user, organization)
+            request.session["pending_verify_email"] = email
+            messages.success(
+                request,
+                _("Account created! Check your inbox to confirm %(email)s.") % {"email": email},
+            )
+            return redirect("inventory:verify_email_pending")
+    else:
+        form = SaaSRegistrationForm(request=request)
+
+    return render(request, "saas/register.html", {"form": form})
+
+
+def verify_email_pending_view(request):
+    """Renders verification pending instructions and resend option."""
+    pending_email = (request.session.get("pending_verify_email") or "").strip()
+    return render(
+        request,
+        "saas/verify_email_pending.html",
+        {
+            "pending_email": pending_email,
+            "require_admin_approval": getattr(settings, "REQUIRE_ADMIN_APPROVAL", False),
+        },
+    )
+
+
+def verify_email_confirm_view(request, uidb64, token):
+    """Validates email token, activates account, and respects REQUIRE_ADMIN_APPROVAL."""
+    user = None
+    try:
+        uid = force_str(urlsafe_base64_decode(uidb64))
+        user = User.objects.filter(pk=uid).first()
+    except (TypeError, ValueError, OverflowError):
+        user = None
+
+    if user is not None and default_token_generator.check_token(user, token):
+        if not user.is_active:
+            user.is_active = True
+            user.save(update_fields=["is_active"])
+        org, _ = resolve_user_organization(user)
+        if org is not None and org.approval_status == OrganizationApprovalStatus.PENDING:
+            messages.info(
+                request,
+                _("Your email is verified! Your workspace is awaiting administrator approval before sign-in."),
+            )
+        else:
+            messages.success(
+                request,
+                _("Your email has been verified! You can now sign in to your workspace."),
+            )
+        return redirect("inventory:login")
+
+    messages.error(
+        request,
+        _("This verification link is invalid or has expired. Request a new verification email below."),
+    )
+    return redirect("inventory:verify_email_pending")
+
+
+@require_POST
+def verify_email_resend_view(request):
+    """Resends a verification email without leaking whether an email address exists."""
+    email = (
+        request.POST.get("email") or request.session.get("pending_verify_email") or ""
+    ).strip().lower()
+    remote_ip = extract_validated_client_ip(request)
+    rate_key = f"verify_resend:{remote_ip or 'local'}:{email}"
+    attempts = cache.get(rate_key, 0)
+    if email and attempts < 5:
+        cache.set(rate_key, attempts + 1, timeout=300)
+        request.session["pending_verify_email"] = email
+        user = User.objects.filter(email__iexact=email, is_active=False).first()
+        if user is not None:
+            org, _ = resolve_user_organization(user)
+            if org is not None:
+                _send_verification_email(request, user, org)
+
+    messages.success(
+        request,
+        _("If an unverified account matches that email address, a new verification link has been sent."),
+    )
+    return redirect("inventory:verify_email_pending")

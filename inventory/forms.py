@@ -732,3 +732,123 @@ class ProviderForm(forms.ModelForm):
         if commit:
             instance.save()
         return instance
+
+
+class SaaSRegistrationForm(forms.Form):
+    """
+    Self-service SaaS workspace & owner sign-up form with Turnstile bot protection,
+    IP throttling, password strength validation, and unique email enforcement.
+    """
+
+    full_name = forms.CharField(
+        max_length=150,
+        label=_("Full Name"),
+        widget=forms.TextInput(attrs={
+            "id": "id_full_name",
+            "autocomplete": "name",
+            "enterkeyhint": "next",
+            "maxlength": "150",
+            "placeholder": _("e.g. Laura Martínez"),
+            "class": "w-full px-4 py-3 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-slate-50 focus:bg-white",
+        }),
+    )
+    workspace_name = forms.CharField(
+        max_length=150,
+        label=_("Store or Workspace Name"),
+        widget=forms.TextInput(attrs={
+            "id": "id_workspace_name",
+            "autocomplete": "organization",
+            "enterkeyhint": "next",
+            "maxlength": "150",
+            "placeholder": _("e.g. Vintage Valencia"),
+            "class": "w-full px-4 py-3 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-slate-50 focus:bg-white",
+        }),
+    )
+    email = forms.EmailField(
+        max_length=254,
+        label=_("Work Email"),
+        widget=forms.EmailInput(attrs={
+            "id": "id_email",
+            "autocomplete": "username",
+            "spellcheck": "false",
+            "autocorrect": "off",
+            "autocapitalize": "none",
+            "enterkeyhint": "next",
+            "maxlength": "254",
+            "placeholder": "tu@tienda.es",
+            "class": "w-full px-4 py-3 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-slate-50 focus:bg-white",
+        }),
+    )
+    password = forms.CharField(
+        min_length=8,
+        label=_("Password"),
+        widget=forms.PasswordInput(attrs={
+            "id": "id_password",
+            "autocomplete": "new-password",
+            "enterkeyhint": "done",
+            "minlength": "8",
+            "placeholder": "••••••••",
+            "class": "w-full px-4 py-3 pr-12 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-slate-50 focus:bg-white",
+        }),
+    )
+
+    def __init__(self, *args, request=None, **kwargs):
+        self.request = request
+        super().__init__(*args, **kwargs)
+
+    def clean_full_name(self):
+        return " ".join((self.cleaned_data.get("full_name") or "").split())
+
+    def clean_workspace_name(self):
+        return " ".join((self.cleaned_data.get("workspace_name") or "").split())
+
+    def clean_email(self):
+        from django.contrib.auth import get_user_model
+
+        User = get_user_model()
+        email = (self.cleaned_data.get("email") or "").strip().lower()
+        if email and User.objects.filter(Q(email__iexact=email) | Q(username__iexact=email)).exists():
+            raise ValidationError(
+                _("An account with this email already exists. Try signing in or resetting your password."),
+                code="duplicate_email",
+            )
+        return email
+
+    def clean_password(self):
+        from django.contrib.auth.password_validation import validate_password
+
+        password = self.cleaned_data.get("password") or ""
+        validate_password(password)
+        return password
+
+    def clean(self):
+        remote_ip = extract_validated_client_ip(self.request)
+        rate_limit = getattr(settings, "LOGIN_RATE_LIMIT_ATTEMPTS", 10)
+        rate_window = getattr(settings, "LOGIN_RATE_LIMIT_WINDOW_SECONDS", 300)
+        rate_key = f"register_attempt:{remote_ip or 'local'}"
+        attempts = cache.get(rate_key, 0)
+        if attempts >= rate_limit:
+            raise forms.ValidationError(
+                _("Too many registration attempts. Please wait a few minutes and try again."),
+                code="rate_limited",
+            )
+
+        if getattr(settings, "TURNSTILE_ENABLED", False):
+            turnstile_token = self.data.get("cf-turnstile-response")
+            if not turnstile_token:
+                cache.set(rate_key, attempts + 1, timeout=rate_window)
+                raise forms.ValidationError(
+                    _("Please complete the security challenge."),
+                    code="turnstile_missing",
+                )
+            if not verify_turnstile_token(turnstile_token, remote_ip=remote_ip):
+                cache.set(rate_key, attempts + 1, timeout=rate_window)
+                raise forms.ValidationError(
+                    _("Security verification failed. Please try again."),
+                    code="turnstile_failed",
+                )
+
+        cleaned_data = super().clean()
+        if self.errors:
+            cache.set(rate_key, attempts + 1, timeout=rate_window)
+        return cleaned_data

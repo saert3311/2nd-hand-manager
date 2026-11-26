@@ -75,6 +75,20 @@ SECRET_KEY = _SECURITY_DEFAULTS['SECRET_KEY']
 allowed_hosts_env = os.getenv('ALLOWED_HOSTS', '*')
 ALLOWED_HOSTS = [h.strip() for h in allowed_hosts_env.split(',') if h.strip()]
 
+APP_MODE = os.getenv('APP_MODE', 'storefront').strip().lower()
+if APP_MODE not in ('storefront', 'saas'):
+    APP_MODE = 'storefront'
+IS_SAAS_MODE = APP_MODE == 'saas'
+
+SAAS_BRAND_NAME = os.getenv('SAAS_BRAND_NAME', 'Rápido Pack').strip() or 'Rápido Pack'
+SAAS_DOMAIN = os.getenv('SAAS_DOMAIN', 'rapidopack.es').strip() or 'rapidopack.es'
+SAAS_HOSTS = [
+    h.strip().lower()
+    for h in os.getenv('SAAS_HOSTS', '').split(',')
+    if h.strip()
+]
+REQUIRE_ADMIN_APPROVAL = os.getenv('REQUIRE_ADMIN_APPROVAL', 'False').lower() in ('true', '1', 'yes')
+
 # Application definition
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -102,7 +116,7 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-ROOT_URLCONF = 'config.urls'
+ROOT_URLCONF = 'config.urls_saas' if IS_SAAS_MODE else 'config.urls'
 
 TEMPLATES = [
     {
@@ -337,22 +351,6 @@ APP_BUILD_COMMIT = os.getenv('APP_BUILD_COMMIT', '').strip()
 APP_VERSION = os.getenv('APP_VERSION', '2.11.0').strip()
 APP_ENV = os.getenv('APP_ENV', '').strip()
 
-# Google Tag Manager Container ID (shared across rapidopackvalencia.es and store subdomain)
-# Suppressed automatically in SaaS mode unless explicitly overridden via SAAS_GTM_CONTAINER_ID
-APP_MODE = os.getenv('APP_MODE', 'storefront').strip().lower()
-if APP_MODE not in ('storefront', 'saas'):
-    APP_MODE = 'storefront'
-IS_SAAS_MODE = APP_MODE == 'saas'
-
-SAAS_BRAND_NAME = os.getenv('SAAS_BRAND_NAME', 'Rápido Pack').strip() or 'Rápido Pack'
-SAAS_DOMAIN = os.getenv('SAAS_DOMAIN', 'rapidopack.es').strip() or 'rapidopack.es'
-SAAS_HOSTS = [
-    h.strip().lower()
-    for h in os.getenv('SAAS_HOSTS', '').split(',')
-    if h.strip()
-]
-REQUIRE_ADMIN_APPROVAL = os.getenv('REQUIRE_ADMIN_APPROVAL', 'False').lower() in ('true', '1', 'yes')
-
 # Transactional Email Configuration (Mailjet SMTP in production; locmem/console fallback in dev/tests)
 MAILJET_API_KEY = os.getenv('MAILJET_API_KEY', '').strip()
 MAILJET_SECRET_KEY = os.getenv('MAILJET_SECRET_KEY', '').strip()
@@ -370,6 +368,8 @@ elif MAILJET_API_KEY and MAILJET_SECRET_KEY:
 else:
     EMAIL_BACKEND = os.getenv('EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend')
 
+# Google Tag Manager Container ID (shared across rapidopackvalencia.es and store subdomain)
+# Suppressed automatically in SaaS mode unless explicitly overridden via SAAS_GTM_CONTAINER_ID
 if IS_SAAS_MODE:
     GTM_CONTAINER_ID = os.getenv('SAAS_GTM_CONTAINER_ID', '').strip()
 else:

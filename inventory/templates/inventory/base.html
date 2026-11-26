@@ -147,12 +147,14 @@
               <span aria-hidden="true">📦</span> {% trans "Pallets" %}
             </a>
             {% endif %}
+            {% if not IS_SAAS_MODE %}
             <a href="{% url 'storefront:catalog' %}"
                target="_blank"
                rel="noopener noreferrer"
                class="px-3 py-1.5 text-sm font-medium text-slate-700 hover:text-emerald-600 hover:bg-slate-50 rounded-lg transition">
               <span aria-hidden="true">🏪</span> {% trans "Storefront" %}
             </a>
+            {% endif %}
             {% if pending_clarifications_count > 0 %}
             <a href="{% url 'inventory:dashboard' %}?status=awaiting_info"
                id="badge-pending-clarifications"
@@ -312,6 +314,7 @@
         </a>
         {% endif %}
 
+        {% if not IS_SAAS_MODE %}
         <a href="{% url 'storefront:catalog' %}"
            id="mobile-link-storefront"
            target="_blank"
@@ -320,6 +323,7 @@
           <span class="text-lg">🏪</span>
           <span>{% trans "Public Storefront" %}</span>
         </a>
+        {% endif %}
 
         {% if pending_clarifications_count > 0 %}
         <a href="{% url 'inventory:dashboard' %}?status=awaiting_info"

@@ -1,4 +1,5 @@
-from django.urls import path
+from django.contrib.auth import views as auth_views
+from django.urls import path, reverse_lazy
 
 from .views import (
     CustomLoginView,
@@ -37,6 +38,12 @@ from .views import (
     root_redirect_view,
     service_worker_view,
 )
+from .views_saas import (
+    register_view,
+    verify_email_confirm_view,
+    verify_email_pending_view,
+    verify_email_resend_view,
+)
 
 app_name = "inventory"
 
@@ -50,6 +57,42 @@ urlpatterns = [
     path("api/push/test/", push_test_view, name="push_test"),
     path("login/", CustomLoginView.as_view(), name="login"),
     path("logout/", CustomLogoutView.as_view(), name="logout"),
+    path("register/", register_view, name="register"),
+    path("verify-email/pending/", verify_email_pending_view, name="verify_email_pending"),
+    path("verify-email/resend/", verify_email_resend_view, name="verify_email_resend"),
+    path("verify-email/<uidb64>/<token>/", verify_email_confirm_view, name="verify_email_confirm"),
+    path(
+        "password-reset/",
+        auth_views.PasswordResetView.as_view(
+            template_name="saas/password_reset.html",
+            email_template_name="saas/password_reset_email.txt",
+            subject_template_name="saas/password_reset_subject.txt",
+            success_url=reverse_lazy("inventory:password_reset_done"),
+        ),
+        name="password_reset",
+    ),
+    path(
+        "password-reset/done/",
+        auth_views.PasswordResetDoneView.as_view(
+            template_name="saas/password_reset_done.html",
+        ),
+        name="password_reset_done",
+    ),
+    path(
+        "reset/<uidb64>/<token>/",
+        auth_views.PasswordResetConfirmView.as_view(
+            template_name="saas/password_reset_confirm.html",
+            success_url=reverse_lazy("inventory:password_reset_complete"),
+        ),
+        name="password_reset_confirm",
+    ),
+    path(
+        "reset/done/",
+        auth_views.PasswordResetCompleteView.as_view(
+            template_name="saas/password_reset_complete.html",
+        ),
+        name="password_reset_complete",
+    ),
     path("intake/", product_intake_view, name="intake"),
     path("intake/identify/", intake_identify_view, name="intake_identify"),
     path("pallets/", pallets_view, name="pallets"),
