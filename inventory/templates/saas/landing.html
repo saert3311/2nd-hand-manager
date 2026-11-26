@@ -1,0 +1,240 @@
+{% load i18n %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE|default:'es' }}" class="h-full bg-white text-[#111820]">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ SAAS_BRAND_NAME|default:"Rápido Pack" }} — {% trans "AI Second-Hand Inventory & Listing SaaS" %}</title>
+  <meta name="description" content="{% trans 'Catalog second-hand inventory faster with AI photo identification, marketplace copywriting, and listing compliance checks.' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+    }
+  </style>
+</head>
+<body class="min-h-full flex flex-col bg-white text-[#111820] antialiased">
+
+  <a href="#main-content"
+     class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2.5 focus:bg-[#059652] focus:text-white focus:font-bold focus:rounded-lg focus:shadow-lg">
+    {% trans "Skip to main content" %}
+  </a>
+
+  <!-- Minimal SaaS Top Navigation -->
+  <header class="border-b border-slate-200 bg-white sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <a href="{% url 'saas_landing' %}" class="flex items-center gap-2.5 min-w-0">
+        <span class="w-9 h-9 rounded-xl bg-[#059652] text-white flex items-center justify-center font-bold text-lg shrink-0" aria-hidden="true">📦</span>
+        <span class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-[#111820] truncate">
+          {{ SAAS_BRAND_NAME|default:"Rápido Pack" }}
+        </span>
+      </a>
+
+      <nav class="flex flex-wrap items-center gap-2 sm:gap-3" aria-label="{% trans 'SaaS navigation' %}">
+        <form action="{% url 'set_language' %}" method="post" class="inline-flex items-center">
+          {% csrf_token %}
+          <input name="next" type="hidden" value="{{ request.get_full_path }}">
+          {% get_current_language as CURRENT_LANG %}
+          <div class="flex items-center bg-slate-100 rounded-lg p-0.5 text-xs font-bold border border-slate-200">
+            <button type="submit" name="language" value="en"
+                    class="px-2 py-1.5 rounded-md transition min-h-[36px] {% if CURRENT_LANG == 'en' %}bg-white text-slate-900 shadow-sm{% else %}text-slate-600 hover:text-slate-900{% endif %}"
+                    title="English">
+              EN
+            </button>
+            <button type="submit" name="language" value="es"
+                    class="px-2 py-1.5 rounded-md transition min-h-[36px] {% if CURRENT_LANG == 'es' %}bg-white text-[#047842] shadow-sm{% else %}text-slate-600 hover:text-slate-900{% endif %}"
+                    title="Español">
+              ES
+            </button>
+          </div>
+        </form>
+
+        {% if user.is_authenticated %}
+          <a href="{% url 'inventory:dashboard' %}"
+             class="px-4 py-2.5 rounded-xl bg-[#059652] hover:bg-[#047842] text-white font-semibold text-sm transition min-h-[44px] inline-flex items-center">
+            {% trans "Go to Workspace" %}
+          </a>
+        {% else %}
+          <a href="{% url 'inventory:login' %}"
+             class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-800 hover:bg-slate-50 font-semibold text-sm transition min-h-[44px] inline-flex items-center">
+            {% trans "Sign In" %}
+          </a>
+          <a href="{% url 'inventory:register' %}"
+             class="px-4 py-2.5 rounded-xl bg-[#059652] hover:bg-[#047842] text-white font-semibold text-sm shadow-sm transition min-h-[44px] inline-flex items-center">
+            {% trans "Start Free" %}
+          </a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="flex-1">
+    <!-- Focused Hero Section -->
+    <section class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pt-10 pb-12 sm:pt-16 sm:pb-16">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div class="lg:col-span-7 min-w-0">
+          <p class="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#047842] mb-3">
+            {% trans "Built for Second-Hand Shops & Resellers" %}
+          </p>
+          <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#111820] leading-tight">
+            {% trans "Turn quick product photos into ready-to-publish marketplace listings." %}
+          </h1>
+          <p class="mt-4 text-base sm:text-lg text-slate-700 leading-relaxed max-w-2xl">
+            {% trans "Snap items in seconds, generate structured bilingual titles and descriptions with Gemini Vision, keep marketplace links organized, and track sales across channels in one lightweight hub." %}
+          </p>
+          <div class="mt-7 flex flex-wrap items-center gap-3">
+            <a href="{% url 'inventory:register' %}"
+               id="ctaStartFree"
+               class="px-6 py-3.5 rounded-xl bg-[#059652] hover:bg-[#047842] text-white font-bold text-base shadow-sm transition min-h-[48px] inline-flex items-center justify-center">
+              {% trans "Create Free Account" %}
+            </a>
+            <a href="{% url 'inventory:login' %}"
+               class="px-5 py-3.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-semibold text-base transition min-h-[48px] inline-flex items-center justify-center">
+              {% trans "Sign In" %}
+            </a>
+          </div>
+          <p class="mt-3 text-xs sm:text-sm text-slate-600">
+            {% trans "Free Trial includes 50 active products and 100 monthly AI credits — no credit card required." %}
+          </p>
+        </div>
+
+        <div class="lg:col-span-5 min-w-0">
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 sm:p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-200">
+              <span class="text-sm font-bold text-[#111820]">{% trans "Base Free Trial Allowance" %}</span>
+              <span class="text-xs font-bold text-[#047842] bg-emerald-100 px-2.5 py-1 rounded-full">0 € / {% trans "mo" %}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="rounded-xl bg-white border border-slate-200 p-3.5">
+                <div class="text-xs font-semibold text-slate-600">{% trans "Active Catalog" %}</div>
+                <div class="font-display text-2xl font-extrabold text-[#111820] mt-1">50</div>
+                <div class="text-xs text-slate-600 mt-0.5">{% trans "live products" %}</div>
+              </div>
+              <div class="rounded-xl bg-white border border-slate-200 p-3.5">
+                <div class="text-xs font-semibold text-slate-600">{% trans "AI Credits" %}</div>
+                <div class="font-display text-2xl font-extrabold text-[#047842] mt-1">100</div>
+                <div class="text-xs text-slate-600 mt-0.5">{% trans "identify + copy" %}</div>
+              </div>
+            </div>
+            <ul class="space-y-2 text-sm text-slate-700 pt-1">
+              <li class="flex items-start gap-2">
+                <span class="text-[#059652] font-bold" aria-hidden="true">✓</span>
+                <span>{% trans "Mobile photo intake with automatic WebP compression" %}</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-[#059652] font-bold" aria-hidden="true">✓</span>
+                <span>{% trans "AI product identification & bilingual copywriting" %}</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-[#059652] font-bold" aria-hidden="true">✓</span>
+                <span>{% trans "Multi-channel sales tracking & trash recovery" %}</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-Step Workflow -->
+    <section class="border-t border-slate-200 bg-slate-50 py-12 sm:py-14">
+      <div class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8">
+        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-[#111820]">
+          {% trans "Three steps from arrival to sale" %}
+        </h2>
+        <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#047842] mb-2">01 · {% trans "Capture" %}</div>
+            <h3 class="font-display text-lg font-bold text-[#111820]">{% trans "Snap photos from your phone" %}</h3>
+            <p class="mt-1.5 text-sm text-slate-700 leading-relaxed">
+              {% trans "Upload photos and field notes cleanly. AI pre-flight extracts item model, condition, and missing details." %}
+            </p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#047842] mb-2">02 · {% trans "Stage" %}</div>
+            <h3 class="font-display text-lg font-bold text-[#111820]">{% trans "Generate listings & track sync" %}</h3>
+            <p class="mt-1.5 text-sm text-slate-700 leading-relaxed">
+              {% trans "Draft persuasive Spanish or English listings, set prices, and organize Wallapop, Vinted, or Milanuncios links." %}
+            </p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#047842] mb-2">03 · {% trans "Control" %}</div>
+            <h3 class="font-display text-lg font-bold text-[#111820]">{% trans "Scale when you need Pro" %}</h3>
+            <p class="mt-1.5 text-sm text-slate-700 leading-relaxed">
+              {% trans "Start with 50 active items and 100 AI credits free. Unlock web price research, policy checks, and team seats anytime." %}
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Plans Section -->
+    {% if plans %}
+    <section class="py-12 sm:py-14 max-w-6xl mx-auto px-3 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+        <div>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-[#111820]">
+            {% trans "Simple, transparent plans" %}
+          </h2>
+          <p class="mt-1 text-sm sm:text-base text-slate-700">
+            {% trans "1 credit per standard identification or copywriting draft. Upgrade or customize limits anytime." %}
+          </p>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+        {% for plan in plans %}
+        <div class="rounded-2xl border {% if plan.is_default %}border-[#059652] ring-1 ring-[#059652]/20 bg-emerald-50/30{% else %}border-slate-200 bg-white{% endif %} p-5 flex flex-col justify-between min-w-0">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-display text-xl font-bold text-[#111820]">{{ plan.name }}</h3>
+              {% if plan.is_default %}
+              <span class="text-xs font-bold text-[#047842] bg-emerald-100 px-2.5 py-0.5 rounded-full">{% trans "Starter" %}</span>
+              {% endif %}
+            </div>
+            <div class="mt-3 font-display text-3xl font-extrabold text-[#111820]">
+              {{ plan.monthly_price_eur }} € <span class="text-sm font-medium text-slate-600">/ {% trans "month" %}</span>
+            </div>
+            <p class="mt-2 text-sm text-slate-700">{{ plan.description }}</p>
+            <dl class="mt-4 pt-4 border-t border-slate-200 space-y-2 text-sm">
+              <div class="flex justify-between gap-2">
+                <dt class="text-slate-600">{% trans "Active products" %}</dt>
+                <dd class="font-bold text-[#111820]">{{ plan.max_active_products }}</dd>
+              </div>
+              <div class="flex justify-between gap-2">
+                <dt class="text-slate-600">{% trans "Monthly AI credits" %}</dt>
+                <dd class="font-bold text-[#111820]">{{ plan.monthly_ai_credits }}</dd>
+              </div>
+              <div class="flex justify-between gap-2">
+                <dt class="text-slate-600">{% trans "Team seats" %}</dt>
+                <dd class="font-bold text-[#111820]">{{ plan.max_seats }}</dd>
+              </div>
+            </dl>
+          </div>
+          <div class="mt-5">
+            <a href="{% url 'inventory:register' %}"
+               class="w-full py-2.5 px-4 rounded-xl text-center font-bold text-sm transition min-h-[44px] inline-flex items-center justify-center {% if plan.is_default %}bg-[#059652] hover:bg-[#047842] text-white{% else %}border border-slate-300 hover:bg-slate-50 text-[#111820]{% endif %}">
+              {% trans "Get Started" %}
+            </a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white py-6">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-slate-600">
+      <span>{{ SAAS_BRAND_NAME|default:"Rápido Pack" }} · {% trans "Second-Hand Staging & AI Listing Hub" %}</span>
+      <div class="flex items-center gap-4">
+        <a href="{% url 'inventory:login' %}" class="hover:text-[#111820] underline">{% trans "Sign In" %}</a>
+        <a href="{% url 'inventory:register' %}" class="hover:text-[#111820] underline">{% trans "Create Account" %}</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

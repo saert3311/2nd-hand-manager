@@ -1,0 +1,180 @@
+{% extends "inventory/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Create Account" %} — {{ SAAS_BRAND_NAME|default:"Rápido Pack" }}{% endblock %}
+
+{% block extra_head %}
+{% if TURNSTILE_ENABLED %}
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="min-h-[75vh] flex flex-col justify-center items-center py-6 px-3 sm:px-4">
+  <div class="w-full max-w-md bg-white p-5 sm:p-8 rounded-2xl shadow-sm border border-slate-200 min-w-0">
+    <div class="text-center mb-6">
+      <div class="inline-flex w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 items-center justify-center text-2xl font-bold mb-3" aria-hidden="true">
+        🚀
+      </div>
+      <h1 id="registerHeading" class="text-2xl font-bold text-slate-900">
+        {% trans "Create your workspace" %}
+      </h1>
+      <p class="text-sm text-slate-600 mt-1">
+        {% trans "Start with 50 active products and 100 AI credits free." %}
+      </p>
+    </div>
+
+    {% if form.non_field_errors %}
+      {% for error in form.non_field_errors %}
+      <div role="alert" class="p-3 mb-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm font-medium">
+        {{ error }}
+      </div>
+      {% endfor %}
+    {% endif %}
+
+    <form method="post" action="{% url 'inventory:register' %}" aria-labelledby="registerHeading" class="space-y-4">
+      {% csrf_token %}
+
+      <div>
+        <label for="id_full_name" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
+          {% trans "Full Name" %} <span aria-hidden="true" class="text-rose-600">*</span>
+        </label>
+        <input type="text"
+               name="full_name"
+               id="id_full_name"
+               value="{{ form.full_name.value|default:'' }}"
+               autocomplete="name"
+               enterkeyhint="next"
+               maxlength="150"
+               required
+               aria-invalid="{% if form.full_name.errors %}true{% else %}false{% endif %}"
+               {% if form.full_name.errors %}aria-describedby="err_full_name"{% endif %}
+               class="w-full px-4 py-3 min-h-[48px] rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 bg-slate-50 focus:bg-white"
+               placeholder="{% trans 'e.g. Laura Martínez' %}">
+        {% if form.full_name.errors %}
+        <p id="err_full_name" role="alert" class="mt-1 text-xs sm:text-sm font-medium text-rose-700">
+          {{ form.full_name.errors.0 }}
+        </p>
+        {% endif %}
+      </div>
+
+      <div>
+        <label for="id_workspace_name" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
+          {% trans "Store or Workspace Name" %} <span aria-hidden="true" class="text-rose-600">*</span>
+        </label>
+        <input type="text"
+               name="workspace_name"
+               id="id_workspace_name"
+               value="{{ form.workspace_name.value|default:'' }}"
+               autocomplete="organization"
+               enterkeyhint="next"
+               maxlength="150"
+               required
+               aria-invalid="{% if form.workspace_name.errors %}true{% else %}false{% endif %}"
+               {% if form.workspace_name.errors %}aria-describedby="err_workspace_name"{% endif %}
+               class="w-full px-4 py-3 min-h-[48px] rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 bg-slate-50 focus:bg-white"
+               placeholder="{% trans 'e.g. Vintage Valencia' %}">
+        {% if form.workspace_name.errors %}
+        <p id="err_workspace_name" role="alert" class="mt-1 text-xs sm:text-sm font-medium text-rose-700">
+          {{ form.workspace_name.errors.0 }}
+        </p>
+        {% endif %}
+      </div>
+
+      <div>
+        <label for="id_email" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
+          {% trans "Work Email" %} <span aria-hidden="true" class="text-rose-600">*</span>
+        </label>
+        <input type="email"
+               name="email"
+               id="id_email"
+               value="{{ form.email.value|default:'' }}"
+               autocomplete="username"
+               spellcheck="false"
+               autocorrect="off"
+               autocapitalize="none"
+               enterkeyhint="next"
+               maxlength="254"
+               required
+               aria-invalid="{% if form.email.errors %}true{% else %}false{% endif %}"
+               {% if form.email.errors %}aria-describedby="err_email"{% endif %}
+               class="w-full px-4 py-3 min-h-[48px] rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 bg-slate-50 focus:bg-white"
+               placeholder="tu@tienda.es">
+        {% if form.email.errors %}
+        <p id="err_email" role="alert" class="mt-1 text-xs sm:text-sm font-medium text-rose-700">
+          {{ form.email.errors.0 }}
+        </p>
+        {% endif %}
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <label for="id_password" class="block text-xs sm:text-sm font-semibold text-slate-700">
+            {% trans "Password" %} <span aria-hidden="true" class="text-rose-600">*</span>
+          </label>
+          <button type="button"
+                  id="togglePasswordBtn"
+                  aria-pressed="false"
+                  aria-controls="id_password"
+                  class="text-xs sm:text-sm font-semibold text-emerald-700 hover:text-emerald-800 px-2 py-1 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-600">
+            {% trans "Show" %}
+          </button>
+        </div>
+        <input type="password"
+               name="password"
+               id="id_password"
+               autocomplete="new-password"
+               enterkeyhint="done"
+               minlength="8"
+               required
+               aria-invalid="{% if form.password.errors %}true{% else %}false{% endif %}"
+               aria-describedby="passwordHelp{% if form.password.errors %} err_password{% endif %}"
+               class="w-full px-4 py-3 min-h-[48px] rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 bg-slate-50 focus:bg-white"
+               placeholder="••••••••">
+        <p id="passwordHelp" class="mt-1 text-xs text-slate-600">
+          {% trans "Minimum 8 characters. Use a unique password." %}
+        </p>
+        {% if form.password.errors %}
+        <p id="err_password" role="alert" class="mt-1 text-xs sm:text-sm font-medium text-rose-700">
+          {{ form.password.errors.0 }}
+        </p>
+        {% endif %}
+      </div>
+
+      {% if TURNSTILE_ENABLED %}
+      <div class="my-3 flex justify-center overflow-x-auto">
+        <div class="cf-turnstile" data-sitekey="{{ TURNSTILE_SITE_KEY }}" data-theme="light"></div>
+      </div>
+      {% endif %}
+
+      <button type="submit"
+              id="registerSubmitBtn"
+              class="w-full py-3.5 px-4 min-h-[48px] bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-sm transition text-base">
+        {% trans "Create Free Account" %}
+      </button>
+    </form>
+
+    <p class="mt-5 text-center text-sm text-slate-600">
+      {% trans "Already have an account?" %}
+      <a href="{% url 'inventory:login' %}" class="font-semibold text-emerald-700 hover:text-emerald-800 underline">
+        {% trans "Sign In" %}
+      </a>
+    </p>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const toggleBtn = document.getElementById('togglePasswordBtn');
+    const pwdInput = document.getElementById('id_password');
+    if (toggleBtn && pwdInput) {
+      toggleBtn.addEventListener('click', function () {
+        const show = pwdInput.type === 'password';
+        pwdInput.type = show ? 'text' : 'password';
+        toggleBtn.setAttribute('aria-pressed', show ? 'true' : 'false');
+        toggleBtn.textContent = show ? "{% trans 'Hide' %}" : "{% trans 'Show' %}";
+      });
+    }
+  })();
+</script>
+{% endblock %}

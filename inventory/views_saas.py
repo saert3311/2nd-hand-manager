@@ -159,7 +159,7 @@ def verify_email_confirm_view(request, uidb64, token):
         if not user.is_active:
             user.is_active = True
             user.save(update_fields=["is_active"])
-        org, _ = resolve_user_organization(user)
+        org, _membership = resolve_user_organization(user)
         if org is not None and org.approval_status == OrganizationApprovalStatus.PENDING:
             messages.info(
                 request,
@@ -193,7 +193,7 @@ def verify_email_resend_view(request):
         request.session["pending_verify_email"] = email
         user = User.objects.filter(email__iexact=email, is_active=False).first()
         if user is not None:
-            org, _ = resolve_user_organization(user)
+            org, _membership = resolve_user_organization(user)
             if org is not None:
                 _send_verification_email(request, user, org)
 
