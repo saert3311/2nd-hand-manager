@@ -1149,3 +1149,22 @@ Enable Platform Superadmins to create, edit (bilingual EN/ES names & description
    - Blocks disabling `is_unlimited` or the last remaining active non-unlimited plan, and blocks marking inactive or `is_unlimited` plans `is_public=True`.
 4. **Superadmin `/platform-admin/plans/` Console & Adaptive Landing (`views_platform_plans.py`, `views_saas.py`, templates):**
    - Expose 7 `@platform_admin_required` views (`plans`, `new`, `edit`, `toggle-active`, `toggle-public`, `set-default`, `clone`), responsive OPPO A74-safe templates with `|unlocalize` numeric inputs, native `<dialog id="disablePlanModal">`, and centered adaptive 1/2/3+ column cards on `saas/landing.html` with live `default_plan` hero values.
+
+---
+
+## Sub-Phase 60E: High-Conversion Wallapop SaaS Landing Page, Frictionless Inline Signup & Meta Pixel (`saas_feature_flags_mvp`)
+
+### Overview
+Transform `APP_MODE=saas` `GET /` (`saas/landing.html`) into a focused, ES-first + EN bilingual conversion funnel tailored to active Wallapop sellers per [`docs/prds/PRD-saas-landing-redesign.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_feature_flags_mvp/docs/prds/PRD-saas-landing-redesign.md), featuring an interactive HTML/CSS dual-tab smartphone mockup, 3 benefits, 3-step *Cómo funciona* (`De tu móvil a Wallapop`), future Vinted/webstore callout (*especiales de lanzamiento*), live Phase 60D dynamic Plans cards, a frictionless inline signup form (`#registro`) with optional monthly product volume tier (`Organization.monthly_volume_tier`, migration `0036`), 3 sharpened FAQs, and sanitized one-shot Meta Pixel `PageView` / `CompleteRegistration` tracking (`META_PIXEL_ID`).
+
+### Architecture Decisions
+1. **Lead Qualification Schema (`inventory/models.py`, Migration `0036`, `/platform-admin/`):**
+   - Add `MonthlyVolumeTier` (`less_than_15`, `15_to_50`, `more_than_50`) and `Organization.monthly_volume_tier` (`blank=True, default=""`, `db_index=True`), exposed in `OrganizationAdmin` and surfaced cleanly on `/platform-admin/` (`dashboard.html`, `organization_detail.html`).
+2. **Frictionless Signup Compatibility (`inventory/forms.py`, `inventory/views_saas.py`):**
+   - Make `SaaSRegistrationForm.workspace_name` optional (defaulting cleanly to `full_name` when omitted from `#registro` inline signup) and add optional `monthly_volume_tier`.
+   - When `source=landing` fails validation/submission, re-render `saas/landing.html` cleanly with `scroll_to_register=True` and preserved user inputs + inline alerts without losing dynamic plans or FAQs.
+3. **Sanitized One-Shot Meta Pixel (`config/settings.py`, `context_processors.py`, `saas/_meta_pixel.html`):**
+   - Validate `META_PIXEL_ID` strictly with `re.fullmatch(r"\d{5,25}", ...)` in both `settings.py` and `saas_context()` (returning `""` in `APP_MODE=storefront`).
+   - Store `request.session["fire_meta_complete_registration"] = True` upon successful registration and pop it once in `verify_email_pending_view` so `fbq('track', 'CompleteRegistration')` fires exactly once per signup and never on refresh or resend.
+4. **Directive-Aligned Responsive Funnel & Interactive Mockup (`inventory/templates/saas/landing.html`):**
+   - Render all 7 sections cleanly down to OPPO A74 `360×800` and `320×711` with `text-base sm:text-sm` form inputs, `>= 44px`/`48px` buttons, WCAG AA contrast, and vanilla JS tab switching on `#heroPhoneMockup`.
