@@ -5569,3 +5569,183 @@ msgstr "Max photos per product must be between 1 and 2,147,483,647."
 
 msgid "Max team seats must be between 1 and 2,147,483,647."
 msgstr "Max team seats must be between 1 and 2,147,483,647."
+
+msgid "Control your inventory from your phone, generate real product-focused AI listings, and publish safely on Wallapop one by one without bots."
+msgstr "Control your inventory from your phone, generate real product-focused AI listings, and publish safely on Wallapop one by one without bots."
+
+msgid "New tool for active Wallapop sellers"
+msgstr "New tool for active Wallapop sellers"
+
+msgid "Control your inventory, write real AI listings, and publish on Wallapop without risking your account."
+msgstr "Control your inventory, write real AI listings, and publish on Wallapop without risking your account."
+
+msgid "Organize every item in one mobile control panel, let our AI write titles and descriptions that actually sell, and publish one by one quickly, safely, and without mass bots."
+msgstr "Organize every item in one mobile control panel, let our AI write titles and descriptions that actually sell, and publish one by one quickly, safely, and without mass bots."
+
+msgid "Start my free trial now"
+msgstr "Start my free trial now"
+
+msgid "No credit card · 1-minute setup · 100% safe for your ratings"
+msgstr "No credit card · 1-minute setup · 100% safe for your ratings"
+
+msgid "Mobile workspace preview tabs"
+msgstr "Mobile workspace preview tabs"
+
+msgid "Inventory Panel"
+msgstr "Inventory Panel"
+
+msgid "AI Listing"
+msgstr "AI Listing"
+
+msgid "Ordered stock"
+msgstr "Ordered stock"
+
+msgid "active"
+msgstr "active"
+
+msgid "Wallapop"
+msgstr "Wallapop"
+
+msgid "Live"
+msgstr "Live"
+
+msgid "Generated from photo"
+msgstr "Generated from photo"
+
+msgid "Bosch GSR 12V-15 Professional Cordless Drill + 2 Batteries & Case"
+msgstr "Bosch GSR 12V-15 Professional Cordless Drill + 2 Batteries & Case"
+
+msgid "Tested and working 100%. Includes 2 lithium batteries, fast charger, and original hard case. Clean chuck, ready for immediate pickup or shipping."
+msgstr "Tested and working 100%. Includes 2 lithium batteries, fast charger, and original hard case. Clean chuck, ready for immediate pickup or shipping."
+
+msgid "1-by-1 safe publish"
+msgstr "1-by-1 safe publish"
+
+msgid "Copy to Wallapop"
+msgstr "Copy to Wallapop"
+
+msgid "Why active sellers are changing how they publish"
+msgstr "Why active sellers are changing how they publish"
+
+msgid "Your own command center (Inventory)"
+msgstr "Your own command center (Inventory)"
+
+msgid "Stop running your sales blind. Upload your items into the app first and keep nearly 100% of your catalog tracked, organized, and ready to manage from one mobile panel."
+msgstr "Stop running your sales blind. Upload your items into the app first and keep nearly 100% of your catalog tracked, organized, and ready to manage from one mobile panel."
+
+msgid "AI focused on the real product"
+msgstr "AI focused on the real product"
+
+msgid "Forget generic filler descriptions that convince nobody. Our AI inspects your actual item and writes detailed, high-converting titles and copy without mental fatigue."
+msgstr "Forget generic filler descriptions that convince nobody. Our AI inspects your actual item and writes detailed, high-converting titles and copy without mental fatigue."
+
+msgid "Real speed without blocking risk"
+msgstr "Real speed without blocking risk"
+
+msgid "Zero mass bots putting your profile and ratings at risk. Publish one by one from your panel in an assisted, agile way that keeps your Wallapop account completely safe."
+msgstr "Zero mass bots putting your profile and ratings at risk. Publish one by one from your panel in an assisted, agile way that keeps your Wallapop account completely safe."
+
+msgid "From your phone to Wallapop"
+msgstr "From your phone to Wallapop"
+
+msgid "Upload your product to your panel"
+msgstr "Upload your product to your panel"
+
+msgid "Add basic photos and notes and let AI instantly draft a ready-to-sell title and description."
+msgstr "Add basic photos and notes and let AI instantly draft a ready-to-sell title and description."
+
+msgid "Keep your stock under control"
+msgstr "Keep your stock under control"
+
+msgid "Your item stays saved and organized inside your private inventory so you never lose track of what you hold."
+msgstr "Your item stays saved and organized inside your private inventory so you never lose track of what you hold."
+
+msgid "Publish fast on Wallapop"
+msgstr "Publish fast on Wallapop"
+
+msgid "Carry your finished listing over to Wallapop in one tap, publish safely, and move straight to the next item."
+msgstr "Carry your finished listing over to Wallapop in one tap, publish safely, and move straight to the next item."
+
+msgid "This is just the beginning: grow with us"
+msgstr "This is just the beginning: grow with us"
+
+msgid "Today you can start professionalizing your Wallapop sales with our launch release. Very soon we will activate direct Vinted connection and the ability to generate your own web store synchronized with your inventory — all managed from this same panel."
+msgstr "Today you can start professionalizing your Wallapop sales with our launch release. Very soon we will activate direct Vinted connection and the ability to generate your own web store synchronized with your inventory — all managed from this same panel."
+
+msgid "Sign up today and lock in"
+msgstr "Sign up today and lock in"
+
+msgid "special launch terms"
+msgstr "special launch terms"
+
+msgid "when we activate new features."
+msgstr "when we activate new features."
+
+msgid "Activate your free access today"
+msgstr "Activate your free access today"
+
+msgid "Includes %(items)s active products and %(credits)s monthly AI credits — takes less than 1 minute."
+msgstr "Includes %(items)s active products and %(credits)s monthly AI credits — takes less than 1 minute."
+
+msgid "You are already signed in and ready to manage your inventory."
+msgstr "You are already signed in and ready to manage your inventory."
+
+msgid "Name"
+msgstr "Name"
+
+msgid "e.g. Carlos Ruiz"
+msgstr "e.g. Carlos Ruiz"
+
+msgid "Email address"
+msgstr "Email address"
+
+msgid "Minimum 8 characters."
+msgstr "Minimum 8 characters."
+
+msgid "How many products do you usually manage per month?"
+msgstr "How many products do you usually manage per month?"
+
+msgid "optional"
+msgstr "optional"
+
+msgid "Create my free account"
+msgstr "Create my free account"
+
+msgid "Frequently Asked Questions"
+msgstr "Frequently Asked Questions"
+
+msgid "Is it safe for my Wallapop account?"
+msgstr "Is it safe for my Wallapop account?"
+
+msgid "Completely. We do not use bots or automated mass-posting systems. You stay in full control and publish one by one in an assisted way, protecting your profile and ratings."
+msgstr "Completely. We do not use bots or automated mass-posting systems. You stay in full control and publish one by one in an assisted way, protecting your profile and ratings."
+
+msgid "Do I need to use a computer?"
+msgstr "Do I need to use a computer?"
+
+msgid "It is not mandatory, and you can use both. The entire workflow —from snapping item photos and generating AI descriptions to publishing on Wallapop— runs straight from your phone, and your catalog stays synced if you ever prefer editing on a desktop browser."
+msgstr "It is not mandatory, and you can use both. The entire workflow —from snapping item photos and generating AI descriptions to publishing on Wallapop— runs straight from your phone, and your catalog stays synced if you ever prefer editing on a desktop browser."
+
+msgid "How is this AI different from using ChatGPT on my own?"
+msgstr "How is this AI different from using ChatGPT on my own?"
+
+msgid "Our AI inspects your item photos directly, writes structured resale titles and descriptions tailored for secondhand buyers, and saves everything straight into your organized inventory with prices, statuses, and links — zero prompt copy-pasting or re-explaining context on every item."
+msgstr "Our AI inspects your item photos directly, writes structured resale titles and descriptions tailored for secondhand buyers, and saves everything straight into your organized inventory with prices, statuses, and links — zero prompt copy-pasting or re-explaining context on every item."
+
+msgid "Less than 15 products/month"
+msgstr "Less than 15 products/month"
+
+msgid "15 to 50 products/month"
+msgstr "15 to 50 products/month"
+
+msgid "More than 50 products/month"
+msgstr "More than 50 products/month"
+
+msgid "Monthly Product Volume"
+msgstr "Monthly Product Volume"
+
+msgid "Select monthly volume (optional)"
+msgstr "Select monthly volume (optional)"
+
+msgid "e.g. Vintage Valencia (optional)"
+msgstr "e.g. Vintage Valencia (optional)"

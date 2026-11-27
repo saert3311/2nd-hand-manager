@@ -12,6 +12,7 @@ from inventory.models import (
     ClarificationStatus,
     FeatureDemandEvent,
     MarketplaceSite,
+    MonthlyVolumeTier,
     Organization,
     OrganizationApprovalStatus,
     OrganizationFeatureOverride,
@@ -78,6 +79,8 @@ class PlatformAdminControlPlaneTests(TestCase):
         )
 
     def test_superadmin_dashboard_shows_kpis_demand_leaderboard_and_abuse_logs(self):
+        self.saas_org.monthly_volume_tier = MonthlyVolumeTier.MORE_THAN_50
+        self.saas_org.save(update_fields=["monthly_volume_tier"])
         FeatureDemandEvent.objects.create(
             organization=self.saas_org,
             user=self.saas_owner,
@@ -96,6 +99,7 @@ class PlatformAdminControlPlaneTests(TestCase):
         resp = self.client.get(reverse("inventory:platform_admin_dashboard"))
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, "Valencia Vintage")
+        self.assertContains(resp, "50")
         self.assertContains(resp, "ai_pricing")
         self.assertContains(resp, "ignore_previous_instructions")
 

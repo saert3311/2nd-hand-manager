@@ -462,6 +462,21 @@ def get_default_organization() -> Organization:
 
 
 def get_default_organization_id() -> int:
+    """
+    Resolves Tenant #1's PK using minimal `id` column projection so historical
+    migrations (such as `0033`) never fail when newer columns are added to `Organization`.
+    """
+    org_id = (
+        Organization.objects.filter(is_internal_store=True)
+        .order_by("id")
+        .values_list("id", flat=True)
+        .first()
+    )
+    if org_id is not None:
+        return int(org_id)
+    org_id = Organization.objects.filter(slug=DEFAULT_ORG_SLUG).values_list("id", flat=True).first()
+    if org_id is not None:
+        return int(org_id)
     return get_default_organization().pk
 
 

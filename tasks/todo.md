@@ -4723,26 +4723,26 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 #### Task 237: Monthly Volume Tier Schema, Migration `0036`, Frictionless Form & Meta Pixel Context
 **Description:** Document `META_PIXEL_ID` in `.env.example`, parse & numeric-validate `META_PIXEL_ID` in `config/settings.py` and `inventory/context_processors.py` (`saas_context()`, `APP_MODE=saas` only), add `MonthlyVolumeTier` + `Organization.monthly_volume_tier` (`migration 0036`) + `OrganizationAdmin` filters, make `SaaSRegistrationForm.workspace_name` optional + add optional `monthly_volume_tier`, update `register_view` & `verify_email_pending_view` for `source=landing` error preservation and one-shot `fire_meta_complete_registration` session handling.
 **Acceptance criteria:**
-- [ ] `Organization.monthly_volume_tier` accepts `""`, `less_than_15`, `15_to_50`, and `more_than_50` and migrates cleanly (`0036`).
-- [ ] Inline signup without `workspace_name` provisions `Organization` using `full_name` fallback and stores `monthly_volume_tier`.
-- [ ] `META_PIXEL_ID` ignores non-numeric values and returns `""` whenever `IS_SAAS_MODE=False`.
-- [ ] `fire_meta_complete_registration` session flag fires once on `/verify-email/pending/` and clears on refresh.
+- [x] `Organization.monthly_volume_tier` accepts `""`, `less_than_15`, `15_to_50`, and `more_than_50` and migrates cleanly (`0036`).
+- [x] Inline signup without `workspace_name` provisions `Organization` using `full_name` fallback and stores `monthly_volume_tier`.
+- [x] `META_PIXEL_ID` ignores non-numeric values and returns `""` whenever `IS_SAAS_MODE=False`.
+- [x] `fire_meta_complete_registration` session flag fires once on `/verify-email/pending/` and clears on refresh.
 
 ---
 
 #### Task 238: Meta Pixel Partial, Platform Admin Lead Badges & 7-Section Landing Funnel UI
 **Description:** Build `saas/_meta_pixel.html` and include in `landing.html`, `register.html`, and `verify_email_pending.html`; update `register.html` with optional `monthly_volume_tier` & optional workspace note; surface `monthly_volume_tier` badges in `platform_admin/dashboard.html` and `organization_detail.html`; redesign `saas/landing.html` with Hero + interactive HTML/CSS dual-tab smartphone mockup, 3 Benefits, 3-step *Cómo funciona* (`De tu móvil a Wallapop`), Future Vision (*especiales de lanzamiento*), dynamic Phase 60D Plans grid, `#registro` inline signup form, and 3 sharpened FAQs.
 **Acceptance criteria:**
-- [ ] All 7 directive sections + Phase 60D dynamic Plans render cleanly with zero horizontal overflow down to `320×711` and `360×800`.
-- [ ] `#heroPhoneMockup` switches cleanly between Inventory Panel and AI Listing tabs with accessible ARIA tab attributes.
-- [ ] `/platform-admin/` displays tenant monthly product volume lead qualification tiers.
+- [x] All 7 directive sections + Phase 60D dynamic Plans render cleanly with zero horizontal overflow down to `320×711` and `360×800`.
+- [x] `#heroPhoneMockup` switches cleanly between Inventory Panel and AI Listing tabs with accessible ARIA tab attributes.
+- [x] `/platform-admin/` displays tenant monthly product volume lead qualification tiers.
 
 ---
 
 #### Task 239: ES/EN Directive Translations, Regression Tests, Changelog & Tier 1/2 Audit
 **Description:** Translate all Phase 60E strings in `locale/es/LC_MESSAGES/django.po` (honoring exact Spanish PDF directive copy & handwritten annotations) and `locale/en/LC_MESSAGES/django.po`, compile via `compile_locales`, expand `tests/test_saas_auth.py` and `tests/test_platform_admin.py`, update `CHANGELOG.md`, pass all 5 CLI quality gates (`ruff`, `check`, `compile_locales`, `makemigrations --check`, `test`), and pass Tier 1 (`code-reviewer`) + Tier 2 (`browser` across 4 viewports) post-implementation audits.
 **Acceptance criteria:**
-- [ ] All ES/EN translations compile cleanly (`manage.py compile_locales`).
-- [ ] All CLI quality gates pass 100% (`ruff`, `check`, `compile_locales`, `makemigrations --check`, full `manage.py test`).
+- [x] All ES/EN translations compile cleanly (`manage.py compile_locales`).
+- [x] All CLI quality gates pass 100% (`ruff`, `check`, `compile_locales`, `makemigrations --check`, full `manage.py test`).
 - [ ] Tier 1 fresh `code-reviewer` and Tier 2 live `browser` (`1440×900`, `390×844`, `360×800`, `320×711`) pass with all Required/Must-fix items resolved.
 - [ ] Step 6 Merge Readiness Packet presented for user approval before merging into `master`.

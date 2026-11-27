@@ -7,6 +7,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from inventory.models import (
+    MonthlyVolumeTier,
     Organization,
     OrganizationApprovalStatus,
     OrganizationMembership,
@@ -245,3 +246,91 @@ class SaaSAuthAndRoutingTests(TestCase):
         self.assertTrue(mock_send.called)
         self.assertFalse(User.objects.filter(email="elena_smtp@example.com").exists())
         self.assertFalse(Organization.objects.filter(name="SMTP Shop").exists())
+
+    @override_settings(
+        ROOT_URLCONF="config.urls_saas",
+        IS_SAAS_MODE=True,
+        APP_MODE="saas",
+        TURNSTILE_ENABLED=False,
+        REQUIRE_ADMIN_APPROVAL=False,
+        META_PIXEL_ID="123456789012345",
+    )
+    def test_landing_spanish_funnel_inline_signup_volume_tier_and_one_shot_meta_pixel(self):
+        # 1. Spanish landing funnel renders all directive sections & PageView pixel (no CompleteRegistration yet)
+        landing_es = self.client.get("/", HTTP_ACCEPT_LANGUAGE="es")
+        self.assertEqual(landing_es.status_code, 200)
+        self.assertContains(landing_es, "Controla tu inventario, redacta anuncios con IA de verdad")
+        self.assertContains(landing_es, "De tu móvil a Wallapop")
+        self.assertNotContains(landing_es, "en 3 pasos sin pensar")
+        self.assertContains(landing_es, "especiales de lanzamiento")
+        self.assertContains(landing_es, "Activa tu acceso gratuito hoy")
+        self.assertContains(landing_es, "Crear mi cuenta gratis")
+        self.assertContains(landing_es, "No es obligatorio, pero puedes usar ambos")
+        self.assertContains(landing_es, "fbq('init', '123456789012345')")
+        self.assertContains(landing_es, "fbq('track', 'PageView')")
+        self.assertNotContains(landing_es, "CompleteRegistration")
+
+        # 2. Inline signup without workspace_name + optional monthly_volume_tier works & preserves errors cleanly
+        invalid_resp = self.client.post(
+            reverse("inventory:register"),
+            {
+                "source": "landing",
+                "full_name": "Marta Reventa",
+                "email": "marta@example.com",
+                "password": "123",
+                "monthly_volume_tier": MonthlyVolumeTier.BETWEEN_15_AND_50,
+            },
+            HTTP_ACCEPT_LANGUAGE="es",
+        )
+        self.assertEqual(invalid_resp.status_code, 200)
+        self.assertContains(invalid_resp, "Activa tu acceso gratuito hoy")
+        self.assertContains(invalid_resp, "Marta Reventa")
+        self.assertContains(invalid_resp, "scrollIntoView")
+
+        ok_resp = self.client.post(
+            reverse("inventory:register"),
+            {
+                "source": "landing",
+                "full_name": "Marta Reventa",
+                "email": "marta@example.com",
+                "password": "Str0ng!Password99",
+                "monthly_volume_tier": MonthlyVolumeTier.BETWEEN_15_AND_50,
+            },
+            follow=True,
+        )
+        self.assertRedirects(ok_resp, reverse("inventory:verify_email_pending"))
+
+        org = Organization.objects.get(owner__email="marta@example.com")
+        self.assertEqual(org.name, "Marta Reventa")
+        self.assertEqual(org.monthly_volume_tier, MonthlyVolumeTier.BETWEEN_15_AND_50)
+
+        # 3. Initial redirect to /verify-email/pending/ fires Meta CompleteRegistration once; reload does not duplicate
+        self.assertContains(ok_resp, "fbq('track', 'CompleteRegistration');")
+
+        pending_second = self.client.get(reverse("inventory:verify_email_pending"))
+        self.assertEqual(pending_second.status_code, 200)
+        self.assertNotContains(pending_second, "CompleteRegistration")
+
+    @override_settings(
+        ROOT_URLCONF="config.urls_saas",
+        IS_SAAS_MODE=True,
+        APP_MODE="saas",
+        META_PIXEL_ID="123456';alert(1)//",
+    )
+    def test_meta_pixel_rejects_non_numeric_values(self):
+        resp = self.client.get("/")
+        self.assertEqual(resp.status_code, 200)
+        self.assertNotContains(resp, "connect.facebook.net")
+        self.assertNotContains(resp, "alert(1)")
+
+    @override_settings(
+        ROOT_URLCONF="config.urls",
+        IS_SAAS_MODE=False,
+        APP_MODE="storefront",
+        META_PIXEL_ID="123456789012345",
+    )
+    def test_storefront_mode_never_emits_meta_pixel(self):
+        resp = self.client.get("/tienda/")
+        self.assertEqual(resp.status_code, 200)
+        self.assertNotContains(resp, "connect.facebook.net")
+        self.assertNotContains(resp, "123456789012345")
