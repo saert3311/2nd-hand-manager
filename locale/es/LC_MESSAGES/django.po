@@ -6236,3 +6236,12 @@ msgstr "ej. Vintage Valencia (opcional)"
 
 msgid "you@email.com"
 msgstr "tu@correo.es"
+
+msgid "Rápido Pack - Administration"
+msgstr "Rápido Pack - Administración"
+
+msgid "Rápido Pack Admin"
+msgstr "Rápido Pack Admin"
+
+msgid "Rápido Pack • Inventory & AI Staging Hub • Powered by Django & Gemini Vision"
+msgstr "Rápido Pack • Centro de Inventario e IA • Con Django y Gemini Vision"

@@ -5752,3 +5752,12 @@ msgstr "e.g. Vintage Valencia (optional)"
 
 msgid "you@email.com"
 msgstr "you@email.com"
+
+msgid "Rápido Pack - Administration"
+msgstr "Rápido Pack - Administration"
+
+msgid "Rápido Pack Admin"
+msgstr "Rápido Pack Admin"
+
+msgid "Rápido Pack • Inventory & AI Staging Hub • Powered by Django & Gemini Vision"
+msgstr "Rápido Pack • Inventory & AI Staging Hub • Powered by Django & Gemini Vision"
