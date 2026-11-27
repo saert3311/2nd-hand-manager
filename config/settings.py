@@ -3,6 +3,7 @@ Django settings for config project.
 """
 
 import os
+import re
 import secrets
 import sys
 from collections.abc import Mapping
@@ -374,5 +375,8 @@ if IS_SAAS_MODE:
     GTM_CONTAINER_ID = os.getenv('SAAS_GTM_CONTAINER_ID', '').strip()
 else:
     GTM_CONTAINER_ID = os.getenv('GTM_CONTAINER_ID', 'GTM-PGBXBVXJ').strip()
+
+_raw_meta_pixel_id = os.getenv('META_PIXEL_ID', '').strip()
+META_PIXEL_ID = _raw_meta_pixel_id if re.fullmatch(r'\d{5,25}', _raw_meta_pixel_id) else ''
 
 

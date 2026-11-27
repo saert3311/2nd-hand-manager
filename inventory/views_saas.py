@@ -86,11 +86,8 @@ def _annotate_landing_plan(plan: Plan, active_lang: str) -> Plan:
     return plan
 
 
-def saas_landing_view(request):
-    """
-    Public SaaS landing page at GET / when APP_MODE=saas.
-    Always returns HTTP 200 for anonymous requests so Docker HEALTHCHECK passes.
-    """
+def _build_landing_context(request, registration_form=None, *, scroll_to_register: bool = False) -> dict:
+    """Builds public SaaS landing context including active/public plans and inline signup form."""
     active_lang = (get_language() or "en").lower()
     public_plans = [
         _annotate_landing_plan(plan, active_lang)
@@ -99,35 +96,48 @@ def saas_landing_view(request):
         ).order_by("display_order", "monthly_price_eur", "id")
     ]
     default_plan = _annotate_landing_plan(get_default_plan(is_internal_store=False), active_lang)
+    return {
+        "plans": public_plans,
+        "default_plan": default_plan,
+        "public_plan_count": len(public_plans),
+        "registration_form": registration_form or SaaSRegistrationForm(request=request),
+        "scroll_to_register": scroll_to_register,
+    }
+
+
+def saas_landing_view(request):
+    """
+    Public SaaS landing page at GET / when APP_MODE=saas.
+    Always returns HTTP 200 for anonymous requests so Docker HEALTHCHECK passes.
+    """
     return render(
         request,
         "saas/landing.html",
-        {
-            "plans": public_plans,
-            "default_plan": default_plan,
-            "public_plan_count": len(public_plans),
-        },
+        _build_landing_context(request),
         status=200,
     )
 
 
 def register_view(request):
     """
-    Self-service SaaS registration view (/register/).
+    Self-service SaaS registration view (/register/, supporting inline signup from `/`).
     Creates an unverified `is_staff=False` Owner user, 1-seat `Organization`,
-    default `free-trial` `Subscription` (50 products / 100 AI credits),
-    walk-in `Provider`, and dispatches verification email via Mailjet SMTP.
+    default active `Subscription`, walk-in `Provider`, sets one-shot Meta Pixel
+    CompleteRegistration flag, and dispatches verification email via Mailjet SMTP.
     """
     _require_saas_mode()
     if request.user.is_authenticated:
         return redirect("inventory:dashboard")
+
+    is_landing_source = request.method == "POST" and request.POST.get("source") == "landing"
 
     if request.method == "POST":
         form = SaaSRegistrationForm(request.POST, request=request)
         if form.is_valid():
             email = form.cleaned_data["email"]
             full_name = form.cleaned_data["full_name"]
-            workspace_name = form.cleaned_data["workspace_name"]
+            workspace_name = form.cleaned_data.get("workspace_name") or full_name[:150]
+            monthly_volume_tier = form.cleaned_data.get("monthly_volume_tier") or ""
             password = form.cleaned_data["password"]
             approval_status = (
                 OrganizationApprovalStatus.PENDING
@@ -148,6 +158,7 @@ def register_view(request):
                     organization = Organization.objects.create(
                         name=workspace_name,
                         owner=user,
+                        monthly_volume_tier=monthly_volume_tier,
                         is_internal_store=False,
                         is_active=True,
                         approval_status=approval_status,
@@ -163,6 +174,7 @@ def register_view(request):
                     _send_verification_email(request, user, organization)
 
                 request.session["pending_verify_email"] = email
+                request.session["fire_meta_complete_registration"] = True
                 messages.success(
                     request,
                     _("Account created! Check your inbox to confirm %(email)s.") % {"email": email},
@@ -182,18 +194,29 @@ def register_view(request):
     else:
         form = SaaSRegistrationForm(request=request)
 
+    if is_landing_source:
+        return render(
+            request,
+            "saas/landing.html",
+            _build_landing_context(request, registration_form=form, scroll_to_register=True),
+        )
+
     return render(request, "saas/register.html", {"form": form})
 
 
 def verify_email_pending_view(request):
-    """Renders verification pending instructions and resend option."""
+    """Renders verification pending instructions, resend option, and one-shot Meta Pixel trigger."""
     _require_saas_mode()
     pending_email = (request.session.get("pending_verify_email") or "").strip()
+    fire_meta_complete_registration = bool(
+        request.session.pop("fire_meta_complete_registration", False)
+    )
     return render(
         request,
         "saas/verify_email_pending.html",
         {
             "pending_email": pending_email,
+            "fire_meta_complete_registration": fire_meta_complete_registration,
             "require_admin_approval": getattr(settings, "REQUIRE_ADMIN_APPROVAL", False),
         },
     )

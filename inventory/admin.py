@@ -1636,8 +1636,18 @@ class OrganizationMembershipInline(admin.TabularInline):
 
 @admin.register(Organization, site=admin_site)
 class OrganizationAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
-    list_display = ("id", "name", "slug", "owner", "approval_status", "is_active", "is_internal_store", "created_at")
-    list_filter = ("approval_status", "is_active", "is_internal_store", "created_at")
+    list_display = (
+        "id",
+        "name",
+        "slug",
+        "owner",
+        "monthly_volume_tier",
+        "approval_status",
+        "is_active",
+        "is_internal_store",
+        "created_at",
+    )
+    list_filter = ("approval_status", "monthly_volume_tier", "is_active", "is_internal_store", "created_at")
     search_fields = ("name", "slug", "owner__username", "owner__email")
     prepopulated_fields = {"slug": ("name",)}
     readonly_fields = ("created_at", "updated_at")

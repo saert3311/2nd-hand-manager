@@ -319,6 +319,12 @@ class OrganizationRole(models.TextChoices):
     ASSISTANT = "assistant", _("Assistant")
 
 
+class MonthlyVolumeTier(models.TextChoices):
+    LESS_THAN_15 = "less_than_15", _("Less than 15 products/month")
+    BETWEEN_15_AND_50 = "15_to_50", _("15 to 50 products/month")
+    MORE_THAN_50 = "more_than_50", _("More than 50 products/month")
+
+
 DEFAULT_ORG_SLUG = "rapido-pack"
 
 
@@ -358,6 +364,14 @@ class Organization(models.Model):
         on_delete=models.SET_NULL,
         related_name="owned_organizations",
         verbose_name=_("Owner"),
+    )
+    monthly_volume_tier = models.CharField(
+        max_length=20,
+        choices=MonthlyVolumeTier.choices,
+        blank=True,
+        default="",
+        db_index=True,
+        verbose_name=_("Monthly Product Volume"),
     )
     created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Created At"))
     updated_at = models.DateTimeField(auto_now=True, verbose_name=_("Updated At"))

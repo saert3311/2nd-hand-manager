@@ -1,3 +1,5 @@
+import re
+
 from django.conf import settings
 
 from inventory.middleware import resolve_user_organization
@@ -49,6 +51,9 @@ def saas_context(request):
     org = getattr(request, "organization", None)
     if user and user.is_authenticated and org is None:
         org, _ = resolve_user_organization(user)
+    is_saas_mode = bool(getattr(settings, "IS_SAAS_MODE", False))
+    raw_pixel = str(getattr(settings, "META_PIXEL_ID", "") or "").strip()
+    meta_pixel_id = raw_pixel if (is_saas_mode and re.fullmatch(r"\d{5,25}", raw_pixel)) else ""
     return {
         "is_platform_admin": is_platform_admin(user),
         "current_organization": org if (user and user.is_authenticated) else None,
@@ -57,8 +62,9 @@ def saas_context(request):
             if (user and user.is_authenticated and org is not None)
             else None
         ),
-        "IS_SAAS_MODE": getattr(settings, "IS_SAAS_MODE", False),
+        "IS_SAAS_MODE": is_saas_mode,
         "SAAS_BRAND_NAME": getattr(settings, "SAAS_BRAND_NAME", "Rápido Pack"),
+        "META_PIXEL_ID": meta_pixel_id,
     }
 
 

@@ -15,6 +15,7 @@ from .models import (
     ClarificationCategory,
     ClarificationStatus,
     MarketplaceSite,
+    MonthlyVolumeTier,
     Pallet,
     Product,
     ProductClarification,
@@ -754,14 +755,27 @@ class SaaSRegistrationForm(forms.Form):
     )
     workspace_name = forms.CharField(
         max_length=150,
+        required=False,
         label=_("Store or Workspace Name"),
         widget=forms.TextInput(attrs={
             "id": "id_workspace_name",
             "autocomplete": "organization",
             "enterkeyhint": "next",
             "maxlength": "150",
-            "placeholder": _("e.g. Vintage Valencia"),
+            "placeholder": _("e.g. Vintage Valencia (optional)"),
             "class": "w-full px-4 py-3 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-slate-50 focus:bg-white",
+        }),
+    )
+    monthly_volume_tier = forms.ChoiceField(
+        required=False,
+        choices=[
+            ("", _("Select monthly volume (optional)")),
+            *MonthlyVolumeTier.choices,
+        ],
+        label=_("How many products do you usually manage per month?"),
+        widget=forms.Select(attrs={
+            "id": "id_monthly_volume_tier",
+            "class": "w-full px-4 py-3 min-h-[48px] rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-slate-50 focus:bg-white",
         }),
     )
     email = forms.EmailField(
