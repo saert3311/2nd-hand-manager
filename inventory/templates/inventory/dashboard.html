@@ -1,7 +1,7 @@
 {% extends "inventory/base.html" %}
 {% load i18n %}
 
-{% block title %}{% trans "Dashboard - 2ndHand Staging" %}{% endblock %}
+{% block title %}{% trans "Dashboard" %} — {{ SAAS_BRAND_NAME|default:"Rápido Pack" }}{% endblock %}
 
 {% block pwa_install_head %}
 {% if user.is_authenticated %}
@@ -19,26 +19,26 @@
   <!-- Top Action Bar -->
   <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
     <div>
-      <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">{% trans "Inventory Catalog" %}</h1>
-      <p class="text-sm sm:text-base text-slate-500 mt-0.5">{% trans "Track, stage, and prepare marketplace listings." %}</p>
+      <h1 class="text-2xl sm:text-3xl font-black text-[#0D1B3E] tracking-tight">{% trans "Inventory Catalog" %}</h1>
+      <p class="text-sm sm:text-base text-[#4A5568] mt-0.5">{% trans "Track, stage, and prepare marketplace listings." %}</p>
     </div>
     <div class="flex flex-wrap items-center gap-2">
       {% if org_entitlements and not org_entitlements.is_unlimited %}
       <div id="saasUsageStrip" class="flex flex-wrap items-center gap-1.5">
         {% if org_entitlements.max_active_products %}
-        <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-800 font-mono tabular-nums">
+        <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-[#0D1B3E] font-mono tabular-nums">
           <span aria-hidden="true">📦</span> {{ org_entitlements.active_products_count }} / {{ org_entitlements.max_active_products }} {% trans "active" %}
         </span>
         {% endif %}
         {% if not org_entitlements.unlimited_credits %}
-        <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-900 font-mono tabular-nums">
+        <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#E6F8F7] border border-[#12B3B0]/40 text-xs font-bold text-[#0D1B3E] font-mono tabular-nums">
           <span aria-hidden="true">⚡</span> {{ org_entitlements.ai_credits_balance }} / {{ org_entitlements.monthly_ai_credits }} {% trans "credits" %}
         </span>
         {% endif %}
       </div>
       {% endif %}
       <a href="{% url 'inventory:intake' %}"
-         class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm sm:text-base font-bold rounded-xl shadow-sm transition">
+         class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] text-sm sm:text-base font-extrabold rounded-xl shadow-sm transition-colors">
         <span>📸</span> {% trans "New Intake" %}
       </a>
     </div>
@@ -57,9 +57,9 @@
         <a href="?status=all{% if platform_filter %}&platform={{ platform_filter }}{% endif %}{% if pallet_filter %}&pallet={{ pallet_filter }}{% endif %}{% if provider_filter %}&provider={{ provider_filter }}{% endif %}{% if compliance_filter %}&compliance={{ compliance_filter }}{% endif %}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if per_page != default_page_size %}&per_page={{ per_page }}{% endif %}"
            role="tab"
            aria-selected="{% if status_filter == 'all' %}true{% else %}false{% endif %}"
-           class="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg transition duration-150 {% if status_filter == 'all' %}bg-white text-slate-900 shadow-xs ring-1 ring-slate-200/80 font-bold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-200/60{% endif %}">
+           class="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg transition-colors duration-150 {% if status_filter == 'all' %}bg-[#0D1B3E] text-white shadow-xs font-bold{% else %}text-[#4A5568] hover:text-[#0D1B3E] hover:bg-slate-200/60{% endif %}">
           <span>{% trans "All" %}</span>
-          <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs {% if status_filter == 'all' %}bg-slate-100 text-slate-800 font-bold{% else %}bg-slate-200/80 text-slate-600{% endif %}">
+          <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs {% if status_filter == 'all' %}bg-[#162A5A] text-[#3FE8A3] font-bold{% else %}bg-slate-200/80 text-[#4A5568]{% endif %}">
             ({{ total_count }})
           </span>
         </a>
@@ -69,10 +69,10 @@
            role="tab"
            id="tab-ready"
            aria-selected="{% if status_filter == 'ready' %}true{% else %}false{% endif %}"
-           class="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg transition duration-150 {% if status_filter == 'ready' %}bg-white text-emerald-800 shadow-xs ring-1 ring-emerald-200 font-bold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-200/60{% endif %}">
+           class="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg transition-colors duration-150 {% if status_filter == 'ready' %}bg-[#0D1B3E] text-white shadow-xs font-bold{% else %}text-[#4A5568] hover:text-[#0D1B3E] hover:bg-slate-200/60{% endif %}">
           <span aria-hidden="true">✨</span>
           <span>{% trans "Ready to Publish" %}</span>
-          <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs {% if status_filter == 'ready' %}bg-emerald-100 text-emerald-800 font-bold{% else %}bg-slate-200/80 text-slate-600{% endif %}">
+          <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs {% if status_filter == 'ready' %}bg-[#3FE8A3] text-[#0D1B3E] font-bold{% else %}bg-slate-200/80 text-[#4A5568]{% endif %}">
             ({{ ready_count }})
           </span>
         </a>
@@ -192,7 +192,7 @@
           <input type="text" name="q" value="{{ search_query }}"
                  placeholder="{% trans 'Search title, note, or date (e.g. 2026-10-10)...' %}"
                  aria-label="{% trans 'Search products by title, note, or date' %}"
-                 class="w-full pl-10 pr-10 py-2.5 text-base sm:text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-normal text-slate-800 placeholder:text-slate-400 transition">
+                 class="w-full pl-10 pr-10 py-2.5 text-base sm:text-sm rounded-xl border border-slate-300 bg-[#F7FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#12B3B0] font-normal text-[#0D1B3E] placeholder:text-slate-500 transition-colors">
           <span class="absolute left-3.5 top-3 text-slate-400 text-sm pointer-events-none" aria-hidden="true">🔍</span>
           {% if search_query %}
           <a href="?status={{ status_filter }}{% if platform_filter %}&platform={{ platform_filter }}{% endif %}{% if pallet_filter %}&pallet={{ pallet_filter }}{% endif %}{% if provider_filter %}&provider={{ provider_filter }}{% endif %}{% if compliance_filter %}&compliance={{ compliance_filter }}{% endif %}{% if per_page != default_page_size %}&per_page={{ per_page }}{% endif %}"
@@ -230,7 +230,7 @@
         <div class="relative w-full">
           <select name="platform" onchange="this.form.submit()"
                   aria-label="{% trans 'Filter by marketplace platform' %}"
-                  class="w-full appearance-none pl-9 pr-9 py-2.5 text-base sm:text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium text-slate-800 transition cursor-pointer">
+                  class="w-full appearance-none pl-9 pr-9 py-2.5 text-base sm:text-sm rounded-xl border border-slate-300 bg-[#F7FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#12B3B0] font-medium text-[#0D1B3E] transition-colors cursor-pointer">
             <option value="">{% trans "All Platforms" %}</option>
             {% for platform in available_platforms %}
             <option value="{{ platform.slug }}" {% if platform_filter == platform.slug %}selected{% endif %}>
@@ -271,7 +271,7 @@
         <div class="relative w-full">
           <select name="pallet" onchange="this.form.submit()"
                   aria-label="{% trans 'Filter by pallet' %}"
-                  class="w-full appearance-none pl-9 pr-9 py-2.5 text-base sm:text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium text-slate-800 transition cursor-pointer">
+                  class="w-full appearance-none pl-9 pr-9 py-2.5 text-base sm:text-sm rounded-xl border border-slate-300 bg-[#F7FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#12B3B0] font-medium text-[#0D1B3E] transition-colors cursor-pointer">
             <option value="">{% trans "All Pallets" %}</option>
             {% if unassigned_products_count > 0 or pallet_filter == 'none' %}
             <option value="none" {% if pallet_filter == 'none' %}selected{% endif %}>
@@ -317,7 +317,7 @@
         <div class="relative w-full">
           <select name="provider" onchange="this.form.submit()"
                   aria-label="{% trans 'Filter by provider' %}"
-                  class="w-full appearance-none pl-9 pr-9 py-2.5 text-base sm:text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium text-slate-800 transition cursor-pointer">
+                  class="w-full appearance-none pl-9 pr-9 py-2.5 text-base sm:text-sm rounded-xl border border-slate-300 bg-[#F7FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#12B3B0] font-medium text-[#0D1B3E] transition-colors cursor-pointer">
             <option value="">{% trans "All Providers" %}</option>
             {% if no_provider_count > 0 or provider_filter == 'none' %}
             <option value="none" {% if provider_filter == 'none' %}selected{% endif %}>
@@ -486,7 +486,7 @@
         <a href="?per_page={{ size }}{% if per_page_base_query %}&{{ per_page_base_query }}{% endif %}"
            {% if per_page == size %}aria-current="true"{% endif %}
            aria-label="{% blocktrans with count=size %}Show {{ count }} products per page{% endblocktrans %}"
-           class="inline-flex items-center justify-center min-h-[36px] min-w-[42px] px-3 py-1.5 text-sm rounded-lg transition-[background-color,color,box-shadow] duration-150 ease-out motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 {% if per_page == size %}bg-white text-emerald-800 font-bold shadow-sm ring-1 ring-emerald-200{% else %}text-slate-700 hover:text-slate-900 hover:bg-slate-200/60 font-semibold{% endif %}">
+           class="inline-flex items-center justify-center min-h-[36px] min-w-[42px] px-3 py-1.5 text-sm rounded-lg transition-[background-color,color,box-shadow] duration-150 ease-out motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#12B3B0] {% if per_page == size %}bg-[#0D1B3E] text-white font-bold shadow-sm{% else %}text-[#4A5568] hover:text-[#0D1B3E] hover:bg-slate-200/60 font-semibold{% endif %}">
           {{ size }}
         </a>
         {% endfor %}
@@ -542,7 +542,7 @@
           </span>
           {% endif %}
           {% elif product.status == 'ready' %}
-          <span class="text-xs font-bold px-2.5 py-1 rounded-full shadow-sm bg-emerald-600 text-white">
+          <span class="text-xs font-extrabold px-2.5 py-1 rounded-full shadow-sm bg-[#3FE8A3] text-[#0D1B3E]">
             ✨ {% trans "Ready to Publish" %}
           </span>
           {% elif product.status == 'draft' %}
@@ -592,12 +592,12 @@
           </span>
           {% endif %}
           {% if product.pallet %}
-          <span class="product-card-pallet-badge text-xs font-bold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-900 border border-indigo-200/90 shadow-xs flex items-center gap-1 backdrop-blur-xs">
+          <span class="product-card-pallet-badge text-xs font-bold px-2 py-0.5 rounded-md bg-white/95 text-[#0D1B3E] border border-slate-300 shadow-xs flex items-center gap-1 backdrop-blur-xs">
             <span aria-hidden="true">📦</span> Pallet #{{ product.pallet.number }}
           </span>
           {% endif %}
           {% if product.provider %}
-          <span class="product-card-provider-badge text-xs font-bold px-2 py-0.5 rounded-md bg-teal-50 text-teal-900 border border-teal-200/90 shadow-xs flex items-center gap-1 backdrop-blur-xs max-w-full">
+          <span class="product-card-provider-badge text-xs font-bold px-2 py-0.5 rounded-md bg-[#E6F8F7] text-[#0D1B3E] border border-[#12B3B0]/50 shadow-xs flex items-center gap-1 backdrop-blur-xs max-w-full">
             <span aria-hidden="true">{{ product.provider.type_icon }}</span>
             <span class="truncate max-w-[140px]">{{ product.provider.name }}</span>
           </span>
@@ -621,12 +621,12 @@
       <!-- Content -->
       <div class="p-4 sm:p-5 flex flex-col flex-grow justify-between space-y-3">
         <div>
-          <a href="{% url 'inventory:product_detail' product.pk %}" class="block font-bold text-slate-900 text-base group-hover:text-emerald-700 line-clamp-1 transition">
+          <a href="{% url 'inventory:product_detail' product.pk %}" class="block font-bold text-[#0D1B3E] text-base group-hover:text-[#0A7B79] line-clamp-1 transition-colors">
             {{ product.display_title }}
           </a>
           
           {% if product.raw_note %}
-          <p class="text-sm text-slate-600 line-clamp-2 mt-1.5 leading-relaxed">
+          <p class="text-sm text-[#4A5568] line-clamp-2 mt-1.5 leading-relaxed">
             {{ product.raw_note }}
           </p>
           {% endif %}
@@ -635,9 +635,9 @@
         <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between text-sm">
           <div>
             {% if product.sale_price is not None %}
-            <span class="font-extrabold text-slate-900 text-base sm:text-lg">€{{ product.sale_price|floatformat:2 }}</span>
+            <span class="font-extrabold text-[#0D1B3E] text-base sm:text-lg">€{{ product.sale_price|floatformat:2 }}</span>
             {% else %}
-            <span class="text-slate-500 italic text-sm">{% trans "No price set" %}</span>
+            <span class="text-[#4A5568] italic text-sm">{% trans "No price set" %}</span>
             {% endif %}
             {% if product.is_sold and product.sold_channel_type %}
             <span class="block text-xs font-semibold text-slate-500 mt-0.5">
@@ -683,7 +683,7 @@
           {% if num == paginator.ELLIPSIS %}
             <span class="px-2.5 py-1.5 text-xs sm:text-sm text-slate-400 font-bold">&hellip;</span>
           {% elif num == page_obj.number %}
-            <span class="px-3.5 py-2 text-xs sm:text-sm font-bold text-white bg-emerald-600 rounded-xl shadow-xs" aria-current="page">
+            <span class="px-3.5 py-2 text-xs sm:text-sm font-bold text-white bg-[#0D1B3E] rounded-xl shadow-xs" aria-current="page">
               {{ num }}
             </span>
           {% else %}
@@ -729,16 +729,16 @@
       <div class="flex flex-wrap items-center justify-center gap-2">
         {% for tab in search_other_tabs %}
         <a href="?status={{ tab.status }}{% if platform_filter %}&platform={{ platform_filter }}{% endif %}{% if pallet_filter %}&pallet={{ pallet_filter }}{% endif %}{% if provider_filter %}&provider={{ provider_filter }}{% endif %}&q={{ search_query|urlencode }}{% if per_page != default_page_size %}&per_page={{ per_page }}{% endif %}"
-           class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 shadow-2xs transition">
+           class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#E6F8F7] hover:bg-[#D1F2F0] text-[#0D1B3E] border border-[#12B3B0]/40 shadow-2xs transition-colors">
           <span aria-hidden="true">{{ tab.icon }}</span>
           <span>{{ tab.label }}</span>
-          <span class="px-1.5 py-0.5 rounded-full text-xs bg-emerald-200/80 text-emerald-950">({{ tab.count }})</span>
+          <span class="px-1.5 py-0.5 rounded-full text-xs bg-[#0D1B3E] text-[#3FE8A3]">({{ tab.count }})</span>
         </a>
         {% endfor %}
       </div>
     </div>
     {% endif %}
-    <a href="{% url 'inventory:intake' %}" class="inline-block mt-2 px-5 py-2.5 bg-emerald-600 text-white font-semibold text-sm rounded-xl shadow-sm hover:bg-emerald-700 transition">
+    <a href="{% url 'inventory:intake' %}" class="inline-block mt-2 px-5 py-2.5 bg-[#3FE8A3] text-[#0D1B3E] font-extrabold text-sm rounded-xl shadow-sm hover:bg-[#2BD993] transition-colors">
       {% trans "Catalog First Item" %}
     </a>
   </div>

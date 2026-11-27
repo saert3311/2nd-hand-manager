@@ -10,10 +10,10 @@
   <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
     <div class="min-w-0">
       <a href="{% url 'inventory:platform_admin_plans' %}"
-         class="text-xs sm:text-sm font-semibold text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-1 mb-1">
+         class="text-xs sm:text-sm font-semibold text-[#0A7B79] hover:text-[#0D1B3E] inline-flex items-center gap-1 mb-1">
         &larr; {% trans "Back to Plan Catalog" %}
       </a>
-      <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight break-words">
+      <h1 class="text-2xl sm:text-3xl font-black text-[#0D1B3E] tracking-tight break-words">
         {% if is_create %}
           ✨ {% trans "Create SaaS Plan" %}
         {% else %}
@@ -21,7 +21,7 @@
         {% endif %}
       </h1>
       {% if not is_create %}
-      <p class="text-xs sm:text-sm text-slate-600 font-mono mt-0.5 break-words">
+      <p class="text-xs sm:text-sm text-[#4A5568] font-mono mt-0.5 break-words">
         code: {{ plan.code }} · {{ subscriber_count }} {% trans "workspace(s)" %}
       </p>
       {% endif %}
@@ -261,10 +261,10 @@
                  name="flag_{{ flag.key }}"
                  value="1"
                  {% if flag.enabled %}checked{% endif %}
-                 class="mt-1 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-600 shrink-0">
+                 class="mt-1 h-4 w-4 rounded border-slate-300 text-[#0D1B3E] focus:ring-[#12B3B0] shrink-0">
           <div class="min-w-0">
-            <div class="text-sm font-bold text-slate-900">{{ flag.label }}</div>
-            <div class="text-xs text-slate-600 mt-0.5 leading-snug">{{ flag.help }}</div>
+            <div class="text-sm font-bold text-[#0D1B3E]">{{ flag.label }}</div>
+            <div class="text-xs text-[#4A5568] mt-0.5 leading-snug">{{ flag.help }}</div>
           </div>
         </label>
         {% endfor %}
@@ -274,38 +274,38 @@
     <!-- Initial Rollout State (Create) or Status Note (Edit) -->
     {% if is_create %}
     <div class="space-y-3 pt-2 border-t border-slate-200">
-      <h2 class="text-base font-bold text-slate-900">5. {% trans "Initial Rollout Visibility" %}</h2>
+      <h2 class="text-base font-bold text-[#0D1B3E]">5. {% trans "Initial Rollout Visibility" %}</h2>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <label for="id_is_active" class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50 min-h-[44px] cursor-pointer">
+        <label for="id_is_active" class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-[#F7FAFC] min-h-[44px] cursor-pointer">
           <input type="checkbox" id="id_is_active" name="is_active" value="1" {% if form_values.is_active %}checked{% endif %}
-                 class="h-4 w-4 rounded border-slate-300 text-emerald-600">
-          <span class="text-sm font-semibold text-slate-800">{% trans "Active in System" %}</span>
+                 class="h-4 w-4 rounded border-slate-300 text-[#0D1B3E] focus:ring-[#12B3B0]">
+          <span class="text-sm font-semibold text-[#0D1B3E]">{% trans "Active in System" %}</span>
         </label>
-        <label for="id_is_public" class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50 min-h-[44px] cursor-pointer">
+        <label for="id_is_public" class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-[#F7FAFC] min-h-[44px] cursor-pointer">
           <input type="checkbox" id="id_is_public" name="is_public" value="1" {% if form_values.is_public %}checked{% endif %}
-                 class="h-4 w-4 rounded border-slate-300 text-emerald-600">
-          <span class="text-sm font-semibold text-slate-800">{% trans "Show on Public Landing" %}</span>
+                 class="h-4 w-4 rounded border-slate-300 text-[#0D1B3E] focus:ring-[#12B3B0]">
+          <span class="text-sm font-semibold text-[#0D1B3E]">{% trans "Show on Public Landing" %}</span>
         </label>
-        <label for="id_is_default" class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50 min-h-[44px] cursor-pointer">
+        <label for="id_is_default" class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-[#F7FAFC] min-h-[44px] cursor-pointer">
           <input type="checkbox" id="id_is_default" name="is_default" value="1" {% if form_values.is_default %}checked{% endif %}
-                 class="h-4 w-4 rounded border-slate-300 text-emerald-600">
-          <span class="text-sm font-semibold text-slate-800">{% trans "Set as Default Signup" %}</span>
+                 class="h-4 w-4 rounded border-slate-300 text-[#0D1B3E] focus:ring-[#12B3B0]">
+          <span class="text-sm font-semibold text-[#0D1B3E]">{% trans "Set as Default Signup" %}</span>
         </label>
       </div>
     </div>
     {% else %}
-    <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs sm:text-sm text-slate-700">
+    <div class="rounded-xl border border-slate-200 bg-[#F7FAFC] p-3.5 text-xs sm:text-sm text-[#4A5568]">
       {% trans "Activation, landing-page visibility, and subscriber migration controls live on the Plan Catalog overview to keep subscriber migrations atomic." %}
     </div>
     {% endif %}
 
     <div class="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-slate-200">
       <a href="{% url 'inventory:platform_admin_plans' %}"
-         class="px-4 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold inline-flex items-center">
+         class="px-4 py-2.5 min-h-[44px] rounded-xl border border-[#0D1B3E]/25 bg-white hover:bg-[#F7FAFC] text-[#0D1B3E] text-sm font-semibold inline-flex items-center">
         {% trans "Cancel" %}
       </a>
       <button type="submit"
-              class="px-6 py-2.5 min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-xs transition">
+              class="px-6 py-2.5 min-h-[44px] rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] text-sm font-extrabold shadow-xs transition-colors">
         💾 {% if is_create %}{% trans "Create Plan" %}{% else %}{% trans "Save Plan Changes" %}{% endif %}
       </button>
     </div>

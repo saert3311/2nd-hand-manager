@@ -9,19 +9,19 @@
   <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
     <div class="min-w-0">
       <a href="{% url 'inventory:platform_admin_dashboard' %}"
-         class="text-xs sm:text-sm font-semibold text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-1 mb-1">
+         class="text-xs sm:text-sm font-semibold text-[#0A7B79] hover:text-[#0D1B3E] inline-flex items-center gap-1 mb-1">
         &larr; {% trans "Back to Platform Control Plane" %}
       </a>
-      <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight break-words">
+      <h1 class="text-2xl sm:text-3xl font-black text-[#0D1B3E] tracking-tight break-words">
         📦 {% trans "SaaS Plan Catalog & Rollout" %}
       </h1>
-      <p class="text-sm text-slate-600 mt-0.5 break-words">
+      <p class="text-sm text-[#4A5568] mt-0.5 break-words">
         {% trans "Configure plan names, monthly AI credits, parameterized action costs, feature flags, and progressive landing rollout." %}
       </p>
     </div>
 
     <a href="{% url 'inventory:platform_admin_plan_create' %}"
-       class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-xs transition shrink-0">
+       class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] text-sm font-extrabold shadow-xs transition-colors shrink-0">
       + {% trans "Create Plan" %}
     </a>
   </div>
@@ -29,20 +29,20 @@
   <!-- Plan KPIs -->
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
     <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs min-w-0">
-      <div class="text-xs font-semibold text-slate-600">{% trans "Total Plans" %}</div>
-      <div class="text-2xl font-black text-slate-900 font-mono tabular-nums mt-1">{{ kpis.total_plans }}</div>
+      <div class="text-xs font-semibold text-[#4A5568]">{% trans "Total Plans" %}</div>
+      <div class="text-2xl font-black text-[#0D1B3E] font-mono tabular-nums mt-1">{{ kpis.total_plans }}</div>
     </div>
     <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs min-w-0">
-      <div class="text-xs font-semibold text-slate-600">{% trans "Active in System" %}</div>
-      <div class="text-2xl font-black text-emerald-700 font-mono tabular-nums mt-1">{{ kpis.active_plans }}</div>
+      <div class="text-xs font-semibold text-[#4A5568]">{% trans "Active in System" %}</div>
+      <div class="text-2xl font-black text-[#0A7B79] font-mono tabular-nums mt-1">{{ kpis.active_plans }}</div>
     </div>
     <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs min-w-0">
-      <div class="text-xs font-semibold text-slate-600">{% trans "Public on Landing" %}</div>
+      <div class="text-xs font-semibold text-[#4A5568]">{% trans "Public on Landing" %}</div>
       <div class="text-2xl font-black text-sky-700 font-mono tabular-nums mt-1">{{ kpis.public_plans }}</div>
     </div>
     <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs min-w-0">
-      <div class="text-xs font-semibold text-slate-600">{% trans "Assigned Workspaces" %}</div>
-      <div class="text-2xl font-black text-slate-900 font-mono tabular-nums mt-1">{{ kpis.total_subscriptions }}</div>
+      <div class="text-xs font-semibold text-[#4A5568]">{% trans "Assigned Workspaces" %}</div>
+      <div class="text-2xl font-black text-[#0D1B3E] font-mono tabular-nums mt-1">{{ kpis.total_subscriptions }}</div>
     </div>
   </div>
 
@@ -50,7 +50,7 @@
   <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
     {% for card in plan_cards %}
     {% with plan=card.plan %}
-    <article class="bg-white rounded-2xl border {% if plan.is_default %}border-emerald-500 ring-1 ring-emerald-500/20{% elif plan.is_active %}border-slate-200{% else %}border-slate-200 bg-slate-50/60{% endif %} p-4 sm:p-5 shadow-xs flex flex-col justify-between gap-4 min-w-0">
+    <article class="bg-white rounded-2xl border {% if plan.is_default %}border-[#12B3B0] ring-1 ring-[#12B3B0]/30{% elif plan.is_active %}border-slate-200{% else %}border-slate-200 bg-[#F7FAFC]{% endif %} p-4 sm:p-5 shadow-xs flex flex-col justify-between gap-4 min-w-0">
       <div class="space-y-4 min-w-0">
         <!-- Title, Price & Status Badges -->
         <div class="flex flex-wrap items-start justify-between gap-3">
@@ -89,11 +89,11 @@
         <!-- Status Pills -->
         <div class="flex flex-wrap items-center gap-1.5">
           {% if plan.is_active %}
-          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#3FE8A3]/30 text-[#0D1B3E]">
             ✓ {% trans "Active" %}
           </span>
           {% else %}
-          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-800">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-[#0D1B3E]">
             ⏸ {% trans "Disabled" %}
           </span>
           {% endif %}
@@ -103,7 +103,7 @@
             🌐 {% trans "Public on Landing" %}
           </span>
           {% elif not plan.is_unlimited %}
-          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#F7FAFC] text-[#4A5568] border border-slate-200">
             🔒 {% trans "Private / Hidden" %}
           </span>
           {% endif %}
@@ -115,39 +115,39 @@
           {% endif %}
 
           {% if plan.is_unlimited %}
-          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-900">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#E6F8F7] text-[#0D1B3E] border border-[#12B3B0]/40">
             ∞ {% trans "Internal Unlimited" %}
           </span>
           {% endif %}
 
-          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#F7FAFC] text-[#4A5568]">
             #{{ plan.display_order }}
           </span>
         </div>
 
         <!-- Quotas Strip -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          <div class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 min-w-0">
-            <div class="text-xs text-slate-600">{% trans "Products" %}</div>
-            <div class="text-sm sm:text-base font-extrabold text-slate-900 font-mono tabular-nums">
+          <div class="rounded-xl border border-slate-200 bg-[#F7FAFC] px-3 py-2 min-w-0">
+            <div class="text-xs text-[#4A5568]">{% trans "Products" %}</div>
+            <div class="text-sm sm:text-base font-extrabold text-[#0D1B3E] font-mono tabular-nums">
               {% if plan.is_unlimited %}∞{% else %}{{ plan.max_active_products }}{% endif %}
             </div>
           </div>
-          <div class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 min-w-0">
-            <div class="text-xs text-slate-600">{% trans "AI Credits" %}</div>
-            <div class="text-sm sm:text-base font-extrabold text-emerald-700 font-mono tabular-nums">
+          <div class="rounded-xl border border-slate-200 bg-[#F7FAFC] px-3 py-2 min-w-0">
+            <div class="text-xs text-[#4A5568]">{% trans "AI Credits" %}</div>
+            <div class="text-sm sm:text-base font-extrabold text-[#0A7B79] font-mono tabular-nums">
               {% if plan.is_unlimited %}∞{% else %}{{ plan.monthly_ai_credits }}{% endif %}
             </div>
           </div>
-          <div class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 min-w-0">
-            <div class="text-xs text-slate-600">{% trans "Photos" %}</div>
-            <div class="text-sm sm:text-base font-extrabold text-slate-900 font-mono tabular-nums">
+          <div class="rounded-xl border border-slate-200 bg-[#F7FAFC] px-3 py-2 min-w-0">
+            <div class="text-xs text-[#4A5568]">{% trans "Photos" %}</div>
+            <div class="text-sm sm:text-base font-extrabold text-[#0D1B3E] font-mono tabular-nums">
               {{ plan.max_photos_per_product }}
             </div>
           </div>
-          <div class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 min-w-0">
-            <div class="text-xs text-slate-600">{% trans "Seats" %}</div>
-            <div class="text-sm sm:text-base font-extrabold text-slate-900 font-mono tabular-nums">
+          <div class="rounded-xl border border-slate-200 bg-[#F7FAFC] px-3 py-2 min-w-0">
+            <div class="text-xs text-[#4A5568]">{% trans "Seats" %}</div>
+            <div class="text-sm sm:text-base font-extrabold text-[#0D1B3E] font-mono tabular-nums">
               {{ plan.max_seats }}
             </div>
           </div>
@@ -155,22 +155,22 @@
 
         <!-- Enabled Features & Action Credit Weights -->
         <div class="space-y-2 min-w-0">
-          <div class="text-xs font-bold text-slate-700">{% trans "Enabled Features" %}</div>
+          <div class="text-xs font-bold text-[#0D1B3E]">{% trans "Enabled Features" %}</div>
           {% if card.enabled_flags %}
           <div class="flex flex-wrap gap-1.5">
             {% for flag_label in card.enabled_flags %}
-            <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-900 border border-emerald-200 break-words">
+            <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#E6F8F7] text-[#0D1B3E] border border-[#12B3B0]/40 break-words">
               ✓ {{ flag_label }}
             </span>
             {% endfor %}
           </div>
           {% else %}
-          <p class="text-xs text-slate-600">{% trans "Base workspace only — Pro features remain locked with upgrade telemetry." %}</p>
+          <p class="text-xs text-[#4A5568]">{% trans "Base workspace only — Pro features remain locked with upgrade telemetry." %}</p>
           {% endif %}
 
-          <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-600 pt-1">
+          <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#4A5568] pt-1">
             {% for w in card.weight_items %}
-            <span>{{ w.label }}: <strong class="font-mono tabular-nums text-slate-800">{{ w.cost }}</strong></span>
+            <span>{{ w.label }}: <strong class="font-mono tabular-nums text-[#0D1B3E]">{{ w.cost }}</strong></span>
             {% endfor %}
           </div>
         </div>
@@ -179,7 +179,7 @@
       <!-- Actions Bar -->
       <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-200">
         <a href="{% url 'inventory:platform_admin_plan_edit' plan_id=plan.pk %}"
-           class="px-3.5 py-2 min-h-[44px] rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center transition">
+           class="px-3.5 py-2 min-h-[44px] rounded-xl bg-[#0D1B3E] hover:bg-[#162A5A] text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center transition-colors">
           ✏️ {% trans "Edit Plan" %}
         </a>
 
@@ -235,7 +235,7 @@
             {% csrf_token %}
             <input type="hidden" name="action" value="enable">
             <button type="submit"
-                    class="px-3.5 py-2 min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center transition">
+                    class="px-3.5 py-2 min-h-[44px] rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] text-xs sm:text-sm font-extrabold inline-flex items-center justify-center transition-colors">
               ▶ {% trans "Enable Plan" %}
             </button>
           </form>
@@ -296,7 +296,7 @@
              id="id_sync_credits"
              name="sync_credits"
              value="1"
-             class="mt-1 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-600">
+             class="mt-1 h-4 w-4 rounded border-slate-300 text-[#0D1B3E] focus:ring-[#12B3B0]">
       <span class="text-xs sm:text-sm text-slate-700">
         {% trans "Also reset migrated workspaces' current AI credit balance to the destination plan's monthly allowance (logged in ledger)." %}
       </span>

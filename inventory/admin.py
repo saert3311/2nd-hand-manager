@@ -60,8 +60,8 @@ URLFIELD_HTTPS_OVERRIDES = {
 
 
 class ManagerAdminSite(admin.AdminSite):
-    site_header = _("2ndHand Staging - Administration")
-    site_title = _("2ndHand Staging Admin")
+    site_header = _("Rápido Pack - Administration")
+    site_title = _("Rápido Pack Admin")
     index_title = _("Store Administration & User Management")
     login_form = TurnstileAdminAuthenticationForm
 

@@ -1,7 +1,7 @@
 {% extends "inventory/base.html" %}
 {% load i18n l10n static %}
 
-{% block title %}{{ product.display_title }} - {% trans "Staging" %}{% endblock %}
+{% block title %}{{ product.display_title }} — {{ SAAS_BRAND_NAME|default:"Rápido Pack" }}{% endblock %}
 
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'inventory/vendor/cropper.min.css' %}">
@@ -25,21 +25,21 @@
     flex: none;
   }
   #detailWorkspaceTablist [role="tab"][aria-selected="true"] {
-    color: #065f46;
+    color: #0D1B3E;
     background-color: #ffffff;
   }
   #detailWorkspaceTablist [role="tab"][aria-selected="true"]::after {
     content: "";
     position: absolute;
     inset: auto 0 0;
-    border-block-end: 2.5px solid #059669;
+    border-block-end: 2.5px solid #12B3B0;
   }
   #detailWorkspaceTablist [role="tab"][aria-selected="false"] {
-    color: #475569;
+    color: #4A5568;
   }
   #detailWorkspaceTablist [role="tab"][aria-selected="false"]:hover {
-    color: #0f172a;
-    background-color: rgba(241, 245, 249, 0.7);
+    color: #0D1B3E;
+    background-color: #F7FAFC;
   }
 </style>
 {% endblock %}
@@ -60,7 +60,7 @@
         <span id="product-status-badge" class="product-status-badge text-xs font-bold px-2.5 py-1 rounded-full uppercase tracking-wider
           {% if product.is_deleted %}bg-rose-100 text-rose-800 border border-rose-300
           {% elif product.status == 'awaiting_info' %}bg-amber-100 text-amber-800 border border-amber-300
-          {% elif product.status == 'ready' %}bg-emerald-100 text-emerald-800 border border-emerald-300
+          {% elif product.status == 'ready' %}bg-[#3FE8A3]/30 text-[#0D1B3E] border border-[#12B3B0]/50
           {% elif product.status == 'price_pending' %}bg-amber-100 text-amber-900 border border-amber-300
           {% elif product.status == 'published' %}bg-blue-100 text-blue-900 border border-blue-300
           {% elif product.status == 'blocked' %}bg-rose-100 text-rose-800 border border-rose-300
@@ -77,20 +77,20 @@
         </span>
         {% if product.sale_price is not None %}
         <span>&bull;</span>
-        <span id="product-price-badge" class="product-price-badge font-mono tabular-nums text-xs sm:text-sm font-extrabold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full shadow-2xs">
+        <span id="product-price-badge" class="product-price-badge font-mono tabular-nums text-xs sm:text-sm font-extrabold text-[#0A7B79] bg-[#E6F8F7] border border-[#12B3B0]/40 px-2.5 py-0.5 rounded-full shadow-2xs">
           €{{ product.sale_price|floatformat:2 }}
         </span>
         {% endif %}
         {% if product.pallet %}
         <span>&bull;</span>
-        <span id="product-pallet-badge" class="product-pallet-badge text-xs sm:text-sm font-bold text-indigo-800 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-full shadow-2xs inline-flex items-center gap-1">
+        <span id="product-pallet-badge" class="product-pallet-badge text-xs sm:text-sm font-bold text-[#0D1B3E] bg-[#F7FAFC] border border-slate-300 px-2.5 py-0.5 rounded-full shadow-2xs inline-flex items-center gap-1">
           <span aria-hidden="true">📦</span>
           <span>Pallet #{{ product.pallet.number }} ({{ product.pallet.received_date|date:"Y-m-d" }})</span>
         </span>
         {% endif %}
         {% if product.provider %}
         <span>&bull;</span>
-        <span id="product-provider-badge" class="product-provider-badge text-xs sm:text-sm font-bold text-teal-800 bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-full shadow-2xs inline-flex items-center gap-1">
+        <span id="product-provider-badge" class="product-provider-badge text-xs sm:text-sm font-bold text-[#0A7B79] bg-[#E6F8F7] border border-[#12B3B0]/40 px-2.5 py-0.5 rounded-full shadow-2xs inline-flex items-center gap-1">
           <span aria-hidden="true">{{ product.provider.type_icon }}</span>
           <span>{{ product.provider.name }}</span>
         </span>
@@ -101,7 +101,7 @@
         {% if not IS_SAAS_MODE %}
         <!-- Public Storefront Preview Button -->
         <a href="{{ product.get_public_url }}" target="_blank" rel="noopener noreferrer"
-           class="flex-1 min-w-0 sm:flex-initial inline-flex items-center justify-center gap-1 px-2.5 py-2 sm:px-3.5 sm:py-2 bg-teal-700 hover:bg-teal-800 active:scale-[0.98] text-white text-xs sm:text-sm font-bold rounded-xl shadow-xs transition text-center min-h-[38px]">
+           class="flex-1 min-w-0 sm:flex-initial inline-flex items-center justify-center gap-1 px-2.5 py-2 sm:px-3.5 sm:py-2 bg-[#0A7B79] hover:bg-[#0D1B3E] text-white text-xs sm:text-sm font-bold rounded-xl shadow-xs transition-colors text-center min-h-[38px]">
           <span aria-hidden="true">🏪</span>
           <span class="sm:hidden">{% trans "Store" %}</span>
           <span class="hidden sm:inline">{% trans "View in Storefront" %}</span>
@@ -111,7 +111,7 @@
         <!-- ZIP Download Button -->
         {% if product.images.exists %}
         <a href="{% url 'inventory:download_zip' product.pk %}"
-           class="flex-1 min-w-0 sm:flex-initial inline-flex items-center justify-center gap-1 px-2.5 py-2 sm:px-3.5 sm:py-2 bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white text-xs sm:text-sm font-bold rounded-xl shadow-xs transition text-center min-h-[38px]">
+           class="flex-1 min-w-0 sm:flex-initial inline-flex items-center justify-center gap-1 px-2.5 py-2 sm:px-3.5 sm:py-2 bg-[#0D1B3E] hover:bg-[#162A5A] text-white text-xs sm:text-sm font-bold rounded-xl shadow-xs transition-colors text-center min-h-[38px]">
           <span aria-hidden="true">💾</span>
           <span class="sm:hidden">{% trans "ZIP" %}</span>
           <span class="hidden sm:inline">{% trans "Download All Photos (.ZIP)" %}</span>
@@ -124,7 +124,7 @@
             {% csrf_token %}
             <button type="submit" id="btnRestoreProductTop"
                     data-loading-text="{% trans 'Restoring...' %}"
-                    class="w-full inline-flex items-center justify-center gap-1 px-2.5 py-2 sm:px-3.5 sm:py-2 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs sm:text-sm font-bold rounded-xl shadow-xs transition cursor-pointer text-center min-h-[38px]">
+                    class="w-full inline-flex items-center justify-center gap-1 px-2.5 py-2 sm:px-3.5 sm:py-2 bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] text-xs sm:text-sm font-extrabold rounded-xl shadow-xs transition-colors cursor-pointer text-center min-h-[38px]">
               <span aria-hidden="true">♻️</span>
               <span class="sm:hidden">{% trans "Restore" %}</span>
               <span class="hidden sm:inline">{% trans "Restore Product" %}</span>
@@ -151,7 +151,7 @@
         {% endif %}
       </div>
     </div>
-    <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight break-words">
+    <h1 class="text-xl sm:text-2xl font-extrabold text-[#0D1B3E] tracking-tight break-words">
       {{ product.display_title }}
     </h1>
   </div>
@@ -221,7 +221,7 @@
         {% csrf_token %}
         <button type="submit" id="btnRestoreProductBanner"
                 data-loading-text="{% trans 'Restoring...' %}"
-                class="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs font-bold rounded-lg shadow-xs transition cursor-pointer min-h-[38px]">
+                class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] text-xs font-extrabold rounded-lg shadow-xs transition-colors cursor-pointer min-h-[38px]">
           <span aria-hidden="true">♻️</span> {% trans "Restore Product" %}
         </button>
       </form>
@@ -255,7 +255,7 @@
             <span class="text-xs text-slate-500">{% trans "Saved as WebP" %}</span>
             {% if can_manage and product.images.count > 1 %}
             <button type="button" id="toggleReorderModeBtn" aria-pressed="false"
-                    class="text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg px-2.5 py-1 transition flex items-center gap-1 active:scale-95 shadow-2xs cursor-pointer">
+                    class="text-xs font-bold text-[#0A7B79] bg-[#E6F8F7] hover:bg-[#D1F2F0] border border-[#12B3B0]/40 rounded-lg px-2.5 py-1 transition-colors flex items-center gap-1 shadow-2xs cursor-pointer">
               <span id="toggleReorderIcon" aria-hidden="true">🔄</span> <span id="toggleReorderText">{% trans "Reorder" %}</span>
             </button>
             {% endif %}
@@ -336,32 +336,32 @@
         {% if can_manage and product.images.count < 10 %}
         <!-- Progressive Disclosure Add More Photos Drawer (Collapsed when photos already exist to keep view clean) -->
         <details id="detailAddPhotosDisclosure" class="pt-3 border-t border-slate-100 group" {% if not product.images.exists %}open{% endif %}>
-          <summary class="list-none cursor-pointer select-none flex items-center justify-between gap-2 py-1.5 px-3 rounded-xl bg-slate-50 hover:bg-emerald-50/60 border border-slate-200/80 hover:border-emerald-200 transition">
-            <span class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+          <summary class="list-none cursor-pointer select-none flex items-center justify-between gap-2 py-1.5 px-3 rounded-xl bg-[#F7FAFC] hover:bg-[#E6F8F7]/60 border border-slate-200 hover:border-[#12B3B0]/40 transition-colors">
+            <span class="text-xs font-bold text-[#0D1B3E] uppercase tracking-wider flex items-center gap-1.5">
               <span aria-hidden="true">📷</span>
               <span>{% trans "Add More Photos" %}</span>
             </span>
             <span class="flex items-center gap-2">
-              <span id="detailUploadSlotCount" class="font-mono tabular-nums text-xs font-semibold text-emerald-800 bg-emerald-100/80 px-2 py-0.5 rounded-full" data-existing="{{ product.images.count }}" data-max="10">
+              <span id="detailUploadSlotCount" class="font-mono tabular-nums text-xs font-semibold text-[#0A7B79] bg-[#E6F8F7] px-2 py-0.5 rounded-full" data-existing="{{ product.images.count }}" data-max="10">
                 {% blocktrans with available=available_slots count=product.images.count %}{{ available }} available ({{ count }}/10){% endblocktrans %}
               </span>
-              <span class="text-slate-400 group-open:rotate-180 transition-transform text-xs" aria-hidden="true">▼</span>
+              <span class="text-[#4A5568] group-open:rotate-180 transition-transform text-xs" aria-hidden="true">▼</span>
             </span>
           </summary>
 
           <div id="detailPhotoUploadContainer" class="pt-3 space-y-3">
             <!-- Interactive Dashed Dropzone -->
-            <div id="detailDropZone" class="border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-2xl p-4 text-center bg-slate-50 hover:bg-emerald-50/40 transition cursor-pointer relative group">
+            <div id="detailDropZone" class="border-2 border-dashed border-slate-300 hover:border-[#12B3B0] rounded-2xl p-4 text-center bg-[#F7FAFC] hover:bg-[#E6F8F7]/40 transition-colors cursor-pointer relative group">
               <input type="file" id="detailImageInput" multiple accept="image/*" class="sr-only">
               <input type="file" id="detailCameraInput" accept="image/*" capture="environment" class="sr-only">
 
               <div class="space-y-2.5">
-                <div class="w-9 h-9 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg group-hover:scale-105 transition duration-150 shadow-2xs" aria-hidden="true">
+                <div class="w-9 h-9 mx-auto rounded-full bg-[#E6F8F7] text-[#0A7B79] flex items-center justify-center text-lg group-hover:scale-105 transition-transform duration-150 shadow-2xs" aria-hidden="true">
                   📷
                 </div>
                 <div>
-                  <p class="text-sm font-bold text-slate-800">{% trans "Tap to take photos or upload" %}</p>
-                  <p class="text-xs text-slate-500 mt-0.5">
+                  <p class="text-sm font-bold text-[#0D1B3E]">{% trans "Tap to take photos or upload" %}</p>
+                  <p class="text-xs text-[#4A5568] mt-0.5">
                     {% blocktrans with max=available_slots %}Select up to {{ max }} photos (auto-optimized to WebP 2560px){% endblocktrans %}
                   </p>
                 </div>
@@ -369,17 +369,17 @@
                 <!-- Dual Action Triggers -->
                 <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
                   <label for="detailCameraInput" id="btnTriggerDetailCamera" role="button" tabindex="0"
-                         class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold rounded-xl shadow-xs text-xs sm:text-sm transition cursor-pointer min-h-[38px] select-none">
+                         class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] font-extrabold rounded-xl shadow-xs text-xs sm:text-sm transition-colors cursor-pointer min-h-[38px] select-none">
                     <span class="text-base leading-none" aria-hidden="true">📸</span>
                     <span>{% trans "Take Photo" %}</span>
                   </label>
                   <label for="detailImageInput" id="btnTriggerDetailGallery" role="button" tabindex="0"
-                         class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-slate-100 active:bg-slate-200 text-slate-700 font-bold rounded-xl border border-slate-300 shadow-xs text-xs sm:text-sm transition cursor-pointer min-h-[38px] select-none">
+                         class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-[#F7FAFC] text-[#0D1B3E] font-bold rounded-xl border border-slate-300 shadow-xs text-xs sm:text-sm transition-colors cursor-pointer min-h-[38px] select-none">
                     <span class="text-base leading-none" aria-hidden="true">🖼️</span>
                     <span>{% trans "Choose from Gallery" %}</span>
                   </label>
                 </div>
-                <p class="text-xs text-slate-500 hidden sm:block">{% trans "Or drop photos anywhere in this box" %}</p>
+                <p class="text-xs text-[#4A5568] hidden sm:block">{% trans "Or drop photos anywhere in this box" %}</p>
               </div>
             </div>
 
@@ -391,8 +391,8 @@
 
             <!-- Inline Compression Indicator -->
             <div id="detailCompressionIndicator" role="status" aria-live="polite"
-                 class="hidden p-2.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-900 text-xs font-semibold flex items-center justify-center gap-2 shadow-2xs transition-all duration-200">
-              <svg class="animate-spin h-4 w-4 text-emerald-600 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                 class="hidden p-2.5 rounded-xl border border-[#12B3B0]/40 bg-[#E6F8F7] text-[#0D1B3E] text-xs font-semibold flex items-center justify-center gap-2 shadow-2xs transition-colors duration-200">
+              <svg class="animate-spin h-4 w-4 text-[#0A7B79] shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
               </svg>
@@ -402,14 +402,14 @@
             <!-- Pending Thumbnails Preview Grid -->
             <div id="detailPendingContainer" class="hidden space-y-2">
               <div class="flex items-center justify-between">
-                <p class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                <p class="text-xs font-bold text-[#0D1B3E] uppercase tracking-wider flex items-center gap-1.5">
                   <span>✨</span> {% trans "New Photos to Upload" %} (<span id="detailPendingCount" class="font-mono">0</span>)
                 </p>
-                <button type="button" id="btnClearDetailPending" class="text-xs text-rose-600 hover:text-rose-800 font-semibold transition cursor-pointer">
+                <button type="button" id="btnClearDetailPending" class="text-xs text-rose-600 hover:text-rose-800 font-semibold transition-colors cursor-pointer">
                   {% trans "Clear All" %}
                 </button>
               </div>
-              <div id="detailPendingGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2.5 max-h-56 overflow-y-auto p-1.5 bg-slate-50/80 rounded-xl border border-slate-200"></div>
+              <div id="detailPendingGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2.5 max-h-56 overflow-y-auto p-1.5 bg-[#F7FAFC] rounded-xl border border-slate-200"></div>
             </div>
 
             <!-- Upload Action Form -->
@@ -418,7 +418,7 @@
               <input type="file" name="images" id="detailFormImages" multiple class="hidden">
               <button type="submit" id="btnUploadDetailPhotos" disabled
                       data-loading-text="{% trans 'Uploading photos...' %}"
-                      class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-bold rounded-xl shadow-xs transition flex items-center justify-center gap-2 active:scale-95 cursor-pointer">
+                      class="w-full py-2.5 px-4 bg-[#3FE8A3] hover:bg-[#2BD993] disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-[#0D1B3E] text-xs sm:text-sm font-extrabold rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer">
                 <span>⬆️</span>
                 <span id="btnUploadDetailPhotosText">{% trans "Upload Selected Photos" %}</span>
               </button>
@@ -556,14 +556,14 @@
         {% endif %}
 
         <!-- Calm High-Contrast AI Vision Toolbar -->
-        <div id="aiCommandToolbar" class="bg-emerald-50/50 px-3.5 py-3 sm:px-6 sm:py-3.5 border-b border-slate-200 space-y-2.5 min-w-0">
+        <div id="aiCommandToolbar" class="bg-[#E6F8F7]/65 px-3.5 py-3 sm:px-6 sm:py-3.5 border-b border-slate-200 space-y-2.5 min-w-0">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 min-w-0">
             <div class="min-w-0">
-              <h2 class="font-bold text-sm sm:text-base flex items-center gap-1.5 text-slate-900">
+              <h2 class="font-bold text-sm sm:text-base flex items-center gap-1.5 text-[#0D1B3E]">
                 <span aria-hidden="true">✨</span>
                 <span class="min-w-0 break-words">{% trans "Gemini Multimodal Vision" %}</span>
               </h2>
-              <p class="text-xs sm:text-sm text-slate-700 mt-0.5 leading-snug break-words">
+              <p class="text-xs sm:text-sm text-[#4A5568] mt-0.5 leading-snug break-words">
                 {% if product.ai_title or product.ai_description %}
                   {% trans "Synced with attached photos and notes." %}
                 {% else %}
@@ -572,7 +572,7 @@
               </p>
             </div>
             {% if not can_manage %}
-            <span class="text-xs bg-slate-200 text-slate-800 px-2.5 py-1 rounded-lg font-semibold shrink-0 self-start sm:self-center">{% trans "Manager Only" %}</span>
+            <span class="text-xs bg-slate-200 text-[#0D1B3E] px-2.5 py-1 rounded-lg font-semibold shrink-0 self-start sm:self-center">{% trans "Manager Only" %}</span>
             {% endif %}
           </div>
 
@@ -582,15 +582,15 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 min-w-0">
               {% if not org_entitlements or org_entitlements.flags.ai_web_search %}
               <label for="id_use_web_search"
-                     class="inline-flex items-center gap-2.5 px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 cursor-pointer select-none min-h-[40px] min-w-0 max-w-full shadow-2xs transition-colors">
+                     class="inline-flex items-center gap-2.5 px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-[#F7FAFC] cursor-pointer select-none min-h-[40px] min-w-0 max-w-full shadow-2xs transition-colors">
                 <input type="checkbox"
                        id="id_use_web_search"
                        name="use_web_search"
                        value="1"
                        aria-controls="aiSearchHintWrapper"
                        aria-expanded="false"
-                       class="w-4 h-4 rounded border-slate-400 accent-emerald-700 shrink-0 cursor-pointer">
-                <span class="text-xs sm:text-sm font-semibold text-slate-900 min-w-0 break-words leading-snug">
+                       class="w-4 h-4 rounded border-slate-400 accent-[#0D1B3E] shrink-0 cursor-pointer">
+                <span class="text-xs sm:text-sm font-semibold text-[#0D1B3E] min-w-0 break-words leading-snug">
                   <span aria-hidden="true">🌐</span> {% trans "Web Research (AliExpress / Web)" %}
                 </span>
               </label>
@@ -599,7 +599,7 @@
                       id="lockedWebResearchBtn"
                       data-locked-feature="ai_web_search"
                       data-source-view="product_detail"
-                      class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-950 font-semibold text-xs sm:text-sm min-h-[40px] min-w-0 max-w-full transition">
+                      class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-950 font-semibold text-xs sm:text-sm min-h-[40px] min-w-0 max-w-full transition-colors">
                 <span aria-hidden="true">🌐</span>
                 <span class="min-w-0 break-words text-left">{% trans "Web Research (AliExpress / Web)" %}</span>
                 <span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-950 font-bold text-xs shrink-0">🔒 Pro</span>
@@ -612,7 +612,7 @@
                       data-default-loading-text="{% trans 'Analyzing Photos with AI...' %}"
                       data-research-loading-text="{% trans 'Searching Web & Generating...' %}"
                       data-loading-text="{% trans 'Analyzing Photos with AI...' %}"
-                      class="w-full sm:w-auto px-4 py-2 bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] text-white font-bold text-xs sm:text-sm rounded-xl shadow-xs transition-[background-color,transform] duration-150 inline-flex items-center justify-center gap-1.5 cursor-pointer min-h-[40px] max-w-full shrink-0">
+                      class="w-full sm:w-auto px-4 py-2 bg-[#0D1B3E] hover:bg-[#162A5A] text-white font-bold text-xs sm:text-sm rounded-xl shadow-xs transition-colors duration-150 inline-flex items-center justify-center gap-1.5 cursor-pointer min-h-[40px] max-w-full shrink-0">
                 <span id="aiIcon" aria-hidden="true">⚡</span>
                 <span id="aiText" class="min-w-0 break-words">
                   {% if product.ai_title or product.ai_description %}
@@ -638,7 +638,7 @@
                      spellcheck="false"
                      aria-describedby="aiSearchHintHelp"
                      placeholder="{% trans 'e.g. HY300, Magcubic, EAN or AliExpress keyword...' %}"
-                     class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-base sm:text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 min-w-0">
+                     class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-[#F7FAFC] focus:bg-white text-base sm:text-sm text-[#0D1B3E] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#12B3B0] focus:border-[#12B3B0] min-w-0">
               <p id="aiSearchHintHelp" class="text-xs text-slate-700 mt-1 leading-snug break-words">
                 {% trans "Optional hint to guide Google Search toward the exact model, AliExpress listing, or spec sheet." %}
               </p>
@@ -810,7 +810,7 @@
                   </span>
                 </div>
                 <button type="button" onclick="copyToClipboard('id_ai_title', this)"
-                        class="text-xs sm:text-sm font-semibold text-emerald-700 hover:text-emerald-800 flex items-center gap-1 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-md transition cursor-pointer">
+                        class="text-xs sm:text-sm font-semibold text-[#0A7B79] hover:text-[#0D1B3E] flex items-center gap-1 bg-[#E6F8F7] hover:bg-[#D1F2F0] px-2.5 py-1 rounded-md transition-colors cursor-pointer">
                   <span aria-hidden="true">📋</span> {% trans "Copy Title" %}
                 </button>
               </div>
@@ -832,7 +832,7 @@
                   </span>
                 </div>
                 <button type="button" onclick="copyToClipboard('id_ai_description', this)"
-                        class="text-xs sm:text-sm font-semibold text-emerald-700 hover:text-emerald-800 flex items-center gap-1 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-md transition cursor-pointer">
+                        class="text-xs sm:text-sm font-semibold text-[#0A7B79] hover:text-[#0D1B3E] flex items-center gap-1 bg-[#E6F8F7] hover:bg-[#D1F2F0] px-2.5 py-1 rounded-md transition-colors cursor-pointer">
                   <span aria-hidden="true">📋</span> {% trans "Copy Description" %}
                 </button>
               </div>
@@ -882,15 +882,15 @@
                     </span>
                     {% endif %}
                     {% if product.estimated_resale_price is not None %}
-                    <span id="ref-resale-price" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200/60 font-medium">
-                      <span class="text-emerald-500" aria-hidden="true">✨</span> <span class="font-semibold">{% trans "Estimated resale:" %}</span> <span class="font-mono tabular-nums font-bold">€{{ product.estimated_resale_price|floatformat:2 }}</span>
+                    <span id="ref-resale-price" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#E6F8F7] text-[#0D1B3E] border border-[#12B3B0]/40 font-medium">
+                      <span class="text-[#0A7B79]" aria-hidden="true">✨</span> <span class="font-semibold">{% trans "Estimated resale:" %}</span> <span class="font-mono tabular-nums font-bold">€{{ product.estimated_resale_price|floatformat:2 }}</span>
                     </span>
                     {% endif %}
                   </div>
                   {% if can_manage and product.estimated_resale_price is not None %}
                   <div>
                     <button type="button" id="btnApplyResalePrice" data-resale="{{ product.estimated_resale_price|unlocalize }}"
-                            class="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded transition cursor-pointer shadow-2xs active:scale-95">
+                            class="inline-flex items-center gap-1 text-xs font-bold text-[#0D1B3E] bg-[#3FE8A3]/30 hover:bg-[#3FE8A3]/50 border border-[#12B3B0]/40 px-2 py-0.5 rounded transition-colors cursor-pointer shadow-2xs">
                       <span aria-hidden="true">✨</span> {% blocktrans with price=product.estimated_resale_price|floatformat:2 %}Apply resale (€{{ price }}){% endblocktrans %}
                     </button>
                   </div>
@@ -1164,7 +1164,7 @@
               <div class="pt-1 flex flex-col sm:flex-row items-center justify-between gap-2">
                 {% if unlinked_sites %}
                 <button type="button" id="openAddListingBtn" onclick="openAddListingModal()"
-                        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 active:bg-slate-950 text-white font-bold text-xs sm:text-sm rounded-xl transition shadow-2xs cursor-pointer min-h-[40px]">
+                        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#0D1B3E] hover:bg-[#162A5A] text-white font-bold text-xs sm:text-sm rounded-xl transition-colors shadow-2xs cursor-pointer min-h-[40px]">
                   <span aria-hidden="true">➕</span>
                   <span>{% trans "Add Marketplace Link" %}</span>
                 </button>
@@ -1292,7 +1292,7 @@
           </div>
           <button type="submit" id="btnSaveListingChanges"
                   data-loading-text="{% trans 'Saving changes...' %}"
-                  class="w-full sm:w-auto px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-bold text-sm rounded-xl shadow-xs transition cursor-pointer inline-flex items-center justify-center gap-2">
+                  class="w-full sm:w-auto px-5 py-2.5 bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] font-extrabold text-sm rounded-xl shadow-xs transition-colors cursor-pointer inline-flex items-center justify-center gap-2">
             {% trans "Save Listing Changes" %}
           </button>
         </div>
@@ -1386,7 +1386,7 @@
                            class="flex-1 px-3.5 py-2 text-base sm:text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
                     <button type="submit"
                             data-loading-text="{% trans 'Sending...' %}"
-                            class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm rounded-lg transition whitespace-nowrap shadow-xs cursor-pointer inline-flex items-center justify-center gap-1.5">
+                            class="px-4 py-2 bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] font-extrabold text-xs sm:text-sm rounded-lg transition-colors whitespace-nowrap shadow-xs cursor-pointer inline-flex items-center justify-center gap-1.5">
                       {% trans "Answer" %}
                     </button>
                   </div>
@@ -1495,7 +1495,7 @@
                   <div class="flex justify-end">
                     <button type="submit"
                             data-loading-text="{% trans 'Saving...' %}"
-                            class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm rounded-xl transition shadow-xs cursor-pointer inline-flex items-center justify-center gap-1.5">
+                            class="px-4 py-2 bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] font-extrabold text-xs sm:text-sm rounded-xl transition-colors shadow-xs cursor-pointer inline-flex items-center justify-center gap-1.5">
                       ➕ {% trans "Save Clarification Note" %}
                     </button>
                   </div>
@@ -1569,7 +1569,7 @@
                   <div class="flex justify-end">
                     <button type="submit"
                             data-loading-text="{% trans 'Saving...' %}"
-                            class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm rounded-xl transition shadow-xs cursor-pointer inline-flex items-center justify-center gap-1.5">
+                            class="px-4 py-2 bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] font-extrabold text-xs sm:text-sm rounded-xl transition-colors shadow-xs cursor-pointer inline-flex items-center justify-center gap-1.5">
                       ➕ {% trans "Save Clarification Note" %}
                     </button>
                   </div>
@@ -1739,7 +1739,7 @@
               {% csrf_token %}
               <button type="submit" id="verifyComplianceBtn"
                       data-loading-text="{% trans 'Checking compliance...' %}"
-                      class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 active:bg-slate-950 text-white text-xs sm:text-sm font-bold rounded-xl shadow-2xs transition cursor-pointer min-h-[38px]">
+                      class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#0D1B3E] hover:bg-[#162A5A] text-white text-xs sm:text-sm font-bold rounded-xl shadow-2xs transition-colors cursor-pointer min-h-[38px]">
                 <span aria-hidden="true">🛡️</span>
                 <span>{% trans "Verify Compliance (AI)" %}</span>
               </button>
@@ -1910,7 +1910,7 @@
         </button>
       </div>
       <button type="button" id="applyCropBtn"
-              class="px-3 py-1.5 min-h-[36px] rounded-lg bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-bold text-xs inline-flex items-center gap-1.5 shadow-2xs transition cursor-pointer">
+              class="px-3 py-1.5 min-h-[36px] rounded-lg bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] font-extrabold text-xs inline-flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer">
         <span>✂️</span>
         <span id="applyCropBtnText">{% trans "Apply crop & rotate" %}</span>
       </button>
@@ -2542,10 +2542,10 @@
         : (btn.getAttribute('data-default-loading-text') || '');
       if (textEl && nextText) textEl.textContent = nextText;
       if (nextLoadingText) btn.setAttribute('data-loading-text', nextLoadingText);
-      btn.classList.toggle('bg-sky-700', isResearch);
-      btn.classList.toggle('hover:bg-sky-800', isResearch);
-      btn.classList.toggle('bg-emerald-700', !isResearch);
-      btn.classList.toggle('hover:bg-emerald-800', !isResearch);
+      btn.classList.toggle('bg-[#0A7B79]', isResearch);
+      btn.classList.toggle('hover:bg-[#0D1B3E]', isResearch);
+      btn.classList.toggle('bg-[#0D1B3E]', !isResearch);
+      btn.classList.toggle('hover:bg-[#162A5A]', !isResearch);
     }
   }
 
@@ -3728,7 +3728,7 @@
           {% trans "Marketplace Platform" %} <span class="text-rose-500">*</span>
         </label>
         <select id="addModalSiteSelect" name="site_id" required
-                class="w-full px-3.5 py-2.5 text-base sm:text-sm rounded-xl border border-slate-300 bg-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                class="w-full px-3.5 py-2.5 text-base sm:text-sm rounded-xl border border-slate-300 bg-[#F7FAFC] focus:bg-white font-medium focus:outline-none focus:ring-2 focus:ring-[#12B3B0]">
           {% for site in unlinked_sites %}
           <option value="{{ site.id }}">{{ site.name }}</option>
           {% endfor %}
@@ -3737,18 +3737,18 @@
 
       <div>
         <div class="flex items-center justify-between mb-1.5">
-          <label for="addModalUrlInput" class="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+          <label for="addModalUrlInput" class="block text-xs font-bold text-[#0D1B3E] uppercase tracking-wider">
             {% trans "Listing URL" %} <span class="text-rose-500">*</span>
           </label>
           <button type="button" id="btnPasteClipboardAddModal" onclick="pasteClipboardToAddUrl()"
-                  class="text-xs text-emerald-700 hover:text-emerald-800 font-semibold inline-flex items-center gap-1 cursor-pointer">
+                  class="text-xs text-[#0A7B79] hover:text-[#0D1B3E] font-semibold inline-flex items-center gap-1 cursor-pointer">
             <span aria-hidden="true">📋</span>
             <span>{% trans "Paste" %}</span>
           </button>
         </div>
         <input type="url" id="addModalUrlInput" name="url" required
                placeholder="https://..."
-               class="w-full px-3.5 py-2.5 text-base sm:text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono">
+               class="w-full px-3.5 py-2.5 text-base sm:text-sm rounded-xl border border-slate-300 bg-[#F7FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#12B3B0] font-mono">
       </div>
 
       <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
@@ -3758,7 +3758,7 @@
         </button>
         <button type="submit"
                 data-loading-text="{% trans 'Saving...' %}"
-                class="px-5 py-2.5 text-xs sm:text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl transition shadow-2xs cursor-pointer min-h-[40px] inline-flex items-center justify-center gap-1.5">
+                class="px-5 py-2.5 text-xs sm:text-sm font-extrabold text-[#0D1B3E] bg-[#3FE8A3] hover:bg-[#2BD993] rounded-xl transition-colors shadow-2xs cursor-pointer min-h-[40px] inline-flex items-center justify-center gap-1.5">
           {% trans "Save Listing Link" %}
         </button>
       </div>
@@ -3773,8 +3773,8 @@
     <div class="flex items-center justify-between border-b border-slate-100 pb-3">
       <div class="flex items-center gap-2">
         <span class="text-lg" aria-hidden="true">⚙️</span>
-        <h2 id="editListingModalTitle" class="text-sm sm:text-base font-bold text-slate-900">
-          {% trans "Manage Listing Link" %} &mdash; <span id="editModalSiteName" class="text-emerald-700"></span>
+        <h2 id="editListingModalTitle" class="text-sm sm:text-base font-bold text-[#0D1B3E]">
+          {% trans "Manage Listing Link" %} &mdash; <span id="editModalSiteName" class="text-[#0A7B79]"></span>
         </h2>
       </div>
       <button type="button" onclick="closeEditListingModal()"
@@ -3795,13 +3795,13 @@
           {% trans "Listing URL" %}
         </label>
         <input type="url" id="editModalUrlInput" name="url" required
-               class="w-full px-3.5 py-2.5 text-base sm:text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono">
+               class="w-full px-3.5 py-2.5 text-base sm:text-sm rounded-xl border border-slate-300 bg-[#F7FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#12B3B0] font-mono">
       </div>
 
       <div class="flex justify-end gap-2 pt-1">
         <button type="submit"
                 data-loading-text="{% trans 'Updating...' %}"
-                class="w-full sm:w-auto px-5 py-2.5 text-xs sm:text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl transition shadow-2xs cursor-pointer min-h-[40px] inline-flex items-center justify-center gap-1.5">
+                class="w-full sm:w-auto px-5 py-2.5 text-xs sm:text-sm font-extrabold text-[#0D1B3E] bg-[#3FE8A3] hover:bg-[#2BD993] rounded-xl transition-colors shadow-2xs cursor-pointer min-h-[40px] inline-flex items-center justify-center gap-1.5">
           {% trans "Update URL" %}
         </button>
       </div>

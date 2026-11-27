@@ -1,10 +1,56 @@
 {% extends "admin/base.html" %}
-{% load i18n %}
+{% load i18n static %}
 
-{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Rápido Pack Admin') }}{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+<meta name="theme-color" content="#0D1B3E">
+<link rel="icon" href="{% static 'inventory/icons/favicon.ico' %}" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="{% static 'inventory/icons/favicon-32x32.png' %}">
+<link rel="icon" type="image/png" sizes="192x192" href="{% static 'inventory/icons/icon-192.png' %}">
+<link rel="apple-touch-icon" sizes="180x180" href="{% static 'inventory/icons/apple-touch-icon.png' %}">
+<style>
+  :root {
+    --primary: #0D1B3E;
+    --secondary: #162A5A;
+    --accent: #3FE8A3;
+    --header-bg: #0D1B3E;
+    --header-color: #FFFFFF;
+    --header-link-color: #3FE8A3;
+    --link-fg: #0A7B79;
+    --link-hover-color: #0D1B3E;
+    --button-bg: #0D1B3E;
+    --button-hover-bg: #162A5A;
+    --default-button-bg: #3FE8A3;
+    --default-button-hover-bg: #2BD993;
+    --breadcrumbs-bg: #162A5A;
+    --breadcrumbs-fg: #FFFFFF;
+    --breadcrumbs-link-fg: #3FE8A3;
+  }
+  .submit-row input.default,
+  input[type=submit].default {
+    background: #3FE8A3;
+    color: #0D1B3E;
+    font-weight: 800;
+  }
+  .submit-row input.default:hover,
+  input[type=submit].default:hover {
+    background: #2BD993;
+    color: #0D1B3E;
+  }
+</style>
+{% endblock %}
 
 {% block branding %}
-<div id="site-name"><a href="{% url 'admin:index' %}">{{ site_header|default:_('Django administration') }}</a></div>
+<div id="site-name" style="display: flex; align-items: center; gap: 10px;">
+  <a href="{% url 'admin:index' %}" style="display: inline-flex; align-items: center; gap: 10px;">
+    <span style="display: inline-flex; align-items: center; justify-content: center; background: #FFFFFF; border-radius: 6px; padding: 3px;">
+      <img src="{% static 'inventory/img/logo-mark.png' %}" alt="Rápido Pack" style="height: 22px; width: 22px; object-fit: contain; display: block;">
+    </span>
+    <span>{{ site_header|default:_('Rápido Pack - Administration') }}</span>
+  </a>
+</div>
 {% if user.is_anonymous %}
   {% include "admin/color_theme_toggle.html" %}
 {% endif %}

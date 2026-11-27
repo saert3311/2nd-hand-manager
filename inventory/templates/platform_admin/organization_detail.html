@@ -9,13 +9,13 @@
   <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
     <div class="min-w-0">
       <a href="{% url 'inventory:platform_admin_dashboard' %}"
-         class="text-xs sm:text-sm font-semibold text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-1 mb-1">
+         class="text-xs sm:text-sm font-semibold text-[#0A7B79] hover:text-[#0D1B3E] inline-flex items-center gap-1 mb-1">
         &larr; {% trans "Back to Platform Control Plane" %}
       </a>
-      <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight break-words">
+      <h1 class="text-2xl sm:text-3xl font-black text-[#0D1B3E] tracking-tight break-words">
         {{ org.name }}
       </h1>
-      <p class="text-xs sm:text-sm text-slate-600 font-mono mt-0.5 break-words">
+      <p class="text-xs sm:text-sm text-[#4A5568] font-mono mt-0.5 break-words">
         slug: {{ org.slug }} · ID #{{ org.pk }}{% if org.owner %} · {{ org.owner.email|default:org.owner.username }}{% endif %}{% if org.monthly_volume_tier %} · {{ org.get_monthly_volume_tier_display }}{% endif %}
       </p>
     </div>
@@ -26,7 +26,7 @@
         {% csrf_token %}
         <input type="hidden" name="action" value="approve">
         <button type="submit"
-                class="px-4 py-2.5 min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition">
+                class="px-4 py-2.5 min-h-[44px] rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] text-sm font-extrabold transition-colors">
           ✓ {% trans "Approve Workspace" %}
         </button>
       </form>
@@ -35,7 +35,7 @@
         {% csrf_token %}
         <input type="hidden" name="action" value="suspend">
         <button type="submit"
-                class="px-4 py-2.5 min-h-[44px] rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold transition">
+                class="px-4 py-2.5 min-h-[44px] rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold transition-colors">
           ⏸ {% trans "Suspend" %}
         </button>
       </form>
@@ -44,7 +44,7 @@
         {% csrf_token %}
         <input type="hidden" name="action" value="reactivate">
         <button type="submit"
-                class="px-4 py-2.5 min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition">
+                class="px-4 py-2.5 min-h-[44px] rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] text-sm font-extrabold transition-colors">
           ▶ {% trans "Reactivate" %}
         </button>
       </form>
@@ -55,7 +55,7 @@
               id="openPurgeOrgBtn"
               command="show-modal"
               commandfor="purgeOrgModal"
-              class="px-4 py-2.5 min-h-[44px] rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-300 text-sm font-bold transition">
+              class="px-4 py-2.5 min-h-[44px] rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-300 text-sm font-bold transition-colors">
         🗑️ {% trans "Purge Tenant" %}
       </button>
       {% endif %}
@@ -65,24 +65,24 @@
   <!-- Live Usage Snapshot -->
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
     <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-      <div class="text-xs font-semibold text-slate-600">{% trans "Plan" %}</div>
-      <div class="text-lg font-extrabold text-slate-900 mt-1">{{ entitlements.plan_name }}</div>
+      <div class="text-xs font-semibold text-[#4A5568]">{% trans "Plan" %}</div>
+      <div class="text-lg font-extrabold text-[#0D1B3E] mt-1">{{ entitlements.plan_name }}</div>
     </div>
     <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-      <div class="text-xs font-semibold text-slate-600">{% trans "Active Products" %}</div>
-      <div class="text-lg font-extrabold text-slate-900 font-mono tabular-nums mt-1">
+      <div class="text-xs font-semibold text-[#4A5568]">{% trans "Active Products" %}</div>
+      <div class="text-lg font-extrabold text-[#0D1B3E] font-mono tabular-nums mt-1">
         {{ entitlements.active_products_count }} / {% if entitlements.max_active_products is None %}∞{% else %}{{ entitlements.max_active_products }}{% endif %}
       </div>
     </div>
     <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-      <div class="text-xs font-semibold text-slate-600">{% trans "AI Credit Balance" %}</div>
-      <div class="text-lg font-extrabold text-emerald-700 font-mono tabular-nums mt-1">
+      <div class="text-xs font-semibold text-[#4A5568]">{% trans "AI Credit Balance" %}</div>
+      <div class="text-lg font-extrabold text-[#0A7B79] font-mono tabular-nums mt-1">
         {% if entitlements.unlimited_credits %}∞{% else %}{{ entitlements.ai_credits_balance }} / {{ entitlements.monthly_ai_credits }}{% endif %}
       </div>
     </div>
     <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-      <div class="text-xs font-semibold text-slate-600">{% trans "Used This Period" %}</div>
-      <div class="text-lg font-extrabold text-slate-900 font-mono tabular-nums mt-1">{{ entitlements.ai_credits_used_period }}</div>
+      <div class="text-xs font-semibold text-[#4A5568]">{% trans "Used This Period" %}</div>
+      <div class="text-lg font-extrabold text-[#0D1B3E] font-mono tabular-nums mt-1">{{ entitlements.ai_credits_used_period }}</div>
     </div>
   </div>
 
@@ -92,8 +92,8 @@
         class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-6">
     {% csrf_token %}
     <div class="border-b border-slate-200 pb-3">
-      <h2 class="text-lg font-bold text-slate-900">⚙️ {% trans "Plan, Feature Flags & Parameterized Limits" %}</h2>
-      <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+      <h2 class="text-lg font-bold text-[#0D1B3E]">⚙️ {% trans "Plan, Feature Flags & Parameterized Limits" %}</h2>
+      <p class="text-xs sm:text-sm text-[#4A5568] mt-0.5">
         {% trans "Leave numeric override inputs blank to inherit defaults from the selected plan." %}
       </p>
     </div>
@@ -101,9 +101,9 @@
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div class="min-w-0">
         <div class="flex items-center justify-between gap-2 mb-1.5">
-          <label for="id_plan_id" class="block text-xs sm:text-sm font-semibold text-slate-700">{% trans "Subscription Plan" %}</label>
+          <label for="id_plan_id" class="block text-xs sm:text-sm font-semibold text-[#0D1B3E]">{% trans "Subscription Plan" %}</label>
           <a href="{% url 'inventory:platform_admin_plans' %}"
-             class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 underline">
+             class="text-xs font-semibold text-[#0A7B79] hover:text-[#0D1B3E] underline">
             {% trans "Manage Plans" %} &rarr;
           </a>
         </div>
@@ -210,8 +210,8 @@
         {% for row in canonical_flag_rows %}
         <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex flex-col justify-between gap-2">
           <div class="flex items-center justify-between gap-2">
-            <label for="id_flag_{{ row.key }}" class="text-xs font-bold text-slate-800">{{ row.label }}</label>
-            <span class="px-2 py-0.5 rounded-full text-xs font-bold {% if row.effective %}bg-emerald-100 text-emerald-900{% else %}bg-slate-200 text-slate-700{% endif %}">
+            <label for="id_flag_{{ row.key }}" class="text-xs font-bold text-[#0D1B3E]">{{ row.label }}</label>
+            <span class="px-2 py-0.5 rounded-full text-xs font-bold {% if row.effective %}bg-[#3FE8A3]/30 text-[#0D1B3E]{% else %}bg-slate-200 text-[#4A5568]{% endif %}">
               {% if row.effective %}{% trans "ON" %}{% else %}{% trans "OFF" %}{% endif %}
             </span>
           </div>
@@ -265,7 +265,7 @@
 
     <div class="flex justify-end">
       <button type="submit"
-              class="px-6 py-3 min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-xs transition">
+              class="px-6 py-3 min-h-[44px] rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] font-extrabold text-sm shadow-xs transition-colors">
         💾 {% trans "Save Entitlements & Overrides" %}
       </button>
     </div>
@@ -321,7 +321,7 @@
           </div>
         </div>
         <button type="submit"
-                class="px-4 py-2.5 min-h-[44px] rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition">
+                class="px-4 py-2.5 min-h-[44px] rounded-xl bg-[#0D1B3E] hover:bg-[#162A5A] text-white text-sm font-bold transition-colors">
           + {% trans "Attach / Create Seat" %}
         </button>
       </form>
@@ -329,16 +329,16 @@
 
     <!-- AI Credit Ledger -->
     <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3 min-w-0">
-      <h2 class="text-base font-bold text-slate-900">📒 {% trans "Recent AI Credit Ledger" %}</h2>
+      <h2 class="text-base font-bold text-[#0D1B3E]">📒 {% trans "Recent AI Credit Ledger" %}</h2>
       {% if credit_ledger %}
       <div class="space-y-2 max-h-96 overflow-y-auto pr-1">
         {% for entry in credit_ledger %}
-        <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2 text-xs">
+        <div class="p-2.5 rounded-xl border border-slate-200 bg-[#F7FAFC] flex items-center justify-between gap-2 text-xs">
           <div class="min-w-0">
-            <div class="font-bold text-slate-900 font-mono truncate">{{ entry.action_key }}</div>
-            <div class="text-slate-600">{{ entry.created_at|date:"Y-m-d H:i" }}{% if entry.metadata.reason %} · {{ entry.metadata.reason }}{% endif %}</div>
+            <div class="font-bold text-[#0D1B3E] font-mono truncate">{{ entry.action_key }}</div>
+            <div class="text-[#4A5568]">{{ entry.created_at|date:"Y-m-d H:i" }}{% if entry.metadata.reason %} · {{ entry.metadata.reason }}{% endif %}</div>
           </div>
-          <div class="font-mono tabular-nums font-bold shrink-0 {% if entry.delta >= 0 %}text-emerald-700{% else %}text-rose-700{% endif %}">
+          <div class="font-mono tabular-nums font-bold shrink-0 {% if entry.delta >= 0 %}text-[#0A7B79]{% else %}text-rose-700{% endif %}">
             {% if entry.delta > 0 %}+{% endif %}{{ entry.delta }} → {{ entry.balance_after }}
           </div>
         </div>

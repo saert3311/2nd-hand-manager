@@ -7,20 +7,20 @@
 <div class="space-y-6">
   <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
     <div class="min-w-0">
-      <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight break-words">
+      <h1 class="text-2xl sm:text-3xl font-black text-[#0D1B3E] tracking-tight break-words">
         🛡️ {% trans "Platform Control Plane" %}
       </h1>
-      <p class="text-sm text-slate-600 mt-0.5">
+      <p class="text-sm text-[#4A5568] mt-0.5">
         {% trans "Manage SaaS tenants, feature flags, parameterized AI credits, Pro demand radar, and prompt firewall logs." %}
       </p>
     </div>
     <div class="flex flex-wrap items-center gap-2 shrink-0">
       <a href="{% url 'inventory:platform_admin_plans' %}"
-         class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition shadow-xs">
+         class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] text-sm font-extrabold transition-colors shadow-xs">
         📦 {% trans "Manage Plans" %}
       </a>
       <a href="{% url 'admin:index' %}"
-         class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold transition">
+         class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl border border-[#0D1B3E]/25 bg-white hover:bg-[#F7FAFC] text-[#0D1B3E] text-sm font-semibold transition-colors">
         ⚙️ {% trans "Django Admin" %}
       </a>
     </div>
@@ -29,27 +29,27 @@
   <!-- Platform KPI Grid -->
   <div class="grid grid-cols-2 lg:grid-cols-6 gap-3">
     <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs min-w-0">
-      <div class="text-xs font-semibold text-slate-600 uppercase">{% trans "Workspaces" %}</div>
-      <div class="text-2xl font-black text-slate-900 font-mono tabular-nums mt-1">{{ kpis.total_orgs }}</div>
+      <div class="text-xs font-semibold text-[#4A5568] uppercase">{% trans "Workspaces" %}</div>
+      <div class="text-2xl font-black text-[#0D1B3E] font-mono tabular-nums mt-1">{{ kpis.total_orgs }}</div>
     </div>
     <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs min-w-0">
-      <div class="text-xs font-semibold text-slate-600 uppercase">{% trans "Pending" %}</div>
+      <div class="text-xs font-semibold text-[#4A5568] uppercase">{% trans "Pending" %}</div>
       <div class="text-2xl font-black text-amber-700 font-mono tabular-nums mt-1">{{ kpis.pending_orgs }}</div>
     </div>
     <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs min-w-0">
-      <div class="text-xs font-semibold text-slate-600 uppercase">{% trans "Active Items" %}</div>
-      <div class="text-2xl font-black text-slate-900 font-mono tabular-nums mt-1">{{ kpis.active_products }}</div>
+      <div class="text-xs font-semibold text-[#4A5568] uppercase">{% trans "Active Items" %}</div>
+      <div class="text-2xl font-black text-[#0D1B3E] font-mono tabular-nums mt-1">{{ kpis.active_products }}</div>
     </div>
     <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs min-w-0">
-      <div class="text-xs font-semibold text-slate-600 uppercase">{% trans "Credits Used" %}</div>
-      <div class="text-2xl font-black text-emerald-700 font-mono tabular-nums mt-1">{{ kpis.credits_used_period }}</div>
+      <div class="text-xs font-semibold text-[#4A5568] uppercase">{% trans "Credits Used" %}</div>
+      <div class="text-2xl font-black text-[#0A7B79] font-mono tabular-nums mt-1">{{ kpis.credits_used_period }}</div>
     </div>
     <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs min-w-0">
-      <div class="text-xs font-semibold text-slate-600 uppercase">{% trans "Pro Clicks" %}</div>
-      <div class="text-2xl font-black text-indigo-700 font-mono tabular-nums mt-1">{{ kpis.demand_clicks }}</div>
+      <div class="text-xs font-semibold text-[#4A5568] uppercase">{% trans "Pro Clicks" %}</div>
+      <div class="text-2xl font-black text-[#0D1B3E] font-mono tabular-nums mt-1">{{ kpis.demand_clicks }}</div>
     </div>
     <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs min-w-0">
-      <div class="text-xs font-semibold text-slate-600 uppercase">{% trans "Firewall Hits" %}</div>
+      <div class="text-xs font-semibold text-[#4A5568] uppercase">{% trans "Firewall Hits" %}</div>
       <div class="text-2xl font-black text-rose-700 font-mono tabular-nums mt-1">{{ kpis.abuse_events }}</div>
     </div>
   </div>
@@ -61,17 +61,17 @@
              name="q"
              value="{{ search_query }}"
              placeholder="{% trans 'Filter by workspace, slug, or owner email...' %}"
-             class="flex-1 min-w-0 px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+             class="flex-1 min-w-0 px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm text-[#0D1B3E] bg-[#F7FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#12B3B0]">
       <select name="status"
               aria-label="{% trans 'Approval status' %}"
-              class="px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm bg-white font-semibold">
+              class="px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm text-[#0D1B3E] bg-white font-semibold focus:outline-none focus:ring-2 focus:ring-[#12B3B0]">
         <option value="all" {% if status_filter == 'all' %}selected{% endif %}>{% trans "All Statuses" %}</option>
         <option value="approved" {% if status_filter == 'approved' %}selected{% endif %}>{% trans "Approved" %}</option>
         <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>{% trans "Pending Approval" %}</option>
         <option value="suspended" {% if status_filter == 'suspended' %}selected{% endif %}>{% trans "Suspended" %}</option>
       </select>
       <button type="submit"
-              class="px-4 py-2.5 min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition">
+              class="px-4 py-2.5 min-h-[44px] rounded-xl bg-[#0D1B3E] hover:bg-[#162A5A] text-white font-bold text-sm transition-colors">
         {% trans "Filter" %}
       </button>
     </form>
@@ -79,7 +79,7 @@
     <!-- Tenants Directory Table -->
     <div class="overflow-x-auto border border-slate-200 rounded-xl">
       <table class="min-w-full divide-y divide-slate-200 text-sm text-left">
-        <thead class="bg-slate-50 text-xs font-bold uppercase text-slate-600">
+        <thead class="bg-[#F7FAFC] text-xs font-bold uppercase text-[#4A5568]">
           <tr>
             <th class="px-3.5 py-3">{% trans "Workspace" %}</th>
             <th class="px-3.5 py-3">{% trans "Plan" %}</th>
@@ -92,51 +92,51 @@
         </thead>
         <tbody class="divide-y divide-slate-100 bg-white">
           {% for org in organizations %}
-          <tr class="hover:bg-slate-50/70">
+          <tr class="hover:bg-[#F7FAFC]/70">
             <td class="px-3.5 py-3">
-              <div class="font-bold text-slate-900">
+              <div class="font-bold text-[#0D1B3E]">
                 {{ org.name }}
                 {% if org.is_internal_store %}
-                <span class="ml-1 px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900">{% trans "Internal" %}</span>
+                <span class="ml-1 px-2 py-0.5 rounded-full text-xs font-bold bg-[#3FE8A3]/30 text-[#0D1B3E]">{% trans "Internal" %}</span>
                 {% endif %}
                 {% if org.monthly_volume_tier %}
-                <span class="ml-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-900 border border-indigo-200">{{ org.get_monthly_volume_tier_display }}</span>
+                <span class="ml-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-[#E6F8F7] text-[#0A7B79] border border-[#12B3B0]/40">{{ org.get_monthly_volume_tier_display }}</span>
                 {% endif %}
               </div>
-              <div class="text-xs text-slate-600 font-mono">
+              <div class="text-xs text-[#4A5568] font-mono">
                 {{ org.slug }}{% if org.owner %} · {{ org.owner.email|default:org.owner.username }}{% endif %}
               </div>
             </td>
-            <td class="px-3.5 py-3 font-semibold text-slate-800 whitespace-nowrap">
+            <td class="px-3.5 py-3 font-semibold text-[#0D1B3E] whitespace-nowrap">
               {% if org.subscription %}{{ org.subscription.plan.name }}{% else %}—{% endif %}
             </td>
             <td class="px-3.5 py-3 whitespace-nowrap">
               {% if org.approval_status == 'approved' and org.is_active %}
-              <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900">{% trans "Approved" %}</span>
+              <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-[#3FE8A3]/30 text-[#0D1B3E]">{% trans "Approved" %}</span>
               {% elif org.approval_status == 'pending' %}
               <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900">{% trans "Pending" %}</span>
               {% else %}
               <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-900">{% trans "Suspended" %}</span>
               {% endif %}
             </td>
-            <td class="px-3.5 py-3 font-mono tabular-nums text-slate-900">{{ org.active_products_count }}</td>
-            <td class="px-3.5 py-3 font-mono tabular-nums text-slate-900 whitespace-nowrap">
+            <td class="px-3.5 py-3 font-mono tabular-nums text-[#0D1B3E]">{{ org.active_products_count }}</td>
+            <td class="px-3.5 py-3 font-mono tabular-nums text-[#0D1B3E] whitespace-nowrap">
               {% if org.subscription %}
                 {{ org.subscription.ai_credits_balance }}
-                <span class="text-xs text-slate-500">(-{{ org.subscription.ai_credits_used_period }})</span>
+                <span class="text-xs text-[#4A5568]">(-{{ org.subscription.ai_credits_used_period }})</span>
               {% else %}—{% endif %}
             </td>
-            <td class="px-3.5 py-3 font-mono tabular-nums text-slate-900">{{ org.members_count }}</td>
+            <td class="px-3.5 py-3 font-mono tabular-nums text-[#0D1B3E]">{{ org.members_count }}</td>
             <td class="px-3.5 py-3 text-right whitespace-nowrap">
               <a href="{% url 'inventory:platform_admin_org_detail' org_id=org.pk %}"
-                 class="inline-flex items-center px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition min-h-[36px]">
+                 class="inline-flex items-center px-3 py-1.5 rounded-lg bg-[#0D1B3E] hover:bg-[#162A5A] text-white text-xs font-bold transition-colors min-h-[36px]">
                 {% trans "Manage" %} &rarr;
               </a>
             </td>
           </tr>
           {% empty %}
           <tr>
-            <td colspan="7" class="px-4 py-8 text-center text-slate-500">
+            <td colspan="7" class="px-4 py-8 text-center text-[#4A5568]">
               {% trans "No organizations matched your filter." %}
             </td>
           </tr>
@@ -149,20 +149,20 @@
   <!-- Feature Demand Leaderboard & Prompt Firewall Logs -->
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
     <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3 min-w-0">
-      <h2 class="text-base font-bold text-slate-900">📊 {% trans "Pro Feature Demand Radar" %}</h2>
-      <p class="text-xs text-slate-600">
+      <h2 class="text-base font-bold text-[#0D1B3E]">📊 {% trans "Pro Feature Demand Radar" %}</h2>
+      <p class="text-xs text-[#4A5568]">
         {% trans "Locked Pro features clicked by tenant users across workspaces." %}
       </p>
       {% if demand_leaderboard %}
       <ul class="divide-y divide-slate-100">
         {% for row in demand_leaderboard %}
         <li class="py-2.5 flex items-center justify-between gap-3 text-sm">
-          <span class="font-mono font-semibold text-slate-800 break-words">{{ row.feature_key }}</span>
+          <span class="font-mono font-semibold text-[#0D1B3E] break-words">{{ row.feature_key }}</span>
           <div class="flex items-center gap-2 shrink-0 text-xs font-mono tabular-nums">
-            <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-900 border border-indigo-200 font-bold">
+            <span class="px-2 py-0.5 rounded bg-[#E6F8F7] text-[#0A7B79] border border-[#12B3B0]/40 font-bold">
               {{ row.clicks }} {% trans "clicks" %}
             </span>
-            <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 font-semibold">
+            <span class="px-2 py-0.5 rounded bg-[#F7FAFC] text-[#4A5568] border border-slate-200 font-semibold">
               {{ row.unique_orgs }} {% trans "orgs" %}
             </span>
           </div>
@@ -170,7 +170,7 @@
         {% endfor %}
       </ul>
       {% else %}
-      <p class="text-sm text-slate-500 py-4">{% trans "No locked-feature interest events recorded yet." %}</p>
+      <p class="text-sm text-[#4A5568] py-4">{% trans "No locked-feature interest events recorded yet." %}</p>
       {% endif %}
     </div>
 
