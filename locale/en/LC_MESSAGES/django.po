@@ -6539,3 +6539,15 @@ msgstr "when we activate Vinted, synchronized web stores, and advanced plans."
 
 msgid "Log in"
 msgstr "Log in"
+
+msgid "Page sections"
+msgstr "Page sections"
+
+msgid "Your volume"
+msgstr "Your volume"
+
+msgid "Plans"
+msgstr "Plans"
+
+msgid "FAQ"
+msgstr "FAQ"

@@ -544,6 +544,28 @@ class SaaSLandingRevampAndLegalTests(TestCase):
         self.assertContains(resp_en, "Launch pricing coming soon")
         self.assertContains(resp_en, "Privacy Policy")
         self.assertContains(resp_en, "Terms of Service")
+        self.assertContains(resp_en, 'id="landingSectionNav"')
+        for section_id in ("como-funciona", "volumeGrowthSection", "planes", "preguntas"):
+            self.assertContains(resp_en, f'data-scrollspy-link="{section_id}"')
+            self.assertContains(resp_en, f'id="{section_id}"')
+        self.assertContains(resp_es, "Cómo funciona")
+        self.assertContains(resp_es, "Tu volumen")
+        self.assertContains(resp_es, "Planes")
+        self.assertContains(resp_es, "Preguntas")
+
+        # When all public plans are hidden, the Plans nav link is omitted (no dead anchor)
+        from inventory.models import Plan
+        from inventory.services.plan_service import set_plan_public
+
+        free_trial = Plan.objects.get(code="free-trial")
+        set_plan_public(free_trial, public=False)
+        try:
+            resp_no_plans = self.client.get("/", HTTP_ACCEPT_LANGUAGE="es")
+            self.assertEqual(resp_no_plans.status_code, 200)
+            self.assertNotContains(resp_no_plans, 'data-scrollspy-link="planes"')
+            self.assertContains(resp_no_plans, 'data-scrollspy-link="preguntas"')
+        finally:
+            set_plan_public(free_trial, public=True)
 
     @override_settings(
         ROOT_URLCONF="config.urls_saas",

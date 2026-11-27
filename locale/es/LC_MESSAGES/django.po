@@ -7032,3 +7032,15 @@ msgstr "cuando activemos Vinted, tienda web sincronizada y planes avanzados."
 
 msgid "Log in"
 msgstr "Entrar"
+
+msgid "Page sections"
+msgstr "Secciones de la página"
+
+msgid "Your volume"
+msgstr "Tu volumen"
+
+msgid "Plans"
+msgstr "Planes"
+
+msgid "FAQ"
+msgstr "Preguntas"
