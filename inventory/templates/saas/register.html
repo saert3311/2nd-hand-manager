@@ -164,6 +164,15 @@
               class="w-full py-3.5 px-4 min-h-[48px] bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] font-extrabold rounded-xl shadow-sm transition-colors text-base">
         {% trans "Create Free Account" %}
       </button>
+
+      {% if IS_SAAS_MODE %}
+      <p class="text-xs text-[#4A5568] text-center leading-relaxed pt-1">
+        {% trans "By creating an account, you agree to our" %}
+        <a href="{% url 'saas_terms' %}" class="font-semibold text-[#0A7B79] hover:text-[#0D1B3E] underline">{% trans "Terms of Service" %}</a>
+        {% trans "and" %}
+        <a href="{% url 'saas_privacy' %}" class="font-semibold text-[#0A7B79] hover:text-[#0D1B3E] underline">{% trans "Privacy Policy" %}</a>.
+      </p>
+      {% endif %}
     </form>
 
     <p class="mt-5 text-center text-sm text-[#4A5568]">
