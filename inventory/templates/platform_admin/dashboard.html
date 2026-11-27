@@ -14,10 +14,16 @@
         {% trans "Manage SaaS tenants, feature flags, parameterized AI credits, Pro demand radar, and prompt firewall logs." %}
       </p>
     </div>
-    <a href="{% url 'admin:index' %}"
-       class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold transition shrink-0">
-      ⚙️ {% trans "Django Admin" %}
-    </a>
+    <div class="flex flex-wrap items-center gap-2 shrink-0">
+      <a href="{% url 'inventory:platform_admin_plans' %}"
+         class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition shadow-xs">
+        📦 {% trans "Manage Plans" %}
+      </a>
+      <a href="{% url 'admin:index' %}"
+         class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold transition">
+        ⚙️ {% trans "Django Admin" %}
+      </a>
+    </div>
   </div>
 
   <!-- Platform KPI Grid -->

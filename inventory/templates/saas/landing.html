@@ -99,25 +99,31 @@
             </a>
           </div>
           <p class="mt-3 text-xs sm:text-sm text-slate-600">
-            {% trans "Free Trial includes 50 active products and 100 monthly AI credits — no credit card required." %}
+            {% blocktrans with name=default_plan.display_name|default:"Free Trial" items=default_plan.max_active_products|default:50 credits=default_plan.monthly_ai_credits|default:100 %}{{ name }} includes {{ items }} active products and {{ credits }} monthly AI credits — no credit card required.{% endblocktrans %}
           </p>
         </div>
 
         <div class="lg:col-span-5 min-w-0">
           <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 sm:p-6 shadow-sm space-y-4">
             <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-200">
-              <span class="text-sm font-bold text-[#111820]">{% trans "Base Free Trial Allowance" %}</span>
-              <span class="text-xs font-bold text-[#047842] bg-emerald-100 px-2.5 py-1 rounded-full">0 € / {% trans "mo" %}</span>
+              <span class="text-sm font-bold text-[#111820]">{{ default_plan.display_name|default:"Free Trial" }}</span>
+              <span class="text-xs font-bold text-[#047842] bg-emerald-100 px-2.5 py-1 rounded-full">
+                {{ default_plan.monthly_price_eur|default:"0.00" }} € / {% trans "mo" %}
+              </span>
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div class="rounded-xl bg-white border border-slate-200 p-3.5">
                 <div class="text-xs font-semibold text-slate-600">{% trans "Active Catalog" %}</div>
-                <div class="font-display text-2xl font-extrabold text-[#111820] mt-1">50</div>
+                <div class="font-display text-2xl font-extrabold text-[#111820] mt-1 tabular-nums">
+                  {{ default_plan.max_active_products|default:50 }}
+                </div>
                 <div class="text-xs text-slate-600 mt-0.5">{% trans "live products" %}</div>
               </div>
               <div class="rounded-xl bg-white border border-slate-200 p-3.5">
                 <div class="text-xs font-semibold text-slate-600">{% trans "AI Credits" %}</div>
-                <div class="font-display text-2xl font-extrabold text-[#047842] mt-1">100</div>
+                <div class="font-display text-2xl font-extrabold text-[#047842] mt-1 tabular-nums">
+                  {{ default_plan.monthly_ai_credits|default:100 }}
+                </div>
                 <div class="text-xs text-slate-600 mt-0.5">{% trans "identify + copy" %}</div>
               </div>
             </div>
@@ -163,9 +169,9 @@
           </div>
           <div class="bg-white rounded-2xl border border-slate-200 p-5">
             <div class="text-xs font-bold uppercase tracking-wider text-[#047842] mb-2">03 · {% trans "Control" %}</div>
-            <h3 class="font-display text-lg font-bold text-[#111820]">{% trans "Scale when you need Pro" %}</h3>
+            <h3 class="font-display text-lg font-bold text-[#111820]">{% trans "Scale as your catalog grows" %}</h3>
             <p class="mt-1.5 text-sm text-slate-700 leading-relaxed">
-              {% trans "Start with 50 active items and 100 AI credits free. Unlock web price research, policy checks, and team seats anytime." %}
+              {% blocktrans with items=default_plan.max_active_products|default:50 credits=default_plan.monthly_ai_credits|default:100 %}Start with {{ items }} active items and {{ credits }} AI credits free. Request extra capacity, Pro tools, or team seats anytime.{% endblocktrans %}
             </p>
           </div>
         </div>
@@ -178,51 +184,55 @@
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
         <div>
           <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-[#111820]">
-            {% trans "Simple, transparent plans" %}
+            {% if public_plan_count == 1 %}{% trans "Start free, zero friction" %}{% else %}{% trans "Simple, transparent plans" %}{% endif %}
           </h2>
           <p class="mt-1 text-sm sm:text-base text-slate-700">
             {% trans "1 credit per standard identification or copywriting draft. Upgrade or customize limits anytime." %}
           </p>
         </div>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+      <div class="{% if public_plan_count == 1 %}max-w-lg mx-auto grid grid-cols-1 gap-4{% elif public_plan_count == 2 %}max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6{% else %}grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6{% endif %}">
         {% for plan in plans %}
-        <div class="rounded-2xl border {% if plan.is_default %}border-[#059652] ring-1 ring-[#059652]/20 bg-emerald-50/30{% else %}border-slate-200 bg-white{% endif %} p-5 flex flex-col justify-between min-w-0">
+        <div class="rounded-2xl border {% if plan.is_default %}border-[#059652] ring-1 ring-[#059652]/20 bg-emerald-50/30{% else %}border-slate-200 bg-white{% endif %} p-5 sm:p-6 flex flex-col justify-between min-w-0">
           <div>
             <div class="flex items-center justify-between gap-2">
-              <h3 class="font-display text-xl font-bold text-[#111820]">{{ plan.name }}</h3>
+              <h3 class="font-display text-xl font-bold text-[#111820] break-words">{{ plan.display_name }}</h3>
               {% if plan.is_default %}
-              <span class="text-xs font-bold text-[#047842] bg-emerald-100 px-2.5 py-0.5 rounded-full">{% trans "Starter" %}</span>
+              <span class="text-xs font-bold text-[#047842] bg-emerald-100 px-2.5 py-0.5 rounded-full shrink-0">{% trans "Starter" %}</span>
               {% endif %}
             </div>
-            <div class="mt-3 font-display text-3xl font-extrabold text-[#111820]">
+            <div class="mt-3 font-display text-3xl font-extrabold text-[#111820] tabular-nums">
               {{ plan.monthly_price_eur }} € <span class="text-sm font-medium text-slate-600">/ {% trans "month" %}</span>
             </div>
-            <p class="mt-2 text-sm text-slate-700">
-              {% if plan.code == 'free-trial' %}
-                {% trans "Base starter plan with 50 active products and 100 monthly AI credits." %}
-              {% elif plan.code == 'solo-pro' %}
-                {% trans "Pro workspace for solo resellers with AI pricing, web search, and ClauseGuard." %}
-              {% elif plan.code == 'shop-team' %}
-                {% trans "Multi-seat shop plan adding Pallets & Suppliers ROI and Assistant accounts." %}
-              {% else %}
-                {{ plan.description }}
-              {% endif %}
+            {% if plan.display_description %}
+            <p class="mt-2 text-sm text-slate-700 leading-relaxed break-words">
+              {{ plan.display_description }}
             </p>
+            {% endif %}
             <dl class="mt-4 pt-4 border-t border-slate-200 space-y-2 text-sm">
               <div class="flex justify-between gap-2">
                 <dt class="text-slate-600">{% trans "Active products" %}</dt>
-                <dd class="font-bold text-[#111820]">{{ plan.max_active_products }}</dd>
+                <dd class="font-bold text-[#111820] tabular-nums">{{ plan.max_active_products }}</dd>
               </div>
               <div class="flex justify-between gap-2">
                 <dt class="text-slate-600">{% trans "Monthly AI credits" %}</dt>
-                <dd class="font-bold text-[#111820]">{{ plan.monthly_ai_credits }}</dd>
+                <dd class="font-bold text-[#111820] tabular-nums">{{ plan.monthly_ai_credits }}</dd>
               </div>
               <div class="flex justify-between gap-2">
                 <dt class="text-slate-600">{% trans "Team seats" %}</dt>
-                <dd class="font-bold text-[#111820]">{{ plan.max_seats }}</dd>
+                <dd class="font-bold text-[#111820] tabular-nums">{{ plan.max_seats }}</dd>
               </div>
             </dl>
+            {% if plan.enabled_feature_labels %}
+            <ul class="mt-4 pt-3 border-t border-slate-200 space-y-1.5 text-xs sm:text-sm text-slate-700">
+              {% for feat_label in plan.enabled_feature_labels %}
+              <li class="flex items-start gap-2">
+                <span class="text-[#059652] font-bold shrink-0" aria-hidden="true">✓</span>
+                <span>{{ feat_label }}</span>
+              </li>
+              {% endfor %}
+            </ul>
+            {% endif %}
           </div>
           <div class="mt-5">
             <a href="{% url 'inventory:register' %}"
