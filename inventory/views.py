@@ -1347,15 +1347,15 @@ def manifest_view(request):
     """
     manifest_data = {
         "id": "/dashboard/",
-        "name": "2ndHand Product Intake & Staging Hub",
-        "short_name": "2ndHand",
+        "name": "Rápido Pack — Inventory & AI Staging",
+        "short_name": "Rápido Pack",
         "description": str(_("Mobile intake & AI staging workspace for second-hand inventory.")),
         "start_url": "/dashboard/",
         "scope": "/",
         "display": "standalone",
         "orientation": "portrait-primary",
-        "background_color": "#f8fafc",
-        "theme_color": "#059669",
+        "background_color": "#F7FAFC",
+        "theme_color": "#0D1B3E",
         "icons": [
             {
                 "src": "/static/inventory/icons/icon-192.png",
