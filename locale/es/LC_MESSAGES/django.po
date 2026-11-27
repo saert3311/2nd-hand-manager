@@ -5672,3 +5672,366 @@ msgid ""
 msgstr ""
 "Plan multi-usuario para tiendas con centro ROI de palets, proveedores y "
 "asistentes."
+
+msgid "Manage Plans"
+msgstr "Gestionar planes"
+
+msgid "Inactive"
+msgstr "Inactivo"
+
+msgid "Private"
+msgstr "Privado"
+
+msgid "SaaS Plans"
+msgstr "Planes SaaS"
+
+msgid "SaaS Plan Catalog & Rollout"
+msgstr "Catálogo y despliegue de planes SaaS"
+
+msgid "Configure plan names, monthly AI credits, parameterized action costs, feature flags, and progressive landing rollout."
+msgstr "Configura nombres de planes, créditos de IA mensuales, costes por acción, banderas de funciones y despliegue en portada."
+
+msgid "Create Plan"
+msgstr "Crear plan"
+
+msgid "Total Plans"
+msgstr "Planes totales"
+
+msgid "Active in System"
+msgstr "Activos en el sistema"
+
+msgid "Public on Landing"
+msgstr "Públicos en portada"
+
+msgid "Assigned Workspaces"
+msgstr "Espacios asignados"
+
+msgid "workspace(s)"
+msgstr "espacio(s)"
+
+msgid "Disabled"
+msgstr "Deshabilitado"
+
+msgid "Private / Hidden"
+msgstr "Privado / Oculto"
+
+msgid "Default Signup"
+msgstr "Alta por defecto"
+
+msgid "Internal Unlimited"
+msgstr "Interno Ilimitado"
+
+msgid "Products"
+msgstr "Productos"
+
+msgid "Enabled Features"
+msgstr "Funciones habilitadas"
+
+msgid "Base workspace only — Pro features remain locked with upgrade telemetry."
+msgstr "Solo espacio base — las funciones Pro siguen bloqueadas con telemetría de demanda."
+
+msgid "Edit Plan"
+msgstr "Editar plan"
+
+msgid "Disable & Migrate"
+msgstr "Deshabilitar y migrar"
+
+msgid "Disable"
+msgstr "Deshabilitar"
+
+msgid "Last active plan"
+msgstr "Último plan activo"
+
+msgid "Hide from Landing"
+msgstr "Ocultar de portada"
+
+msgid "Show on Landing"
+msgstr "Mostrar en portada"
+
+msgid "Make Default"
+msgstr "Hacer predeterminado"
+
+msgid "Enable Plan"
+msgstr "Habilitar plan"
+
+msgid "Clone"
+msgstr "Clonar"
+
+msgid "Disable Plan & Migrate Workspaces"
+msgstr "Deshabilitar plan y migrar espacios"
+
+msgid "This is currently the Default Signup Plan. New registrations and this banner will automatically switch to the destination plan."
+msgstr "Este es el plan de alta predeterminado. Los nuevos registros pasarán automáticamente al plan de destino."
+
+msgid "Migrate active subscribers to"
+msgstr "Migrar suscriptores activos a"
+
+msgid "Also reset migrated workspaces' current AI credit balance to the destination plan's monthly allowance (logged in ledger)."
+msgstr "Restablecer también el saldo actual de créditos IA de los espacios migrados a la cuota mensual del plan destino (registrado en historial)."
+
+msgid "Disable & Migrate Now"
+msgstr "Deshabilitar y migrar ahora"
+
+msgid "Plan __PLAN__ currently has __COUNT__ active workspace(s). Pick an active destination plan to migrate them onto before disabling."
+msgstr "El plan __PLAN__ tiene actualmente __COUNT__ espacio(s) activo(s). Elige un plan de destino activo para migrarlos antes de deshabilitar."
+
+msgid "Back to Plan Catalog"
+msgstr "Volver al catálogo de planes"
+
+msgid "Create SaaS Plan"
+msgstr "Crear plan SaaS"
+
+msgid "Plan Identity & Bilingual Copy"
+msgstr "Identidad del plan y textos bilingües"
+
+msgid "Plan Code (Slug)"
+msgstr "Código del plan (Slug)"
+
+msgid "Lowercase letters, numbers, hyphens or underscores. Immutable after creation."
+msgstr "Minúsculas, números, guiones o guiones bajos. Inmutable tras crearlo."
+
+msgid "Display Order"
+msgstr "Orden de visualización"
+
+msgid "Lower numbers appear first on the landing page and plan dropdowns."
+msgstr "Los números más bajos aparecen primero en la portada y selectores."
+
+msgid "Name (English)"
+msgstr "Nombre (inglés)"
+
+msgid "Name (Spanish)"
+msgstr "Nombre (español)"
+
+msgid "Optional Spanish display title"
+msgstr "Título opcional en español"
+
+msgid "Description (English)"
+msgstr "Descripción (inglés)"
+
+msgid "Description (Spanish)"
+msgstr "Descripción (español)"
+
+msgid "Optional Spanish card description"
+msgstr "Descripción opcional en español"
+
+msgid "Pricing, Quotas & Monthly AI Credits"
+msgstr "Precios, límites y créditos IA mensuales"
+
+msgid "Monthly Price (€)"
+msgstr "Precio mensual (€)"
+
+msgid "Stripe Price ID (optional future billing seam)"
+msgstr "Stripe Price ID (opcional para facturación futura)"
+
+msgid "Max Active Products"
+msgstr "Máximo de productos activos"
+
+msgid "Monthly AI Credits"
+msgstr "Créditos de IA mensuales"
+
+msgid "Max Photos / Product"
+msgstr "Máx. fotos / producto"
+
+msgid "Max Team Seats"
+msgstr "Máx. puestos de equipo"
+
+msgid "Parameterized AI Credit Cost Weights"
+msgstr "Coste parametrizado en créditos de IA"
+
+msgid "Enabled Feature Flags"
+msgstr "Funciones habilitadas"
+
+msgid "Initial Rollout Visibility"
+msgstr "Visibilidad inicial de lanzamiento"
+
+msgid "Set as Default Signup"
+msgstr "Fijar como plan por defecto"
+
+msgid "Activation, landing-page visibility, and subscriber migration controls live on the Plan Catalog overview to keep subscriber migrations atomic."
+msgstr "La activación, visibilidad pública y migración de suscriptores se gestionan desde el catálogo de planes para mantener las migraciones atómicas."
+
+msgid "Save Plan Changes"
+msgstr "Guardar cambios del plan"
+
+msgid "AI Pricing Estimates"
+msgstr "Estimación de precios con IA"
+
+msgid "MSRP and resale valuation suggestions during intake and listing AI."
+msgstr "Sugerencias de PVP nuevo y valor de reventa en alta rápida y fichas."
+
+msgid "AI Web Research"
+msgstr "Investigación web con IA"
+
+msgid "Google Search grounding for model specs, retail prices, and sources."
+msgstr "Búsqueda en Google para especificaciones, PVP y fuentes verificadas."
+
+msgid "ClauseGuard AI Policy Check"
+msgstr "Verificación IA ClauseGuard"
+
+msgid "Stage 2 AI compliance verification and marketplace compatibility matrix."
+msgstr "Comprobación IA de políticas y matriz de compatibilidad entre plataformas."
+
+msgid "Pallets & Suppliers ROI"
+msgstr "ROI de palets y proveedores"
+
+msgid "Bulk pallet tracking, supplier management, and acquisition margin ROI."
+msgstr "Seguimiento de palets, proveedores y rentabilidad de adquisición."
+
+msgid "Marketplace Link Sync"
+msgstr "Sincronización de enlaces"
+
+msgid "External listing links and out-of-sync tracking across platforms."
+msgstr "Enlaces externos y control de cambios pendientes por plataforma."
+
+msgid "Team & Assistant Seats"
+msgstr "Puestos de equipo y asistentes"
+
+msgid "Invite assistant or manager collaborators to the same workspace."
+msgstr "Invita colaboradores asistentes o gestores al mismo espacio."
+
+msgid "Public Storefront"
+msgstr "Escaparate público"
+
+msgid "Internal Rápido Pack public storefront capability."
+msgstr "Capacidad de escaparate público interno de Rápido Pack."
+
+msgid "Intake Identification"
+msgstr "Identificación en alta rápida"
+
+msgid "AI Listing Copywriting"
+msgstr "Redacción de ficha con IA"
+
+msgid "ClauseGuard Verify"
+msgstr "Verificación ClauseGuard"
+
+msgid "AI Web Research Mode"
+msgstr "Modo investigación web IA"
+
+msgid "Credit cost for %(action)s must be a whole integer."
+msgstr "El coste en créditos para %(action)s debe ser un número entero."
+
+msgid "Credit cost for %(action)s cannot be negative."
+msgstr "El coste en créditos para %(action)s no puede ser negativo."
+
+msgid "Plan name (English) is required."
+msgstr "El nombre del plan (en inglés) es obligatorio."
+
+msgid "Monthly price must be a valid decimal amount."
+msgstr "El precio mensual debe ser un importe decimal válido."
+
+msgid "Monthly price cannot be negative."
+msgstr "El precio mensual no puede ser negativo."
+
+msgid "Max active products cannot be negative."
+msgstr "El máximo de productos activos no puede ser negativo."
+
+msgid "Monthly AI credits cannot be negative."
+msgstr "Los créditos mensuales de IA no pueden ser negativos."
+
+msgid "Max photos per product must be at least 1."
+msgstr "El máximo de fotos por producto debe ser al menos 1."
+
+msgid "Max team seats must be at least 1."
+msgstr "El máximo de puestos debe ser al menos 1."
+
+msgid "Display order must be a whole number between 0 and 999."
+msgstr "El orden debe ser un número entero entre 0 y 999."
+
+msgid "Display order must be between 0 and 999."
+msgstr "El orden debe estar entre 0 y 999."
+
+msgid "Plan code must be a non-empty slug of at most 50 characters."
+msgstr "El código del plan debe tener entre 1 y 50 caracteres."
+
+msgid "Plan code may only contain lowercase letters, numbers, hyphens, or underscores."
+msgstr "El código del plan solo puede contener minúsculas, números, guiones o guiones bajos."
+
+msgid "A plan with code '%(code)s' already exists."
+msgstr "Ya existe un plan con el código '%(code)s'."
+
+msgid "The internal unlimited plan cannot be disabled."
+msgstr "El plan interno ilimitado no se puede deshabilitar."
+
+msgid "Cannot disable the last remaining active plan."
+msgstr "No se puede deshabilitar el último plan activo."
+
+msgid "Select an active destination plan to migrate existing subscribers before disabling."
+msgstr "Selecciona un plan de destino activo para migrar los suscriptores antes de deshabilitar."
+
+msgid "Destination migration plan must be different from the disabled plan."
+msgstr "El plan de destino debe ser distinto del plan deshabilitado."
+
+msgid "Destination migration plan must be an active SaaS plan."
+msgstr "El plan de destino debe ser un plan SaaS activo."
+
+msgid "The internal unlimited plan cannot be shown on the public landing page."
+msgstr "El plan interno ilimitado no se puede mostrar en la portada pública."
+
+msgid "Enable the plan before publishing it on the public landing page."
+msgstr "Habilita el plan antes de publicarlo en la portada pública."
+
+msgid "The internal unlimited plan cannot be set as the default public signup plan."
+msgstr "El plan interno ilimitado no puede ser el plan público por defecto."
+
+msgid "Enable the plan before setting it as the default signup plan."
+msgstr "Habilita el plan antes de fijarlo como plan de alta por defecto."
+
+msgid "Created plan '%(name)s' (%(code)s)."
+msgstr "Plan creado: '%(name)s' (%(code)s)."
+
+msgid "Updated plan '%(name)s' (%(code)s)."
+msgstr "Plan actualizado: '%(name)s' (%(code)s)."
+
+msgid "Unsupported plan activation action."
+msgstr "Acción de activación de plan no soportada."
+
+msgid "Invalid destination migration plan selected."
+msgstr "El plan de destino seleccionado no es válido."
+
+msgid "Enabled plan '%(name)s'."
+msgstr "Plan habilitado: '%(name)s'."
+
+msgid "Disabled '%(name)s' and migrated %(count)d workspace(s) to '%(target)s'."
+msgstr "Plan '%(name)s' deshabilitado y %(count)d espacio(s) migrado(s) a '%(target)s'."
+
+msgid "Disabled plan '%(name)s'."
+msgstr "Plan deshabilitado: '%(name)s'."
+
+msgid "Promoted '%(name)s' as the new default starter plan."
+msgstr "Se promovió '%(name)s' como nuevo plan inicial por defecto."
+
+msgid "Unsupported landing visibility action."
+msgstr "Acción de visibilidad en portada no soportada."
+
+msgid "Plan '%(name)s' is now visible on the public landing page."
+msgstr "El plan '%(name)s' ahora es visible en la portada pública."
+
+msgid "Plan '%(name)s' is now hidden from the public landing page."
+msgstr "El plan '%(name)s' ahora está oculto en la portada pública."
+
+msgid "Set '%(name)s' as the default signup plan."
+msgstr "Se fijó '%(name)s' como el plan de registro por defecto."
+
+msgid "Cloned '%(source)s' into inactive draft '%(clone)s'."
+msgstr "Plan '%(source)s' clonado en el borrador inactivo '%(clone)s'."
+
+msgid "Plan Name (Spanish)"
+msgstr "Nombre del plan (español)"
+
+msgid "Description (Spanish)"
+msgstr "Descripción (español)"
+
+msgid "Show on Public Landing"
+msgstr "Mostrar en portada pública"
+
+msgid "Scale as your catalog grows"
+msgstr "Escala a medida que crece tu catálogo"
+
+msgid "Start free, zero friction"
+msgstr "Empieza gratis, sin fricción"
+
+msgid "%(name)s includes %(items)s active products and %(credits)s monthly AI credits — no credit card required."
+msgstr "%(name)s incluye %(items)s productos activos y %(credits)s créditos de IA al mes — sin tarjeta de crédito."
+
+msgid "Start with %(items)s active items and %(credits)s AI credits free. Request extra capacity, Pro tools, or team seats anytime."
+msgstr "Empieza con %(items)s productos activos y %(credits)s créditos de IA gratis. Solicita más capacidad, funciones Pro o puestos cuando quieras."

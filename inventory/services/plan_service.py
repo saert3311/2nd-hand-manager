@@ -308,6 +308,8 @@ def set_plan_active(
             if not locked_plan.is_active:
                 locked_plan.is_active = True
                 locked_plan.save(update_fields=["is_active", "updated_at"])
+            plan.is_active = True
+            plan.updated_at = locked_plan.updated_at
             return {"plan": locked_plan, "migrated_count": 0, "new_default_plan": None}
 
         if locked_plan.is_unlimited:
@@ -373,6 +375,11 @@ def set_plan_active(
         locked_plan.is_active = False
         locked_plan.is_public = False
         locked_plan.save(update_fields=["is_active", "is_public", "is_default", "updated_at"])
+
+        plan.is_active = False
+        plan.is_public = False
+        plan.is_default = False
+        plan.updated_at = locked_plan.updated_at
 
         return {
             "plan": locked_plan,

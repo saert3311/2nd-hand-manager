@@ -326,7 +326,7 @@
     const targetSelect = document.getElementById('id_target_plan_id');
     const syncCheckbox = document.getElementById('id_sync_credits');
     const cancelBtn = document.getElementById('cancelDisablePlanBtn');
-    const summaryTpl = "{% trans 'Plan \"__PLAN__\" currently has __COUNT__ active workspace(s). Pick an active destination plan to migrate them onto before disabling.' %}";
+    const summaryTpl = "{% trans 'Plan __PLAN__ currently has __COUNT__ active workspace(s). Pick an active destination plan to migrate them onto before disabling.' %}";
 
     if (!modal || !form || !targetSelect) return;
 

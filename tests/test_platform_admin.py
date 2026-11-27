@@ -123,6 +123,8 @@ class PlatformAdminControlPlaneTests(TestCase):
 
     def test_superadmin_can_update_plan_flags_weights_and_grant_credits(self):
         solo_pro = Plan.objects.get(code="solo-pro")
+        solo_pro.is_active = True
+        solo_pro.save(update_fields=["is_active"])
         self.client.force_login(self.superadmin)
         resp = self.client.post(
             reverse("inventory:platform_admin_update_entitlements", kwargs={"org_id": self.saas_org.pk}),

@@ -5188,3 +5188,366 @@ msgid ""
 "Multi-seat shop plan adding Pallets & Suppliers ROI and Assistant accounts."
 msgstr ""
 "Multi-seat shop plan adding Pallets & Suppliers ROI and Assistant accounts."
+
+msgid "Manage Plans"
+msgstr "Manage Plans"
+
+msgid "Inactive"
+msgstr "Inactive"
+
+msgid "Private"
+msgstr "Private"
+
+msgid "SaaS Plans"
+msgstr "SaaS Plans"
+
+msgid "SaaS Plan Catalog & Rollout"
+msgstr "SaaS Plan Catalog & Rollout"
+
+msgid "Configure plan names, monthly AI credits, parameterized action costs, feature flags, and progressive landing rollout."
+msgstr "Configure plan names, monthly AI credits, parameterized action costs, feature flags, and progressive landing rollout."
+
+msgid "Create Plan"
+msgstr "Create Plan"
+
+msgid "Total Plans"
+msgstr "Total Plans"
+
+msgid "Active in System"
+msgstr "Active in System"
+
+msgid "Public on Landing"
+msgstr "Public on Landing"
+
+msgid "Assigned Workspaces"
+msgstr "Assigned Workspaces"
+
+msgid "workspace(s)"
+msgstr "workspace(s)"
+
+msgid "Disabled"
+msgstr "Disabled"
+
+msgid "Private / Hidden"
+msgstr "Private / Hidden"
+
+msgid "Default Signup"
+msgstr "Default Signup"
+
+msgid "Internal Unlimited"
+msgstr "Internal Unlimited"
+
+msgid "Products"
+msgstr "Products"
+
+msgid "Enabled Features"
+msgstr "Enabled Features"
+
+msgid "Base workspace only — Pro features remain locked with upgrade telemetry."
+msgstr "Base workspace only — Pro features remain locked with upgrade telemetry."
+
+msgid "Edit Plan"
+msgstr "Edit Plan"
+
+msgid "Disable & Migrate"
+msgstr "Disable & Migrate"
+
+msgid "Disable"
+msgstr "Disable"
+
+msgid "Last active plan"
+msgstr "Last active plan"
+
+msgid "Hide from Landing"
+msgstr "Hide from Landing"
+
+msgid "Show on Landing"
+msgstr "Show on Landing"
+
+msgid "Make Default"
+msgstr "Make Default"
+
+msgid "Enable Plan"
+msgstr "Enable Plan"
+
+msgid "Clone"
+msgstr "Clone"
+
+msgid "Disable Plan & Migrate Workspaces"
+msgstr "Disable Plan & Migrate Workspaces"
+
+msgid "This is currently the Default Signup Plan. New registrations and this banner will automatically switch to the destination plan."
+msgstr "This is currently the Default Signup Plan. New registrations and this banner will automatically switch to the destination plan."
+
+msgid "Migrate active subscribers to"
+msgstr "Migrate active subscribers to"
+
+msgid "Also reset migrated workspaces' current AI credit balance to the destination plan's monthly allowance (logged in ledger)."
+msgstr "Also reset migrated workspaces' current AI credit balance to the destination plan's monthly allowance (logged in ledger)."
+
+msgid "Disable & Migrate Now"
+msgstr "Disable & Migrate Now"
+
+msgid "Plan __PLAN__ currently has __COUNT__ active workspace(s). Pick an active destination plan to migrate them onto before disabling."
+msgstr "Plan __PLAN__ currently has __COUNT__ active workspace(s). Pick an active destination plan to migrate them onto before disabling."
+
+msgid "Back to Plan Catalog"
+msgstr "Back to Plan Catalog"
+
+msgid "Create SaaS Plan"
+msgstr "Create SaaS Plan"
+
+msgid "Plan Identity & Bilingual Copy"
+msgstr "Plan Identity & Bilingual Copy"
+
+msgid "Plan Code (Slug)"
+msgstr "Plan Code (Slug)"
+
+msgid "Lowercase letters, numbers, hyphens or underscores. Immutable after creation."
+msgstr "Lowercase letters, numbers, hyphens or underscores. Immutable after creation."
+
+msgid "Display Order"
+msgstr "Display Order"
+
+msgid "Lower numbers appear first on the landing page and plan dropdowns."
+msgstr "Lower numbers appear first on the landing page and plan dropdowns."
+
+msgid "Name (English)"
+msgstr "Name (English)"
+
+msgid "Name (Spanish)"
+msgstr "Name (Spanish)"
+
+msgid "Optional Spanish display title"
+msgstr "Optional Spanish display title"
+
+msgid "Description (English)"
+msgstr "Description (English)"
+
+msgid "Description (Spanish)"
+msgstr "Description (Spanish)"
+
+msgid "Optional Spanish card description"
+msgstr "Optional Spanish card description"
+
+msgid "Pricing, Quotas & Monthly AI Credits"
+msgstr "Pricing, Quotas & Monthly AI Credits"
+
+msgid "Monthly Price (€)"
+msgstr "Monthly Price (€)"
+
+msgid "Stripe Price ID (optional future billing seam)"
+msgstr "Stripe Price ID (optional future billing seam)"
+
+msgid "Max Active Products"
+msgstr "Max Active Products"
+
+msgid "Monthly AI Credits"
+msgstr "Monthly AI Credits"
+
+msgid "Max Photos / Product"
+msgstr "Max Photos / Product"
+
+msgid "Max Team Seats"
+msgstr "Max Team Seats"
+
+msgid "Parameterized AI Credit Cost Weights"
+msgstr "Parameterized AI Credit Cost Weights"
+
+msgid "Enabled Feature Flags"
+msgstr "Enabled Feature Flags"
+
+msgid "Initial Rollout Visibility"
+msgstr "Initial Rollout Visibility"
+
+msgid "Set as Default Signup"
+msgstr "Set as Default Signup"
+
+msgid "Activation, landing-page visibility, and subscriber migration controls live on the Plan Catalog overview to keep subscriber migrations atomic."
+msgstr "Activation, landing-page visibility, and subscriber migration controls live on the Plan Catalog overview to keep subscriber migrations atomic."
+
+msgid "Save Plan Changes"
+msgstr "Save Plan Changes"
+
+msgid "AI Pricing Estimates"
+msgstr "AI Pricing Estimates"
+
+msgid "MSRP and resale valuation suggestions during intake and listing AI."
+msgstr "MSRP and resale valuation suggestions during intake and listing AI."
+
+msgid "AI Web Research"
+msgstr "AI Web Research"
+
+msgid "Google Search grounding for model specs, retail prices, and sources."
+msgstr "Google Search grounding for model specs, retail prices, and sources."
+
+msgid "ClauseGuard AI Policy Check"
+msgstr "ClauseGuard AI Policy Check"
+
+msgid "Stage 2 AI compliance verification and marketplace compatibility matrix."
+msgstr "Stage 2 AI compliance verification and marketplace compatibility matrix."
+
+msgid "Pallets & Suppliers ROI"
+msgstr "Pallets & Suppliers ROI"
+
+msgid "Bulk pallet tracking, supplier management, and acquisition margin ROI."
+msgstr "Bulk pallet tracking, supplier management, and acquisition margin ROI."
+
+msgid "Marketplace Link Sync"
+msgstr "Marketplace Link Sync"
+
+msgid "External listing links and out-of-sync tracking across platforms."
+msgstr "External listing links and out-of-sync tracking across platforms."
+
+msgid "Team & Assistant Seats"
+msgstr "Team & Assistant Seats"
+
+msgid "Invite assistant or manager collaborators to the same workspace."
+msgstr "Invite assistant or manager collaborators to the same workspace."
+
+msgid "Public Storefront"
+msgstr "Public Storefront"
+
+msgid "Internal Rápido Pack public storefront capability."
+msgstr "Internal Rápido Pack public storefront capability."
+
+msgid "Intake Identification"
+msgstr "Intake Identification"
+
+msgid "AI Listing Copywriting"
+msgstr "AI Listing Copywriting"
+
+msgid "ClauseGuard Verify"
+msgstr "ClauseGuard Verify"
+
+msgid "AI Web Research Mode"
+msgstr "AI Web Research Mode"
+
+msgid "Credit cost for %(action)s must be a whole integer."
+msgstr "Credit cost for %(action)s must be a whole integer."
+
+msgid "Credit cost for %(action)s cannot be negative."
+msgstr "Credit cost for %(action)s cannot be negative."
+
+msgid "Plan name (English) is required."
+msgstr "Plan name (English) is required."
+
+msgid "Monthly price must be a valid decimal amount."
+msgstr "Monthly price must be a valid decimal amount."
+
+msgid "Monthly price cannot be negative."
+msgstr "Monthly price cannot be negative."
+
+msgid "Max active products cannot be negative."
+msgstr "Max active products cannot be negative."
+
+msgid "Monthly AI credits cannot be negative."
+msgstr "Monthly AI credits cannot be negative."
+
+msgid "Max photos per product must be at least 1."
+msgstr "Max photos per product must be at least 1."
+
+msgid "Max team seats must be at least 1."
+msgstr "Max team seats must be at least 1."
+
+msgid "Display order must be a whole number between 0 and 999."
+msgstr "Display order must be a whole number between 0 and 999."
+
+msgid "Display order must be between 0 and 999."
+msgstr "Display order must be between 0 and 999."
+
+msgid "Plan code must be a non-empty slug of at most 50 characters."
+msgstr "Plan code must be a non-empty slug of at most 50 characters."
+
+msgid "Plan code may only contain lowercase letters, numbers, hyphens, or underscores."
+msgstr "Plan code may only contain lowercase letters, numbers, hyphens, or underscores."
+
+msgid "A plan with code '%(code)s' already exists."
+msgstr "A plan with code '%(code)s' already exists."
+
+msgid "The internal unlimited plan cannot be disabled."
+msgstr "The internal unlimited plan cannot be disabled."
+
+msgid "Cannot disable the last remaining active plan."
+msgstr "Cannot disable the last remaining active plan."
+
+msgid "Select an active destination plan to migrate existing subscribers before disabling."
+msgstr "Select an active destination plan to migrate existing subscribers before disabling."
+
+msgid "Destination migration plan must be different from the disabled plan."
+msgstr "Destination migration plan must be different from the disabled plan."
+
+msgid "Destination migration plan must be an active SaaS plan."
+msgstr "Destination migration plan must be an active SaaS plan."
+
+msgid "The internal unlimited plan cannot be shown on the public landing page."
+msgstr "The internal unlimited plan cannot be shown on the public landing page."
+
+msgid "Enable the plan before publishing it on the public landing page."
+msgstr "Enable the plan before publishing it on the public landing page."
+
+msgid "The internal unlimited plan cannot be set as the default public signup plan."
+msgstr "The internal unlimited plan cannot be set as the default public signup plan."
+
+msgid "Enable the plan before setting it as the default signup plan."
+msgstr "Enable the plan before setting it as the default signup plan."
+
+msgid "Created plan '%(name)s' (%(code)s)."
+msgstr "Created plan '%(name)s' (%(code)s)."
+
+msgid "Updated plan '%(name)s' (%(code)s)."
+msgstr "Updated plan '%(name)s' (%(code)s)."
+
+msgid "Unsupported plan activation action."
+msgstr "Unsupported plan activation action."
+
+msgid "Invalid destination migration plan selected."
+msgstr "Invalid destination migration plan selected."
+
+msgid "Enabled plan '%(name)s'."
+msgstr "Enabled plan '%(name)s'."
+
+msgid "Disabled '%(name)s' and migrated %(count)d workspace(s) to '%(target)s'."
+msgstr "Disabled '%(name)s' and migrated %(count)d workspace(s) to '%(target)s'."
+
+msgid "Disabled plan '%(name)s'."
+msgstr "Disabled plan '%(name)s'."
+
+msgid "Promoted '%(name)s' as the new default starter plan."
+msgstr "Promoted '%(name)s' as the new default starter plan."
+
+msgid "Unsupported landing visibility action."
+msgstr "Unsupported landing visibility action."
+
+msgid "Plan '%(name)s' is now visible on the public landing page."
+msgstr "Plan '%(name)s' is now visible on the public landing page."
+
+msgid "Plan '%(name)s' is now hidden from the public landing page."
+msgstr "Plan '%(name)s' is now hidden from the public landing page."
+
+msgid "Set '%(name)s' as the default signup plan."
+msgstr "Set '%(name)s' as the default signup plan."
+
+msgid "Cloned '%(source)s' into inactive draft '%(clone)s'."
+msgstr "Cloned '%(source)s' into inactive draft '%(clone)s'."
+
+msgid "Plan Name (Spanish)"
+msgstr "Plan Name (Spanish)"
+
+msgid "Description (Spanish)"
+msgstr "Description (Spanish)"
+
+msgid "Show on Public Landing"
+msgstr "Show on Public Landing"
+
+msgid "Scale as your catalog grows"
+msgstr "Scale as your catalog grows"
+
+msgid "Start free, zero friction"
+msgstr "Start free, zero friction"
+
+msgid "%(name)s includes %(items)s active products and %(credits)s monthly AI credits — no credit card required."
+msgstr "%(name)s includes %(items)s active products and %(credits)s monthly AI credits — no credit card required."
+
+msgid "Start with %(items)s active items and %(credits)s AI credits free. Request extra capacity, Pro tools, or team seats anytime."
+msgstr "Start with %(items)s active items and %(credits)s AI credits free. Request extra capacity, Pro tools, or team seats anytime."
