@@ -3,10 +3,14 @@ from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.core import mail
+from django.core.cache import cache
+from django.db import connection
 from django.test import TestCase, override_settings
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
 from inventory.models import (
+    DEFAULT_ORG_SLUG,
     MonthlyVolumeTier,
     Organization,
     OrganizationApprovalStatus,
@@ -15,6 +19,7 @@ from inventory.models import (
     Provider,
     ProviderType,
     Subscription,
+    get_default_organization_id,
 )
 
 User = get_user_model()
@@ -23,6 +28,7 @@ User = get_user_model()
 class SaaSAuthAndRoutingTests(TestCase):
     def setUp(self):
         mail.outbox.clear()
+        cache.clear()
 
     @override_settings(
         ROOT_URLCONF="config.urls_saas",
@@ -266,6 +272,9 @@ class SaaSAuthAndRoutingTests(TestCase):
         self.assertContains(landing_es, "Activa tu acceso gratuito hoy")
         self.assertContains(landing_es, "Crear mi cuenta gratis")
         self.assertContains(landing_es, "No es obligatorio, pero puedes usar ambos")
+        self.assertContains(landing_es, "Sin tarjeta de crédito · Configuración en 1 minuto · 100 % seguro para tus valoraciones")
+        self.assertContains(landing_es, "Deja de llevar tus ventas a ciegas")
+        self.assertContains(landing_es, "Probado y funcionando al 100 %")
         self.assertContains(landing_es, "fbq('init', '123456789012345')")
         self.assertContains(landing_es, "fbq('track', 'PageView')")
         self.assertNotContains(landing_es, "CompleteRegistration")
@@ -334,3 +343,158 @@ class SaaSAuthAndRoutingTests(TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertNotContains(resp, "connect.facebook.net")
         self.assertNotContains(resp, "123456789012345")
+
+    @override_settings(
+        ROOT_URLCONF="config.urls_saas",
+        IS_SAAS_MODE=True,
+        APP_MODE="saas",
+        TURNSTILE_ENABLED=False,
+        META_PIXEL_ID="12345",
+    )
+    def test_inline_signup_error_branches_and_meta_pixel_boundaries(self):
+        # Register page renders PageView without CompleteRegistration, and accepts 5-digit Pixel ID
+        reg_get = self.client.get(reverse("inventory:register"))
+        self.assertEqual(reg_get.status_code, 200)
+        self.assertContains(reg_get, "fbq('init', '12345')")
+        self.assertNotContains(reg_get, "CompleteRegistration")
+
+        # Non-ASCII digits & 4-digit Pixel IDs are rejected
+        for bad_pixel in ("1234", "١٢٣٤٥"):
+            with override_settings(META_PIXEL_ID=bad_pixel):
+                bad_resp = self.client.get("/")
+                self.assertNotContains(bad_resp, "connect.facebook.net")
+
+        # Invalid monthly_volume_tier renders visible field alert on landing
+        bad_tier = self.client.post(
+            reverse("inventory:register"),
+            {
+                "source": "landing",
+                "full_name": "Paco Test",
+                "email": "paco@example.com",
+                "password": "Str0ng!Password99",
+                "monthly_volume_tier": "not_a_tier",
+            },
+        )
+        self.assertEqual(bad_tier.status_code, 200)
+        self.assertContains(bad_tier, 'id="err_landing_monthly_volume_tier"')
+        self.assertContains(bad_tier, "Paco Test")
+
+        # Seed existing account then post duplicate email via source=landing
+        User.objects.create_user(username="dup@example.com", email="dup@example.com", password="pw")
+        dup_resp = self.client.post(
+            reverse("inventory:register"),
+            {
+                "source": "landing",
+                "full_name": "Dup User",
+                "email": "dup@example.com",
+                "password": "Str0ng!Password99",
+                "monthly_volume_tier": MonthlyVolumeTier.LESS_THAN_15,
+            },
+        )
+        self.assertEqual(dup_resp.status_code, 200)
+        self.assertContains(dup_resp, 'id="err_landing_email"')
+        self.assertContains(dup_resp, "Dup User")
+        self.assertFalse(self.client.session.get("fire_meta_complete_registration", False))
+
+        # Email delivery failure via source=landing rolls back & shows alert without CompleteRegistration flag
+        with patch("inventory.views_saas.send_mail", side_effect=OSError("Mailjet down")):
+            smtp_fail = self.client.post(
+                reverse("inventory:register"),
+                {
+                    "source": "landing",
+                    "full_name": "Smtp Fail",
+                    "email": "smtpfail@example.com",
+                    "password": "Str0ng!Password99",
+                },
+            )
+        self.assertEqual(smtp_fail.status_code, 200)
+        self.assertContains(smtp_fail, "Unable to send verification email right now.")
+        self.assertFalse(User.objects.filter(email="smtpfail@example.com").exists())
+        self.assertFalse(self.client.session.get("fire_meta_complete_registration", False))
+
+        # Resend redirects to /verify-email/pending/ and must NOT fire CompleteRegistration
+        resend_resp = self.client.post(
+            reverse("inventory:verify_email_resend"),
+            {"email": "dup@example.com"},
+            follow=True,
+        )
+        self.assertRedirects(resend_resp, reverse("inventory:verify_email_pending"))
+        self.assertNotContains(resend_resp, "CompleteRegistration")
+
+    @override_settings(
+        ROOT_URLCONF="config.urls_saas",
+        IS_SAAS_MODE=True,
+        APP_MODE="saas",
+        LOGIN_RATE_LIMIT_ATTEMPTS=2,
+        TURNSTILE_ENABLED=True,
+        TURNSTILE_SITE_KEY="1x00000000000000000000AA",
+        TURNSTILE_SECRET_KEY="1x0000000000000000000000000000000AA",
+    )
+    def test_landing_turnstile_and_registration_rate_limit(self):
+        landing = self.client.get("/")
+        self.assertContains(landing, 'class="cf-turnstile"')
+
+        # Turnstile verification fails -> blocked & counter increments
+        with patch("inventory.forms.verify_turnstile_token", return_value=False):
+            fail_resp = self.client.post(
+                reverse("inventory:register"),
+                {
+                    "source": "landing",
+                    "full_name": "Bot One",
+                    "email": "bot1@example.com",
+                    "password": "Str0ng!Password99",
+                    "cf-turnstile-response": "bad-token",
+                },
+            )
+        self.assertEqual(fail_resp.status_code, 200)
+        self.assertContains(fail_resp, "Security verification failed.")
+        self.assertFalse(User.objects.filter(email="bot1@example.com").exists())
+
+        # Valid token succeeds cleanly & counts attempt toward throttle
+        with patch("inventory.forms.verify_turnstile_token", return_value=True):
+            ok_resp = self.client.post(
+                reverse("inventory:register"),
+                {
+                    "source": "landing",
+                    "full_name": "Valid User",
+                    "email": "valid_ts@example.com",
+                    "password": "Str0ng!Password99",
+                    "cf-turnstile-response": "good-token",
+                },
+            )
+        self.assertRedirects(ok_resp, reverse("inventory:verify_email_pending"))
+
+        # 3rd attempt hits LOGIN_RATE_LIMIT_ATTEMPTS=2 limit
+        with patch("inventory.forms.verify_turnstile_token", return_value=True):
+            throttled = self.client.post(
+                reverse("inventory:register"),
+                {
+                    "source": "landing",
+                    "full_name": "Third User",
+                    "email": "third@example.com",
+                    "password": "Str0ng!Password99",
+                    "cf-turnstile-response": "good-token",
+                },
+            )
+        self.assertEqual(throttled.status_code, 200)
+        self.assertContains(throttled, "Too many registration attempts.")
+        self.assertFalse(User.objects.filter(email="third@example.com").exists())
+
+    def test_get_default_organization_id_projects_only_id_and_supports_slug_fallback(self):
+        with CaptureQueriesContext(connection) as ctx:
+            resolved_id = get_default_organization_id()
+        sql = " ".join(q["sql"] for q in ctx.captured_queries)
+        self.assertIsInstance(resolved_id, int)
+        self.assertNotIn("monthly_volume_tier", sql)
+
+        # Toggle internal flag off and verify slug=DEFAULT_ORG_SLUG fallback uses id-only projection too
+        org = Organization.objects.get(pk=resolved_id)
+        Organization.objects.filter(pk=org.pk).update(is_internal_store=False, slug=DEFAULT_ORG_SLUG)
+        try:
+            with CaptureQueriesContext(connection) as ctx_slug:
+                fallback_id = get_default_organization_id()
+            sql_slug = " ".join(q["sql"] for q in ctx_slug.captured_queries)
+            self.assertEqual(fallback_id, org.pk)
+            self.assertNotIn("monthly_volume_tier", sql_slug)
+        finally:
+            Organization.objects.filter(pk=org.pk).update(is_internal_store=True)

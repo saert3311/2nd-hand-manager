@@ -86,6 +86,11 @@
           {% trans "How many products do you usually manage per month?" %} <span class="font-normal text-slate-500">({% trans "optional" %})</span>
         </label>
         {{ form.monthly_volume_tier }}
+        {% if form.monthly_volume_tier.errors %}
+        <p id="err_monthly_volume_tier" role="alert" class="mt-1 text-xs sm:text-sm font-medium text-rose-700">
+          {{ form.monthly_volume_tier.errors.0 }}
+        </p>
+        {% endif %}
       </div>
 
       <div>

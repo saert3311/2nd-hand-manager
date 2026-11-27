@@ -5585,8 +5585,8 @@ msgstr "Organize every item in one mobile control panel, let our AI write titles
 msgid "Start my free trial now"
 msgstr "Start my free trial now"
 
-msgid "No credit card · 1-minute setup · 100% safe for your ratings"
-msgstr "No credit card · 1-minute setup · 100% safe for your ratings"
+msgid "No credit card · 1-minute setup · 100%% safe for your ratings"
+msgstr "No credit card · 1-minute setup · 100%% safe for your ratings"
 
 msgid "Mobile workspace preview tabs"
 msgstr "Mobile workspace preview tabs"
@@ -5615,8 +5615,8 @@ msgstr "Generated from photo"
 msgid "Bosch GSR 12V-15 Professional Cordless Drill + 2 Batteries & Case"
 msgstr "Bosch GSR 12V-15 Professional Cordless Drill + 2 Batteries & Case"
 
-msgid "Tested and working 100%. Includes 2 lithium batteries, fast charger, and original hard case. Clean chuck, ready for immediate pickup or shipping."
-msgstr "Tested and working 100%. Includes 2 lithium batteries, fast charger, and original hard case. Clean chuck, ready for immediate pickup or shipping."
+msgid "Tested and working 100%%. Includes 2 lithium batteries, fast charger, and original hard case. Clean chuck, ready for immediate pickup or shipping."
+msgstr "Tested and working 100%%. Includes 2 lithium batteries, fast charger, and original hard case. Clean chuck, ready for immediate pickup or shipping."
 
 msgid "1-by-1 safe publish"
 msgstr "1-by-1 safe publish"
@@ -5630,8 +5630,8 @@ msgstr "Why active sellers are changing how they publish"
 msgid "Your own command center (Inventory)"
 msgstr "Your own command center (Inventory)"
 
-msgid "Stop running your sales blind. Upload your items into the app first and keep nearly 100% of your catalog tracked, organized, and ready to manage from one mobile panel."
-msgstr "Stop running your sales blind. Upload your items into the app first and keep nearly 100% of your catalog tracked, organized, and ready to manage from one mobile panel."
+msgid "Stop running your sales blind. Upload your items into the app first and keep nearly 100%% of your catalog tracked, organized, and ready to manage from one mobile panel."
+msgstr "Stop running your sales blind. Upload your items into the app first and keep nearly 100%% of your catalog tracked, organized, and ready to manage from one mobile panel."
 
 msgid "AI focused on the real product"
 msgstr "AI focused on the real product"
@@ -5749,3 +5749,6 @@ msgstr "Select monthly volume (optional)"
 
 msgid "e.g. Vintage Valencia (optional)"
 msgstr "e.g. Vintage Valencia (optional)"
+
+msgid "you@email.com"
+msgstr "you@email.com"

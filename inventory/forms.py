@@ -847,22 +847,30 @@ class SaaSRegistrationForm(forms.Form):
                 code="rate_limited",
             )
 
+        cleaned_data = super().clean()
         if getattr(settings, "TURNSTILE_ENABLED", False):
             turnstile_token = self.data.get("cf-turnstile-response")
             if not turnstile_token:
-                cache.set(rate_key, attempts + 1, timeout=rate_window)
+                self._increment_rate_limit(rate_key, rate_window)
                 raise forms.ValidationError(
                     _("Please complete the security challenge."),
                     code="turnstile_missing",
                 )
             if not verify_turnstile_token(turnstile_token, remote_ip=remote_ip):
-                cache.set(rate_key, attempts + 1, timeout=rate_window)
+                self._increment_rate_limit(rate_key, rate_window)
                 raise forms.ValidationError(
                     _("Security verification failed. Please try again."),
                     code="turnstile_failed",
                 )
 
-        cleaned_data = super().clean()
-        if self.errors:
-            cache.set(rate_key, attempts + 1, timeout=rate_window)
+        self._increment_rate_limit(rate_key, rate_window)
         return cleaned_data
+
+    @staticmethod
+    def _increment_rate_limit(rate_key: str, rate_window: int) -> None:
+        """Atomically records a registration attempt against the per-IP throttle."""
+        cache.add(rate_key, 0, timeout=rate_window)
+        try:
+            cache.incr(rate_key)
+        except ValueError:
+            cache.set(rate_key, 1, timeout=rate_window)

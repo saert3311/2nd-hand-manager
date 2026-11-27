@@ -53,7 +53,7 @@ def saas_context(request):
         org, _ = resolve_user_organization(user)
     is_saas_mode = bool(getattr(settings, "IS_SAAS_MODE", False))
     raw_pixel = str(getattr(settings, "META_PIXEL_ID", "") or "").strip()
-    meta_pixel_id = raw_pixel if (is_saas_mode and re.fullmatch(r"\d{5,25}", raw_pixel)) else ""
+    meta_pixel_id = raw_pixel if (is_saas_mode and re.fullmatch(r"[0-9]{5,25}", raw_pixel)) else ""
     return {
         "is_platform_admin": is_platform_admin(user),
         "current_organization": org if (user and user.is_authenticated) else None,

@@ -4744,5 +4744,5 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 **Acceptance criteria:**
 - [x] All ES/EN translations compile cleanly (`manage.py compile_locales`).
 - [x] All CLI quality gates pass 100% (`ruff`, `check`, `compile_locales`, `makemigrations --check`, full `manage.py test`).
-- [ ] Tier 1 fresh `code-reviewer` and Tier 2 live `browser` (`1440×900`, `390×844`, `360×800`, `320×711`) pass with all Required/Must-fix items resolved.
+- [x] Tier 1 fresh `code-reviewer` and Tier 2 live `browser` (`1440×900`, `390×844`, `360×800`, `320×711`) pass with all Required/Must-fix items resolved.
 - [ ] Step 6 Merge Readiness Packet presented for user approval before merging into `master`.
