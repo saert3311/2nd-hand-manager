@@ -7029,3 +7029,6 @@ msgstr "créditos / mes"
 
 msgid "when we activate Vinted, synchronized web stores, and advanced plans."
 msgstr "cuando activemos Vinted, tienda web sincronizada y planes avanzados."
+
+msgid "Log in"
+msgstr "Entrar"

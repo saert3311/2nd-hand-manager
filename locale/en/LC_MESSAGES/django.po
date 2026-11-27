@@ -6536,3 +6536,6 @@ msgstr "credits / month"
 
 msgid "when we activate Vinted, synchronized web stores, and advanced plans."
 msgstr "when we activate Vinted, synchronized web stores, and advanced plans."
+
+msgid "Log in"
+msgstr "Log in"
