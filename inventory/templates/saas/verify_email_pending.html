@@ -3,6 +3,10 @@
 
 {% block title %}{% trans "Verify Your Email" %} — {{ SAAS_BRAND_NAME|default:"Rápido Pack" }}{% endblock %}
 
+{% block extra_head %}
+{% include "saas/_meta_pixel.html" %}
+{% endblock %}
+
 {% block content %}
 <div class="min-h-[70vh] flex flex-col justify-center items-center py-8 px-3 sm:px-4">
   <div class="w-full max-w-md bg-white p-5 sm:p-8 rounded-2xl shadow-sm border border-slate-200 min-w-0">

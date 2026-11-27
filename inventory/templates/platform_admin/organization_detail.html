@@ -16,7 +16,7 @@
         {{ org.name }}
       </h1>
       <p class="text-xs sm:text-sm text-slate-600 font-mono mt-0.5 break-words">
-        slug: {{ org.slug }} · ID #{{ org.pk }}{% if org.owner %} · {{ org.owner.email|default:org.owner.username }}{% endif %}
+        slug: {{ org.slug }} · ID #{{ org.pk }}{% if org.owner %} · {{ org.owner.email|default:org.owner.username }}{% endif %}{% if org.monthly_volume_tier %} · {{ org.get_monthly_volume_tier_display }}{% endif %}
       </p>
     </div>
 

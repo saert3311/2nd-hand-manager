@@ -99,6 +99,9 @@
                 {% if org.is_internal_store %}
                 <span class="ml-1 px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900">{% trans "Internal" %}</span>
                 {% endif %}
+                {% if org.monthly_volume_tier %}
+                <span class="ml-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-900 border border-indigo-200">{{ org.get_monthly_volume_tier_display }}</span>
+                {% endif %}
               </div>
               <div class="text-xs text-slate-600 font-mono">
                 {{ org.slug }}{% if org.owner %} · {{ org.owner.email|default:org.owner.username }}{% endif %}

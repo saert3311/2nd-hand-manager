@@ -1,10 +1,10 @@
-{% load i18n %}<!DOCTYPE html>
-<html lang="{{ LANGUAGE_CODE|default:'es' }}" class="h-full bg-white text-[#111820]">
+{% load i18n l10n %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE|default:'es' }}" class="h-full bg-white text-[#111820] scroll-smooth">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{{ SAAS_BRAND_NAME|default:"Rápido Pack" }} — {% trans "AI Second-Hand Inventory & Listing SaaS" %}</title>
-  <meta name="description" content="{% trans 'Catalog second-hand inventory faster with AI photo identification, marketplace copywriting, and listing compliance checks.' %}">
+  <meta name="description" content="{% trans 'Control your inventory from your phone, generate real product-focused AI listings, and publish safely on Wallapop one by one without bots.' %}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -16,7 +16,20 @@
     h1, h2, h3, .font-display {
       font-family: 'Outfit', system-ui, -apple-system, sans-serif;
     }
+    details > summary {
+      list-style: none;
+    }
+    details > summary::-webkit-details-marker {
+      display: none;
+    }
+    details[open] .faq-chevron {
+      transform: rotate(180deg);
+    }
   </style>
+  {% include "saas/_meta_pixel.html" %}
+  {% if TURNSTILE_ENABLED %}
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  {% endif %}
 </head>
 <body class="min-h-full flex flex-col bg-white text-[#111820] antialiased">
 
@@ -25,9 +38,9 @@
     {% trans "Skip to main content" %}
   </a>
 
-  <!-- Minimal SaaS Top Navigation -->
-  <header class="border-b border-slate-200 bg-white sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+  <!-- Minimal SaaS Header -->
+  <header class="border-b border-slate-200 bg-white/95 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
       <a href="{% url 'saas_landing' %}" class="flex items-center gap-2.5 min-w-0">
         <span class="w-9 h-9 rounded-xl bg-[#059652] text-white flex items-center justify-center font-bold text-lg shrink-0" aria-hidden="true">📦</span>
         <span class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-[#111820] truncate">
@@ -42,12 +55,12 @@
           {% get_current_language as CURRENT_LANG %}
           <div class="flex items-center bg-slate-100 rounded-lg p-0.5 text-xs font-bold border border-slate-200">
             <button type="submit" name="language" value="en"
-                    class="px-2 py-1.5 rounded-md transition min-h-[36px] {% if CURRENT_LANG == 'en' %}bg-white text-slate-900 shadow-sm{% else %}text-slate-600 hover:text-slate-900{% endif %}"
+                    class="px-2.5 py-1.5 rounded-md transition min-h-[36px] {% if CURRENT_LANG == 'en' %}bg-white text-slate-900 shadow-sm{% else %}text-slate-600 hover:text-slate-900{% endif %}"
                     title="English">
               EN
             </button>
             <button type="submit" name="language" value="es"
-                    class="px-2 py-1.5 rounded-md transition min-h-[36px] {% if CURRENT_LANG == 'es' %}bg-white text-[#047842] shadow-sm{% else %}text-slate-600 hover:text-slate-900{% endif %}"
+                    class="px-2.5 py-1.5 rounded-md transition min-h-[36px] {% if CURRENT_LANG == 'es' %}bg-white text-[#047842] shadow-sm{% else %}text-slate-600 hover:text-slate-900{% endif %}"
                     title="Español">
               ES
             </button>
@@ -64,7 +77,7 @@
              class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-800 hover:bg-slate-50 font-semibold text-sm transition min-h-[44px] inline-flex items-center">
             {% trans "Sign In" %}
           </a>
-          <a href="{% url 'inventory:register' %}"
+          <a href="#registro"
              class="px-4 py-2.5 rounded-xl bg-[#059652] hover:bg-[#047842] text-white font-semibold text-sm shadow-sm transition min-h-[44px] inline-flex items-center">
             {% trans "Start Free" %}
           </a>
@@ -74,177 +87,485 @@
   </header>
 
   <main id="main-content" class="flex-1">
-    <!-- Focused Hero Section -->
-    <section class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pt-10 pb-12 sm:pt-16 sm:pb-16">
+
+    <!-- 1. Hero Section -->
+    <section class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pt-8 pb-12 sm:pt-14 sm:pb-16">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
         <div class="lg:col-span-7 min-w-0">
-          <p class="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#047842] mb-3">
-            {% trans "Built for Second-Hand Shops & Resellers" %}
-          </p>
-          <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#111820] leading-tight">
-            {% trans "Turn quick product photos into ready-to-publish marketplace listings." %}
+          <div class="inline-flex items-center px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-extrabold uppercase tracking-wider text-[#047842] mb-4 max-w-full break-words">
+            {% trans "New tool for active Wallapop sellers" %}
+          </div>
+
+          <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#111820] leading-[1.1] break-words">
+            {% trans "Control your inventory, write real AI listings, and publish on Wallapop without risking your account." %}
           </h1>
+
           <p class="mt-4 text-base sm:text-lg text-slate-700 leading-relaxed max-w-2xl">
-            {% trans "Snap items in seconds, generate structured bilingual titles and descriptions with Gemini Vision, keep marketplace links organized, and track sales across channels in one lightweight hub." %}
+            {% trans "Organize every item in one mobile control panel, let our AI write titles and descriptions that actually sell, and publish one by one quickly, safely, and without mass bots." %}
           </p>
+
           <div class="mt-7 flex flex-wrap items-center gap-3">
-            <a href="{% url 'inventory:register' %}"
+            <a href="#registro"
                id="ctaStartFree"
-               class="px-6 py-3.5 rounded-xl bg-[#059652] hover:bg-[#047842] text-white font-bold text-base shadow-sm transition min-h-[48px] inline-flex items-center justify-center">
-              {% trans "Create Free Account" %}
-            </a>
-            <a href="{% url 'inventory:login' %}"
-               class="px-5 py-3.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-semibold text-base transition min-h-[48px] inline-flex items-center justify-center">
-              {% trans "Sign In" %}
+               class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-[#059652] hover:bg-[#047842] text-white font-bold text-base shadow-sm transition min-h-[48px] inline-flex items-center justify-center text-center">
+              {% trans "Start my free trial now" %}
             </a>
           </div>
-          <p class="mt-3 text-xs sm:text-sm text-slate-600">
+
+          <p class="mt-3 text-xs sm:text-sm font-semibold text-slate-700 break-words">
+            {% trans "No credit card · 1-minute setup · 100% safe for your ratings" %}
+          </p>
+          <p class="mt-1 text-xs sm:text-sm text-slate-600 break-words">
             {% blocktrans with name=default_plan.display_name|default_if_none:"Free Trial" items=default_plan.max_active_products|default_if_none:50 credits=default_plan.monthly_ai_credits|default_if_none:100 %}{{ name }} includes {{ items }} active products and {{ credits }} monthly AI credits — no credit card required.{% endblocktrans %}
           </p>
         </div>
 
+        <!-- Interactive HTML/CSS Smartphone Mockup -->
         <div class="lg:col-span-5 min-w-0">
-          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 sm:p-6 shadow-sm space-y-4">
-            <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-200">
-              <span class="text-sm font-bold text-[#111820]">{{ default_plan.display_name|default_if_none:"Free Trial" }}</span>
-              <span class="text-xs font-bold text-[#047842] bg-emerald-100 px-2.5 py-1 rounded-full">
-                {{ default_plan.monthly_price_eur|default_if_none:"0.00" }} € / {% trans "mo" %}
+          <div id="heroPhoneMockup"
+               class="max-w-[340px] w-full mx-auto rounded-[2rem] border-[6px] border-[#111820] bg-white shadow-xl overflow-hidden">
+            <!-- Phone Top Chrome -->
+            <div class="bg-[#111820] text-white px-4 py-2.5 flex items-center justify-between text-xs">
+              <span class="font-bold tracking-tight flex items-center gap-1.5">
+                <span aria-hidden="true">📦</span>
+                <span>{{ SAAS_BRAND_NAME|default:"Rápido Pack" }}</span>
+              </span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold tabular-nums">
+                ⚡ {{ default_plan.monthly_ai_credits|default_if_none:100 }} cr
               </span>
             </div>
-            <div class="grid grid-cols-2 gap-3">
-              <div class="rounded-xl bg-white border border-slate-200 p-3.5">
-                <div class="text-xs font-semibold text-slate-600">{% trans "Active Catalog" %}</div>
-                <div class="font-display text-2xl font-extrabold text-[#111820] mt-1 tabular-nums">
-                  {{ default_plan.max_active_products|default_if_none:50 }}
-                </div>
-                <div class="text-xs text-slate-600 mt-0.5">{% trans "live products" %}</div>
+
+            <!-- Interactive Screen Tabs -->
+            <div role="tablist"
+                 aria-label="{% trans 'Mobile workspace preview tabs' %}"
+                 class="grid grid-cols-2 border-b border-slate-200 bg-slate-50 p-1 gap-1">
+              <button type="button"
+                      id="tabMockupInventory"
+                      role="tab"
+                      aria-selected="true"
+                      aria-controls="mockupPanelInventory"
+                      class="py-2 px-2 rounded-xl text-xs font-bold bg-white text-[#111820] shadow-xs border border-slate-200 transition min-h-[40px]">
+                📋 {% trans "Inventory Panel" %}
+              </button>
+              <button type="button"
+                      id="tabMockupAi"
+                      role="tab"
+                      aria-selected="false"
+                      aria-controls="mockupPanelAi"
+                      class="py-2 px-2 rounded-xl text-xs font-bold text-slate-600 hover:text-[#111820] transition min-h-[40px]">
+                ✨ {% trans "AI Listing" %}
+              </button>
+            </div>
+
+            <!-- Screen 1: Organized Inventory Panel -->
+            <div id="mockupPanelInventory"
+                 role="tabpanel"
+                 aria-labelledby="tabMockupInventory"
+                 class="p-3.5 space-y-2.5 bg-slate-50/70">
+              <div class="flex items-center justify-between text-xs text-slate-600 px-1">
+                <span class="font-bold text-[#111820]">{% trans "Ordered stock" %}</span>
+                <span class="font-semibold text-[#047842] tabular-nums">12 {% trans "active" %}</span>
               </div>
-              <div class="rounded-xl bg-white border border-slate-200 p-3.5">
-                <div class="text-xs font-semibold text-slate-600">{% trans "AI Credits" %}</div>
-                <div class="font-display text-2xl font-extrabold text-[#047842] mt-1 tabular-nums">
-                  {{ default_plan.monthly_ai_credits|default_if_none:100 }}
+
+              <div class="rounded-xl bg-white border border-slate-200 p-2.5 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-[#111820] truncate">Bosch GSR 12V Taladro</div>
+                  <div class="text-xs text-slate-600 mt-0.5 tabular-nums">65 € · <span class="text-[#047842] font-semibold">{% trans "Ready" %}</span></div>
                 </div>
-                <div class="text-xs text-slate-600 mt-0.5">{% trans "identify + copy" %}</div>
+                <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-[#047842] shrink-0">✓ IA</span>
+              </div>
+
+              <div class="rounded-xl bg-white border border-slate-200 p-2.5 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-[#111820] truncate">Sony WH-1000XM4 Negro</div>
+                  <div class="text-xs text-slate-600 mt-0.5 tabular-nums">145 € · <span class="text-sky-700 font-semibold">{% trans "Wallapop" %}</span></div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-sky-100 text-sky-900 shrink-0">{% trans "Live" %}</span>
+              </div>
+
+              <div class="rounded-xl bg-white border border-slate-200 p-2.5 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-[#111820] truncate">Cafetera De'Longhi Dedica</div>
+                  <div class="text-xs text-slate-600 mt-0.5 tabular-nums">89 € · <span class="text-amber-800 font-semibold">{% trans "Draft" %}</span></div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 shrink-0">1 cr</span>
               </div>
             </div>
-            <ul class="space-y-2 text-sm text-slate-700 pt-1">
-              <li class="flex items-start gap-2">
-                <span class="text-[#059652] font-bold" aria-hidden="true">✓</span>
-                <span>{% trans "Mobile photo intake with automatic WebP compression" %}</span>
-              </li>
-              <li class="flex items-start gap-2">
-                <span class="text-[#059652] font-bold" aria-hidden="true">✓</span>
-                <span>{% trans "AI product identification & bilingual copywriting" %}</span>
-              </li>
-              <li class="flex items-start gap-2">
-                <span class="text-[#059652] font-bold" aria-hidden="true">✓</span>
-                <span>{% trans "Multi-channel sales tracking & trash recovery" %}</span>
-              </li>
-            </ul>
+
+            <!-- Screen 2: AI-Generated Listing Card -->
+            <div id="mockupPanelAi"
+                 role="tabpanel"
+                 aria-labelledby="tabMockupAi"
+                 class="hidden p-3.5 space-y-2.5 bg-slate-50/70">
+              <div class="rounded-xl bg-white border border-emerald-200 p-3 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-[#047842]">✨ {% trans "Generated from photo" %}</span>
+                  <span class="text-xs font-extrabold text-[#111820] tabular-nums">65 €</span>
+                </div>
+                <div class="text-xs sm:text-sm font-extrabold text-[#111820] leading-snug">
+                  {% trans "Bosch GSR 12V-15 Professional Cordless Drill + 2 Batteries & Case" %}
+                </div>
+                <p class="text-xs text-slate-700 leading-relaxed">
+                  {% trans "Tested and working 100%. Includes 2 lithium batteries, fast charger, and original hard case. Clean chuck, ready for immediate pickup or shipping." %}
+                </p>
+                <div class="pt-1 flex items-center justify-between gap-2 border-t border-slate-100">
+                  <span class="text-xs font-semibold text-slate-600">{% trans "1-by-1 safe publish" %}</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-[#059652] text-white text-xs font-bold">
+                    {% trans "Copy to Wallapop" %}
+                  </span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 3-Step Workflow -->
-    <section class="border-t border-slate-200 bg-slate-50 py-12 sm:py-14">
+    <!-- 2. Benefits Section -->
+    <section class="border-t border-slate-200 bg-slate-50 py-12 sm:py-16">
+      <div class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8">
+        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-[#111820] max-w-2xl">
+          {% trans "Why active sellers are changing how they publish" %}
+        </h2>
+        <div class="mt-7 grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+          <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-lg mb-3" aria-hidden="true">📊</div>
+            <h3 class="font-display text-lg font-bold text-[#111820]">
+              {% trans "Your own command center (Inventory)" %}
+            </h3>
+            <p class="mt-2 text-sm text-slate-700 leading-relaxed">
+              {% trans "Stop running your sales blind. Upload your items into the app first and keep nearly 100% of your catalog tracked, organized, and ready to manage from one mobile panel." %}
+            </p>
+          </article>
+
+          <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-lg mb-3" aria-hidden="true">🧠</div>
+            <h3 class="font-display text-lg font-bold text-[#111820]">
+              {% trans "AI focused on the real product" %}
+            </h3>
+            <p class="mt-2 text-sm text-slate-700 leading-relaxed">
+              {% trans "Forget generic filler descriptions that convince nobody. Our AI inspects your actual item and writes detailed, high-converting titles and copy without mental fatigue." %}
+            </p>
+          </article>
+
+          <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-lg mb-3" aria-hidden="true">🛡️</div>
+            <h3 class="font-display text-lg font-bold text-[#111820]">
+              {% trans "Real speed without blocking risk" %}
+            </h3>
+            <p class="mt-2 text-sm text-slate-700 leading-relaxed">
+              {% trans "Zero mass bots putting your profile and ratings at risk. Publish one by one from your panel in an assisted, agile way that keeps your Wallapop account completely safe." %}
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. How It Works (No "en 3 pasos sin pensar" per directive strikethrough) -->
+    <section class="border-t border-slate-200 bg-white py-12 sm:py-16">
       <div class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8">
         <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-[#111820]">
-          {% trans "Three steps from arrival to sale" %}
+          {% trans "From your phone to Wallapop" %}
         </h2>
-        <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
-          <div class="bg-white rounded-2xl border border-slate-200 p-5">
-            <div class="text-xs font-bold uppercase tracking-wider text-[#047842] mb-2">01 · {% trans "Capture" %}</div>
-            <h3 class="font-display text-lg font-bold text-[#111820]">{% trans "Snap photos from your phone" %}</h3>
-            <p class="mt-1.5 text-sm text-slate-700 leading-relaxed">
-              {% trans "Upload photos and field notes cleanly. AI pre-flight extracts item model, condition, and missing details." %}
+        <div class="mt-7 grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 sm:p-6 min-w-0">
+            <div class="w-8 h-8 rounded-full bg-[#059652] text-white font-display font-extrabold text-sm flex items-center justify-center mb-3 tabular-nums">1</div>
+            <h3 class="font-display text-lg font-bold text-[#111820]">{% trans "Upload your product to your panel" %}</h3>
+            <p class="mt-2 text-sm text-slate-700 leading-relaxed">
+              {% trans "Add basic photos and notes and let AI instantly draft a ready-to-sell title and description." %}
             </p>
           </div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-5">
-            <div class="text-xs font-bold uppercase tracking-wider text-[#047842] mb-2">02 · {% trans "Stage" %}</div>
-            <h3 class="font-display text-lg font-bold text-[#111820]">{% trans "Generate listings & track sync" %}</h3>
-            <p class="mt-1.5 text-sm text-slate-700 leading-relaxed">
-              {% trans "Draft persuasive Spanish or English listings, set prices, and organize Wallapop, Vinted, or Milanuncios links." %}
+
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 sm:p-6 min-w-0">
+            <div class="w-8 h-8 rounded-full bg-[#059652] text-white font-display font-extrabold text-sm flex items-center justify-center mb-3 tabular-nums">2</div>
+            <h3 class="font-display text-lg font-bold text-[#111820]">{% trans "Keep your stock under control" %}</h3>
+            <p class="mt-2 text-sm text-slate-700 leading-relaxed">
+              {% trans "Your item stays saved and organized inside your private inventory so you never lose track of what you hold." %}
             </p>
           </div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-5">
-            <div class="text-xs font-bold uppercase tracking-wider text-[#047842] mb-2">03 · {% trans "Control" %}</div>
-            <h3 class="font-display text-lg font-bold text-[#111820]">{% trans "Scale as your catalog grows" %}</h3>
-            <p class="mt-1.5 text-sm text-slate-700 leading-relaxed">
-              {% blocktrans with items=default_plan.max_active_products|default_if_none:50 credits=default_plan.monthly_ai_credits|default_if_none:100 %}Start with {{ items }} active items and {{ credits }} AI credits free. Request extra capacity, Pro tools, or team seats anytime.{% endblocktrans %}
+
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 sm:p-6 min-w-0">
+            <div class="w-8 h-8 rounded-full bg-[#059652] text-white font-display font-extrabold text-sm flex items-center justify-center mb-3 tabular-nums">3</div>
+            <h3 class="font-display text-lg font-bold text-[#111820]">{% trans "Publish fast on Wallapop" %}</h3>
+            <p class="mt-2 text-sm text-slate-700 leading-relaxed">
+              {% trans "Carry your finished listing over to Wallapop in one tap, publish safely, and move straight to the next item." %}
             </p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Plans Section -->
-    {% if plans %}
-    <section class="py-12 sm:py-14 max-w-6xl mx-auto px-3 sm:px-6 lg:px-8">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
-        <div>
+    <!-- 4. Future Vision Callout -->
+    <section class="pb-12 sm:pb-16 max-w-6xl mx-auto px-3 sm:px-6 lg:px-8">
+      <div class="rounded-2xl border-2 border-[#059652]/30 bg-emerald-50/70 p-5 sm:p-8 min-w-0">
+        <div class="max-w-3xl space-y-3">
           <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-[#111820]">
-            {% if public_plan_count == 1 %}{% trans "Start free, zero friction" %}{% else %}{% trans "Simple, transparent plans" %}{% endif %}
+            🚀 {% trans "This is just the beginning: grow with us" %}
           </h2>
-          <p class="mt-1 text-sm sm:text-base text-slate-700">
-            {% trans "1 credit per standard identification or copywriting draft. Upgrade or customize limits anytime." %}
+          <p class="text-sm sm:text-base text-slate-800 leading-relaxed">
+            {% trans "Today you can start professionalizing your Wallapop sales with our launch release. Very soon we will activate direct Vinted connection and the ability to generate your own web store synchronized with your inventory — all managed from this same panel." %}
+          </p>
+          <p class="text-sm sm:text-base text-[#111820] font-semibold">
+            {% trans "Sign up today and lock in" %}
+            <strong class="font-extrabold underline decoration-[#059652] decoration-2 underline-offset-4">{% trans "special launch terms" %}</strong>
+            {% trans "when we activate new features." %}
           </p>
         </div>
       </div>
-      <div class="{% if public_plan_count == 1 %}max-w-lg mx-auto grid grid-cols-1 gap-4{% elif public_plan_count == 2 %}max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6{% else %}grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6{% endif %}">
-        {% for plan in plans %}
-        <div class="rounded-2xl border {% if plan.is_default %}border-[#059652] ring-1 ring-[#059652]/20 bg-emerald-50/30{% else %}border-slate-200 bg-white{% endif %} p-5 sm:p-6 flex flex-col justify-between min-w-0">
+    </section>
+
+    <!-- 5. Dynamic Plans Section (Phase 60D live /platform-admin/plans/ rollout) -->
+    {% if plans %}
+    <section class="border-t border-slate-200 bg-slate-50 py-12 sm:py-14">
+      <div class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
           <div>
-            <div class="flex items-center justify-between gap-2">
-              <h3 class="font-display text-xl font-bold text-[#111820] break-words">{{ plan.display_name }}</h3>
-              {% if plan.is_default %}
-              <span class="text-xs font-bold text-[#047842] bg-emerald-100 px-2.5 py-0.5 rounded-full shrink-0">{% trans "Starter" %}</span>
-              {% endif %}
-            </div>
-            <div class="mt-3 font-display text-3xl font-extrabold text-[#111820] tabular-nums">
-              {{ plan.monthly_price_eur }} € <span class="text-sm font-medium text-slate-600">/ {% trans "month" %}</span>
-            </div>
-            {% if plan.display_description %}
-            <p class="mt-2 text-sm text-slate-700 leading-relaxed break-words">
-              {{ plan.display_description }}
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-[#111820]">
+              {% if public_plan_count == 1 %}{% trans "Start free, zero friction" %}{% else %}{% trans "Simple, transparent plans" %}{% endif %}
+            </h2>
+            <p class="mt-1 text-sm sm:text-base text-slate-700">
+              {% trans "1 credit per standard identification or copywriting draft. Upgrade or customize limits anytime." %}
             </p>
-            {% endif %}
-            <dl class="mt-4 pt-4 border-t border-slate-200 space-y-2 text-sm">
-              <div class="flex justify-between gap-2">
-                <dt class="text-slate-600">{% trans "Active products" %}</dt>
-                <dd class="font-bold text-[#111820] tabular-nums">{{ plan.max_active_products }}</dd>
-              </div>
-              <div class="flex justify-between gap-2">
-                <dt class="text-slate-600">{% trans "Monthly AI credits" %}</dt>
-                <dd class="font-bold text-[#111820] tabular-nums">{{ plan.monthly_ai_credits }}</dd>
-              </div>
-              <div class="flex justify-between gap-2">
-                <dt class="text-slate-600">{% trans "Team seats" %}</dt>
-                <dd class="font-bold text-[#111820] tabular-nums">{{ plan.max_seats }}</dd>
-              </div>
-            </dl>
-            {% if plan.enabled_feature_labels %}
-            <ul class="mt-4 pt-3 border-t border-slate-200 space-y-1.5 text-xs sm:text-sm text-slate-700">
-              {% for feat_label in plan.enabled_feature_labels %}
-              <li class="flex items-start gap-2">
-                <span class="text-[#059652] font-bold shrink-0" aria-hidden="true">✓</span>
-                <span>{{ feat_label }}</span>
-              </li>
-              {% endfor %}
-            </ul>
-            {% endif %}
-          </div>
-          <div class="mt-5">
-            <a href="{% url 'inventory:register' %}"
-               class="w-full py-2.5 px-4 rounded-xl text-center font-bold text-sm transition min-h-[44px] inline-flex items-center justify-center {% if plan.is_default %}bg-[#059652] hover:bg-[#047842] text-white{% else %}border border-slate-300 hover:bg-slate-50 text-[#111820]{% endif %}">
-              {% trans "Get Started" %}
-            </a>
           </div>
         </div>
-        {% endfor %}
+        <div class="{% if public_plan_count == 1 %}max-w-lg mx-auto grid grid-cols-1 gap-4{% elif public_plan_count == 2 %}max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6{% else %}grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6{% endif %}">
+          {% for plan in plans %}
+          <div class="rounded-2xl border {% if plan.is_default %}border-[#059652] ring-1 ring-[#059652]/20 bg-white{% else %}border-slate-200 bg-white{% endif %} p-5 sm:p-6 flex flex-col justify-between min-w-0 shadow-xs">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-display text-xl font-bold text-[#111820] break-words">{{ plan.display_name }}</h3>
+                {% if plan.is_default %}
+                <span class="text-xs font-bold text-[#047842] bg-emerald-100 px-2.5 py-0.5 rounded-full shrink-0">{% trans "Starter" %}</span>
+                {% endif %}
+              </div>
+              <div class="mt-3 font-display text-3xl font-extrabold text-[#111820] tabular-nums">
+                {{ plan.monthly_price_eur }} € <span class="text-sm font-medium text-slate-600">/ {% trans "month" %}</span>
+              </div>
+              {% if plan.display_description %}
+              <p class="mt-2 text-sm text-slate-700 leading-relaxed break-words">
+                {{ plan.display_description }}
+              </p>
+              {% endif %}
+              <dl class="mt-4 pt-4 border-t border-slate-200 space-y-2 text-sm">
+                <div class="flex justify-between gap-2">
+                  <dt class="text-slate-600">{% trans "Active products" %}</dt>
+                  <dd class="font-bold text-[#111820] tabular-nums">{{ plan.max_active_products }}</dd>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <dt class="text-slate-600">{% trans "Monthly AI credits" %}</dt>
+                  <dd class="font-bold text-[#111820] tabular-nums">{{ plan.monthly_ai_credits }}</dd>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <dt class="text-slate-600">{% trans "Team seats" %}</dt>
+                  <dd class="font-bold text-[#111820] tabular-nums">{{ plan.max_seats }}</dd>
+                </div>
+              </dl>
+              {% if plan.enabled_feature_labels %}
+              <ul class="mt-4 pt-3 border-t border-slate-200 space-y-1.5 text-xs sm:text-sm text-slate-700">
+                {% for feat_label in plan.enabled_feature_labels %}
+                <li class="flex items-start gap-2">
+                  <span class="text-[#059652] font-bold shrink-0" aria-hidden="true">✓</span>
+                  <span>{{ feat_label }}</span>
+                </li>
+                {% endfor %}
+              </ul>
+              {% endif %}
+            </div>
+            <div class="mt-5">
+              <a href="#registro"
+                 class="w-full py-2.5 px-4 rounded-xl text-center font-bold text-sm transition min-h-[44px] inline-flex items-center justify-center {% if plan.is_default %}bg-[#059652] hover:bg-[#047842] text-white{% else %}border border-slate-300 hover:bg-slate-50 text-[#111820]{% endif %}">
+                {% trans "Get Started" %}
+              </a>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
       </div>
     </section>
     {% endif %}
+
+    <!-- 6. Inline Frictionless Registration Section -->
+    <section id="registro" class="border-t border-slate-200 bg-white py-12 sm:py-16">
+      <div class="max-w-xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-8 shadow-sm min-w-0">
+          <div class="text-center mb-6">
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-[#111820]">
+              {% trans "Activate your free access today" %}
+            </h2>
+            <p class="mt-1.5 text-sm text-slate-600">
+              {% blocktrans with items=default_plan.max_active_products|default_if_none:50 credits=default_plan.monthly_ai_credits|default_if_none:100 %}Includes {{ items }} active products and {{ credits }} monthly AI credits — takes less than 1 minute.{% endblocktrans %}
+            </p>
+          </div>
+
+          {% if user.is_authenticated %}
+            <div class="text-center space-y-4 py-4">
+              <p class="text-sm text-slate-700">
+                {% trans "You are already signed in and ready to manage your inventory." %}
+              </p>
+              <a href="{% url 'inventory:dashboard' %}"
+                 class="w-full py-3.5 px-4 min-h-[48px] bg-[#059652] hover:bg-[#047842] text-white font-bold rounded-xl shadow-sm transition text-base inline-flex items-center justify-center">
+                {% trans "Go to Workspace" %}
+              </a>
+            </div>
+          {% else %}
+            {% if registration_form.non_field_errors %}
+              {% for error in registration_form.non_field_errors %}
+              <div role="alert" class="p-3.5 mb-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm font-semibold">
+                {{ error }}
+              </div>
+              {% endfor %}
+            {% endif %}
+
+            <form method="post" action="{% url 'inventory:register' %}" id="landingRegisterForm" class="space-y-4">
+              {% csrf_token %}
+              <input type="hidden" name="source" value="landing">
+
+              <div>
+                <label for="id_full_name" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
+                  {% trans "Name" %} <span aria-hidden="true" class="text-rose-600">*</span>
+                </label>
+                <input type="text"
+                       name="full_name"
+                       id="id_full_name"
+                       value="{{ registration_form.full_name.value|default:'' }}"
+                       autocomplete="name"
+                       enterkeyhint="next"
+                       maxlength="150"
+                       required
+                       aria-invalid="{% if registration_form.full_name.errors %}true{% else %}false{% endif %}"
+                       class="w-full px-4 py-3 min-h-[48px] rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#059652] bg-slate-50 focus:bg-white"
+                       placeholder="{% trans 'e.g. Carlos Ruiz' %}">
+                {% if registration_form.full_name.errors %}
+                <p role="alert" class="mt-1 text-xs sm:text-sm font-medium text-rose-700">
+                  {{ registration_form.full_name.errors.0 }}
+                </p>
+                {% endif %}
+              </div>
+
+              <div>
+                <label for="id_email" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
+                  {% trans "Email address" %} <span aria-hidden="true" class="text-rose-600">*</span>
+                </label>
+                <input type="email"
+                       name="email"
+                       id="id_email"
+                       value="{{ registration_form.email.value|default:'' }}"
+                       autocomplete="username"
+                       spellcheck="false"
+                       autocorrect="off"
+                       autocapitalize="none"
+                       enterkeyhint="next"
+                       maxlength="254"
+                       required
+                       aria-invalid="{% if registration_form.email.errors %}true{% else %}false{% endif %}"
+                       class="w-full px-4 py-3 min-h-[48px] rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#059652] bg-slate-50 focus:bg-white"
+                       placeholder="tu@correo.es">
+                {% if registration_form.email.errors %}
+                <p role="alert" class="mt-1 text-xs sm:text-sm font-medium text-rose-700">
+                  {{ registration_form.email.errors.0 }}
+                </p>
+                {% endif %}
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <label for="id_password" class="block text-xs sm:text-sm font-semibold text-slate-700">
+                    {% trans "Password" %} <span aria-hidden="true" class="text-rose-600">*</span>
+                  </label>
+                  <button type="button"
+                          id="landingTogglePasswordBtn"
+                          aria-pressed="false"
+                          aria-controls="id_password"
+                          class="text-xs sm:text-sm font-semibold text-[#047842] hover:underline px-2 py-1 rounded-md">
+                    {% trans "Show" %}
+                  </button>
+                </div>
+                <input type="password"
+                       name="password"
+                       id="id_password"
+                       autocomplete="new-password"
+                       enterkeyhint="next"
+                       minlength="8"
+                       required
+                       aria-invalid="{% if registration_form.password.errors %}true{% else %}false{% endif %}"
+                       class="w-full px-4 py-3 min-h-[48px] rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#059652] bg-slate-50 focus:bg-white"
+                       placeholder="••••••••">
+                <p class="mt-1 text-xs text-slate-600">
+                  {% trans "Minimum 8 characters." %}
+                </p>
+                {% if registration_form.password.errors %}
+                <p role="alert" class="mt-1 text-xs sm:text-sm font-medium text-rose-700">
+                  {{ registration_form.password.errors.0 }}
+                </p>
+                {% endif %}
+              </div>
+
+              <div>
+                <label for="id_monthly_volume_tier" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
+                  {% trans "How many products do you usually manage per month?" %}
+                  <span class="font-normal text-slate-500">({% trans "optional" %})</span>
+                </label>
+                {{ registration_form.monthly_volume_tier }}
+              </div>
+
+              {% if TURNSTILE_ENABLED %}
+              <div class="my-3 flex justify-center overflow-x-auto">
+                <div class="cf-turnstile" data-sitekey="{{ TURNSTILE_SITE_KEY }}" data-theme="light"></div>
+              </div>
+              {% endif %}
+
+              <button type="submit"
+                      id="landingRegisterSubmitBtn"
+                      class="w-full py-3.5 px-4 min-h-[48px] bg-[#059652] hover:bg-[#047842] text-white font-bold rounded-xl shadow-sm transition text-base">
+                {% trans "Create my free account" %}
+              </button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. FAQs Section -->
+    <section class="border-t border-slate-200 bg-slate-50 py-12 sm:py-16">
+      <div class="max-w-3xl mx-auto px-3 sm:px-6 lg:px-8">
+        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-[#111820] text-center">
+          {% trans "Frequently Asked Questions" %}
+        </h2>
+
+        <div class="mt-7 space-y-3">
+          <details open class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+            <summary class="flex items-center justify-between gap-3 cursor-pointer font-display font-bold text-base sm:text-lg text-[#111820] min-h-[44px]">
+              <span>{% trans "Is it safe for my Wallapop account?" %}</span>
+              <span class="faq-chevron text-slate-600 transition-transform shrink-0" aria-hidden="true">▾</span>
+            </summary>
+            <p class="mt-2.5 text-sm text-slate-700 leading-relaxed">
+              {% trans "Completely. We do not use bots or automated mass-posting systems. You stay in full control and publish one by one in an assisted way, protecting your profile and ratings." %}
+            </p>
+          </details>
+
+          <details open class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+            <summary class="flex items-center justify-between gap-3 cursor-pointer font-display font-bold text-base sm:text-lg text-[#111820] min-h-[44px]">
+              <span>{% trans "Do I need to use a computer?" %}</span>
+              <span class="faq-chevron text-slate-600 transition-transform shrink-0" aria-hidden="true">▾</span>
+            </summary>
+            <p class="mt-2.5 text-sm text-slate-700 leading-relaxed">
+              {% trans "It is not mandatory, and you can use both. The entire workflow —from snapping item photos and generating AI descriptions to publishing on Wallapop— runs straight from your phone, and your catalog stays synced if you ever prefer editing on a desktop browser." %}
+            </p>
+          </details>
+
+          <details open class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+            <summary class="flex items-center justify-between gap-3 cursor-pointer font-display font-bold text-base sm:text-lg text-[#111820] min-h-[44px]">
+              <span>{% trans "How is this AI different from using ChatGPT on my own?" %}</span>
+              <span class="faq-chevron text-slate-600 transition-transform shrink-0" aria-hidden="true">▾</span>
+            </summary>
+            <p class="mt-2.5 text-sm text-slate-700 leading-relaxed">
+              {% trans "Our AI inspects your item photos directly, writes structured resale titles and descriptions tailored for secondhand buyers, and saves everything straight into your organized inventory with prices, statuses, and links — zero prompt copy-pasting or re-explaining context on every item." %}
+            </p>
+          </details>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <footer class="border-t border-slate-200 bg-white py-6">
@@ -252,9 +573,66 @@
       <span>{{ SAAS_BRAND_NAME|default:"Rápido Pack" }} · {% trans "Second-Hand Staging & AI Listing Hub" %}</span>
       <div class="flex items-center gap-4">
         <a href="{% url 'inventory:login' %}" class="hover:text-[#111820] underline">{% trans "Sign In" %}</a>
-        <a href="{% url 'inventory:register' %}" class="hover:text-[#111820] underline">{% trans "Create Account" %}</a>
+        <a href="#registro" class="hover:text-[#111820] underline">{% trans "Create Account" %}</a>
       </div>
     </div>
   </footer>
+
+  <script>
+    (function () {
+      // Interactive Phone Mockup Tabs
+      const invTab = document.getElementById('tabMockupInventory');
+      const aiTab = document.getElementById('tabMockupAi');
+      const invPanel = document.getElementById('mockupPanelInventory');
+      const aiPanel = document.getElementById('mockupPanelAi');
+
+      function selectMockupTab(active) {
+        if (!invTab || !aiTab || !invPanel || !aiPanel) return;
+        const showInv = active === 'inventory';
+        invTab.setAttribute('aria-selected', showInv ? 'true' : 'false');
+        aiTab.setAttribute('aria-selected', showInv ? 'false' : 'true');
+        invTab.classList.toggle('bg-white', showInv);
+        invTab.classList.toggle('text-[#111820]', showInv);
+        invTab.classList.toggle('shadow-xs', showInv);
+        invTab.classList.toggle('border', showInv);
+        invTab.classList.toggle('border-slate-200', showInv);
+        invTab.classList.toggle('text-slate-600', !showInv);
+
+        aiTab.classList.toggle('bg-white', !showInv);
+        aiTab.classList.toggle('text-[#111820]', !showInv);
+        aiTab.classList.toggle('shadow-xs', !showInv);
+        aiTab.classList.toggle('border', !showInv);
+        aiTab.classList.toggle('border-slate-200', !showInv);
+        aiTab.classList.toggle('text-slate-600', showInv);
+
+        invPanel.classList.toggle('hidden', !showInv);
+        aiPanel.classList.toggle('hidden', showInv);
+      }
+
+      if (invTab && aiTab) {
+        invTab.addEventListener('click', function () { selectMockupTab('inventory'); });
+        aiTab.addEventListener('click', function () { selectMockupTab('ai'); });
+      }
+
+      // Password Visibility Toggle
+      const toggleBtn = document.getElementById('landingTogglePasswordBtn');
+      const pwdInput = document.getElementById('id_password');
+      if (toggleBtn && pwdInput) {
+        toggleBtn.addEventListener('click', function () {
+          const show = pwdInput.type === 'password';
+          pwdInput.type = show ? 'text' : 'password';
+          toggleBtn.setAttribute('aria-pressed', show ? 'true' : 'false');
+          toggleBtn.textContent = show ? "{% trans 'Hide' %}" : "{% trans 'Show' %}";
+        });
+      }
+
+      {% if scroll_to_register %}
+      const regSection = document.getElementById('registro');
+      if (regSection && typeof regSection.scrollIntoView === 'function') {
+        regSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      {% endif %}
+    })();
+  </script>
 </body>
 </html>
