@@ -1190,3 +1190,23 @@ Roll out the official **Rápido Pack** visual identity (transparent `logo-mark.p
 3. **Responsive Internal Navbar (`inventory/templates/inventory/base.html`) & Storefront Isolation:**
    - `logo-full.png` on `sm:`+ (`>= 640px`) and `saas/landing.html`, compact `logo-mark.png` + tight wordmark on `< 640px` OPPO A74 (`320×711`, `360×800`) to guarantee zero nav wrapping or horizontal overflow.
    - Zero changes to `storefront/`.
+
+---
+
+## Sub-Phase 60G: SaaS Landing Revamp (Direction B) & Legal Trust Pages (`saas_feature_flags_mvp`)
+
+### Overview
+Revamp `APP_MODE=saas` `GET /` ([`inventory/templates/saas/landing.html`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_feature_flags_mvp/inventory/templates/saas/landing.html)) using **Direction B (Unified Volume-Driven Product Showcase)** alongside real bilingual `/privacy/` and `/terms/` routes powered by env-configurable legal metadata, per [`docs/ideas/saas-landing-revamp.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_feature_flags_mvp/docs/ideas/saas-landing-revamp.md) and [`docs/prds/PRD-saas-landing-revamp-and-legal.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_feature_flags_mvp/docs/prds/PRD-saas-landing-revamp-and-legal.md).
+
+### Architecture & Design Decisions
+1. **Env-Driven Legal Metadata (`config/settings.py`, `inventory/context_processors.py`, `.env.example`):**
+   - Configure `SAAS_SUPPORT_EMAIL` (`soporte@rapidopack.es`), `SAAS_LEGAL_ENTITY` (`Rápido Pack`), `SAAS_LEGAL_TAX_ID` (`""`), and `SAAS_LEGAL_ADDRESS` (`España`), injected into templates alongside `SAAS_DOMAIN` via `saas_context()`.
+2. **Bilingual Legal Pages (`config/urls_saas.py`, `inventory/views_saas.py`, `inventory/templates/saas/{privacy,terms}.html`):**
+   - Mount `privacy/` (`saas_privacy`) and `terms/` (`saas_terms`) exclusively in `config/urls_saas.py` guarded by `_require_saas_mode()` (`200 OK` in `APP_MODE=saas`, `404` in `APP_MODE=storefront`).
+   - Disclose real subprocessors cleanly (Mailjet SMTP, Google Gemini Vision API, Cloudflare Turnstile, OCI/cloud storage, optional Meta Pixel) and clarify zero-bot assisted publishing & non-affiliation with Wallapop S.L. / Vinted.
+3. **Direction B 6-Band Landing & RGPD Links (`saas/landing.html`, `saas/register.html`):**
+   - Replace the 2-row mobile sticky header with a compact single-row bar (`logo-mark.png` `< sm`, `logo-full.png` `sm:+`).
+   - Upgrade Hero `#heroPhoneMockup` `#tabMockupAi` to a concrete Before→After demo (`2 créditos: 1 id + 1 redacción` + copy/link buttons).
+   - Delete duplicate *Benefits* grid and merge value + concrete mechanics into one 3-step visual tour (`De tu móvil a Wallapop`).
+   - Add Dark Navy `#0D1B3E` unified 3-pill volume/credit/capability switcher (`#volumeGrowthSection`) covering Free Trial vs. Pro/Team capabilities (`AI pricing`, `ClauseGuard`, `Pallets ROI`, `Team Assistants`, upcoming Vinted + webstore).
+   - Keep Phase 60D live DB plan rendering intact while complementing the launch single-plan view (`public_plan_count == 1`) with non-priced *Próximamente* preview tiers (`Plan Pro`, `Plan Equipo`) showing *"Precio de lanzamiento próximamente"*, collapsed 5-item FAQs, RGPD consent links on `#registro` & `/register/`, and clean trust/legal footer without *"Staging"* jargon. Zero DB migrations and zero `storefront/` changes.
