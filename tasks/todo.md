@@ -4746,3 +4746,39 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 - [x] All CLI quality gates pass 100% (`ruff`, `check`, `compile_locales`, `makemigrations --check`, full `manage.py test`).
 - [x] Tier 1 fresh `code-reviewer` and Tier 2 live `browser` (`1440×900`, `390×844`, `360×800`, `320×711`) pass with all Required/Must-fix items resolved.
 - [ ] Step 6 Merge Readiness Packet presented for user approval before merging into `master`.
+
+
+---
+
+## Sub-Phase 60F: Rápido Pack Brand Identity, Logos, Favicons & Unified Color Palette (`saas_feature_flags_mvp`)
+
+#### Task 240: Transparent Brand Logos, Favicon/PWA Suite & Manifest Update
+**Description:** Generate transparent RGBA UI logos (`logo-mark.png`, `logo-full.png`) and regenerate the complete favicon & PWA icon suite (`favicon.ico`, `favicon-32x32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`) from uploaded artwork using Pillow corner flood-fill + anti-alias edge feathering; visually inspect PNG outputs; update `manifest_view` (`inventory/views.py`), `sw.js`, and `dashboard.html` PWA title.
+**Acceptance criteria:**
+- [ ] All 7 asset files exist under `inventory/static/inventory/img/` & `icons/` with verified dimensions and transparent UI logo backgrounds.
+- [ ] `/manifest.json` serves `theme_color="#0D1B3E"`, `background_color="#F7FAFC"`, `short_name="Rápido Pack"`.
+
+---
+
+#### Task 241: SaaS Landing, Base Navbar & Auth Screens Brand Rollout
+**Description:** Wire favicons, `theme-color="#0D1B3E"`, `Plus Jakarta Sans`, Tailwind brand tokens, responsive Rápido Pack logos, and official Navy/Turquoise/Mint/Neutral palette across `saas/landing.html` (including dark `#0D1B3E` footer with white-pill logo + smartphone mockup), `inventory/base.html` (responsive full/mark navbar + updated JS push button state), `registration/login.html`, `saas/register.html`, `verify_email_pending.html`, `password_reset*.html`, and `inventory/forms.py`.
+**Acceptance criteria:**
+- [ ] Every primary Mint CTA (`#3FE8A3`) uses `#0D1B3E` Navy text with zero contrast failures or `transition-all`.
+- [ ] Navbar stays single-line on `1024×768`+ and never overflows on `320×711` / `360×800`.
+
+---
+
+#### Task 242: Internal Workspace, Platform Admin & Django Admin Palette Rollout
+**Description:** Apply Navy/Turquoise/Mint/Neutral tokens across `dashboard.html`, `intake.html`, `product_detail.html`, `pallets.html`, `pallet_edit.html`, `provider_edit.html`, `entitlement_denied.html`, `platform_admin/*.html`, `admin/base_site.html`, `admin/login.html`, and `inventory/admin.py` (`ManagerAdminSite` headers), preserving `|unlocalize`, `text-base sm:text-sm`, semantic amber/rose/sky operational status badges, and 100% `storefront/` isolation.
+**Acceptance criteria:**
+- [ ] All 22 in-scope templates follow the unified Rápido Pack visual identity.
+- [ ] `git diff --name-only storefront/` is empty.
+
+---
+
+#### Task 243: Brand Identity Tests, Translations, Changelog & Tier 1/2 Audit
+**Description:** Update affected existing test assertions (`test_pwa_push.py`, `test_views.py`, `test_admin_user_management.py`), add `tests/test_brand_identity.py`, update `django.po` + compile `.mo`, update `CHANGELOG.md`, run all 5 CLI quality gates (`ruff`, `check`, `compile_locales`, `makemigrations --check`, `test`), and pass Tier 1 (`code-reviewer`) + Tier 2 (`browser` across `1440×900`, `1024×768`, `390×844`, `360×800`, `320×711`) post-implementation audits.
+**Acceptance criteria:**
+- [ ] All CLI quality gates pass 100% (`0` errors).
+- [ ] Tier 1 fresh `code-reviewer` and Tier 2 live `browser` audit pass with all Required/Must-fix findings resolved.
+- [ ] Step 6 Merge Readiness Packet presented for user approval before merging into `master`.

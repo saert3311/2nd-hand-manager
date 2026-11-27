@@ -1168,3 +1168,25 @@ Transform `APP_MODE=saas` `GET /` (`saas/landing.html`) into a focused, ES-first
    - Store `request.session["fire_meta_complete_registration"] = True` upon successful registration and pop it once in `verify_email_pending_view` so `fbq('track', 'CompleteRegistration')` fires exactly once per signup and never on refresh or resend.
 4. **Directive-Aligned Responsive Funnel & Interactive Mockup (`inventory/templates/saas/landing.html`):**
    - Render all 7 sections cleanly down to OPPO A74 `360×800` and `320×711` with `text-base sm:text-sm` form inputs, `>= 44px`/`48px` buttons, WCAG AA contrast, and vanilla JS tab switching on `#heroPhoneMockup`.
+
+
+---
+
+## Sub-Phase 60F: Rápido Pack Brand Identity, Logos, Favicons & Unified Color Palette (`saas_feature_flags_mvp`)
+
+### Overview
+Roll out the official **Rápido Pack** visual identity (transparent `logo-mark.png` & `logo-full.png`, full favicon/PWA icon suite, and the 6-token Navy `#0D1B3E` / Turquoise `#12B3B0` / Mint `#3FE8A3` / White `#FFFFFF` / Ultra-Light Gray `#F7FAFC` / Slate `#4A5568` palette from `Color_pallete_rapido.pdf`) across the SaaS landing page, SaaS auth screens, internal workspace templates, Platform Superadmin, Django Admin, and `manifest.json` per [`docs/prds/PRD-saas-brand-identity-and-palette.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_feature_flags_mvp/docs/prds/PRD-saas-brand-identity-and-palette.md), while keeping the physical `storefront/` (`rapidopackvalencia.es`) 100% isolated.
+
+### Architecture & Design Decisions
+1. **Pillow Logo & Favicon Pipeline (`inventory/static/inventory/img/`, `inventory/static/inventory/icons/`):**
+   - Corner flood-fill white background removal + 1px anti-alias feathering + tight crop -> transparent `logo-mark.png` (`512px` max) and `logo-full.png` (`800px` max width).
+   - Regenerate `icon-512.png`, `icon-192.png`, `apple-touch-icon.png` (`180×180`), `favicon-32x32.png` (`32×32`), and `favicon.ico` (`16×16`/`32×32`) from `logo-mark.png`.
+   - Update `manifest_view` (`theme_color: "#0D1B3E"`, `background_color: "#F7FAFC"`, `short_name: "Rápido Pack"`, `name: "Rápido Pack — Inventory & AI Staging"`) and `sw.js`.
+2. **WCAG 2.1 AA Palette Pairing & Dark-Surface Logo Rule:**
+   - Primary CTAs (`#3FE8A3` Mint) strictly paired with `#0D1B3E` Deep Navy text (`10.7:1` AAA).
+   - Small light-surface links/tags use accessible `#0A7B79` darkened teal (`5.14:1` AA) alongside `#12B3B0` icons/borders and `#4A5568` body prose (`7.5:1` AAA).
+   - Dark `#0D1B3E` surfaces wrap `logo-full.png` inside a crisp `#FFFFFF` pill container so `RÁPIDO` navy lettering retains full legibility.
+   - Internal operational status badges (`amber` pending/doubts/drafts, `rose` blocked/delete/errors, `sky` published) remain distinct alongside brand chrome.
+3. **Responsive Internal Navbar (`inventory/templates/inventory/base.html`) & Storefront Isolation:**
+   - `logo-full.png` on `sm:`+ (`>= 640px`) and `saas/landing.html`, compact `logo-mark.png` + tight wordmark on `< 640px` OPPO A74 (`320×711`, `360×800`) to guarantee zero nav wrapping or horizontal overflow.
+   - Zero changes to `storefront/`.
