@@ -2184,7 +2184,7 @@
     });
   }
 
-  function copyTextWithFeedback(text, btn, successClasses = ['bg-emerald-100', 'text-emerald-900', 'border-emerald-300']) {
+  function copyTextWithFeedback(text, btn, successClasses = ['bg-[#E6F8F7]', 'text-[#0D1B3E]', 'border-[#12B3B0]/50']) {
     if (!text) {
       flashButtonState(
         btn,
@@ -2263,9 +2263,9 @@
     if (!reorderFeedbackBanner) return;
     reorderFeedbackText.textContent = message;
     if (isSuccess) {
-      reorderFeedbackBanner.className = 'p-2.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 text-xs font-semibold flex items-center justify-between gap-2 shadow-2xs transition-all';
+      reorderFeedbackBanner.className = 'p-2.5 rounded-xl border border-[#12B3B0]/50 bg-[#E6F8F7] text-[#0D1B3E] text-xs font-semibold flex items-center justify-between gap-2 shadow-2xs transition-colors';
     } else {
-      reorderFeedbackBanner.className = 'p-2.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-800 text-xs font-semibold flex items-center justify-between gap-2 shadow-2xs transition-all';
+      reorderFeedbackBanner.className = 'p-2.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-800 text-xs font-semibold flex items-center justify-between gap-2 shadow-2xs transition-colors';
     }
     reorderFeedbackBanner.classList.remove('hidden');
     setTimeout(() => {
@@ -2385,7 +2385,7 @@
 
       const deleteForms = document.querySelectorAll('.thumb-delete-form');
       if (isReorderMode) {
-        toggleReorderBtn.className = 'text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 border border-emerald-600 rounded-lg px-2.5 py-1 transition flex items-center gap-1 active:scale-95 shadow-2xs cursor-pointer';
+        toggleReorderBtn.className = 'text-xs font-bold text-white bg-[#0D1B3E] hover:bg-[#162A5A] border border-[#0D1B3E] rounded-lg px-2.5 py-1 transition-colors flex items-center gap-1 shadow-2xs cursor-pointer';
         toggleReorderIcon.textContent = '✓';
         toggleReorderText.textContent = "{% trans 'Done' %}";
         controlBars.forEach(bar => bar.classList.remove('hidden'));
@@ -2394,7 +2394,7 @@
           item.setAttribute('draggable', 'true');
         });
       } else {
-        toggleReorderBtn.className = 'text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg px-2.5 py-1 transition flex items-center gap-1 active:scale-95 shadow-2xs cursor-pointer';
+        toggleReorderBtn.className = 'text-xs font-bold text-[#0A7B79] bg-[#E6F8F7] hover:bg-[#D1F2F0] border border-[#12B3B0]/40 rounded-lg px-2.5 py-1 transition-colors flex items-center gap-1 shadow-2xs cursor-pointer';
         toggleReorderIcon.textContent = '🔄';
         toggleReorderText.textContent = "{% trans 'Reorder' %}";
         controlBars.forEach(bar => bar.classList.add('hidden'));
@@ -2422,17 +2422,17 @@
       if (!isReorderMode || !draggedThumbItem || draggedThumbItem === item) return;
       e.preventDefault();
       e.dataTransfer.dropEffect = 'move';
-      item.classList.add('ring-2', 'ring-emerald-500');
+      item.classList.add('ring-2', 'ring-[#12B3B0]');
     });
 
     item.addEventListener('dragleave', () => {
-      item.classList.remove('ring-2', 'ring-emerald-500');
+      item.classList.remove('ring-2', 'ring-[#12B3B0]');
     });
 
     item.addEventListener('drop', (e) => {
       if (!isReorderMode || !draggedThumbItem || draggedThumbItem === item) return;
       e.preventDefault();
-      item.classList.remove('ring-2', 'ring-emerald-500');
+      item.classList.remove('ring-2', 'ring-[#12B3B0]');
 
       const items = Array.from(thumbnailsGrid.querySelectorAll('.gallery-thumb-item'));
       const fromIdx = items.indexOf(draggedThumbItem);
@@ -2480,12 +2480,12 @@
   function copyToClipboard(elementId, btn) {
     const input = document.getElementById(elementId);
     const val = input ? input.value.trim() : '';
-    copyTextWithFeedback(val, btn, ['bg-emerald-200', 'text-emerald-900']);
+    copyTextWithFeedback(val, btn, ['bg-[#3FE8A3]/30', 'text-[#0D1B3E]']);
   }
 
   function copyLinkUrl(url, btn) {
     if (!url) return;
-    copyTextWithFeedback(url, btn, ['bg-emerald-200', 'text-emerald-900']);
+    copyTextWithFeedback(url, btn, ['bg-[#3FE8A3]/30', 'text-[#0D1B3E]']);
   }
 
   const aiForm = document.getElementById('aiForm');
@@ -2612,9 +2612,9 @@
       if (saleInput && resaleVal) {
         saleInput.value = parseFloat(resaleVal).toFixed(2);
         saleInput.focus();
-        saleInput.classList.add('ring-2', 'ring-emerald-500');
+        saleInput.classList.add('ring-2', 'ring-[#12B3B0]');
         if (unsavedChangesBadge) unsavedChangesBadge.classList.remove('hidden');
-        setTimeout(() => saleInput.classList.remove('ring-2', 'ring-emerald-500'), 1200);
+        setTimeout(() => saleInput.classList.remove('ring-2', 'ring-[#12B3B0]'), 1200);
       }
     });
   }
@@ -3016,7 +3016,7 @@
 
     detailPendingFiles.forEach((file, index) => {
       const card = document.createElement('div');
-      card.className = 'relative aspect-square rounded-xl overflow-hidden border-2 border-emerald-400 bg-slate-100 shadow-2xs group';
+      card.className = 'relative aspect-square rounded-xl overflow-hidden border-2 border-[#12B3B0] bg-[#F7FAFC] shadow-2xs group';
 
       const img = document.createElement('img');
       img.className = 'w-full h-full object-cover select-none';
@@ -3025,7 +3025,7 @@
       card.appendChild(img);
 
       const badge = document.createElement('span');
-      badge.className = 'font-mono absolute top-1 left-1 bg-emerald-600 font-bold text-white text-xs px-1.5 py-0.5 rounded-md shadow-2xs pointer-events-none select-none';
+      badge.className = 'font-mono absolute top-1 left-1 bg-[#0D1B3E] font-bold text-[#3FE8A3] text-xs px-1.5 py-0.5 rounded-md shadow-2xs pointer-events-none select-none';
       badge.textContent = `+${index + 1}`;
       card.appendChild(badge);
 
@@ -3102,19 +3102,19 @@
     detailDropZone.addEventListener('dragover', function(e) {
       e.preventDefault();
       e.stopPropagation();
-      detailDropZone.classList.add('border-emerald-500', 'bg-emerald-50/60');
+      detailDropZone.classList.add('border-[#12B3B0]', 'bg-[#E6F8F7]/60');
     });
 
     detailDropZone.addEventListener('dragleave', function(e) {
       e.preventDefault();
       e.stopPropagation();
-      detailDropZone.classList.remove('border-emerald-500', 'bg-emerald-50/60');
+      detailDropZone.classList.remove('border-[#12B3B0]', 'bg-[#E6F8F7]/60');
     });
 
     detailDropZone.addEventListener('drop', async function(e) {
       e.preventDefault();
       e.stopPropagation();
-      detailDropZone.classList.remove('border-emerald-500', 'bg-emerald-50/60');
+      detailDropZone.classList.remove('border-[#12B3B0]', 'bg-[#E6F8F7]/60');
       const dt = e.dataTransfer;
       if (dt && dt.files && dt.files.length > 0) {
         await handleIncomingDetailFiles(dt.files);

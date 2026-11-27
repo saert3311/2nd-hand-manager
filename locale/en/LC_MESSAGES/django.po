@@ -5761,3 +5761,6 @@ msgstr "Rápido Pack Admin"
 
 msgid "Rápido Pack • Inventory & AI Staging Hub • Powered by Django & Gemini Vision"
 msgstr "Rápido Pack • Inventory & AI Staging Hub • Powered by Django & Gemini Vision"
+
+msgid "🔔 Rápido Pack Test Alert"
+msgstr "🔔 Rápido Pack Test Alert"

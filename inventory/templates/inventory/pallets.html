@@ -26,17 +26,17 @@
   <!-- Hub Tab Switcher -->
   <div class="bg-white p-1.5 rounded-2xl border border-slate-200 shadow-2xs">
     <nav id="originsHubTabs" role="tablist" aria-label="{% trans 'Origins Workspace' %}"
-         class="flex items-center gap-1.5 overflow-x-auto flex-nowrap whitespace-nowrap no-scrollbar">
+         class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto flex-nowrap whitespace-nowrap no-scrollbar">
       <button type="button"
               id="tabBtnPallets"
               role="tab"
               aria-selected="{% if active_tab != 'providers' %}true{% else %}false{% endif %}"
               aria-controls="panelPallets"
               onclick="switchOriginsTab('pallets')"
-              class="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer min-h-[42px] {% if active_tab != 'providers' %}bg-[#0D1B3E] text-white shadow-xs{% else %}text-[#4A5568] hover:text-[#0D1B3E] hover:bg-[#F7FAFC]{% endif %}">
+              class="shrink-0 inline-flex items-center gap-1 sm:gap-2 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer min-h-[42px] {% if active_tab != 'providers' %}bg-[#0D1B3E] text-white shadow-xs{% else %}text-[#4A5568] hover:text-[#0D1B3E] hover:bg-[#F7FAFC]{% endif %}">
         <span aria-hidden="true">📦</span>
         <span>{% trans "Pallets" %}</span>
-        <span class="px-2 py-0.5 rounded-full text-xs {% if active_tab != 'providers' %}bg-[#162A5A] text-[#3FE8A3]{% else %}bg-slate-200 text-[#0D1B3E]{% endif %}">
+        <span class="px-1.5 sm:px-2 py-0.5 rounded-full text-xs {% if active_tab != 'providers' %}bg-[#162A5A] text-[#3FE8A3]{% else %}bg-slate-200 text-[#0D1B3E]{% endif %}">
           {{ pallets|length }}
         </span>
       </button>
@@ -47,10 +47,10 @@
               aria-selected="{% if active_tab == 'providers' %}true{% else %}false{% endif %}"
               aria-controls="panelProviders"
               onclick="switchOriginsTab('providers')"
-              class="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer min-h-[42px] {% if active_tab == 'providers' %}bg-[#0D1B3E] text-white shadow-xs{% else %}text-[#4A5568] hover:text-[#0D1B3E] hover:bg-[#F7FAFC]{% endif %}">
+              class="shrink-0 inline-flex items-center gap-1 sm:gap-2 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer min-h-[42px] {% if active_tab == 'providers' %}bg-[#0D1B3E] text-white shadow-xs{% else %}text-[#4A5568] hover:text-[#0D1B3E] hover:bg-[#F7FAFC]{% endif %}">
         <span aria-hidden="true">🏢</span>
         <span>{% trans "Providers" %}</span>
-        <span class="px-2 py-0.5 rounded-full text-xs {% if active_tab == 'providers' %}bg-[#162A5A] text-[#3FE8A3]{% else %}bg-slate-200 text-[#0D1B3E]{% endif %}">
+        <span class="px-1.5 sm:px-2 py-0.5 rounded-full text-xs {% if active_tab == 'providers' %}bg-[#162A5A] text-[#3FE8A3]{% else %}bg-slate-200 text-[#0D1B3E]{% endif %}">
           {{ providers_stats|length }}
         </span>
       </button>

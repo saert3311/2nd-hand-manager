@@ -1503,7 +1503,7 @@ def push_test_view(request):
 
     sent_count = send_push_to_user(
         user=request.user,
-        title=str(_("🔔 2ndHand Staging Test Alert")),
+        title=str(_("🔔 Rápido Pack Test Alert")),
         body=str(_("Push notifications are working on this device!")),
         url=str(reverse_lazy("inventory:dashboard")),
         tag="2ndhand-test-push",

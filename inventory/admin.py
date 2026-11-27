@@ -1358,7 +1358,7 @@ class PushSubscriptionAdmin(admin.ModelAdmin):
         for sub in queryset:
             if send_push_to_subscription(
                 subscription=sub,
-                title=str(_("🔔 2ndHand Staging Test Alert")),
+                title=str(_("🔔 Rápido Pack Test Alert")),
                 body=str(_("Push notifications are working on this device!")),
                 url=reverse("inventory:dashboard"),
                 tag="2ndhand-test-push",

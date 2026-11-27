@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 
 from django.conf import settings
@@ -139,3 +140,27 @@ class RapidoPackBrandSurfaceTests(TestCase):
         self.assertNotIn("inventory/img/logo-full.png", html)
         self.assertNotIn("inventory/icons/favicon-32x32.png", html)
         self.assertNotIn("inventory/icons/icon-192.png", html)
+
+    @override_settings(IS_SAAS_MODE=True, APP_MODE="saas", ROOT_URLCONF="config.urls_saas")
+    def test_mint_cta_never_uses_white_text_and_footer_logo_uses_light_pill(self):
+        pages = [self.client.get("/").content.decode("utf-8")]
+        self.client.force_login(self.superadmin)
+        for url in (
+            reverse("inventory:dashboard"),
+            reverse("inventory:intake"),
+            reverse("inventory:pallets"),
+            reverse("inventory:product_detail", kwargs={"pk": self.product.pk}),
+            reverse("inventory:platform_admin_dashboard"),
+            reverse("inventory:platform_admin_plans"),
+        ):
+            pages.append(self.client.get(url).content.decode("utf-8"))
+
+        for html in pages:
+            for class_attr in re.findall(r'class=["\']([^"\']*)["\']', html):
+                if "bg-[#3FE8A3]" in class_attr:
+                    self.assertNotIn("text-white", class_attr, f"White text on Mint CTA: {class_attr}")
+
+        footer_match = re.search(r"<footer[^>]*>(.*?)</footer>", pages[0], flags=re.DOTALL)
+        self.assertIsNotNone(footer_match)
+        self.assertIn("bg-white", footer_match.group(1))
+        self.assertIn("logo-full.png", footer_match.group(1))

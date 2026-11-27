@@ -129,7 +129,8 @@
                  class="hidden sm:block h-8 sm:h-9 w-auto object-contain">
             <span class="flex sm:hidden items-center gap-1.5 min-w-0">
               <img src="{% static 'inventory/img/logo-mark.png' %}"
-                   alt="Rápido Pack"
+                   alt=""
+                   aria-hidden="true"
                    class="h-8 w-8 object-contain shrink-0">
               <span class="font-extrabold text-[#0D1B3E] text-sm tracking-tight truncate">Rápido <span class="text-[#0A7B79]">Pack</span></span>
             </span>
@@ -231,11 +232,11 @@
             {% endif %}
 
             <!-- Web Push Alerts Toggle (Desktop) -->
-            <div class="flex items-center gap-1">
+            <div class="flex items-center gap-1 shrink-0">
               <button type="button"
                       id="push-toggle-btn"
                       data-subscribed="{% if user_has_push_subscription %}true{% else %}false{% endif %}"
-                      class="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-colors {% if user_has_push_subscription %}bg-[#E6F8F7] text-[#0A7B79] border-[#12B3B0]/40 hover:bg-[#D1F2F0]{% else %}bg-[#F7FAFC] text-[#4A5568] border-slate-200 hover:bg-slate-200{% endif %}"
+                      class="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 {% if user_has_push_subscription %}bg-[#E6F8F7] text-[#0A7B79] border-[#12B3B0]/40 hover:bg-[#D1F2F0]{% else %}bg-[#F7FAFC] text-[#4A5568] border-slate-200 hover:bg-slate-200{% endif %}"
                       title="{% trans 'Toggle push notification alerts on this device' %}">
                 <span class="push-toggle-icon">{% if user_has_push_subscription %}🔔{% else %}🔕{% endif %}</span>
                 <span class="push-toggle-label">
@@ -244,7 +245,7 @@
               </button>
               <button type="button"
                       id="push-test-btn"
-                      class="{% if not user_has_push_subscription %}hidden {% endif %}px-2 py-1.5 text-xs font-medium rounded-lg bg-[#F7FAFC] text-[#4A5568] hover:bg-slate-200 hover:text-[#0D1B3E] border border-slate-200 transition-colors"
+                      class="{% if not user_has_push_subscription %}hidden {% endif %}px-2 py-1.5 text-xs font-medium rounded-lg bg-[#F7FAFC] text-[#4A5568] hover:bg-slate-200 hover:text-[#0D1B3E] border border-slate-200 transition-colors whitespace-nowrap shrink-0"
                       title="{% trans 'Send Test Alert' %}">
                 {% trans "Test Alert" %}
               </button>
@@ -252,7 +253,7 @@
 
             <!-- User Menu & Logout -->
             <div class="flex items-center gap-1.5 xl:gap-2 border-l border-slate-200 pl-2 xl:pl-3 ml-0.5 shrink-0">
-              <span class="hidden xl:inline text-xs font-medium text-[#4A5568]">
+              <span class="hidden xl:inline max-w-[120px] truncate text-xs font-medium text-[#4A5568]">
                 {{ user.username }}
               </span>
               <form action="{% url 'inventory:logout' %}" method="post" class="inline">

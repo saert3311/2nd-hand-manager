@@ -543,7 +543,7 @@
 
   function clearDropZoneHighlight() {
     dropZone.classList.remove('border-rose-400', 'ring-2', 'ring-rose-200', 'bg-rose-50/40');
-    dropZone.classList.add('border-slate-300', 'bg-slate-50');
+    dropZone.classList.add('border-slate-300', 'bg-[#F7FAFC]');
     hideClientAlert();
   }
 
@@ -671,14 +671,14 @@
         div.addEventListener('dragover', function(e) {
           e.preventDefault();
           e.dataTransfer.dropEffect = 'move';
-          div.classList.add('ring-2', 'ring-emerald-500');
+          div.classList.add('ring-2', 'ring-[#12B3B0]');
         });
         div.addEventListener('dragleave', function() {
-          div.classList.remove('ring-2', 'ring-emerald-500');
+          div.classList.remove('ring-2', 'ring-[#12B3B0]');
         });
         div.addEventListener('drop', function(e) {
           e.preventDefault();
-          div.classList.remove('ring-2', 'ring-emerald-500');
+          div.classList.remove('ring-2', 'ring-[#12B3B0]');
           if (draggedFileIndex !== null && draggedFileIndex !== idx) {
             moveFile(draggedFileIndex, idx);
           }
@@ -1138,19 +1138,19 @@
     e.preventDefault();
     e.stopPropagation();
     if (formState !== 'idle') return;
-    dropZone.classList.add('border-emerald-500', 'bg-emerald-50/60');
+    dropZone.classList.add('border-[#12B3B0]', 'bg-[#E6F8F7]/60');
   });
 
   dropZone.addEventListener('dragleave', function(e) {
     e.preventDefault();
     e.stopPropagation();
-    dropZone.classList.remove('border-emerald-500', 'bg-emerald-50/60');
+    dropZone.classList.remove('border-[#12B3B0]', 'bg-[#E6F8F7]/60');
   });
 
   dropZone.addEventListener('drop', async function(e) {
     e.preventDefault();
     e.stopPropagation();
-    dropZone.classList.remove('border-emerald-500', 'bg-emerald-50/60');
+    dropZone.classList.remove('border-[#12B3B0]', 'bg-[#E6F8F7]/60');
     if (formState !== 'idle') return;
     const dt = e.dataTransfer;
     if (dt && dt.files && dt.files.length > 0) {
@@ -1451,8 +1451,8 @@
     } else {
       rawNoteInput.value = currentNote + "\n" + lastSuggestedNote;
     }
-    rawNoteInput.classList.add('ring-2', 'ring-emerald-500');
-    setTimeout(() => rawNoteInput.classList.remove('ring-2', 'ring-emerald-500'), 1200);
+    rawNoteInput.classList.add('ring-2', 'ring-[#12B3B0]');
+    setTimeout(() => rawNoteInput.classList.remove('ring-2', 'ring-[#12B3B0]'), 1200);
     applySuggestionBtnText.textContent = "{% trans 'Applied!' %}";
     setTimeout(() => {
       applySuggestionBtnText.textContent = "{% trans 'Apply suggestion to notes' %}";
@@ -1464,8 +1464,8 @@
       if (salePriceInput && currentEstimatedResale !== null) {
         salePriceInput.value = currentEstimatedResale.toFixed(2);
         salePriceInput.focus();
-        salePriceInput.classList.add('ring-2', 'ring-emerald-500');
-        setTimeout(() => salePriceInput.classList.remove('ring-2', 'ring-emerald-500'), 1200);
+        salePriceInput.classList.add('ring-2', 'ring-[#12B3B0]');
+        setTimeout(() => salePriceInput.classList.remove('ring-2', 'ring-[#12B3B0]'), 1200);
       }
     });
   }
@@ -1483,8 +1483,8 @@
       showClientAlert("{% trans 'Please identify the product with AI before saving.' %}", false);
       if (identifyBtn && !identifyBtn.disabled) {
         identifyBtn.focus();
-        identifyBtn.classList.add('ring-2', 'ring-indigo-500');
-        setTimeout(() => identifyBtn.classList.remove('ring-2', 'ring-indigo-500'), 1500);
+        identifyBtn.classList.add('ring-2', 'ring-[#12B3B0]');
+        setTimeout(() => identifyBtn.classList.remove('ring-2', 'ring-[#12B3B0]'), 1500);
       }
       return false;
     }

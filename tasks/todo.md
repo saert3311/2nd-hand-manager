@@ -4780,5 +4780,5 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 **Description:** Update affected existing test assertions (`test_pwa_push.py`, `test_views.py`, `test_admin_user_management.py`), add `tests/test_brand_identity.py`, update `django.po` + compile `.mo`, update `CHANGELOG.md`, run all 5 CLI quality gates (`ruff`, `check`, `compile_locales`, `makemigrations --check`, `test`), and pass Tier 1 (`code-reviewer`) + Tier 2 (`browser` across `1440×900`, `1024×768`, `390×844`, `360×800`, `320×711`) post-implementation audits.
 **Acceptance criteria:**
 - [x] All CLI quality gates pass 100% (`0` errors).
-- [ ] Tier 1 fresh `code-reviewer` and Tier 2 live `browser` audit pass with all Required/Must-fix findings resolved.
+- [x] Tier 1 fresh `code-reviewer` and Tier 2 live `browser` audit pass with all Required/Must-fix findings resolved.
 - [ ] Step 6 Merge Readiness Packet presented for user approval before merging into `master`.

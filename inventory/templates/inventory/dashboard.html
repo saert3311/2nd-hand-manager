@@ -205,7 +205,7 @@
 
       <!-- Platform Selector Form -->
       {% if available_platforms %}
-      <form method="get" class="w-full sm:w-52 shrink-0" id="platformFilterForm">
+      <form method="get" class="w-full sm:w-60 shrink-0" id="platformFilterForm">
         {% if status_filter != 'all' %}
         <input type="hidden" name="status" value="{{ status_filter }}">
         {% endif %}
@@ -230,7 +230,7 @@
         <div class="relative w-full">
           <select name="platform" onchange="this.form.submit()"
                   aria-label="{% trans 'Filter by marketplace platform' %}"
-                  class="w-full appearance-none pl-9 pr-9 py-2.5 text-base sm:text-sm rounded-xl border border-slate-300 bg-[#F7FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#12B3B0] font-medium text-[#0D1B3E] transition-colors cursor-pointer">
+                  class="w-full pl-9 pr-3 py-2.5 whitespace-nowrap text-base sm:text-sm rounded-xl border border-slate-300 bg-[#F7FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#12B3B0] font-medium text-[#0D1B3E] transition-colors cursor-pointer">
             <option value="">{% trans "All Platforms" %}</option>
             {% for platform in available_platforms %}
             <option value="{{ platform.slug }}" {% if platform_filter == platform.slug %}selected{% endif %}>
@@ -239,14 +239,13 @@
             {% endfor %}
           </select>
           <span class="absolute left-3 top-3 text-slate-400 text-sm pointer-events-none" aria-hidden="true">🔗</span>
-          <span class="absolute right-3 top-3 text-slate-400 text-xs pointer-events-none" aria-hidden="true">▼</span>
         </div>
       </form>
       {% endif %}
 
       <!-- Pallet Selector Form -->
       {% if available_pallets or unassigned_products_count > 0 or pallet_filter %}
-      <form method="get" class="w-full sm:w-52 shrink-0" id="palletFilterForm">
+      <form method="get" class="w-full sm:w-60 shrink-0" id="palletFilterForm">
         {% if status_filter != 'all' %}
         <input type="hidden" name="status" value="{{ status_filter }}">
         {% endif %}
@@ -271,7 +270,7 @@
         <div class="relative w-full">
           <select name="pallet" onchange="this.form.submit()"
                   aria-label="{% trans 'Filter by pallet' %}"
-                  class="w-full appearance-none pl-9 pr-9 py-2.5 text-base sm:text-sm rounded-xl border border-slate-300 bg-[#F7FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#12B3B0] font-medium text-[#0D1B3E] transition-colors cursor-pointer">
+                  class="w-full pl-9 pr-3 py-2.5 whitespace-nowrap text-base sm:text-sm rounded-xl border border-slate-300 bg-[#F7FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#12B3B0] font-medium text-[#0D1B3E] transition-colors cursor-pointer">
             <option value="">{% trans "All Pallets" %}</option>
             {% if unassigned_products_count > 0 or pallet_filter == 'none' %}
             <option value="none" {% if pallet_filter == 'none' %}selected{% endif %}>
@@ -285,14 +284,13 @@
             {% endfor %}
           </select>
           <span class="absolute left-3 top-3 text-slate-400 text-sm pointer-events-none" aria-hidden="true">📦</span>
-          <span class="absolute right-3 top-3 text-slate-400 text-xs pointer-events-none" aria-hidden="true">▼</span>
         </div>
       </form>
       {% endif %}
 
       <!-- Provider Selector Form -->
       {% if available_providers or no_provider_count > 0 or provider_filter %}
-      <form method="get" class="w-full sm:w-52 shrink-0" id="providerFilterForm">
+      <form method="get" class="w-full sm:w-60 shrink-0" id="providerFilterForm">
         {% if status_filter != 'all' %}
         <input type="hidden" name="status" value="{{ status_filter }}">
         {% endif %}
@@ -317,7 +315,7 @@
         <div class="relative w-full">
           <select name="provider" onchange="this.form.submit()"
                   aria-label="{% trans 'Filter by provider' %}"
-                  class="w-full appearance-none pl-9 pr-9 py-2.5 text-base sm:text-sm rounded-xl border border-slate-300 bg-[#F7FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#12B3B0] font-medium text-[#0D1B3E] transition-colors cursor-pointer">
+                  class="w-full pl-9 pr-3 py-2.5 whitespace-nowrap text-base sm:text-sm rounded-xl border border-slate-300 bg-[#F7FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#12B3B0] font-medium text-[#0D1B3E] transition-colors cursor-pointer">
             <option value="">{% trans "All Providers" %}</option>
             {% if no_provider_count > 0 or provider_filter == 'none' %}
             <option value="none" {% if provider_filter == 'none' %}selected{% endif %}>
@@ -331,7 +329,6 @@
             {% endfor %}
           </select>
           <span class="absolute left-3 top-3 text-slate-400 text-sm pointer-events-none" aria-hidden="true">🏷️</span>
-          <span class="absolute right-3 top-3 text-slate-400 text-xs pointer-events-none" aria-hidden="true">▼</span>
         </div>
       </form>
       {% endif %}
