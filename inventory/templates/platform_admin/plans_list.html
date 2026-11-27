@@ -130,7 +130,7 @@
           <div class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 min-w-0">
             <div class="text-xs text-slate-600">{% trans "Products" %}</div>
             <div class="text-sm sm:text-base font-extrabold text-slate-900 font-mono tabular-nums">
-              {% if plan.is_unlimited or plan.max_active_products == 0 %}∞{% else %}{{ plan.max_active_products }}{% endif %}
+              {% if plan.is_unlimited %}∞{% else %}{{ plan.max_active_products }}{% endif %}
             </div>
           </div>
           <div class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 min-w-0">
@@ -285,7 +285,7 @@
               class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white text-base sm:text-sm font-semibold text-slate-900">
         {% for target in active_migration_targets %}
         <option value="{{ target.pk }}">
-          {{ target.name }} ({{ target.code }} — {{ target.max_active_products }} items / {{ target.monthly_ai_credits }} cr)
+          {{ target.get_localized_name }} ({{ target.code }} — {{ target.max_active_products }} / {{ target.monthly_ai_credits }} cr)
         </option>
         {% endfor %}
       </select>
@@ -326,7 +326,8 @@
     const targetSelect = document.getElementById('id_target_plan_id');
     const syncCheckbox = document.getElementById('id_sync_credits');
     const cancelBtn = document.getElementById('cancelDisablePlanBtn');
-    const summaryTpl = "{% trans 'Plan __PLAN__ currently has __COUNT__ active workspace(s). Pick an active destination plan to migrate them onto before disabling.' %}";
+    {% trans 'Plan __PLAN__ currently has __COUNT__ active workspace(s). Pick an active destination plan to migrate them onto before disabling.' as summary_tpl %}
+    const summaryTpl = "{{ summary_tpl|escapejs }}";
 
     if (!modal || !form || !targetSelect) return;
 

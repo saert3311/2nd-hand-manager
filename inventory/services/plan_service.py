@@ -2,7 +2,8 @@ from decimal import Decimal, InvalidOperation
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.validators import validate_slug
-from django.db import transaction
+from django.db import IntegrityError, transaction
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy as _lazy
 
@@ -102,9 +103,9 @@ def normalize_credit_weights(raw_weights: dict | None) -> dict[str, int]:
             raise PlanValidationError(
                 _("Credit cost for %(action)s must be a whole integer.") % {"action": action_key}
             ) from exc
-        if parsed < 0:
+        if parsed < 0 or parsed > 2_147_483_647:
             raise PlanValidationError(
-                _("Credit cost for %(action)s cannot be negative.") % {"action": action_key}
+                _("Credit cost for %(action)s must be between 0 and 2,147,483,647.") % {"action": action_key}
             )
         normalized[action_key] = parsed
     return normalized
@@ -136,17 +137,20 @@ def _validate_plan_attributes(
     clean_stripe = (stripe_price_id or "").strip()[:120]
 
     try:
-        price = Decimal(str(monthly_price_eur)).quantize(Decimal("0.01"))
+        raw_price = Decimal(str(monthly_price_eur))
     except (InvalidOperation, TypeError, ValueError) as exc:
         raise PlanValidationError(_("Monthly price must be a valid decimal amount.")) from exc
-    if price < Decimal("0.00"):
-        raise PlanValidationError(_("Monthly price cannot be negative."))
+    if not raw_price.is_finite():
+        raise PlanValidationError(_("Monthly price must be a valid decimal amount."))
+    price = raw_price.quantize(Decimal("0.01"))
+    if price < Decimal("0.00") or price > Decimal("999999.99"):
+        raise PlanValidationError(_("Monthly price must be between 0.00 and 999999.99."))
 
     int_specs = (
-        ("max_active_products", max_active_products, 0, _("Max active products cannot be negative.")),
-        ("monthly_ai_credits", monthly_ai_credits, 0, _("Monthly AI credits cannot be negative.")),
-        ("max_photos_per_product", max_photos_per_product, 1, _("Max photos per product must be at least 1.")),
-        ("max_seats", max_seats, 1, _("Max team seats must be at least 1.")),
+        ("max_active_products", max_active_products, 0, _("Max active products must be between 0 and 2,147,483,647.")),
+        ("monthly_ai_credits", monthly_ai_credits, 0, _("Monthly AI credits must be between 0 and 2,147,483,647.")),
+        ("max_photos_per_product", max_photos_per_product, 1, _("Max photos per product must be between 1 and 2,147,483,647.")),
+        ("max_seats", max_seats, 1, _("Max team seats must be between 1 and 2,147,483,647.")),
     )
     cleaned_ints: dict[str, int] = {}
     for key, raw_val, minimum, err_msg in int_specs:
@@ -154,7 +158,7 @@ def _validate_plan_attributes(
             parsed = int(raw_val)
         except (TypeError, ValueError) as exc:
             raise PlanValidationError(err_msg) from exc
-        if parsed < minimum:
+        if parsed < minimum or parsed > 2_147_483_647:
             raise PlanValidationError(err_msg)
         cleaned_ints[key] = parsed
 
@@ -213,9 +217,6 @@ def create_plan(
             _("Plan code may only contain lowercase letters, numbers, hyphens, or underscores.")
         ) from exc
 
-    if Plan.objects.filter(code=clean_code).exists():
-        raise PlanValidationError(_("A plan with code '%(code)s' already exists.") % {"code": clean_code})
-
     attrs = _validate_plan_attributes(
         name=name,
         name_es=name_es,
@@ -236,17 +237,24 @@ def create_plan(
     clean_public = bool(is_public) and clean_active
     clean_default = bool(is_default) and clean_active
 
-    with transaction.atomic():
-        if clean_default:
-            Plan.objects.filter(is_default=True).update(is_default=False)
-        return Plan.objects.create(
-            code=clean_code,
-            is_unlimited=False,
-            is_active=clean_active,
-            is_public=clean_public,
-            is_default=clean_default,
-            **attrs,
-        )
+    try:
+        with transaction.atomic():
+            if Plan.objects.filter(code=clean_code).exists():
+                raise PlanValidationError(
+                    _("A plan with code '%(code)s' already exists.") % {"code": clean_code}
+                )
+            if clean_default:
+                Plan.objects.filter(is_default=True).update(is_default=False)
+            return Plan.objects.create(
+                code=clean_code,
+                is_unlimited=False,
+                is_active=clean_active,
+                is_public=clean_public,
+                is_default=clean_default,
+                **attrs,
+            )
+    except IntegrityError as exc:
+        raise PlanValidationError(_("A plan with code '%(code)s' already exists.") % {"code": clean_code}) from exc
 
 
 def update_plan(
@@ -282,9 +290,13 @@ def update_plan(
         feature_flags=feature_flags,
         credit_weights=credit_weights,
     )
-    for field_name, val in attrs.items():
-        setattr(plan, field_name, val)
-    plan.save()
+    with transaction.atomic():
+        locked_plan = Plan.objects.select_for_update().get(pk=plan.pk)
+        for field_name, val in attrs.items():
+            setattr(locked_plan, field_name, val)
+            setattr(plan, field_name, val)
+        locked_plan.save(update_fields=[*attrs.keys(), "updated_at"])
+        plan.updated_at = locked_plan.updated_at
     return plan
 
 
@@ -342,28 +354,34 @@ def set_plan_active(
             if locked_target is None or not locked_target.is_active or locked_target.is_unlimited:
                 raise PlanValidationError(_("Destination migration plan must be an active SaaS plan."))
 
+            now = timezone.now()
+            update_cols = ["plan", "updated_at"]
+            ledger_rows: list[AICreditLedger] = []
+            if sync_credits:
+                update_cols.append("ai_credits_balance")
+                new_balance = int(locked_target.monthly_ai_credits)
             for sub in subs:
                 sub.plan = locked_target
-                update_cols = ["plan", "updated_at"]
+                sub.updated_at = now
                 if sync_credits:
                     old_balance = int(sub.ai_credits_balance)
-                    new_balance = int(locked_target.monthly_ai_credits)
                     sub.ai_credits_balance = new_balance
-                    update_cols.append("ai_credits_balance")
-                    sub.save(update_fields=update_cols)
-                    AICreditLedger.objects.create(
-                        organization=sub.organization,
-                        user=acting,
-                        action_key="plan_migration_sync",
-                        delta=new_balance - old_balance,
-                        balance_after=new_balance,
-                        metadata={
-                            "from_plan": locked_plan.code,
-                            "to_plan": locked_target.code,
-                        },
+                    ledger_rows.append(
+                        AICreditLedger(
+                            organization=sub.organization,
+                            user=acting,
+                            action_key="plan_migration_sync",
+                            delta=new_balance - old_balance,
+                            balance_after=new_balance,
+                            metadata={
+                                "from_plan": locked_plan.code,
+                                "to_plan": locked_target.code,
+                            },
+                        )
                     )
-                else:
-                    sub.save(update_fields=update_cols)
+            Subscription.objects.bulk_update(subs, update_cols)
+            if ledger_rows:
+                AICreditLedger.objects.bulk_create(ledger_rows)
 
         new_default_plan = None
         if locked_plan.is_default:
@@ -390,28 +408,38 @@ def set_plan_active(
 
 def set_plan_public(plan: Plan, *, public: bool) -> Plan:
     """Controls whether `plan` is displayed on the public `rapidopack.es` landing page."""
-    if public:
-        if plan.is_unlimited:
-            raise PlanValidationError(_("The internal unlimited plan cannot be shown on the public landing page."))
-        if not plan.is_active:
-            raise PlanValidationError(_("Enable the plan before publishing it on the public landing page."))
-    plan.is_public = bool(public)
-    plan.save(update_fields=["is_public", "updated_at"])
-    return plan
+    with transaction.atomic():
+        locked_plan = Plan.objects.select_for_update().get(pk=plan.pk)
+        if public:
+            if locked_plan.is_unlimited:
+                raise PlanValidationError(
+                    _("The internal unlimited plan cannot be shown on the public landing page.")
+                )
+            if not locked_plan.is_active:
+                raise PlanValidationError(_("Enable the plan before publishing it on the public landing page."))
+        locked_plan.is_public = bool(public)
+        locked_plan.save(update_fields=["is_public", "updated_at"])
+        plan.is_public = locked_plan.is_public
+        plan.updated_at = locked_plan.updated_at
+        return plan
 
 
 def set_default_plan(plan: Plan) -> Plan:
     """Designates `plan` as the default signup plan for new SaaS registrations."""
-    if plan.is_unlimited:
-        raise PlanValidationError(_("The internal unlimited plan cannot be set as the default public signup plan."))
-    if not plan.is_active:
-        raise PlanValidationError(_("Enable the plan before setting it as the default signup plan."))
-
     with transaction.atomic():
-        Plan.objects.filter(is_default=True).exclude(pk=plan.pk).update(is_default=False)
+        locked_plan = Plan.objects.select_for_update().get(pk=plan.pk)
+        if locked_plan.is_unlimited:
+            raise PlanValidationError(
+                _("The internal unlimited plan cannot be set as the default public signup plan.")
+            )
+        if not locked_plan.is_active:
+            raise PlanValidationError(_("Enable the plan before setting it as the default signup plan."))
+        Plan.objects.filter(is_default=True).exclude(pk=locked_plan.pk).update(is_default=False)
+        locked_plan.is_default = True
+        locked_plan.save(update_fields=["is_default", "updated_at"])
         plan.is_default = True
-        plan.save(update_fields=["is_default", "updated_at"])
-    return plan
+        plan.updated_at = locked_plan.updated_at
+        return plan
 
 
 def clone_plan(source_plan: Plan) -> Plan:

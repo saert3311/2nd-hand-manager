@@ -5551,3 +5551,21 @@ msgstr "%(name)s includes %(items)s active products and %(credits)s monthly AI c
 
 msgid "Start with %(items)s active items and %(credits)s AI credits free. Request extra capacity, Pro tools, or team seats anytime."
 msgstr "Start with %(items)s active items and %(credits)s AI credits free. Request extra capacity, Pro tools, or team seats anytime."
+
+msgid "Credit cost for %(action)s must be between 0 and 2,147,483,647."
+msgstr "Credit cost for %(action)s must be between 0 and 2,147,483,647."
+
+msgid "Monthly price must be between 0.00 and 999999.99."
+msgstr "Monthly price must be between 0.00 and 999999.99."
+
+msgid "Max active products must be between 0 and 2,147,483,647."
+msgstr "Max active products must be between 0 and 2,147,483,647."
+
+msgid "Monthly AI credits must be between 0 and 2,147,483,647."
+msgstr "Monthly AI credits must be between 0 and 2,147,483,647."
+
+msgid "Max photos per product must be between 1 and 2,147,483,647."
+msgstr "Max photos per product must be between 1 and 2,147,483,647."
+
+msgid "Max team seats must be between 1 and 2,147,483,647."
+msgstr "Max team seats must be between 1 and 2,147,483,647."

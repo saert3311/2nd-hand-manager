@@ -26,6 +26,7 @@ from inventory.services.entitlements_service import (
 from inventory.services.plan_service import (
     PlanValidationError,
     clone_plan,
+    create_plan,
     set_default_plan,
     set_plan_active,
     set_plan_public,
@@ -383,3 +384,154 @@ class PlanManagementTests(TestCase):
         self.client.logout()
         resp_public = self.client.get("/", HTTP_ACCEPT_LANGUAGE="en")
         self.assertContains(resp_public, "Solo Pro")
+
+    def test_non_default_disable_zero_sub_default_promotion_and_downward_multi_tenant_sync(self):
+        free_trial = Plan.objects.get(code="free-trial")
+        solo_pro = Plan.objects.get(code="solo-pro")
+        shop_team = Plan.objects.get(code="shop-team")
+        set_plan_active(solo_pro, active=True)
+        set_plan_active(shop_team, active=True)
+
+        # Attach 2 tenants onto shop-team with high credit balances (testing downward delta < 0 + bulk sync)
+        org_two = Organization.objects.create(name="Gamma Shop", slug="gamma-shop")
+        sub1 = Subscription.objects.get(organization=self.saas_org)
+        sub1.plan = shop_team
+        sub1.ai_credits_balance = 500
+        sub1.save(update_fields=["plan", "ai_credits_balance"])
+
+        sub2 = get_or_create_subscription(org_two)
+        sub2.plan = shop_team
+        sub2.ai_credits_balance = 800
+        sub2.save(update_fields=["plan", "ai_credits_balance"])
+
+        # Disabling non-default subscribed plan (shop-team -> solo-pro) preserves free-trial as is_default=True
+        res_non_default = set_plan_active(
+            shop_team,
+            active=False,
+            target_plan=solo_pro,
+            sync_credits=True,
+            acting_user=self.superadmin,
+        )
+        free_trial.refresh_from_db()
+        solo_pro.refresh_from_db()
+        sub1.refresh_from_db()
+        sub2.refresh_from_db()
+
+        self.assertEqual(res_non_default["migrated_count"], 2)
+        self.assertIsNone(res_non_default["new_default_plan"])
+        self.assertTrue(free_trial.is_default)
+        self.assertFalse(solo_pro.is_default)
+        self.assertEqual(sub1.plan_id, solo_pro.pk)
+        self.assertEqual(sub2.plan_id, solo_pro.pk)
+        self.assertEqual(sub1.ai_credits_balance, 500)
+        self.assertEqual(sub2.ai_credits_balance, 500)
+        self.assertTrue(
+            AICreditLedger.objects.filter(
+                organization=org_two,
+                action_key="plan_migration_sync",
+                delta=-300,
+                balance_after=500,
+            ).exists()
+        )
+
+        # Disabling current is_default=True plan (free-trial) with 0 subscribers auto-promotes solo-pro
+        self.assertEqual(free_trial.subscriptions.count(), 0)
+        res_zero_sub_default = set_plan_active(free_trial, active=False)
+        free_trial.refresh_from_db()
+        solo_pro.refresh_from_db()
+        self.assertEqual(res_zero_sub_default["migrated_count"], 0)
+        self.assertEqual(res_zero_sub_default["new_default_plan"].pk, solo_pro.pk)
+        self.assertFalse(free_trial.is_active)
+        self.assertFalse(free_trial.is_default)
+        self.assertTrue(solo_pro.is_default)
+
+    @override_settings(
+        ROOT_URLCONF="config.urls_saas",
+        IS_SAAS_MODE=True,
+        APP_MODE="saas",
+        GTM_CONTAINER_ID="",
+    )
+    def test_bounds_validation_view_error_paths_and_zero_quota_rendering(self):
+        # NaN price, price overflow, and PostgreSQL int32 overflow rejected with PlanValidationError
+        with self.assertRaises(PlanValidationError):
+            create_plan(code="nan-plan", name="NaN Plan", monthly_price_eur="NaN")
+        with self.assertRaises(PlanValidationError):
+            create_plan(code="big-price", name="Big Price", monthly_price_eur="1000000.00")
+        with self.assertRaises(PlanValidationError):
+            create_plan(code="big-cap", name="Big Cap", max_active_products=2_147_483_648)
+
+        # Non-unlimited plan with max_active_products=0 must display '0', NOT '∞', in plans_list
+        zero_plan = create_plan(
+            code="zero-sandbox",
+            name="Zero Sandbox",
+            max_active_products=0,
+            monthly_ai_credits=0,
+            is_active=True,
+            is_public=False,
+        )
+        self.client.force_login(self.superadmin)
+        list_resp = self.client.get(reverse("inventory:platform_admin_plans"))
+        self.assertEqual(list_resp.status_code, 200)
+        self.assertContains(list_resp, "Zero Sandbox")
+        zero_card = [c for c in list_resp.context["plan_cards"] if c["plan"].pk == zero_plan.pk][0]
+        self.assertEqual(zero_card["plan"].max_active_products, 0)
+        # Only `unlimited` renders ∞ for Products (assert exact single card has is_unlimited=True)
+        self.assertEqual(sum(1 for c in list_resp.context["plan_cards"] if c["plan"].is_unlimited), 1)
+
+        # Edit view invalid POST preserves user input instead of wiping form
+        bad_edit = self.client.post(
+            reverse("inventory:platform_admin_plan_edit", kwargs={"plan_id": zero_plan.pk}),
+            {
+                "name": "Preserved Name",
+                "monthly_price_eur": "Infinity",
+                "max_active_products": "10",
+                "monthly_ai_credits": "10",
+                "max_photos_per_product": "5",
+                "max_seats": "1",
+                "display_order": "20",
+            },
+        )
+        self.assertEqual(bad_edit.status_code, 200)
+        self.assertContains(bad_edit, "Preserved Name")
+
+        # Toggle endpoints handle invalid action / non-numeric target_plan_id cleanly, and toggle-public / set-default work
+        self.assertRedirects(
+            self.client.post(
+                reverse("inventory:platform_admin_plan_toggle_active", kwargs={"plan_id": zero_plan.pk}),
+                {"action": "bogus"},
+            ),
+            reverse("inventory:platform_admin_plans"),
+        )
+        self.assertRedirects(
+            self.client.post(
+                reverse("inventory:platform_admin_plan_toggle_active", kwargs={"plan_id": zero_plan.pk}),
+                {"action": "disable", "target_plan_id": "abc"},
+            ),
+            reverse("inventory:platform_admin_plans"),
+        )
+        self.assertRedirects(
+            self.client.post(
+                reverse("inventory:platform_admin_plan_toggle_public", kwargs={"plan_id": zero_plan.pk}),
+                {"action": "publish"},
+            ),
+            reverse("inventory:platform_admin_plans"),
+        )
+        self.assertRedirects(
+            self.client.post(
+                reverse("inventory:platform_admin_plan_set_default", kwargs={"plan_id": zero_plan.pk}),
+                {},
+            ),
+            reverse("inventory:platform_admin_plans"),
+        )
+
+        # Default plan with 0 products & 0 credits renders "0", NOT "50" / "100", on landing page
+        free_trial = Plan.objects.get(code="free-trial")
+        set_plan_public(free_trial, public=False)
+        set_plan_public(zero_plan, public=False)
+        self.client.logout()
+
+        landing_zero = self.client.get("/", HTTP_ACCEPT_LANGUAGE="en")
+        self.assertEqual(landing_zero.status_code, 200)
+        self.assertContains(landing_zero, "Zero Sandbox includes 0 active products and 0 monthly AI credits")
+        self.assertNotContains(landing_zero, "Simple, transparent plans")
+        self.assertNotContains(landing_zero, "Start free, zero friction")

@@ -84,18 +84,8 @@ def _extract_plan_form_payload(post_data, *, is_create: bool, existing_plan: Pla
         service_kwargs["is_default"] = is_active_val and (post_data.get("is_default") in ("1", "true", "on", "yes"))
 
     form_values = {
+        **service_kwargs,
         "code": service_kwargs.get("code", existing_plan.code if existing_plan else ""),
-        "name": service_kwargs["name"],
-        "name_es": service_kwargs["name_es"],
-        "description": service_kwargs["description"],
-        "description_es": service_kwargs["description_es"],
-        "monthly_price_eur": raw_price.replace(",", "."),
-        "stripe_price_id": service_kwargs["stripe_price_id"],
-        "max_active_products": service_kwargs["max_active_products"],
-        "monthly_ai_credits": service_kwargs["monthly_ai_credits"],
-        "max_photos_per_product": service_kwargs["max_photos_per_product"],
-        "max_seats": service_kwargs["max_seats"],
-        "display_order": service_kwargs["display_order"],
         "is_active": service_kwargs.get("is_active", existing_plan.is_active if existing_plan else False),
         "is_public": service_kwargs.get("is_public", existing_plan.is_public if existing_plan else False),
         "is_default": service_kwargs.get("is_default", existing_plan.is_default if existing_plan else False),
