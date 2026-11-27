@@ -1,7 +1,7 @@
 {% extends "inventory/base.html" %}
-{% load i18n %}
+{% load i18n static %}
 
-{% block title %}{% trans "Sign In - 2ndHand Staging" %}{% endblock %}
+{% block title %}{% trans "Sign In" %} — {{ SAAS_BRAND_NAME|default:"Rápido Pack" }}{% endblock %}
 
 {% block extra_head %}
 {% if TURNSTILE_ENABLED %}
@@ -10,14 +10,14 @@
 {% endblock %}
 
 {% block content %}
-<div class="min-h-[70vh] flex flex-col justify-center items-center py-6 px-4">
-  <div class="w-full max-w-md bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200">
+<div class="min-h-[70vh] flex flex-col justify-center items-center py-6 px-3 sm:px-4">
+  <div class="w-full max-w-md bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200 min-w-0">
     <div class="text-center mb-6">
-      <div class="inline-flex w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 items-center justify-center text-2xl font-bold mb-3 shadow-inner" aria-hidden="true">
-        📦
-      </div>
-      <h1 class="text-2xl font-bold text-slate-900">{% trans "Sign in to your account" %}</h1>
-      <p class="text-sm sm:text-base text-slate-500 mt-1">{% trans "Access product intake and the staging dashboard" %}</p>
+      <img src="{% static 'inventory/img/logo-full.png' %}"
+           alt="{{ SAAS_BRAND_NAME|default:'Rápido Pack' }}"
+           class="h-10 sm:h-11 w-auto mx-auto mb-4 object-contain">
+      <h1 class="text-2xl font-extrabold text-[#0D1B3E]">{% trans "Sign in to your account" %}</h1>
+      <p class="text-sm sm:text-base text-[#4A5568] mt-1">{% trans "Access product intake and the staging dashboard" %}</p>
     </div>
 
     {% if form.non_field_errors %}
@@ -36,40 +36,40 @@
       {% csrf_token %}
       
       <div>
-        <label for="id_username" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5 uppercase tracking-wider">{% trans "Username or Email" %}</label>
+        <label for="id_username" class="block text-xs sm:text-sm font-semibold text-[#0D1B3E] mb-1.5 uppercase tracking-wider">{% trans "Username or Email" %}</label>
         <input type="text" name="username" id="id_username" autocomplete="username" spellcheck="false" autocapitalize="none" autocorrect="off" autofocus required
-               class="w-full px-4 py-3 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition bg-slate-50 focus:bg-white"
+               class="w-full px-4 py-3 min-h-[48px] rounded-xl border border-slate-300 text-base sm:text-sm text-[#0D1B3E] focus:outline-none focus:ring-2 focus:ring-[#12B3B0] focus:border-transparent transition-colors bg-[#F7FAFC] focus:bg-white"
                placeholder="{% trans 'e.g. assistant or manager' %}">
       </div>
 
       <div>
         <div class="flex items-center justify-between gap-2 mb-1.5">
-          <label for="id_password" class="block text-xs sm:text-sm font-semibold text-slate-700 uppercase tracking-wider">{% trans "Password" %}</label>
-          <a href="{% url 'inventory:password_reset' %}" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 underline">
+          <label for="id_password" class="block text-xs sm:text-sm font-semibold text-[#0D1B3E] uppercase tracking-wider">{% trans "Password" %}</label>
+          <a href="{% url 'inventory:password_reset' %}" class="text-xs font-semibold text-[#0A7B79] hover:text-[#0D1B3E] underline">
             {% trans "Forgot password?" %}
           </a>
         </div>
         <input type="password" name="password" id="id_password" autocomplete="current-password" required
-               class="w-full px-4 py-3 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition bg-slate-50 focus:bg-white"
+               class="w-full px-4 py-3 min-h-[48px] rounded-xl border border-slate-300 text-base sm:text-sm text-[#0D1B3E] focus:outline-none focus:ring-2 focus:ring-[#12B3B0] focus:border-transparent transition-colors bg-[#F7FAFC] focus:bg-white"
                placeholder="••••••••">
       </div>
 
       {% if TURNSTILE_ENABLED %}
-      <div class="my-4 flex justify-center">
+      <div class="my-4 flex justify-center overflow-x-auto">
         <div class="cf-turnstile" data-sitekey="{{ TURNSTILE_SITE_KEY }}" data-theme="light"></div>
       </div>
       {% endif %}
 
       <button type="submit" id="loginSubmitBtn"
-              class="w-full py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-sm hover:shadow transition duration-150 ease-in-out text-base">
+              class="w-full py-3.5 px-4 min-h-[48px] bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] font-extrabold rounded-xl shadow-sm transition-colors text-base">
         {% trans "Sign In" %}
       </button>
     </form>
 
     {% if IS_SAAS_MODE %}
-    <p class="mt-5 text-center text-sm text-slate-600">
+    <p class="mt-5 text-center text-sm text-[#4A5568]">
       {% trans "New here?" %}
-      <a href="{% url 'inventory:register' %}" class="font-semibold text-emerald-700 hover:text-emerald-800 underline">
+      <a href="{% url 'inventory:register' %}" class="font-semibold text-[#0A7B79] hover:text-[#0D1B3E] underline">
         {% trans "Create free workspace" %}
       </a>
     </p>
@@ -77,4 +77,3 @@
   </div>
 </div>
 {% endblock %}
-

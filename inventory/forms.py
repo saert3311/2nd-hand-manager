@@ -136,7 +136,7 @@ class ProductIntakeForm(forms.ModelForm):
             "maxlength": "5000",
             "aria-describedby": "rawNoteHelp",
             "placeholder": _("Brief description / field notes (e.g., 'Vintage 90s Nike windbreaker, blue/white, small tear on left sleeve')"),
-            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-[border-color,background-color,box-shadow] duration-150 ease-out motion-reduce:transition-none bg-slate-50 focus:bg-white resize-y"
+            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#12B3B0] focus:border-transparent transition-[border-color,background-color,box-shadow] duration-150 ease-out motion-reduce:transition-none bg-[#F7FAFC] focus:bg-white resize-y"
         }),
         required=False,
         label=_("Raw Field Notes")
@@ -153,7 +153,7 @@ class ProductIntakeForm(forms.ModelForm):
             "max": "9999999.99",
             "placeholder": "0.00",
             "inputmode": "decimal",
-            "class": "w-full pl-8 pr-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition bg-slate-50 focus:bg-white font-semibold"
+            "class": "w-full pl-8 pr-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#12B3B0] focus:border-transparent transition bg-[#F7FAFC] focus:bg-white font-semibold"
         }),
     )
     ai_title = forms.CharField(
@@ -185,7 +185,7 @@ class ProductIntakeForm(forms.ModelForm):
         label=_("Product Origin"),
         widget=forms.Select(attrs={
             "id": "id_origin",
-            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white"
+            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#12B3B0] bg-white"
         }),
     )
 
@@ -195,7 +195,7 @@ class ProductIntakeForm(forms.ModelForm):
         empty_label=_("— No Pallet (Individual Item) —"),
         label=_("Pallet Attribution"),
         widget=forms.Select(attrs={
-            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white"
+            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#12B3B0] bg-white"
         }),
     )
 
@@ -253,7 +253,7 @@ class ProductUpdateForm(forms.ModelForm):
         label=_("Listing Title"),
         widget=forms.TextInput(attrs={
             "maxlength": "255",
-            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium"
+            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#12B3B0] font-medium"
         }),
     )
     ai_description = forms.CharField(
@@ -263,7 +263,7 @@ class ProductUpdateForm(forms.ModelForm):
         widget=forms.Textarea(attrs={
             "rows": 6,
             "maxlength": "10000",
-            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono leading-relaxed resize-y"
+            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#12B3B0] font-mono leading-relaxed resize-y"
         }),
     )
     sale_price = forms.DecimalField(
@@ -278,7 +278,7 @@ class ProductUpdateForm(forms.ModelForm):
             "max": "9999999.99",
             "placeholder": "0.00",
             "inputmode": "decimal",
-            "class": "w-full pl-8 pr-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500",
+            "class": "w-full pl-8 pr-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#12B3B0]",
         }),
     )
     status = forms.ChoiceField(
@@ -286,7 +286,7 @@ class ProductUpdateForm(forms.ModelForm):
         required=False,
         label=_("Lifecycle Status"),
         widget=forms.Select(attrs={
-            "class": "w-full sm:w-auto px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white"
+            "class": "w-full sm:w-auto px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#12B3B0] bg-white"
         }),
     )
     category = forms.ModelChoiceField(
@@ -295,7 +295,7 @@ class ProductUpdateForm(forms.ModelForm):
         empty_label=_("— Select Category —"),
         label=_("Storefront Category"),
         widget=forms.Select(attrs={
-            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white"
+            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#12B3B0] bg-white"
         }),
     )
     condition = forms.ChoiceField(
@@ -303,7 +303,7 @@ class ProductUpdateForm(forms.ModelForm):
         required=False,
         label=_("Condition State"),
         widget=forms.Select(attrs={
-            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white"
+            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#12B3B0] bg-white"
         }),
     )
     sold_channel_type = forms.ChoiceField(
@@ -311,7 +311,7 @@ class ProductUpdateForm(forms.ModelForm):
         required=False,
         label=_("Sale Channel"),
         widget=forms.Select(attrs={
-            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white"
+            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#12B3B0] bg-white"
         }),
     )
     sold_marketplace = forms.ModelChoiceField(
@@ -320,7 +320,7 @@ class ProductUpdateForm(forms.ModelForm):
         label=_("Marketplace Platform"),
         empty_label=_("---------"),
         widget=forms.Select(attrs={
-            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white"
+            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#12B3B0] bg-white"
         }),
     )
     pallet = PalletChoiceField(
@@ -329,7 +329,7 @@ class ProductUpdateForm(forms.ModelForm):
         empty_label=_("— No Pallet (Individual Item) —"),
         label=_("Origin Pallet"),
         widget=forms.Select(attrs={
-            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white"
+            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#12B3B0] bg-white"
         }),
     )
     provider = forms.ModelChoiceField(
@@ -338,7 +338,7 @@ class ProductUpdateForm(forms.ModelForm):
         empty_label=_("— No Provider —"),
         label=_("Origin Provider"),
         widget=forms.Select(attrs={
-            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white"
+            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#12B3B0] bg-white"
         }),
     )
     acquisition_cost = forms.DecimalField(
@@ -353,7 +353,7 @@ class ProductUpdateForm(forms.ModelForm):
             "max": "9999999.99",
             "placeholder": "0.00",
             "inputmode": "decimal",
-            "class": "w-full pl-8 pr-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm font-mono tabular-nums font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white",
+            "class": "w-full pl-8 pr-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm font-mono tabular-nums font-semibold focus:outline-none focus:ring-2 focus:ring-[#12B3B0] bg-white",
         }),
     )
     sold_channel_notes = forms.CharField(
@@ -363,7 +363,7 @@ class ProductUpdateForm(forms.ModelForm):
         widget=forms.TextInput(attrs={
             "maxlength": "255",
             "placeholder": _("Ticket #, order ID, buyer username (optional)"),
-            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium"
+            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#12B3B0] font-medium"
         }),
     )
 
@@ -395,7 +395,7 @@ class ProductUpdateForm(forms.ModelForm):
         }
         widgets = {
             "is_sold": forms.CheckboxInput(attrs={
-                "class": "w-5 h-5 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500 transition cursor-pointer"
+                "class": "w-5 h-5 text-[#0D1B3E] rounded border-slate-300 focus:ring-[#12B3B0] transition cursor-pointer"
             }),
             "is_public": forms.CheckboxInput(attrs={
                 "class": "w-5 h-5 text-teal-600 rounded border-slate-300 focus:ring-teal-500 transition cursor-pointer"
@@ -512,7 +512,7 @@ class ProductClarificationAnswerForm(forms.Form):
             "rows": 2,
             "maxlength": "3000",
             "placeholder": _("Provide measurements, material details, or condition observations..."),
-            "class": "w-full px-3.5 py-2.5 rounded-xl border border-amber-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-y"
+            "class": "w-full px-3.5 py-2.5 rounded-xl border border-amber-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#12B3B0] resize-y"
         }),
     )
 
@@ -522,7 +522,7 @@ class ProductDirectClarificationForm(forms.Form):
         choices=ClarificationCategory.choices,
         label=_("Category"),
         widget=forms.Select(attrs={
-            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white"
+            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#12B3B0] bg-white"
         }),
     )
     note = forms.CharField(
@@ -532,7 +532,7 @@ class ProductDirectClarificationForm(forms.Form):
             "rows": 2,
             "maxlength": "3000",
             "placeholder": _("Add measurements, composition details, flaws, or inspection notes discovered after intake..."),
-            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-y"
+            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#12B3B0] resize-y"
         }),
     )
 
@@ -550,7 +550,7 @@ class PalletForm(forms.ModelForm):
         label=_("Pallet Number"),
         widget=forms.NumberInput(attrs={
             "min": "1",
-            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white"
+            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#12B3B0] bg-white"
         }),
     )
     provider = forms.ModelChoiceField(
@@ -559,14 +559,14 @@ class PalletForm(forms.ModelForm):
         empty_label=_("— No Provider —"),
         label=_("Provider"),
         widget=forms.Select(attrs={
-            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white"
+            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#12B3B0] bg-white"
         }),
     )
     received_date = forms.DateField(
         label=_("Received Date"),
         widget=forms.DateInput(attrs={
             "type": "date",
-            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white"
+            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#12B3B0] bg-white"
         }),
     )
     purchase_price = forms.DecimalField(
@@ -581,7 +581,7 @@ class PalletForm(forms.ModelForm):
             "max": "9999999.99",
             "placeholder": "0.00",
             "inputmode": "decimal",
-            "class": "w-full pl-8 pr-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white"
+            "class": "w-full pl-8 pr-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#12B3B0] bg-white"
         }),
     )
     estimated_value = forms.DecimalField(
@@ -596,7 +596,7 @@ class PalletForm(forms.ModelForm):
             "max": "9999999.99",
             "placeholder": "0.00",
             "inputmode": "decimal",
-            "class": "w-full pl-8 pr-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white"
+            "class": "w-full pl-8 pr-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#12B3B0] bg-white"
         }),
     )
     notes = forms.CharField(
@@ -607,7 +607,7 @@ class PalletForm(forms.ModelForm):
             "rows": 2,
             "maxlength": "2000",
             "placeholder": _("Supplier, condition notes, manifest details (optional)"),
-            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white resize-y"
+            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#12B3B0] bg-white resize-y"
         }),
     )
 
@@ -659,14 +659,14 @@ class ProviderForm(forms.ModelForm):
         widget=forms.TextInput(attrs={
             "maxlength": "120",
             "placeholder": _("e.g. LiquiStock Valencia, Amazon Returns ES"),
-            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white",
+            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#12B3B0] bg-white",
         }),
     )
     provider_type = forms.ChoiceField(
         choices=ProviderType.choices,
         label=_("Origin Type"),
         widget=forms.Select(attrs={
-            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white",
+            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#12B3B0] bg-white",
         }),
     )
     contact_info = forms.CharField(
@@ -676,7 +676,7 @@ class ProviderForm(forms.ModelForm):
         widget=forms.TextInput(attrs={
             "maxlength": "255",
             "placeholder": _("Phone, email, or warehouse location (optional)"),
-            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white",
+            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#12B3B0] bg-white",
         }),
     )
     notes = forms.CharField(
@@ -687,7 +687,7 @@ class ProviderForm(forms.ModelForm):
             "rows": 2,
             "maxlength": "2000",
             "placeholder": _("Commercial terms, minimum order, or supplier notes (optional)"),
-            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white resize-y",
+            "class": "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#12B3B0] bg-white resize-y",
         }),
     )
 
@@ -705,7 +705,7 @@ class ProviderForm(forms.ModelForm):
         }
         widgets = {
             "is_active": forms.CheckboxInput(attrs={
-                "class": "w-5 h-5 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500 transition cursor-pointer",
+                "class": "w-5 h-5 text-[#0D1B3E] rounded border-slate-300 focus:ring-[#12B3B0] transition cursor-pointer",
             }),
         }
 
@@ -750,7 +750,7 @@ class SaaSRegistrationForm(forms.Form):
             "enterkeyhint": "next",
             "maxlength": "150",
             "placeholder": _("e.g. Laura Martínez"),
-            "class": "w-full px-4 py-3 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-slate-50 focus:bg-white",
+            "class": "w-full px-4 py-3 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#12B3B0] focus:border-transparent bg-[#F7FAFC] focus:bg-white",
         }),
     )
     workspace_name = forms.CharField(
@@ -763,7 +763,7 @@ class SaaSRegistrationForm(forms.Form):
             "enterkeyhint": "next",
             "maxlength": "150",
             "placeholder": _("e.g. Vintage Valencia (optional)"),
-            "class": "w-full px-4 py-3 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-slate-50 focus:bg-white",
+            "class": "w-full px-4 py-3 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#12B3B0] focus:border-transparent bg-[#F7FAFC] focus:bg-white",
         }),
     )
     monthly_volume_tier = forms.ChoiceField(
@@ -775,7 +775,7 @@ class SaaSRegistrationForm(forms.Form):
         label=_("How many products do you usually manage per month?"),
         widget=forms.Select(attrs={
             "id": "id_monthly_volume_tier",
-            "class": "w-full px-4 py-3 min-h-[48px] rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-slate-50 focus:bg-white",
+            "class": "w-full px-4 py-3 min-h-[48px] rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#12B3B0] focus:border-transparent bg-[#F7FAFC] focus:bg-white",
         }),
     )
     email = forms.EmailField(
@@ -790,7 +790,7 @@ class SaaSRegistrationForm(forms.Form):
             "enterkeyhint": "next",
             "maxlength": "254",
             "placeholder": "tu@tienda.es",
-            "class": "w-full px-4 py-3 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-slate-50 focus:bg-white",
+            "class": "w-full px-4 py-3 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#12B3B0] focus:border-transparent bg-[#F7FAFC] focus:bg-white",
         }),
     )
     password = forms.CharField(
@@ -802,7 +802,7 @@ class SaaSRegistrationForm(forms.Form):
             "enterkeyhint": "done",
             "minlength": "8",
             "placeholder": "••••••••",
-            "class": "w-full px-4 py-3 pr-12 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-slate-50 focus:bg-white",
+            "class": "w-full px-4 py-3 pr-12 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#12B3B0] focus:border-transparent bg-[#F7FAFC] focus:bg-white",
         }),
     )
 
