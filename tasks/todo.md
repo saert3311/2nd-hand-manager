@@ -4790,25 +4790,25 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 #### Task 244: Legal Metadata Env Settings, Context Processor, Routes & Bilingual Templates
 **Description:** Configure `SAAS_SUPPORT_EMAIL`, `SAAS_LEGAL_ENTITY`, `SAAS_LEGAL_TAX_ID`, and `SAAS_LEGAL_ADDRESS` in `config/settings.py` and `.env.example`, expose them with `SAAS_DOMAIN` in `saas_context()`, implement `_require_saas_mode()`-guarded `saas_privacy_view` & `saas_terms_view` in `inventory/views_saas.py` mounted at `/privacy/` and `/terms/` in `config/urls_saas.py`, and author responsive bilingual `saas/privacy.html` and `saas/terms.html` templates disclosing Mailjet, Gemini, Turnstile, storage, Meta Pixel, RGPD rights, and non-affiliation with Wallapop S.L./Vinted.
 **Acceptance criteria:**
-- [ ] `/privacy/` and `/terms/` return HTTP `200` in ES and EN when `APP_MODE=saas` and HTTP `404` when `APP_MODE=storefront`.
-- [ ] Env overrides for legal entity, NIF/CIF, address, and support email render cleanly without placeholders.
+- [x] `/privacy/` and `/terms/` return HTTP `200` in ES and EN when `APP_MODE=saas` and HTTP `404` when `APP_MODE=storefront`.
+- [x] Env overrides for legal entity, NIF/CIF, address, and support email render cleanly without placeholders.
 
 ---
 
 #### Task 245: Direction B SaaS Landing Revamp & Signup RGPD Notice
 **Description:** Rebuild `inventory/templates/saas/landing.html` cleanly into Direction B's 6 alternating bands (single-row mobile header with `logo-mark.png` `< sm`, Hero with interactive Before→After `#tabMockupAi` mockup, 3-step visual workflow tour deleting duplicate Benefits, `#0D1B3E` unified 3-pill Volume & Capability switcher `#volumeGrowthSection`, 3-column active + non-priced *Próximamente* preview tiers + credit explainer preserving Phase 60D DB plan behavior, `#registro` inline form + RGPD links, 5 collapsed sharp FAQs, and clean legal/support footer without `"Staging"` jargon) and add the RGPD legal links to `inventory/templates/saas/register.html`.
 **Acceptance criteria:**
-- [ ] Single-row sticky header fits without wrapping at `320×711` and `360×800`; all 6 bands have zero horizontal overflow.
-- [ ] `#heroPhoneMockup` tabs and `#volumeGrowthSection` 3-pill selector switch states cleanly via accessible ARIA attributes without `transition-all` or `#3FE8A3` on white text.
-- [ ] `Solo Pro` / `Shop & Team` DB private-plan checks and `0`-plan fallback in `tests/test_plan_management.py` stay green.
+- [x] Single-row sticky header fits without wrapping at `320×711` and `360×800`; all 6 bands have zero horizontal overflow.
+- [x] `#heroPhoneMockup` tabs and `#volumeGrowthSection` 3-pill selector switch states cleanly via accessible ARIA attributes without `transition-all` or `#3FE8A3` on white text.
+- [x] `Solo Pro` / `Shop & Team` DB private-plan checks and `0`-plan fallback in `tests/test_plan_management.py` stay green.
 
 ---
 
 #### Task 246: Phase 60G Translations, Regression Tests, Changelog & Full CLI Gates
 **Description:** Translate all Phase 60G ES/EN strings in `locale/es/LC_MESSAGES/django.po` and `locale/en/LC_MESSAGES/django.po`, compile with `manage.py compile_locales`, extend `tests/test_saas_auth.py` with Direction B & `/privacy/` + `/terms/` assertions (including `storefront/` isolation), update `CHANGELOG.md`, and run all 5 CLI quality gates (`ruff`, `check`, `compile_locales`, `makemigrations --check --dry-run`, full `manage.py test`).
 **Acceptance criteria:**
-- [ ] All ES/EN strings compile cleanly with `compile_locales`.
-- [ ] All 5 CLI quality gates pass 100% with zero warnings or migration diffs.
+- [x] All ES/EN strings compile cleanly with `compile_locales`.
+- [x] All 5 CLI quality gates pass 100% with zero warnings or migration diffs.
 
 ---
 

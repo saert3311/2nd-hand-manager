@@ -21,6 +21,7 @@ from inventory.models import (
     Subscription,
     get_default_organization_id,
 )
+from inventory.services.entitlements_service import seed_default_plans
 
 User = get_user_model()
 
@@ -498,3 +499,92 @@ class SaaSAuthAndRoutingTests(TestCase):
             self.assertNotIn("monthly_volume_tier", sql_slug)
         finally:
             Organization.objects.filter(pk=org.pk).update(is_internal_store=True)
+
+
+class SaaSLandingRevampAndLegalTests(TestCase):
+    """Verify Phase 60G Direction B landing structure, growth previews, and real RGPD legal pages."""
+
+    @classmethod
+    def setUpTestData(cls):
+        seed_default_plans()
+
+    @override_settings(
+        ROOT_URLCONF="config.urls_saas",
+        IS_SAAS_MODE=True,
+        APP_MODE="saas",
+        SAAS_SUPPORT_EMAIL="soporte@rapidopack.es",
+    )
+    def test_direction_b_landing_sections_credit_math_collapsed_faqs_and_no_locked_prices(self):
+        resp_es = self.client.get("/", HTTP_ACCEPT_LANGUAGE="es")
+        self.assertEqual(resp_es.status_code, 200)
+        html_es = resp_es.content.decode("utf-8")
+
+        # Duplicate Benefits removed; Before->After, 3-step tour, unified volume switcher & credit explainer present
+        self.assertNotContains(resp_es, "Por qué los vendedores activos están cambiando su forma de publicar")
+        self.assertContains(resp_es, "Antes → Después IA")
+        self.assertContains(resp_es, "Salida IA · 2 créditos")
+        self.assertContains(resp_es, "bosch 12v funciona bien 2 bat + cargador")
+        self.assertContains(resp_es, 'id="volumeGrowthSection"')
+        self.assertContains(resp_es, 'id="volTabMid"')
+        self.assertContains(resp_es, 'id="volPanelHigh"')
+        self.assertContains(resp_es, "Precio de lanzamiento próximamente")
+        self.assertNotContains(resp_es, "19 €")
+        self.assertNotContains(resp_es, "49 €")
+        self.assertNotContains(resp_es, "<details open")
+        self.assertNotContains(resp_es, "Plataforma de Staging")
+        self.assertContains(resp_es, 'href="/privacy/"')
+        self.assertContains(resp_es, 'href="/terms/"')
+        self.assertContains(resp_es, "soporte@rapidopack.es")
+        self.assertNotIn("transition-all", html_es)
+
+        resp_en = self.client.get("/", HTTP_ACCEPT_LANGUAGE="en")
+        self.assertEqual(resp_en.status_code, 200)
+        self.assertContains(resp_en, "Before → After AI")
+        self.assertContains(resp_en, "How many items do you move per month?")
+        self.assertContains(resp_en, "Launch pricing coming soon")
+        self.assertContains(resp_en, "Privacy Policy")
+        self.assertContains(resp_en, "Terms of Service")
+
+    @override_settings(
+        ROOT_URLCONF="config.urls_saas",
+        IS_SAAS_MODE=True,
+        APP_MODE="saas",
+        SAAS_BRAND_NAME="Rápido Pack",
+        SAAS_DOMAIN="rapidopack.es",
+        SAAS_SUPPORT_EMAIL="legal-team@rapidopack.es",
+        SAAS_LEGAL_ENTITY="Rápido Pack Tech SL",
+        SAAS_LEGAL_TAX_ID="B12345678",
+        SAAS_LEGAL_ADDRESS="C/ Colón 10, Valencia",
+    )
+    def test_privacy_and_terms_render_env_metadata_and_disclosures_bilingually(self):
+        for lang in ("es", "en"):
+            privacy = self.client.get(reverse("saas_privacy"), HTTP_ACCEPT_LANGUAGE=lang)
+            self.assertEqual(privacy.status_code, 200)
+            for token in (
+                "Rápido Pack Tech SL",
+                "B12345678",
+                "C/ Colón 10, Valencia",
+                "legal-team@rapidopack.es",
+                "Mailjet",
+                "Google Gemini",
+                "Cloudflare Turnstile",
+                "AEPD",
+            ):
+                self.assertContains(privacy, token)
+
+            terms = self.client.get(reverse("saas_terms"), HTTP_ACCEPT_LANGUAGE=lang)
+            self.assertEqual(terms.status_code, 200)
+            self.assertContains(terms, "Rápido Pack Tech SL")
+            self.assertContains(terms, "legal-team@rapidopack.es")
+            self.assertContains(terms, "Wallapop S.L.")
+
+        reg = self.client.get(reverse("inventory:register"), HTTP_ACCEPT_LANGUAGE="es")
+        self.assertEqual(reg.status_code, 200)
+        self.assertContains(reg, 'href="/privacy/"')
+        self.assertContains(reg, 'href="/terms/"')
+
+    @override_settings(ROOT_URLCONF="config.urls", IS_SAAS_MODE=False, APP_MODE="storefront")
+    def test_legal_pages_return_404_in_storefront_mode(self):
+        self.assertEqual(self.client.get("/privacy/").status_code, 404)
+        self.assertEqual(self.client.get("/terms/").status_code, 404)
+
