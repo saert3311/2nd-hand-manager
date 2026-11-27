@@ -1,0 +1,71 @@
+{% extends "saas/_legal_base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Terms of Service" %} — {{ SAAS_BRAND_NAME|default:"Rápido Pack" }}{% endblock %}
+{% block meta_description %}{% trans "Terms of service, assisted publishing scope, AI credits, and intellectual property for Rápido Pack." %}{% endblock %}
+
+{% block legal_content %}
+  <header class="border-b border-slate-200 pb-5">
+    <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-[#0D1B3E] tracking-tight">
+      {% trans "Terms of Service" %}
+    </h1>
+    <p class="mt-2 text-sm text-[#4A5568]">
+      {% trans "Last updated: November 2026" %} · {{ SAAS_DOMAIN|default:"rapidopack.es" }}
+    </p>
+  </header>
+
+  <section class="space-y-2.5 text-sm sm:text-base text-[#4A5568] leading-relaxed">
+    <h2 class="font-display text-lg sm:text-xl font-bold text-[#0D1B3E]">
+      {% trans "1. Service Provider & Scope" %}
+    </h2>
+    <p>
+      {% trans "These terms govern access to and use of Rápido Pack, operated by" %}
+      <strong class="text-[#0D1B3E]">{{ SAAS_LEGAL_ENTITY }}</strong>{% if SAAS_LEGAL_TAX_ID %} ({{ SAAS_LEGAL_TAX_ID }}){% endif %}, {{ SAAS_LEGAL_ADDRESS }}
+      (<a href="mailto:{{ SAAS_SUPPORT_EMAIL }}" class="text-[#0A7B79] hover:text-[#0D1B3E] underline font-semibold">{{ SAAS_SUPPORT_EMAIL }}</a>).
+    </p>
+    <p>
+      {% trans "Rápido Pack is an independent software workspace for inventory organization, AI listing drafting, and assisted manual publishing. We are not affiliated with, sponsored by, or endorsed by Wallapop S.L. or Vinted UAB." %}
+    </p>
+  </section>
+
+  <section class="space-y-2.5 text-sm sm:text-base text-[#4A5568] leading-relaxed">
+    <h2 class="font-display text-lg sm:text-xl font-bold text-[#0D1B3E]">
+      {% trans "2. Zero Mass Bots & Seller Responsibility" %}
+    </h2>
+    <p>
+      {% trans "Rápido Pack never performs unattended mass posting or automated scraping against external marketplaces. You personally review, copy, upload, and publish every listing one by one inside your destination marketplace account, and you remain solely responsible for item truthfulness, pricing, legality of goods sold, and compliance with Wallapop or third-party marketplace rules." %}
+    </p>
+  </section>
+
+  <section class="space-y-2.5 text-sm sm:text-base text-[#4A5568] leading-relaxed">
+    <h2 class="font-display text-lg sm:text-xl font-bold text-[#0D1B3E]">
+      {% trans "3. Accounts, Verification & AI Credit Quotas" %}
+    </h2>
+    <ul class="list-disc pl-5 space-y-1.5">
+      <li>{% trans "You must provide a valid email address and keep your credentials confidential." %}</li>
+      <li>{% trans "Plans apply active-product quotas and monthly AI credit allowances displayed on the site. Unused monthly credits do not accumulate unless explicitly indicated in a custom plan, and any future paid plans or pricing changes will always be presented transparently before any charge." %}</li>
+      <li>{% trans "Attempting to bypass quotas, inject adversarial prompts, or automate abusive requests may result in account suspension." %}</li>
+    </ul>
+  </section>
+
+  <section class="space-y-2.5 text-sm sm:text-base text-[#4A5568] leading-relaxed">
+    <h2 class="font-display text-lg sm:text-xl font-bold text-[#0D1B3E]">
+      {% trans "4. Ownership of Content & Acceptable Use" %}
+    </h2>
+    <p>
+      {% trans "You retain full ownership of the photos, notes, pricing data, and catalog records you upload to your workspace. You grant us only the limited technical right to store, optimize, and process those assets via our AI and cloud subprocessors to provide the service to you." %}
+    </p>
+    <p>
+      {% trans "You agree not to upload illegal content, prohibited goods, malware, or third-party data without authorization." %}
+    </p>
+  </section>
+
+  <section class="space-y-2.5 text-sm sm:text-base text-[#4A5568] leading-relaxed">
+    <h2 class="font-display text-lg sm:text-xl font-bold text-[#0D1B3E]">
+      {% trans "5. Availability, Liability & Applicable Law" %}
+    </h2>
+    <p>
+      {% trans "We strive for high availability, while AI outputs serve as assisted drafts that you must verify before publishing. These terms are governed by Spanish law, and any disputes shall be submitted to the competent courts in Spain in accordance with applicable consumer and commercial regulations." %}
+    </p>
+  </section>
+{% endblock %}

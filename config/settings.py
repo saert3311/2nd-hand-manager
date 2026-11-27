@@ -83,6 +83,10 @@ IS_SAAS_MODE = APP_MODE == 'saas'
 
 SAAS_BRAND_NAME = os.getenv('SAAS_BRAND_NAME', 'Rápido Pack').strip() or 'Rápido Pack'
 SAAS_DOMAIN = os.getenv('SAAS_DOMAIN', 'rapidopack.es').strip() or 'rapidopack.es'
+SAAS_SUPPORT_EMAIL = os.getenv('SAAS_SUPPORT_EMAIL', 'soporte@rapidopack.es').strip() or 'soporte@rapidopack.es'
+SAAS_LEGAL_ENTITY = os.getenv('SAAS_LEGAL_ENTITY', SAAS_BRAND_NAME).strip() or SAAS_BRAND_NAME
+SAAS_LEGAL_TAX_ID = os.getenv('SAAS_LEGAL_TAX_ID', '').strip()
+SAAS_LEGAL_ADDRESS = os.getenv('SAAS_LEGAL_ADDRESS', 'España').strip() or 'España'
 SAAS_HOSTS = [
     h.strip().lower()
     for h in os.getenv('SAAS_HOSTS', '').split(',')

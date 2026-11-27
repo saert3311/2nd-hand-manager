@@ -118,6 +118,18 @@ def saas_landing_view(request):
     )
 
 
+def saas_privacy_view(request):
+    """Bilingual RGPD privacy policy page exposed exclusively in SaaS mode."""
+    _require_saas_mode()
+    return render(request, "saas/privacy.html", status=200)
+
+
+def saas_terms_view(request):
+    """Bilingual terms of service page exposed exclusively in SaaS mode."""
+    _require_saas_mode()
+    return render(request, "saas/terms.html", status=200)
+
+
 def register_view(request):
     """
     Self-service SaaS registration view (/register/, supporting inline signup from `/`).

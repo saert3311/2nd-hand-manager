@@ -10,12 +10,14 @@ from django.urls import include, path, re_path
 
 from config.urls import _serve_testing_media
 from inventory.admin import admin_site
-from inventory.views_saas import saas_landing_view
+from inventory.views_saas import saas_landing_view, saas_privacy_view, saas_terms_view
 
 urlpatterns = [
     path("admin/", admin_site.urls),
     path("i18n/", include("django.conf.urls.i18n")),
     path("", saas_landing_view, name="saas_landing"),
+    path("privacy/", saas_privacy_view, name="saas_privacy"),
+    path("terms/", saas_terms_view, name="saas_terms"),
     path("", include("inventory.urls")),
 ]
 

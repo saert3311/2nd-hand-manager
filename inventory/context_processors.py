@@ -64,6 +64,11 @@ def saas_context(request):
         ),
         "IS_SAAS_MODE": is_saas_mode,
         "SAAS_BRAND_NAME": getattr(settings, "SAAS_BRAND_NAME", "Rápido Pack"),
+        "SAAS_DOMAIN": getattr(settings, "SAAS_DOMAIN", "rapidopack.es"),
+        "SAAS_SUPPORT_EMAIL": getattr(settings, "SAAS_SUPPORT_EMAIL", "soporte@rapidopack.es"),
+        "SAAS_LEGAL_ENTITY": getattr(settings, "SAAS_LEGAL_ENTITY", "Rápido Pack"),
+        "SAAS_LEGAL_TAX_ID": getattr(settings, "SAAS_LEGAL_TAX_ID", ""),
+        "SAAS_LEGAL_ADDRESS": getattr(settings, "SAAS_LEGAL_ADDRESS", "España"),
         "META_PIXEL_ID": meta_pixel_id,
     }
 

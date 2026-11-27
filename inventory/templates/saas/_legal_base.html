@@ -1,0 +1,114 @@
+{% load i18n static %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE|default:'es' }}" class="h-full bg-[#F7FAFC] text-[#0D1B3E] scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ SAAS_BRAND_NAME|default:"Rápido Pack" }}{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}{% trans 'Legal information and privacy notice for Rápido Pack.' %}{% endblock %}">
+  <meta name="theme-color" content="#0D1B3E">
+  <link rel="icon" href="{% static 'inventory/icons/favicon.ico' %}" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'inventory/icons/favicon-32x32.png' %}">
+  <link rel="icon" type="image/png" sizes="192x192" href="{% static 'inventory/icons/icon-192.png' %}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{% static 'inventory/icons/apple-touch-icon.png' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+    }
+  </style>
+  {% include "saas/_meta_pixel.html" %}
+</head>
+<body class="min-h-full flex flex-col bg-[#F7FAFC] text-[#0D1B3E] antialiased">
+
+  <a href="#main-content"
+     class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2.5 focus:bg-[#3FE8A3] focus:text-[#0D1B3E] focus:font-bold focus:rounded-lg focus:shadow-lg">
+    {% trans "Skip to main content" %}
+  </a>
+
+  <!-- Compact Single-Row Header -->
+  <header class="border-b border-slate-200 bg-white/95 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+      <a href="{% url 'saas_landing' %}" class="flex items-center min-w-0 shrink-0" aria-label="{{ SAAS_BRAND_NAME|default:'Rápido Pack' }}">
+        <img src="{% static 'inventory/img/logo-full.png' %}"
+             alt="{{ SAAS_BRAND_NAME|default:'Rápido Pack' }}"
+             class="hidden sm:block h-9 w-auto object-contain">
+        <span class="flex sm:hidden items-center gap-1.5 min-w-0">
+          <img src="{% static 'inventory/img/logo-mark.png' %}"
+               alt=""
+               aria-hidden="true"
+               class="h-8 w-8 object-contain shrink-0">
+          <span class="font-extrabold text-[#0D1B3E] text-sm tracking-tight truncate">Rápido <span class="text-[#0A7B79]">Pack</span></span>
+        </span>
+      </a>
+
+      <nav class="flex items-center gap-1.5 sm:gap-2.5 shrink-0" aria-label="{% trans 'Legal navigation' %}">
+        <form action="{% url 'set_language' %}" method="post" class="inline-flex items-center shrink-0">
+          {% csrf_token %}
+          <input name="next" type="hidden" value="{{ request.get_full_path }}">
+          {% get_current_language as CURRENT_LANG %}
+          <div class="flex items-center bg-[#F7FAFC] rounded-lg p-0.5 text-xs font-bold border border-slate-200">
+            <button type="submit" name="language" value="en"
+                    class="px-2 py-1 rounded-md transition-colors min-h-[34px] {% if CURRENT_LANG == 'en' %}bg-white text-[#0D1B3E] shadow-sm{% else %}text-[#4A5568] hover:text-[#0D1B3E]{% endif %}"
+                    title="English">
+              EN
+            </button>
+            <button type="submit" name="language" value="es"
+                    class="px-2 py-1 rounded-md transition-colors min-h-[34px] {% if CURRENT_LANG == 'es' %}bg-white text-[#0D1B3E] shadow-sm{% else %}text-[#4A5568] hover:text-[#0D1B3E]{% endif %}"
+                    title="Español">
+              ES
+            </button>
+          </div>
+        </form>
+
+        <a href="{% url 'saas_landing' %}#registro"
+           class="px-3 sm:px-4 py-2 rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] font-extrabold text-xs sm:text-sm shadow-sm transition-colors min-h-[40px] inline-flex items-center whitespace-nowrap">
+          {% trans "Start Free" %}
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="flex-1 py-8 sm:py-12">
+    <div class="max-w-3xl mx-auto px-3 sm:px-6 lg:px-8">
+      <div class="mb-4">
+        <a href="{% url 'saas_landing' %}" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#0A7B79] hover:text-[#0D1B3E] hover:underline">
+          <span aria-hidden="true">&larr;</span>
+          <span>{% trans "Back to home" %}</span>
+        </a>
+      </div>
+
+      <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-8 space-y-6">
+        {% block legal_content %}{% endblock %}
+      </article>
+    </div>
+  </main>
+
+  <footer class="border-t border-[#162A5A] bg-[#0D1B3E] text-slate-200 py-8">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs sm:text-sm">
+      <div class="flex flex-wrap items-center gap-3 min-w-0">
+        <span class="inline-flex items-center bg-white rounded-xl px-3 py-1.5 shadow-sm shrink-0">
+          <img src="{% static 'inventory/img/logo-full.png' %}"
+               alt="{{ SAAS_BRAND_NAME|default:'Rápido Pack' }}"
+               class="h-7 w-auto object-contain">
+        </span>
+        <span class="text-slate-300">
+          {% trans "Mobile inventory & AI Wallapop listings" %}
+          <span class="mx-1.5 text-slate-500" aria-hidden="true">|</span>
+          <a href="mailto:{{ SAAS_SUPPORT_EMAIL }}" class="text-white hover:text-[#3FE8A3] underline font-semibold break-all">{{ SAAS_SUPPORT_EMAIL }}</a>
+        </span>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <a href="{% url 'saas_privacy' %}" class="text-slate-200 hover:text-[#3FE8A3] underline font-medium">{% trans "Privacy Policy" %}</a>
+        <a href="{% url 'saas_terms' %}" class="text-slate-200 hover:text-[#3FE8A3] underline font-medium">{% trans "Terms of Service" %}</a>
+        <a href="{% url 'inventory:login' %}" class="text-white hover:text-[#3FE8A3] underline font-semibold">{% trans "Sign In" %}</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
