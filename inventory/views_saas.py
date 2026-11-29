@@ -28,6 +28,7 @@ from .models import (
     OrganizationMembership,
     OrganizationRole,
     Plan,
+    UserProfile,
 )
 from .permissions import require_active_organization
 from .services.entitlements_service import get_default_plan, get_or_create_subscription
@@ -148,6 +149,7 @@ def register_view(request):
         if form.is_valid():
             email = form.cleaned_data["email"]
             full_name = form.cleaned_data["full_name"]
+            phone = form.cleaned_data.get("phone", "")
             workspace_name = form.cleaned_data.get("workspace_name") or full_name[:150]
             monthly_volume_tier = form.cleaned_data.get("monthly_volume_tier") or ""
             password = form.cleaned_data["password"]
@@ -166,6 +168,10 @@ def register_view(request):
                         is_active=False,
                         is_staff=False,
                         is_superuser=False,
+                    )
+                    UserProfile.objects.update_or_create(
+                        user=user,
+                        defaults={"phone": phone},
                     )
                     organization = Organization.objects.create(
                         name=workspace_name,

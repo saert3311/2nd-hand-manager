@@ -255,9 +255,14 @@
 
             <!-- User Menu & Logout -->
             <div class="flex items-center gap-1.5 xl:gap-2 border-l border-slate-200 pl-2 xl:pl-3 ml-0.5 shrink-0">
-              <span class="hidden xl:inline max-w-[120px] truncate text-xs font-medium text-[#4A5568]">
-                {{ user.username }}
-              </span>
+              <a href="{% url 'inventory:account_dashboard' %}"
+                 id="nav-account-link"
+                 title="{% trans 'My Account' %}"
+                 aria-label="{% trans 'My Account' %}: {{ user.username }}"
+                 class="inline-flex items-center gap-1 px-1.5 xl:px-2 py-1 rounded-lg text-xs font-semibold text-[#0A7B79] hover:text-[#0D1B3E] hover:bg-[#F7FAFC] transition-colors">
+                <span aria-hidden="true">👤</span>
+                <span class="hidden xl:inline max-w-[120px] truncate">{{ user.username }}</span>
+              </a>
               <form action="{% url 'inventory:logout' %}" method="post" class="inline">
                 {% csrf_token %}
                 <button type="submit" class="text-xs text-[#4A5568] hover:text-rose-600 px-2 py-1 rounded transition-colors hover:bg-rose-50 whitespace-nowrap" title="{% trans 'Sign Out' %}">
@@ -435,6 +440,12 @@
           <span>{% trans "Platform Control Plane" %}</span>
         </a>
         {% endif %}
+        <a href="{% url 'inventory:account_dashboard' %}"
+           id="mobile-link-account"
+           class="flex items-center gap-3 px-3 py-2.5 text-base font-medium text-[#4A5568] hover:text-[#0D1B3E] hover:bg-[#F7FAFC] rounded-lg transition-colors min-h-[44px]">
+          <span class="text-lg">👤</span>
+          <span>{% trans "My Account" %}</span>
+        </a>
         {% if user.is_staff %}
         <a href="{% url 'admin:index' %}"
            id="mobile-link-admin"

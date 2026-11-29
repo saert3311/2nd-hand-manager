@@ -2,6 +2,7 @@ import secrets
 
 from django.contrib import messages
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Count, Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
@@ -25,6 +26,9 @@ from .models import (
     PromptAbuseLog,
     Subscription,
     SubscriptionStatus,
+    UserProfile,
+    normalize_optional_phone,
+    validate_optional_phone,
 )
 from .permissions import is_platform_admin, platform_admin_required
 from .services.entitlements_service import (
@@ -149,7 +153,7 @@ def platform_admin_org_detail_view(request, org_id):
         )
     )
     memberships = list(
-        OrganizationMembership.objects.select_related("user")
+        OrganizationMembership.objects.select_related("user", "user__profile")
         .filter(organization=org)
         .order_by("id")
     )
@@ -305,11 +309,18 @@ def platform_admin_add_member_view(request, org_id):
     org = get_object_or_404(Organization, pk=org_id)
     email = (request.POST.get("email") or "").strip().lower()
     full_name = " ".join((request.POST.get("full_name") or "").split())[:150]
+    phone = normalize_optional_phone(request.POST.get("phone"))
     role = (request.POST.get("role") or OrganizationRole.ASSISTANT).strip().lower()
     raw_password = (request.POST.get("password") or "").strip()
 
     if not email:
         messages.error(request, _("Member email address is required."))
+        return redirect("inventory:platform_admin_org_detail", org_id=org.pk)
+
+    try:
+        validate_optional_phone(phone)
+    except ValidationError as exc:
+        messages.error(request, exc.messages[0])
         return redirect("inventory:platform_admin_org_detail", org_id=org.pk)
 
     if role not in (OrganizationRole.ASSISTANT, OrganizationRole.MANAGER, OrganizationRole.OWNER):
@@ -328,6 +339,8 @@ def platform_admin_add_member_view(request, org_id):
             user=existing_user,
             defaults={"role": role, "is_active": True},
         )
+        if phone:
+            UserProfile.objects.update_or_create(user=existing_user, defaults={"phone": phone})
         messages.success(
             request,
             _("Attached %(email)s to %(org)s as %(role)s.")
@@ -344,6 +357,7 @@ def platform_admin_add_member_view(request, org_id):
             is_staff=False,
             is_superuser=False,
         )
+        UserProfile.objects.update_or_create(user=new_user, defaults={"phone": phone})
         OrganizationMembership.objects.create(
             organization=org,
             user=new_user,

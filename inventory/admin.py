@@ -45,6 +45,7 @@ from .models import (
     SaleChannelType,
     StorefrontConfiguration,
     Subscription,
+    UserProfile,
 )
 from .permissions import ROLE_ASSISTANT, ROLE_MANAGER, is_assistant, is_manager
 from .services.backup_service import backup_database
@@ -142,11 +143,22 @@ class RoleListFilter(admin.SimpleListFilter):
         return queryset
 
 
+class UserProfileInline(admin.StackedInline):
+    model = UserProfile
+    can_delete = False
+    fk_name = "user"
+    fields = ("phone", "pending_email", "pending_email_requested_at")
+    readonly_fields = ("pending_email_requested_at",)
+    verbose_name_plural = _("Contact Phone & Verification")
+
+
 @admin.register(User, site=admin_site)
 class CustomUserAdmin(DefaultUserAdmin):
+    inlines = (UserProfileInline,)
     list_display = (
         "username",
         "email",
+        "phone_display",
         "role_badge",
         "cataloged_items_count",
         "is_active",
@@ -154,6 +166,11 @@ class CustomUserAdmin(DefaultUserAdmin):
     )
     list_filter = (RoleListFilter, "is_active", "date_joined")
     actions = ["make_assistant", "make_manager", "deactivate_users", "activate_users"]
+
+    @admin.display(description=_("Phone"))
+    def phone_display(self, obj):
+        profile = getattr(obj, "profile", None)
+        return (profile.phone if profile and profile.phone else "—")
 
     def has_module_permission(self, request):
         return bool(request.user and request.user.is_active and is_manager(request.user))
@@ -196,7 +213,7 @@ class CustomUserAdmin(DefaultUserAdmin):
         super().save_model(request, obj, form, change)
 
     def get_queryset(self, request):
-        qs = super().get_queryset(request)
+        qs = super().get_queryset(request).select_related("profile")
         return qs.annotate(cataloged_count=Count("created_products"))
 
     def role_badge(self, obj):

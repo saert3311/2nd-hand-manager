@@ -4,7 +4,9 @@ from decimal import Decimal
 from django import forms
 from django.conf import settings
 from django.contrib.admin.forms import AdminAuthenticationForm
+from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.password_validation import validate_password
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.db.models import Q
@@ -25,6 +27,8 @@ from .models import (
     ProviderType,
     SaleChannelType,
     get_default_organization,
+    normalize_optional_phone,
+    validate_optional_phone,
 )
 from .services.origin_service import build_intake_origin_choices, parse_origin_token
 from .services.turnstile_service import verify_turnstile_token
@@ -753,6 +757,21 @@ class SaaSRegistrationForm(forms.Form):
             "class": "w-full px-4 py-3 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#12B3B0] focus:border-transparent bg-[#F7FAFC] focus:bg-white",
         }),
     )
+    phone = forms.CharField(
+        max_length=32,
+        required=False,
+        validators=[validate_optional_phone],
+        label=_("Phone Number"),
+        widget=forms.TextInput(attrs={
+            "id": "id_phone",
+            "type": "tel",
+            "autocomplete": "tel",
+            "enterkeyhint": "next",
+            "maxlength": "32",
+            "placeholder": _("e.g. +34 612 345 678"),
+            "class": "w-full px-4 py-3 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#12B3B0] focus:border-transparent bg-[#F7FAFC] focus:bg-white",
+        }),
+    )
     workspace_name = forms.CharField(
         max_length=150,
         required=False,
@@ -812,6 +831,9 @@ class SaaSRegistrationForm(forms.Form):
 
     def clean_full_name(self):
         return " ".join((self.cleaned_data.get("full_name") or "").split())
+
+    def clean_phone(self):
+        return normalize_optional_phone(self.cleaned_data.get("phone"))
 
     def clean_workspace_name(self):
         return " ".join((self.cleaned_data.get("workspace_name") or "").split())
@@ -874,3 +896,188 @@ class SaaSRegistrationForm(forms.Form):
             cache.incr(rate_key)
         except ValueError:
             cache.set(rate_key, 1, timeout=rate_window)
+
+
+_ACCOUNT_INPUT_CLASS = (
+    "w-full px-4 py-3 min-h-[48px] rounded-xl border border-slate-300 text-base sm:text-sm "
+    "focus:outline-none focus:ring-2 focus:ring-[#12B3B0] focus:border-transparent bg-[#F7FAFC] focus:bg-white"
+)
+
+
+class AccountProfileForm(forms.Form):
+    """Self-service subscriber profile form (full name, optional phone, and owner-only workspace name)."""
+
+    full_name = forms.CharField(
+        max_length=150,
+        label=_("Full Name"),
+        widget=forms.TextInput(attrs={
+            "id": "id_account_full_name",
+            "autocomplete": "name",
+            "maxlength": "150",
+            "placeholder": _("e.g. Laura Martínez"),
+            "class": _ACCOUNT_INPUT_CLASS,
+        }),
+    )
+    phone = forms.CharField(
+        max_length=32,
+        required=False,
+        validators=[validate_optional_phone],
+        label=_("Phone Number"),
+        widget=forms.TextInput(attrs={
+            "id": "id_account_phone",
+            "type": "tel",
+            "autocomplete": "tel",
+            "maxlength": "32",
+            "placeholder": _("e.g. +34 612 345 678"),
+            "class": _ACCOUNT_INPUT_CLASS,
+        }),
+    )
+    workspace_name = forms.CharField(
+        max_length=150,
+        required=False,
+        label=_("Store or Workspace Name"),
+        widget=forms.TextInput(attrs={
+            "id": "id_account_workspace_name",
+            "autocomplete": "organization",
+            "maxlength": "150",
+            "class": _ACCOUNT_INPUT_CLASS,
+        }),
+    )
+
+    def __init__(self, *args, user=None, profile=None, organization=None, can_edit_workspace=False, **kwargs):
+        self.user = user
+        self.profile = profile
+        self.organization = organization
+        self.can_edit_workspace = bool(can_edit_workspace and organization is not None)
+        initial = dict(kwargs.pop("initial", {}) or {})
+        if user is not None:
+            initial.setdefault("full_name", user.first_name or "")
+        if profile is not None:
+            initial.setdefault("phone", profile.phone or "")
+        if self.can_edit_workspace:
+            initial.setdefault("workspace_name", organization.name or "")
+        super().__init__(*args, initial=initial, **kwargs)
+        if not self.can_edit_workspace:
+            self.fields.pop("workspace_name", None)
+        else:
+            self.fields["workspace_name"].required = True
+
+    def clean_full_name(self):
+        value = " ".join((self.cleaned_data.get("full_name") or "").split())
+        if not value:
+            raise forms.ValidationError(_("Please enter your full name."))
+        return value[:150]
+
+    def clean_phone(self):
+        return normalize_optional_phone(self.cleaned_data.get("phone"))
+
+    def clean_workspace_name(self):
+        value = " ".join((self.cleaned_data.get("workspace_name") or "").split())
+        if self.can_edit_workspace and not value:
+            raise forms.ValidationError(_("Workspace name cannot be empty."))
+        return value[:150]
+
+
+class AccountPasswordForm(forms.Form):
+    """Authenticated password update form requiring current password verification."""
+
+    current_password = forms.CharField(
+        label=_("Current Password"),
+        widget=forms.PasswordInput(attrs={
+            "id": "id_pw_current_password",
+            "autocomplete": "current-password",
+            "class": _ACCOUNT_INPUT_CLASS,
+        }),
+    )
+    new_password1 = forms.CharField(
+        min_length=8,
+        label=_("New Password"),
+        widget=forms.PasswordInput(attrs={
+            "id": "id_pw_new_password1",
+            "autocomplete": "new-password",
+            "placeholder": _("At least 8 characters"),
+            "class": _ACCOUNT_INPUT_CLASS,
+        }),
+    )
+    new_password2 = forms.CharField(
+        label=_("Confirm New Password"),
+        widget=forms.PasswordInput(attrs={
+            "id": "id_pw_new_password2",
+            "autocomplete": "new-password",
+            "class": _ACCOUNT_INPUT_CLASS,
+        }),
+    )
+
+    def __init__(self, *args, user=None, **kwargs):
+        self.user = user
+        super().__init__(*args, **kwargs)
+
+    def clean_current_password(self):
+        pw = self.cleaned_data.get("current_password") or ""
+        if self.user is None or not self.user.check_password(pw):
+            raise forms.ValidationError(_("Your current password is incorrect."))
+        return pw
+
+    def clean_new_password1(self):
+        pw = self.cleaned_data.get("new_password1") or ""
+        validate_password(pw, user=self.user)
+        return pw
+
+    def clean(self):
+        cleaned = super().clean()
+        pw1 = cleaned.get("new_password1")
+        pw2 = cleaned.get("new_password2")
+        if pw1 and pw2 and pw1 != pw2:
+            self.add_error("new_password2", _("The two new passwords do not match."))
+        return cleaned
+
+
+class AccountEmailChangeForm(forms.Form):
+    """Initiates a Mailjet-verified email change after verifying current password & uniqueness."""
+
+    new_email = forms.EmailField(
+        max_length=254,
+        label=_("New Email Address"),
+        widget=forms.EmailInput(attrs={
+            "id": "id_account_new_email",
+            "autocomplete": "email",
+            "spellcheck": "false",
+            "autocorrect": "off",
+            "autocapitalize": "none",
+            "maxlength": "254",
+            "placeholder": _("new-address@shop.es"),
+            "class": _ACCOUNT_INPUT_CLASS,
+        }),
+    )
+    current_password = forms.CharField(
+        label=_("Current Password"),
+        widget=forms.PasswordInput(attrs={
+            "id": "id_email_current_password",
+            "autocomplete": "current-password",
+            "class": _ACCOUNT_INPUT_CLASS,
+        }),
+    )
+
+    def __init__(self, *args, user=None, **kwargs):
+        self.user = user
+        super().__init__(*args, **kwargs)
+
+    def clean_new_email(self):
+        new_email = (self.cleaned_data.get("new_email") or "").strip().lower()
+        current_email = ((self.user.email if self.user else "") or "").strip().lower()
+        if current_email and new_email == current_email:
+            raise forms.ValidationError(_("Please enter a different email address from your current one."))
+        UserModel = get_user_model()
+        qs = UserModel.objects.filter(Q(email__iexact=new_email) | Q(username__iexact=new_email))
+        if self.user is not None and self.user.pk:
+            qs = qs.exclude(pk=self.user.pk)
+        if qs.exists():
+            raise forms.ValidationError(_("An account with this email address already exists."))
+        return new_email
+
+    def clean_current_password(self):
+        pw = self.cleaned_data.get("current_password") or ""
+        if self.user is None or not self.user.check_password(pw):
+            raise forms.ValidationError(_("Your current password is incorrect."))
+        return pw
+

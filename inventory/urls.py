@@ -38,6 +38,15 @@ from .views import (
     root_redirect_view,
     service_worker_view,
 )
+from .views_account import (
+    account_cancel_email_change_view,
+    account_change_password_view,
+    account_confirm_email_change_view,
+    account_dashboard_view,
+    account_request_email_change_view,
+    account_resend_email_change_view,
+    account_update_profile_view,
+)
 from .views_platform_admin import (
     platform_admin_add_member_view,
     platform_admin_dashboard_view,
@@ -115,6 +124,17 @@ urlpatterns = [
             template_name="saas/password_reset_complete.html",
         ),
         name="password_reset_complete",
+    ),
+    path("account/", account_dashboard_view, name="account_dashboard"),
+    path("account/profile/", account_update_profile_view, name="account_update_profile"),
+    path("account/password/", account_change_password_view, name="account_change_password"),
+    path("account/email/", account_request_email_change_view, name="account_request_email_change"),
+    path("account/email/resend/", account_resend_email_change_view, name="account_resend_email_change"),
+    path("account/email/cancel/", account_cancel_email_change_view, name="account_cancel_email_change"),
+    path(
+        "account/email/confirm/<str:token>/",
+        account_confirm_email_change_view,
+        name="account_confirm_email_change",
     ),
     path("platform-admin/", platform_admin_dashboard_view, name="platform_admin_dashboard"),
     path(
