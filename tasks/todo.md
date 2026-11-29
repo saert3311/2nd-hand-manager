@@ -4817,3 +4817,45 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 **Acceptance criteria:**
 - [x] Tier 1 fresh `code-reviewer` and Tier 2 live `browser` audit pass cleanly.
 - [ ] Step 6 Merge Readiness Packet presented to user before merging into `master`.
+
+---
+
+## Sub-Phase 60H: Plan-Gated Notifications & Subscriber Account Dashboard (`saas_feature_flags_mvp`)
+
+#### Task 248: Schema & Migration `0037` (`push_notifications` Flag & `UserProfile`)
+**Description:** Append `"push_notifications"` to `CANONICAL_FEATURE_FLAGS`, add `validate_optional_phone`, `UserProfile` (`phone`, `pending_email`, `pending_email_requested_at`, `updated_at`), and `get_or_create_user_profile(user)` in `inventory/models.py`, update `DEFAULT_PLANS_SPEC` & `FEATURE_FLAG_META`, and create Migration `0037` with idempotent `Plan.feature_flags` backfill.
+**Acceptance criteria:**
+- [ ] `push_notifications` defaults `False` on `free-trial` and `solo-pro`, `True` on `shop-team` and `unlimited`.
+- [ ] `UserProfile` migrates cleanly with `makemigrations --check --dry-run` passing and `validate_optional_phone` enforcing `7–15` digits when non-empty.
+
+---
+
+#### Task 249: Module `plan-notifications` (API, Dispatcher & Navbar Hiding)
+**Description:** Enforce `has_feature(org, "push_notifications")` in `push_subscribe_view` and `push_test_view` (`403 Forbidden`), keep `push_unsubscribe_view` open, short-circuit `send_push_to_user`, `send_push_to_group`, `send_out_of_sync_notification`, and `process_intake_batches` for unentitled tenants, expose `push_feature_enabled` in `pwa_push`, and hide desktop/mobile navbar push buttons cleanly in `base.html`.
+**Acceptance criteria:**
+- [ ] Disabled plans hide `#push-toggle-btn`, `#push-test-btn`, and mobile drawer push controls completely (zero paywall clutter) and receive `403` on `/api/push/subscribe/` & `/api/push/test/`.
+- [ ] `/platform-admin/plans/` & `/platform-admin/organizations/<id>/` toggle `push_notifications` cleanly without raw JSON.
+
+---
+
+#### Task 250: Module `subscriber-account` (`/account/` Dashboard, Email Verification & User Phone)
+**Description:** Implement `AccountProfileForm`, `AccountPasswordForm`, `AccountEmailChangeForm`, and optional `phone` on `SaaSRegistrationForm` in `inventory/forms.py`; build `inventory/views_account.py` + 7 `/account/` routes in `inventory/urls.py`; author OPPO A74-safe `inventory/templates/inventory/account.html`; wire desktop & mobile navbar links in `base.html`; persist optional `phone` on `saas/register.html` / `register_view` (landing `#registro` unchanged); and expose `phone` in `CustomUserAdmin` and `/platform-admin/organizations/<id>/`.
+**Acceptance criteria:**
+- [ ] `/account/` shows workspace/plan/quota/credits/enabled features and supports Profile+Phone updates, Password change (`update_session_auth_hash`), and verified 24h signed Email change with Resend/Cancel and synced email usernames.
+- [ ] Optional `phone` is editable on `/account/`, `/register/`, Django Admin, and `/platform-admin/organizations/<id>/`, with zero horizontal overflow at `320×711` / `360×800`.
+
+---
+
+#### Task 251: Phase 60H Translations, Regression Suites, Changelog & Full CLI Gates
+**Description:** Add all ES/EN translations in `locale/` and compile via `compile_locales`, create `tests/test_plan_notifications.py` and `tests/test_subscriber_account.py`, update `CHANGELOG.md`, and pass all 5 CLI quality gates (`ruff`, `check`, `compile_locales`, `makemigrations --check --dry-run`, full `manage.py test`).
+**Acceptance criteria:**
+- [ ] Zero untranslated Phase 60H UI strings across ES and EN.
+- [ ] All 5 CLI quality gates pass 100% with zero warnings or failures and zero `storefront/` diffs.
+
+---
+
+#### Task 252: Post-Implementation Audit (Tier 1 & Tier 2) & Merge Readiness Packet
+**Description:** Run Tier 1 (`code-reviewer`) and Tier 2 (live `browser` across `1440×900`, `1024×768`, `390×844`, `360×800`, `320×711` on `/dashboard/`, `/account/`, `/register/`, `/platform-admin/`) audits, resolve findings, delete disposable test accounts/orgs and daemon server, verify `storefront/` untouched, and deliver the Step 6 Merge Readiness Packet.
+**Acceptance criteria:**
+- [ ] Tier 1 fresh `code-reviewer` and Tier 2 live `browser` audit pass with all Critical/Required findings fixed.
+- [ ] Step 6 Merge Readiness Packet presented for user approval before merging into `master`.

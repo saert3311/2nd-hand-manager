@@ -1210,3 +1210,22 @@ Revamp `APP_MODE=saas` `GET /` ([`inventory/templates/saas/landing.html`](file:/
    - Delete duplicate *Benefits* grid and merge value + concrete mechanics into one 3-step visual tour (`De tu móvil a Wallapop`).
    - Add Dark Navy `#0D1B3E` unified 3-pill volume/credit/capability switcher (`#volumeGrowthSection`) covering Free Trial vs. Pro/Team capabilities (`AI pricing`, `ClauseGuard`, `Pallets ROI`, `Team Assistants`, upcoming Vinted + webstore).
    - Keep Phase 60D live DB plan rendering intact while complementing the launch single-plan view (`public_plan_count == 1`) with non-priced *Próximamente* preview tiers (`Plan Pro`, `Plan Equipo`) showing *"Precio de lanzamiento próximamente"*, collapsed 5-item FAQs, RGPD consent links on `#registro` & `/register/`, and clean trust/legal footer without *"Staging"* jargon. Zero DB migrations and zero `storefront/` changes.
+
+---
+
+## Sub-Phase 60H: Plan-Gated Notifications & Subscriber Account Dashboard (`saas_feature_flags_mvp`)
+
+### Overview
+Execute the approved two-module capability map (`plan-notifications` → `subscriber-account`) per [`docs/prds/PRD-plan-notifications.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_feature_flags_mvp/docs/prds/PRD-plan-notifications.md) and [`docs/prds/PRD-subscriber-account-dashboard.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_feature_flags_mvp/docs/prds/PRD-subscriber-account-dashboard.md).
+
+### Architecture & Design Decisions
+1. **Shared Schema & Backfill (`inventory/models.py`, Migration `0037`):**
+   - Append `"push_notifications"` to `CANONICAL_FEATURE_FLAGS`.
+   - Add `validate_optional_phone` (7–15 digit international/local validation) and `UserProfile` (`user` 1-to-1, `phone`, `pending_email`, `pending_email_requested_at`, `updated_at`), plus `get_or_create_user_profile(user)`.
+   - Generate Migration `0037_user_profile_and_plan_notifications.py` with idempotent `RunPython` backfill populating `Plan.feature_flags["push_notifications"]` (`True` for `shop-team`/`is_unlimited=True`, `False` otherwise when absent).
+2. **Module 1 (`plan-notifications`):**
+   - Seed `push_notifications` defaults (`False` on `free-trial` and `solo-pro`; `True` on `shop-team` and `unlimited`) in `DEFAULT_PLANS_SPEC` + metadata in `FEATURE_FLAG_META`.
+   - Enforce `has_feature(org, "push_notifications")` inside `push_subscribe_view` and `push_test_view` (`403 Forbidden`), leave `push_unsubscribe_view` open, short-circuit server push dispatchers (`push_service.py`, `intake_batch_service.py`) returning `0`, expose `push_feature_enabled` in `pwa_push`, and hide desktop/mobile navbar push controls cleanly in `base.html` when disabled.
+3. **Module 2 (`subscriber-account`):**
+   - Add `inventory/views_account.py` + 7 `/account/...` routes (`account_dashboard`, profile/phone update with Owner-only workspace rename, `update_session_auth_hash` password change, and Mailjet-verified `TimestampSigner` 24h email change with Resend/Cancel & conditional username sync).
+   - Add clickable navbar username link (`1024px+` compact link + `1280px+` username) + mobile drawer link in `base.html`, `inventory/templates/inventory/account.html` (OPPO A74 compliant), optional `phone` on `SaaSRegistrationForm` + `saas/register.html` (landing unchanged), `UserProfileInline` on `CustomUserAdmin`, and member `phone` visibility/creation on `/platform-admin/organizations/<id>/`. Zero changes to `storefront/`.
