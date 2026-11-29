@@ -73,6 +73,15 @@ def extract_validated_client_ip(request) -> str | None:
     return None
 
 
+def _increment_rate_limit(rate_key: str, rate_window: int) -> None:
+    """Atomically records an attempt against a per-IP cache throttle."""
+    cache.add(rate_key, 0, timeout=rate_window)
+    try:
+        cache.incr(rate_key)
+    except ValueError:
+        cache.set(rate_key, 1, timeout=rate_window)
+
+
 def validate_form_turnstile(
     data,
     *,
@@ -82,7 +91,7 @@ def validate_form_turnstile(
     """Validate a Cloudflare Turnstile token from POST data when TURNSTILE_ENABLED is active."""
     if not getattr(settings, "TURNSTILE_ENABLED", False):
         return
-    turnstile_token = data.get("cf-turnstile-response")
+    turnstile_token = (data.get("cf-turnstile-response") or "").strip()
     if not turnstile_token:
         raise forms.ValidationError(
             _("Please complete the security challenge."),
@@ -180,21 +189,9 @@ class TurnstilePasswordResetForm(PasswordResetForm):
                 remote_ip=remote_ip,
                 expected_action=self.turnstile_action,
             )
-        except forms.ValidationError:
-            cache.add(rate_key, 0, timeout=rate_window)
-            try:
-                cache.incr(rate_key)
-            except ValueError:
-                cache.set(rate_key, 1, timeout=rate_window)
-            raise
-
-        cleaned = super().clean()
-        cache.add(rate_key, 0, timeout=rate_window)
-        try:
-            cache.incr(rate_key)
-        except ValueError:
-            cache.set(rate_key, 1, timeout=rate_window)
-        return cleaned
+            return super().clean()
+        finally:
+            _increment_rate_limit(rate_key, rate_window)
 
 
 
@@ -943,21 +940,10 @@ class SaaSRegistrationForm(forms.Form):
                 remote_ip=remote_ip,
                 expected_action="register",
             )
-        except forms.ValidationError:
-            self._increment_rate_limit(rate_key, rate_window)
-            raise
+        finally:
+            _increment_rate_limit(rate_key, rate_window)
 
-        self._increment_rate_limit(rate_key, rate_window)
         return cleaned_data
-
-    @staticmethod
-    def _increment_rate_limit(rate_key: str, rate_window: int) -> None:
-        """Atomically records a registration attempt against the per-IP throttle."""
-        cache.add(rate_key, 0, timeout=rate_window)
-        try:
-            cache.incr(rate_key)
-        except ValueError:
-            cache.set(rate_key, 1, timeout=rate_window)
 
 
 _ACCOUNT_INPUT_CLASS = (

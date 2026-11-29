@@ -281,7 +281,7 @@ class SuperadminUserCredentialsTests(TestCase):
                 "profile-MAX_NUM_FORMS": "1",
                 "profile-0-id": str(profile.pk),
                 "profile-0-user": str(self.owner_a.pk),
-                "profile-0-phone": "",
+                "profile-0-phone": "+34 611 222 333",
                 "profile-0-pending_email": profile.pending_email,
             },
         )
@@ -290,5 +290,6 @@ class SuperadminUserCredentialsTests(TestCase):
         profile.refresh_from_db()
         self.assertEqual(self.owner_a.email, "adminedited@alpha.es")
         self.assertEqual(self.owner_a.username, "adminedited@alpha.es")
+        self.assertEqual(profile.phone, "+34 611 222 333")
         self.assertEqual(profile.pending_email, "")
         self.assertIsNone(profile.pending_email_requested_at)

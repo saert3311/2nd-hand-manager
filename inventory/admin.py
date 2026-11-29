@@ -233,11 +233,8 @@ class CustomUserAdmin(DefaultUserAdmin):
 
         super().save_model(request, obj, form, change)
         if existing is not None:
-            sync_admin_user_profile_after_email_save(
-                obj,
-                old_email=old_email,
-                old_username=old_username,
-            )
+            form._admin_email_changed_old = old_email
+            sync_admin_user_profile_after_email_save(obj, old_email=old_email)
 
     def get_queryset(self, request):
         qs = super().get_queryset(request).select_related("profile")
@@ -281,8 +278,13 @@ class CustomUserAdmin(DefaultUserAdmin):
     cataloged_items_count.admin_order_field = "cataloged_count"
 
     def save_related(self, request, form, formsets, change):
+        from .services.user_credentials_service import sync_admin_user_profile_after_email_save
+
         super().save_related(request, form, formsets, change)
         user = form.instance
+        old_email = getattr(form, "_admin_email_changed_old", None)
+        if old_email is not None:
+            sync_admin_user_profile_after_email_save(user, old_email=old_email)
         if user.groups.filter(name=ROLE_MANAGER).exists() or user.is_superuser:
             if not user.is_staff:
                 user.is_staff = True

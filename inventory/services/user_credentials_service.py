@@ -124,7 +124,7 @@ def admin_set_user_password(
     return password
 
 
-def sync_admin_user_profile_after_email_save(user, *, old_email: str, old_username: str) -> None:
+def sync_admin_user_profile_after_email_save(user, *, old_email: str) -> None:
     """Clear stale UserProfile verification state when an email is changed directly in Django Admin."""
     new_email = (user.email or "").strip().lower()
     if new_email != (old_email or "").strip().lower():

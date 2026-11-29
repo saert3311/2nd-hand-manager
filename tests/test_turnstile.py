@@ -440,6 +440,28 @@ class TurnstilePhase60IHardeningTests(TestCase):
         self.assertEqual(mock_verify.call_args.kwargs.get("expected_action"), "password_reset")
 
     @override_settings(
+        PASSWORD_RESET_RATE_LIMIT_ATTEMPTS=2,
+        TURNSTILE_ENABLED=True,
+        TURNSTILE_SITE_KEY="1x00000000000000000000AA",
+        TURNSTILE_SECRET_KEY="test-secret-key",
+    )
+    def test_password_reset_rate_limit_blocks_excessive_requests(self):
+        from django.core import mail
+
+        mail.outbox.clear()
+        for _idx in range(2):
+            self.client.post("/password-reset/", {"email": "hardened@shop.es"})
+
+        with patch("inventory.forms.verify_turnstile_token", return_value=True):
+            throttled = self.client.post(
+                "/password-reset/",
+                {"email": "hardened@shop.es", "cf-turnstile-response": "ok-reset-tok"},
+            )
+        self.assertEqual(throttled.status_code, 200)
+        self.assertContains(throttled, "Too many password reset requests")
+        self.assertEqual(len(mail.outbox), 0)
+
+    @override_settings(
         IS_SAAS_MODE=True,
         TURNSTILE_ENABLED=True,
         TURNSTILE_SITE_KEY="1x00000000000000000000AA",
