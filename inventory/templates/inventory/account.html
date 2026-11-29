@@ -12,11 +12,11 @@
       <h1 class="text-2xl sm:text-3xl font-black text-[#0D1B3E] tracking-tight break-words">
         {% trans "Account & Subscription" %}
       </h1>
-      <p class="text-sm text-[#4A5568] mt-1 break-all">
-        {{ user.email|default:user.username }}
+      <p class="text-sm text-[#4A5568] mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+        <span class="break-all">{{ user.email|default:user.username }}</span>
         {% if membership %}
-          <span class="mx-1.5 text-slate-400" aria-hidden="true">|</span>
-          <span class="font-semibold text-[#0A7B79]">{{ membership.get_role_display }}</span>
+          <span class="text-slate-400" aria-hidden="true">|</span>
+          <span class="font-semibold text-[#0A7B79] whitespace-nowrap">{{ membership.get_role_display }}</span>
         {% endif %}
       </p>
     </div>
@@ -218,8 +218,8 @@
       <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-4">
         <div>
           <h2 class="text-lg font-extrabold text-[#0D1B3E]">✉️ {% trans "Change Email Address" %}</h2>
-          <p class="text-xs sm:text-sm text-[#4A5568] mt-0.5 break-all">
-            {% trans "Current email:" %} <strong class="text-[#0D1B3E]">{{ user.email|default:"—" }}</strong>.
+          <p class="text-xs sm:text-sm text-[#4A5568] mt-0.5 break-words">
+            {% trans "Current email:" %} <strong class="text-[#0D1B3E] break-all">{{ user.email|default:"—" }}</strong>.
             {% trans "We send a verification link to your new address before switching." %}
           </p>
         </div>

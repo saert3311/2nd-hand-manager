@@ -275,3 +275,51 @@ class PlanNotificationsEntitlementTests(TestCase):
         self.assertEqual(edit_resp.status_code, 302)
         self.solo_plan.refresh_from_db()
         self.assertTrue(bool(self.solo_plan.feature_flags.get("push_notifications")))
+
+    @override_settings(
+        IS_SAAS_MODE=True,
+        VAPID_PUBLIC_KEY="test-vapid-public-key",
+        VAPID_PRIVATE_KEY="test-vapid-private-key",
+        VAPID_CLAIMS_SUB="mailto:push@example.com",
+    )
+    def test_orgless_saas_user_denied_across_navbar_api_and_dispatchers(self):
+        orgless = User.objects.create_user(
+            username="orgless@example.com",
+            email="orgless@example.com",
+            password="StrongPass!123",
+            first_name="Orphan SaaS",
+        )
+        PushSubscription.objects.create(
+            user=orgless,
+            endpoint="https://push.example.com/sub/orgless",
+            p256dh="k1",
+            auth="a1",
+            is_active=True,
+        )
+        self.client.force_login(orgless)
+
+        acct_resp = self.client.get(reverse("inventory:account_dashboard"))
+        self.assertEqual(acct_resp.status_code, 200)
+        self.assertNotIn('id="push-toggle-btn"', acct_resp.content.decode("utf-8"))
+
+        sub_resp = self.client.post(
+            reverse("inventory:push_subscribe"),
+            data=json.dumps({
+                "endpoint": "https://push.example.com/sub/orgless-new",
+                "keys": {"p256dh": "k1", "auth": "a1"},
+            }),
+            content_type="application/json",
+        )
+        self.assertEqual(sub_resp.status_code, 403)
+
+        test_resp = self.client.post(
+            reverse("inventory:push_test"),
+            data=json.dumps({}),
+            content_type="application/json",
+        )
+        self.assertEqual(test_resp.status_code, 403)
+
+        with patch("inventory.services.push_service.send_push_to_subscription") as mock_send:
+            sent = send_push_to_user(orgless, title="Ping", body="Body")
+        self.assertEqual(sent, 0)
+        mock_send.assert_not_called()

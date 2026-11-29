@@ -309,7 +309,7 @@ def platform_admin_add_member_view(request, org_id):
     org = get_object_or_404(Organization, pk=org_id)
     email = (request.POST.get("email") or "").strip().lower()
     full_name = " ".join((request.POST.get("full_name") or "").split())[:150]
-    phone = normalize_optional_phone(request.POST.get("phone"))
+    raw_phone = " ".join((request.POST.get("phone") or "").split())
     role = (request.POST.get("role") or OrganizationRole.ASSISTANT).strip().lower()
     raw_password = (request.POST.get("password") or "").strip()
 
@@ -318,10 +318,11 @@ def platform_admin_add_member_view(request, org_id):
         return redirect("inventory:platform_admin_org_detail", org_id=org.pk)
 
     try:
-        validate_optional_phone(phone)
+        validate_optional_phone(raw_phone)
     except ValidationError as exc:
         messages.error(request, exc.messages[0])
         return redirect("inventory:platform_admin_org_detail", org_id=org.pk)
+    phone = normalize_optional_phone(raw_phone)
 
     if role not in (OrganizationRole.ASSISTANT, OrganizationRole.MANAGER, OrganizationRole.OWNER):
         role = OrganizationRole.ASSISTANT
@@ -348,22 +349,23 @@ def platform_admin_add_member_view(request, org_id):
         )
     else:
         generated_pw = raw_password or secrets.token_urlsafe(12)
-        new_user = User.objects.create_user(
-            username=email,
-            email=email,
-            password=generated_pw,
-            first_name=full_name,
-            is_active=True,
-            is_staff=False,
-            is_superuser=False,
-        )
-        UserProfile.objects.update_or_create(user=new_user, defaults={"phone": phone})
-        OrganizationMembership.objects.create(
-            organization=org,
-            user=new_user,
-            role=role,
-            is_active=True,
-        )
+        with transaction.atomic():
+            new_user = User.objects.create_user(
+                username=email,
+                email=email,
+                password=generated_pw,
+                first_name=full_name,
+                is_active=True,
+                is_staff=False,
+                is_superuser=False,
+            )
+            UserProfile.objects.update_or_create(user=new_user, defaults={"phone": phone})
+            OrganizationMembership.objects.create(
+                organization=org,
+                user=new_user,
+                role=role,
+                is_active=True,
+            )
         if raw_password:
             messages.success(
                 request,

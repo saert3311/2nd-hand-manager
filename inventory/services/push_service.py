@@ -114,15 +114,19 @@ def send_push_to_subscription(
 
 
 def _org_allows_push(organization, *, user=None) -> bool:
-    """Return True unless the resolved organization explicitly disables `push_notifications`."""
+    """Return True only when the target workspace is entitled to `push_notifications`."""
+    from django.conf import settings as django_settings
+
     from inventory.middleware import resolve_user_organization
     from inventory.services.entitlements_service import has_feature
 
     resolved_org = organization
     if resolved_org is None and user is not None:
-        resolved_org, _ = resolve_user_organization(user)
+        resolved_org, _membership = resolve_user_organization(user)
     if resolved_org is None:
-        return True
+        if user is not None:
+            return False
+        return not bool(getattr(django_settings, "IS_SAAS_MODE", False))
     return has_feature(resolved_org, "push_notifications")
 
 

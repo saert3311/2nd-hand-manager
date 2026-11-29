@@ -1428,7 +1428,7 @@ def _push_feature_denied_response(request):
     org = getattr(request, "organization", None)
     if org is None:
         org, _membership = resolve_user_organization(request.user)
-    if org is not None and not has_feature(org, "push_notifications"):
+    if org is None or not has_feature(org, "push_notifications"):
         return JsonResponse(
             {
                 "error": _("Push notifications are not enabled on your current plan."),

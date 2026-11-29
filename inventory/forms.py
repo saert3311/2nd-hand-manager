@@ -798,7 +798,7 @@ class SaaSRegistrationForm(forms.Form):
         }),
     )
     email = forms.EmailField(
-        max_length=254,
+        max_length=150,
         label=_("Work Email"),
         widget=forms.EmailInput(attrs={
             "id": "id_email",
@@ -807,7 +807,7 @@ class SaaSRegistrationForm(forms.Form):
             "autocorrect": "off",
             "autocapitalize": "none",
             "enterkeyhint": "next",
-            "maxlength": "254",
+            "maxlength": "150",
             "placeholder": "tu@tienda.es",
             "class": "w-full px-4 py-3 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#12B3B0] focus:border-transparent bg-[#F7FAFC] focus:bg-white",
         }),
@@ -1036,7 +1036,7 @@ class AccountEmailChangeForm(forms.Form):
     """Initiates a Mailjet-verified email change after verifying current password & uniqueness."""
 
     new_email = forms.EmailField(
-        max_length=254,
+        max_length=150,
         label=_("New Email Address"),
         widget=forms.EmailInput(attrs={
             "id": "id_account_new_email",
@@ -1044,7 +1044,7 @@ class AccountEmailChangeForm(forms.Form):
             "spellcheck": "false",
             "autocorrect": "off",
             "autocapitalize": "none",
-            "maxlength": "254",
+            "maxlength": "150",
             "placeholder": _("new-address@shop.es"),
             "class": _ACCOUNT_INPUT_CLASS,
         }),

@@ -16,10 +16,9 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
+from .context_processors import _resolve_request_org_and_entitlements
 from .forms import AccountEmailChangeForm, AccountPasswordForm, AccountProfileForm
-from .middleware import resolve_user_organization
 from .models import OrganizationRole, UserProfile, get_or_create_user_profile
-from .services.entitlements_service import get_entitlement_snapshot
 from .services.plan_service import FEATURE_FLAG_META
 
 logger = logging.getLogger(__name__)
@@ -84,6 +83,20 @@ def _send_email_change_verification(request, user, new_email: str) -> None:
     )
 
 
+def _resolve_account_workspace(request):
+    """Resolve current user's workspace, membership, memoized entitlements, and owner edit permission."""
+    org, membership, entitlements = _resolve_request_org_and_entitlements(request)
+    user = request.user
+    can_edit_workspace = bool(
+        org is not None
+        and (
+            user.is_superuser
+            or (membership is not None and membership.role == OrganizationRole.OWNER)
+        )
+    )
+    return org, membership, entitlements, can_edit_workspace
+
+
 def _build_account_context(
     request,
     *,
@@ -93,15 +106,7 @@ def _build_account_context(
 ) -> dict:
     user = request.user
     profile = get_or_create_user_profile(user)
-    org, membership = resolve_user_organization(user)
-    entitlements = get_entitlement_snapshot(org) if org is not None else None
-    can_edit_workspace = bool(
-        org is not None
-        and (
-            user.is_superuser
-            or (membership is not None and membership.role == OrganizationRole.OWNER)
-        )
-    )
+    org, membership, entitlements, can_edit_workspace = _resolve_account_workspace(request)
     is_saas_mode = bool(getattr(settings, "IS_SAAS_MODE", False))
     flags_map = (entitlements or {}).get("flags", {})
     feature_rows = [
@@ -145,14 +150,7 @@ def account_update_profile_view(request):
     """Updates authenticated user's full name, optional phone number, and (Owner only) workspace name."""
     user = request.user
     profile = get_or_create_user_profile(user)
-    org, membership = resolve_user_organization(user)
-    can_edit_workspace = bool(
-        org is not None
-        and (
-            user.is_superuser
-            or (membership is not None and membership.role == OrganizationRole.OWNER)
-        )
-    )
+    org, _membership, _entitlements, can_edit_workspace = _resolve_account_workspace(request)
     form = AccountProfileForm(
         request.POST,
         user=user,
@@ -318,6 +316,10 @@ def account_confirm_email_change_view(request, token):
     new_email = (payload.get("new_email") or "").strip().lower()
     old_hash = (payload.get("old_hash") or "").strip()
 
+    if not new_email or len(new_email) > 150:
+        messages.error(request, _("This email confirmation link is invalid or has expired."))
+        return redirect("inventory:account_dashboard" if request.user.is_authenticated else "inventory:login")
+
     try:
         with transaction.atomic():
             user = User.objects.select_for_update().filter(pk=uid, is_active=True).first()
@@ -340,7 +342,7 @@ def account_confirm_email_change_view(request, token):
             old_email = (user.email or "").strip()
             user.email = new_email
             update_fields = ["email"]
-            if old_email and (user.username or "").strip().lower() == old_email.lower():
+            if old_email and (user.username or "").strip().lower() == old_email.lower() and len(new_email) <= 150:
                 user.username = new_email
                 update_fields.append("username")
             user.save(update_fields=update_fields)

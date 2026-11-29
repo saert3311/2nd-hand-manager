@@ -279,12 +279,12 @@
         {% for m in memberships %}
         <li class="py-2.5 flex items-center justify-between gap-2 text-sm">
           <div class="min-w-0">
-            <div class="font-semibold text-slate-900 truncate">{{ m.user.email|default:m.user.username }}</div>
-            <div class="text-xs text-slate-600 truncate">
-              {{ m.user.get_full_name|default:m.user.username }}
+            <div class="font-semibold text-slate-900 break-all">{{ m.user.email|default:m.user.username }}</div>
+            <div class="text-xs text-slate-600 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+              <span class="break-words">{{ m.user.get_full_name|default:m.user.username }}</span>
               {% if m.user.profile.phone %}
-                <span class="mx-1 text-slate-400" aria-hidden="true">|</span>
-                <span class="font-mono text-[#0A7B79]">{{ m.user.profile.phone }}</span>
+                <span class="text-slate-400" aria-hidden="true">|</span>
+                <span class="font-mono text-[#0A7B79] whitespace-nowrap">{{ m.user.profile.phone }}</span>
               {% endif %}
             </div>
           </div>

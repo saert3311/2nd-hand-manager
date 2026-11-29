@@ -679,6 +679,7 @@
         });
       }
 
+      {% if push_feature_enabled %}
       // Web Push Notification Subscription Controls
       const vapidPublicKey = "{{ VAPID_PUBLIC_KEY|escapejs }}";
       const pushToggleBtns = [
@@ -860,6 +861,7 @@
       pushTestBtns.forEach(function(btn) {
         btn.addEventListener('click', handlePushTest);
       });
+      {% endif %}
     })();
   </script>
   {% endif %}

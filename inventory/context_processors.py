@@ -42,26 +42,39 @@ def notifications(request):
     }
 
 
+def _resolve_request_org_and_entitlements(request):
+    """Memoize organization, membership, and entitlement snapshot for the current request."""
+    user = getattr(request, "user", None)
+    if not (user and user.is_authenticated):
+        return None, None, None
+    if hasattr(request, "_cached_entitlement_tuple"):
+        return request._cached_entitlement_tuple
+    org = getattr(request, "organization", None)
+    membership = getattr(request, "org_membership", None)
+    if org is None:
+        org, resolved_membership = resolve_user_organization(user)
+        if membership is None:
+            membership = resolved_membership
+    snapshot = get_entitlement_snapshot(org) if org is not None else None
+    result = (org, membership, snapshot)
+    request._cached_entitlement_tuple = result
+    return result
+
+
 def saas_context(request):
     """
     Global context processor exposing tenant workspace metadata, platform admin flag,
     and SaaS runtime mode toggles without altering `notifications()` return contract.
     """
     user = getattr(request, "user", None)
-    org = getattr(request, "organization", None)
-    if user and user.is_authenticated and org is None:
-        org, _ = resolve_user_organization(user)
+    org, _membership, snapshot = _resolve_request_org_and_entitlements(request)
     is_saas_mode = bool(getattr(settings, "IS_SAAS_MODE", False))
     raw_pixel = str(getattr(settings, "META_PIXEL_ID", "") or "").strip()
     meta_pixel_id = raw_pixel if (is_saas_mode and re.fullmatch(r"[0-9]{5,25}", raw_pixel)) else ""
     return {
         "is_platform_admin": is_platform_admin(user),
-        "current_organization": org if (user and user.is_authenticated) else None,
-        "org_entitlements": (
-            get_entitlement_snapshot(org)
-            if (user and user.is_authenticated and org is not None)
-            else None
-        ),
+        "current_organization": org,
+        "org_entitlements": snapshot,
         "IS_SAAS_MODE": is_saas_mode,
         "SAAS_BRAND_NAME": getattr(settings, "SAAS_BRAND_NAME", "Rápido Pack"),
         "SAAS_DOMAIN": getattr(settings, "SAAS_DOMAIN", "rapidopack.es"),
@@ -89,7 +102,6 @@ def pwa_push(request):
     plan entitlement visibility, and whether the user has an active PushSubscription.
     """
     from inventory.models import PushSubscription
-    from inventory.services.entitlements_service import has_feature
     from inventory.services.push_service import is_push_configured
 
     vapid_public_key = getattr(settings, "VAPID_PUBLIC_KEY", "").strip()
@@ -98,11 +110,14 @@ def pwa_push(request):
     push_feature_enabled = False
     user = getattr(request, "user", None)
     if user and user.is_authenticated:
-        has_sub = PushSubscription.objects.filter(user=user, is_active=True).exists()
-        org = getattr(request, "organization", None)
-        if org is None:
-            org, _ = resolve_user_organization(user)
-        push_feature_enabled = True if org is None else has_feature(org, "push_notifications")
+        _org, _membership, snapshot = _resolve_request_org_and_entitlements(request)
+        push_feature_enabled = (
+            bool(snapshot.get("flags", {}).get("push_notifications", False))
+            if snapshot is not None
+            else False
+        )
+        if push_feature_enabled:
+            has_sub = PushSubscription.objects.filter(user=user, is_active=True).exists()
     return {
         "VAPID_PUBLIC_KEY": vapid_public_key,
         "PUSH_CONFIGURED": push_configured,

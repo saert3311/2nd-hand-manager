@@ -362,3 +362,78 @@ class SubscriberAccountDashboardTests(TestCase):
         changelist = self.client.get(reverse("admin:auth_user_changelist"))
         self.assertEqual(changelist.status_code, 200)
         self.assertContains(changelist, "+34 600 123 456")
+
+    def test_manager_cannot_rename_workspace(self):
+        manager = User.objects.create_user(
+            username="manager_nonowner@shop.es",
+            email="manager_nonowner@shop.es",
+            password="MgrPassword!123",
+            first_name="Laura Gestora",
+        )
+        manager.groups.add(self.manager_group)
+        OrganizationMembership.objects.create(
+            organization=self.org,
+            user=manager,
+            role=OrganizationRole.MANAGER,
+            is_active=True,
+        )
+        original_org_name = self.org.name
+        self.client.force_login(manager)
+        resp = self.client.post(
+            reverse("inventory:account_update_profile"),
+            data={
+                "full_name": "Laura Gestora Actualizada",
+                "phone": "+34 655 444 333",
+                "workspace_name": "Unauthorized Manager Rename",
+            },
+            follow=True,
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.org.refresh_from_db()
+        manager.refresh_from_db()
+        self.assertEqual(manager.first_name, "Laura Gestora Actualizada")
+        self.assertEqual(UserProfile.objects.get(user=manager).phone, "+34 655 444 333")
+        self.assertEqual(self.org.name, original_org_name)
+
+    def test_email_change_overwrite_rate_limit_and_max_length_guard(self):
+        self.client.force_login(self.owner)
+
+        # Reject 151+ character emails before PostgreSQL username VARCHAR(150) overflow
+        overlong_email = ("a" * 145) + "@shop.es"
+        long_resp = self.client.post(
+            reverse("inventory:account_request_email_change"),
+            data={"new_email": overlong_email, "current_password": "OldPassword!123"},
+        )
+        self.assertEqual(long_resp.status_code, 200)
+        self.assertEqual(len(mail.outbox), 0)
+
+        # Overwriting pending_email invalidates earlier token B cleanly
+        self.client.post(
+            reverse("inventory:account_request_email_change"),
+            data={"new_email": "tokenb@shop.es", "current_password": "OldPassword!123"},
+        )
+        token_b_url = re.search(r"(/account/email/confirm/[^\s]+)", mail.outbox[0].body).group(1)
+
+        self.client.post(
+            reverse("inventory:account_request_email_change"),
+            data={"new_email": "tokenc@shop.es", "current_password": "OldPassword!123"},
+        )
+        self.assertEqual(len(mail.outbox), 2)
+
+        stale_b_resp = self.client.get(token_b_url, follow=True)
+        self.assertContains(stale_b_resp, "no longer valid")
+        self.owner.refresh_from_db()
+        self.assertNotEqual(self.owner.email, "tokenb@shop.es")
+
+        # Burn remaining quota (2 requests + 3 resends = 5 total); 6th attempt must be throttled
+        for _idx in range(3):
+            self.client.post(reverse("inventory:account_resend_email_change"))
+        self.assertEqual(len(mail.outbox), 5)
+
+        throttled = self.client.post(
+            reverse("inventory:account_request_email_change"),
+            data={"new_email": "throttled@shop.es", "current_password": "OldPassword!123"},
+        )
+        self.assertEqual(throttled.status_code, 200)
+        self.assertEqual(len(mail.outbox), 5)
+        self.assertContains(throttled, "Too many email change requests")
