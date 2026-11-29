@@ -127,9 +127,13 @@ def pwa_push(request):
 
 def build_info(request):
     """
-    Global context processor injecting compilation timestamp, Git commit SHA,
-    application version, and environment metadata into templates.
+    Expose compilation timestamp, Git commit SHA, version, and environment metadata
+    strictly to authenticated superadmins (`is_superuser=True`).
     """
+    user = getattr(request, "user", None)
+    if not (user and getattr(user, "is_authenticated", False) and getattr(user, "is_superuser", False)):
+        return {"build_info": None}
+
     from inventory.services.version_service import get_build_info
 
     return {"build_info": get_build_info()}

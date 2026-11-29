@@ -563,12 +563,12 @@
     {% block content %}{% endblock %}
   </main>
 
-  <!-- Application Footer with Compilation & Build Metadata -->
+  <!-- Application Footer (Copyright for all users; build metadata strictly for superadmins) -->
   <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-[#4A5568] space-y-1.5" role="contentinfo">
-    <div>
-      {% trans "Rápido Pack • Inventory & AI Staging Hub • Powered by Django & Gemini Vision" %}
+    <div id="footer-copyright" class="text-xs sm:text-sm text-[#4A5568]">
+      &copy; {% now "Y" %} {{ SAAS_BRAND_NAME|default:"Rápido Pack" }}. {% trans "All rights reserved." %}
     </div>
-    {% if build_info %}
+    {% if user.is_authenticated and user.is_superuser and build_info %}
     <div class="flex items-center justify-center flex-wrap gap-x-2 gap-y-1 text-slate-500 text-xs">
       <span class="inline-flex items-center gap-1 font-mono">
         <span aria-hidden="true">⏱️</span>
