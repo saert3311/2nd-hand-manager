@@ -88,12 +88,11 @@ def saas_context(request):
 
 def turnstile(request):
     """
-    Global context processor injecting Cloudflare Turnstile settings into templates.
+    Global context processor injecting Cloudflare Turnstile settings and locale into templates.
     """
-    return {
-        "TURNSTILE_SITE_KEY": getattr(settings, "TURNSTILE_SITE_KEY", ""),
-        "TURNSTILE_ENABLED": getattr(settings, "TURNSTILE_ENABLED", False),
-    }
+    from inventory.services.turnstile_service import get_turnstile_template_context
+
+    return get_turnstile_template_context()
 
 
 def pwa_push(request):

@@ -15,6 +15,16 @@
       </p>
     </div>
     <div class="flex flex-wrap items-center gap-2 shrink-0">
+      <span id="platformTurnstileStatusBadge"
+            class="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl border text-xs font-bold {% if turnstile_status.status == 'active' %}bg-[#E6F8F7] text-[#0D1B3E] border-[#12B3B0]/50{% elif turnstile_status.status == 'misconfigured' %}bg-amber-50 text-amber-900 border-amber-300{% else %}bg-slate-100 text-[#4A5568] border-slate-300{% endif %}">
+        {% if turnstile_status.status == 'active' %}
+          🛡️ {% trans "Turnstile: Active" %}
+        {% elif turnstile_status.status == 'misconfigured' %}
+          ⚠️ {% trans "Turnstile: Missing Keys" %}
+        {% else %}
+          🔓 {% trans "Turnstile: Disabled" %}
+        {% endif %}
+      </span>
       <a href="{% url 'inventory:platform_admin_plans' %}"
          class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] text-sm font-extrabold transition-colors shadow-xs">
         📦 {% trans "Manage Plans" %}

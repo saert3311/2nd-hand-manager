@@ -37,6 +37,7 @@ from .services.entitlements_service import (
     get_or_create_subscription,
     grant_credits,
 )
+from .services.turnstile_service import get_turnstile_config_status
 
 User = get_user_model()
 
@@ -133,6 +134,7 @@ def platform_admin_dashboard_view(request):
             "abuse_logs": abuse_logs,
             "status_filter": status_filter,
             "search_query": search_query,
+            "turnstile_status": get_turnstile_config_status(),
         },
     )
 

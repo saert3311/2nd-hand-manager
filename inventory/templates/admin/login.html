@@ -67,11 +67,7 @@
   </div>
   {% endif %}
 
-  {% if TURNSTILE_ENABLED %}
-  <div class="form-row" style="padding: 12px 0; display: flex; justify-content: center;">
-    <div class="cf-turnstile" data-sitekey="{{ TURNSTILE_SITE_KEY }}" data-theme="light"></div>
-  </div>
-  {% endif %}
+  {% include "inventory/_turnstile_widget.html" with turnstile_action="admin_login" %}
 
   <div class="submit-row">
     <input type="submit" value="{% translate 'Log in' %}">

@@ -1,7 +1,6 @@
 from functools import update_wrapper
 
 from django import forms
-from django.conf import settings
 from django.contrib import admin, messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.admin import GroupAdmin
@@ -67,11 +66,10 @@ class ManagerAdminSite(admin.AdminSite):
     login_form = TurnstileAdminAuthenticationForm
 
     def login(self, request, extra_context=None):
+        from .services.turnstile_service import get_turnstile_template_context
+
         extra_context = extra_context or {}
-        extra_context.update({
-            "TURNSTILE_SITE_KEY": getattr(settings, "TURNSTILE_SITE_KEY", ""),
-            "TURNSTILE_ENABLED": getattr(settings, "TURNSTILE_ENABLED", False),
-        })
+        extra_context.update(get_turnstile_template_context())
         return super().login(request, extra_context=extra_context)
 
     def each_context(self, request):

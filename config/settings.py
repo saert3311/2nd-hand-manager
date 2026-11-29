@@ -313,12 +313,10 @@ if csrf_origins_env:
     CSRF_TRUSTED_ORIGINS = [origin.strip() for origin in csrf_origins_env.split(',') if origin.strip()]
 
 # Cloudflare Turnstile Bot Protection
-TURNSTILE_SITE_KEY = os.getenv('TURNSTILE_SITE_KEY', '')
-TURNSTILE_SECRET_KEY = os.getenv('TURNSTILE_SECRET_KEY', '')
-TURNSTILE_ENABLED = (
-    os.getenv('TURNSTILE_ENABLED', 'False').lower() in ('true', '1', 'yes')
-    and bool(TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY)
-)
+TURNSTILE_SITE_KEY = os.getenv('TURNSTILE_SITE_KEY', '').strip()
+TURNSTILE_SECRET_KEY = os.getenv('TURNSTILE_SECRET_KEY', '').strip()
+TURNSTILE_ENV_REQUESTED = os.getenv('TURNSTILE_ENABLED', 'False').lower() in ('true', '1', 'yes')
+TURNSTILE_ENABLED = TURNSTILE_ENV_REQUESTED and bool(TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY)
 TURNSTILE_TIMEOUT = float(os.getenv('TURNSTILE_TIMEOUT', '5.0'))
 
 # SQLite Automated Database Backup Settings

@@ -175,11 +175,7 @@
         {% endif %}
       </div>
 
-      {% if TURNSTILE_ENABLED %}
-      <div class="my-3 flex justify-center overflow-x-auto">
-        <div class="cf-turnstile" data-sitekey="{{ TURNSTILE_SITE_KEY }}" data-theme="light"></div>
-      </div>
-      {% endif %}
+      {% include "inventory/_turnstile_widget.html" with turnstile_action="register" %}
 
       <button type="submit"
               id="registerSubmitBtn"

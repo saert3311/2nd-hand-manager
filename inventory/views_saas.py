@@ -3,14 +3,16 @@ import logging
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
+from django.contrib.auth import views as auth_views
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.tokens import default_token_generator
 from django.core.cache import cache
+from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
 from django.db import IntegrityError, transaction
 from django.http import Http404, JsonResponse
 from django.shortcuts import redirect, render
-from django.urls import reverse
+from django.urls import reverse, reverse_lazy
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from django.utils.translation import get_language
@@ -18,7 +20,12 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy as _lazy
 from django.views.decorators.http import require_POST
 
-from .forms import SaaSRegistrationForm, extract_validated_client_ip
+from .forms import (
+    SaaSRegistrationForm,
+    TurnstilePasswordResetForm,
+    extract_validated_client_ip,
+    validate_form_turnstile,
+)
 from .middleware import resolve_user_organization
 from .models import (
     CANONICAL_FEATURE_FLAGS,
@@ -274,6 +281,21 @@ def verify_email_confirm_view(request, uidb64, token):
     return redirect("inventory:verify_email_pending")
 
 
+class CustomPasswordResetView(auth_views.PasswordResetView):
+    """Password reset request view passing the HTTP request to TurnstilePasswordResetForm."""
+
+    form_class = TurnstilePasswordResetForm
+    template_name = "saas/password_reset.html"
+    email_template_name = "saas/password_reset_email.txt"
+    subject_template_name = "saas/password_reset_subject.txt"
+    success_url = reverse_lazy("inventory:password_reset_done")
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["request"] = self.request
+        return kwargs
+
+
 @require_POST
 def verify_email_resend_view(request):
     """Resends a verification email strictly for an active org membership without leaking account existence."""
@@ -282,6 +304,26 @@ def verify_email_resend_view(request):
         request.POST.get("email") or request.session.get("pending_verify_email") or ""
     ).strip().lower()
     remote_ip = extract_validated_client_ip(request)
+    try:
+        validate_form_turnstile(
+            request.POST,
+            remote_ip=remote_ip,
+            expected_action="verify_resend",
+        )
+    except ValidationError as exc:
+        if email:
+            request.session["pending_verify_email"] = email
+        return render(
+            request,
+            "saas/verify_email_pending.html",
+            {
+                "pending_email": email,
+                "fire_meta_complete_registration": False,
+                "require_admin_approval": getattr(settings, "REQUIRE_ADMIN_APPROVAL", False),
+                "turnstile_error": exc.messages[0],
+            },
+        )
+
     rate_key = f"verify_resend:{remote_ip or 'local'}:{email}"
     attempts = cache.get(rate_key, 0)
     if email and attempts < 5:

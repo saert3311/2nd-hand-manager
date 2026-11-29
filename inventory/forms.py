@@ -5,7 +5,7 @@ from django import forms
 from django.conf import settings
 from django.contrib.admin.forms import AdminAuthenticationForm
 from django.contrib.auth import get_user_model
-from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm
 from django.contrib.auth.password_validation import validate_password
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
@@ -73,11 +73,39 @@ def extract_validated_client_ip(request) -> str | None:
     return None
 
 
+def validate_form_turnstile(
+    data,
+    *,
+    remote_ip: str | None = None,
+    expected_action: str | None = None,
+) -> None:
+    """Validate a Cloudflare Turnstile token from POST data when TURNSTILE_ENABLED is active."""
+    if not getattr(settings, "TURNSTILE_ENABLED", False):
+        return
+    turnstile_token = data.get("cf-turnstile-response")
+    if not turnstile_token:
+        raise forms.ValidationError(
+            _("Please complete the security challenge."),
+            code="turnstile_missing",
+        )
+    if not verify_turnstile_token(
+        turnstile_token,
+        remote_ip=remote_ip,
+        expected_action=expected_action,
+    ):
+        raise forms.ValidationError(
+            _("Security verification failed. Please try again."),
+            code="turnstile_failed",
+        )
+
+
 class TurnstileValidationMixin:
     """
     Mixin for Django authentication forms that enforces login rate limiting and
     validates Cloudflare Turnstile tokens prior to evaluating password credentials.
     """
+
+    turnstile_action: str | None = None
 
     def clean(self):
         remote_ip = extract_validated_client_ip(getattr(self, "request", None))
@@ -93,18 +121,11 @@ class TurnstileValidationMixin:
                 code="rate_limited",
             )
 
-        if getattr(settings, "TURNSTILE_ENABLED", False):
-            turnstile_token = self.data.get("cf-turnstile-response")
-            if not turnstile_token:
-                raise forms.ValidationError(
-                    _("Please complete the security challenge."),
-                    code="turnstile_missing",
-                )
-            if not verify_turnstile_token(turnstile_token, remote_ip=remote_ip):
-                raise forms.ValidationError(
-                    _("Security verification failed. Please try again."),
-                    code="turnstile_failed",
-                )
+        validate_form_turnstile(
+            self.data,
+            remote_ip=remote_ip,
+            expected_action=self.turnstile_action,
+        )
 
         try:
             cleaned_data = super().clean()
@@ -120,14 +141,60 @@ class TurnstileAuthenticationForm(TurnstileValidationMixin, AuthenticationForm):
     """
     Public login authentication form requiring Cloudflare Turnstile verification.
     """
-    pass
+
+    turnstile_action = "login"
 
 
 class TurnstileAdminAuthenticationForm(TurnstileValidationMixin, AdminAuthenticationForm):
     """
     Django Admin authentication form requiring Cloudflare Turnstile verification.
     """
-    pass
+
+    turnstile_action = "admin_login"
+
+
+class TurnstilePasswordResetForm(PasswordResetForm):
+    """Password reset request form protected by per-IP throttling and Cloudflare Turnstile."""
+
+    turnstile_action = "password_reset"
+
+    def __init__(self, *args, request=None, **kwargs):
+        self.request = request
+        super().__init__(*args, **kwargs)
+
+    def clean(self):
+        remote_ip = extract_validated_client_ip(self.request)
+        rate_limit = getattr(settings, "PASSWORD_RESET_RATE_LIMIT_ATTEMPTS", 5)
+        rate_window = getattr(settings, "PASSWORD_RESET_RATE_LIMIT_WINDOW_SECONDS", 300)
+        rate_key = f"pw_reset:{remote_ip or 'local'}"
+        attempts = cache.get(rate_key, 0)
+        if attempts >= rate_limit:
+            raise forms.ValidationError(
+                _("Too many password reset requests. Please wait a few minutes and try again."),
+                code="rate_limited",
+            )
+
+        try:
+            validate_form_turnstile(
+                self.data,
+                remote_ip=remote_ip,
+                expected_action=self.turnstile_action,
+            )
+        except forms.ValidationError:
+            cache.add(rate_key, 0, timeout=rate_window)
+            try:
+                cache.incr(rate_key)
+            except ValueError:
+                cache.set(rate_key, 1, timeout=rate_window)
+            raise
+
+        cleaned = super().clean()
+        cache.add(rate_key, 0, timeout=rate_window)
+        try:
+            cache.incr(rate_key)
+        except ValueError:
+            cache.set(rate_key, 1, timeout=rate_window)
+        return cleaned
 
 
 
@@ -870,20 +937,15 @@ class SaaSRegistrationForm(forms.Form):
             )
 
         cleaned_data = super().clean()
-        if getattr(settings, "TURNSTILE_ENABLED", False):
-            turnstile_token = self.data.get("cf-turnstile-response")
-            if not turnstile_token:
-                self._increment_rate_limit(rate_key, rate_window)
-                raise forms.ValidationError(
-                    _("Please complete the security challenge."),
-                    code="turnstile_missing",
-                )
-            if not verify_turnstile_token(turnstile_token, remote_ip=remote_ip):
-                self._increment_rate_limit(rate_key, rate_window)
-                raise forms.ValidationError(
-                    _("Security verification failed. Please try again."),
-                    code="turnstile_failed",
-                )
+        try:
+            validate_form_turnstile(
+                self.data,
+                remote_ip=remote_ip,
+                expected_action="register",
+            )
+        except forms.ValidationError:
+            self._increment_rate_limit(rate_key, rate_window)
+            raise
 
         self._increment_rate_limit(rate_key, rate_window)
         return cleaned_data

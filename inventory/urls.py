@@ -65,6 +65,7 @@ from .views_platform_plans import (
     platform_admin_plans_list_view,
 )
 from .views_saas import (
+    CustomPasswordResetView,
     feature_demand_interest_view,
     register_view,
     verify_email_confirm_view,
@@ -95,12 +96,7 @@ urlpatterns = [
     path("verify-email/<uidb64>/<token>/", verify_email_confirm_view, name="verify_email_confirm"),
     path(
         "password-reset/",
-        auth_views.PasswordResetView.as_view(
-            template_name="saas/password_reset.html",
-            email_template_name="saas/password_reset_email.txt",
-            subject_template_name="saas/password_reset_subject.txt",
-            success_url=reverse_lazy("inventory:password_reset_done"),
-        ),
+        CustomPasswordResetView.as_view(),
         name="password_reset",
     ),
     path(

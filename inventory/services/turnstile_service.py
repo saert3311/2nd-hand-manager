@@ -6,6 +6,7 @@ import urllib.request
 from typing import Optional
 
 from django.conf import settings
+from django.utils.translation import get_language
 
 logger = logging.getLogger(__name__)
 
@@ -16,14 +17,55 @@ DUMMY_SECRET_ALWAYS_PASS = "1x0000000000000000000000000000000AA"
 DUMMY_SECRET_ALWAYS_FAIL = "2x0000000000000000000000000000000AB"
 
 
-def verify_turnstile_token(token: Optional[str], remote_ip: Optional[str] = None) -> bool:
+def get_turnstile_config_status() -> dict:
+    """
+    Return non-secret operational configuration status for Cloudflare Turnstile.
+    """
+    has_site_key = bool((getattr(settings, "TURNSTILE_SITE_KEY", "") or "").strip())
+    has_secret_key = bool((getattr(settings, "TURNSTILE_SECRET_KEY", "") or "").strip())
+    env_requested = bool(getattr(settings, "TURNSTILE_ENV_REQUESTED", False))
+    enabled = bool(getattr(settings, "TURNSTILE_ENABLED", False))
+
+    if enabled and has_site_key and has_secret_key:
+        status = "active"
+    elif env_requested or (enabled and not (has_site_key and has_secret_key)):
+        status = "misconfigured"
+    else:
+        status = "disabled"
+
+    return {
+        "status": status,
+        "enabled": enabled,
+        "env_requested": env_requested,
+        "has_site_key": has_site_key,
+        "has_secret_key": has_secret_key,
+    }
+
+
+def get_turnstile_template_context() -> dict:
+    """
+    Build normalized template context for Cloudflare Turnstile widgets across public & admin auth pages.
+    """
+    lang = (get_language() or "es").strip().lower()
+    return {
+        "TURNSTILE_SITE_KEY": getattr(settings, "TURNSTILE_SITE_KEY", ""),
+        "TURNSTILE_ENABLED": getattr(settings, "TURNSTILE_ENABLED", False),
+        "TURNSTILE_LANGUAGE": "es" if lang.startswith("es") else "en",
+    }
+
+
+def verify_turnstile_token(
+    token: Optional[str],
+    remote_ip: Optional[str] = None,
+    expected_action: Optional[str] = None,
+) -> bool:
     """
     Verifies a Cloudflare Turnstile challenge token against Cloudflare's siteverify API.
 
     Returns:
-        bool: True if the token is valid, False otherwise.
+        bool: True if the token is valid (and matches expected_action when provided), False otherwise.
               Enforces a strict fail-closed policy (returns False on timeouts,
-              network errors, or missing secrets).
+              network errors, missing secrets, or action mismatches).
     """
     if not token or not token.strip():
         logger.warning("Turnstile verification rejected: Missing or empty token.")
@@ -77,7 +119,19 @@ def verify_turnstile_token(token: Optional[str], remote_ip: Optional[str] = None
                     "Cloudflare Turnstile token validation failed: error_codes=%s",
                     result.get("error-codes", []),
                 )
-            return success
+                return False
+
+            if expected_action:
+                actual_action = (result.get("action") or "").strip()
+                if actual_action != expected_action:
+                    logger.warning(
+                        "Cloudflare Turnstile action mismatch: expected=%s actual=%s",
+                        expected_action,
+                        actual_action,
+                    )
+                    return False
+
+            return True
 
     except TimeoutError as exc:
         logger.error("Cloudflare siteverify timed out after %.1fs: %s", timeout, exc)

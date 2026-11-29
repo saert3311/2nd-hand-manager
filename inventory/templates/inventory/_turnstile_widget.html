@@ -1,0 +1,10 @@
+{% if TURNSTILE_ENABLED %}
+<div class="my-3 w-full min-w-0 flex justify-center overflow-x-auto">
+  <div class="cf-turnstile"
+       data-sitekey="{{ TURNSTILE_SITE_KEY }}"
+       data-theme="light"
+       data-size="flexible"
+       data-language="{{ TURNSTILE_LANGUAGE|default:'es' }}"
+       {% if turnstile_action %}data-action="{{ turnstile_action }}"{% endif %}></div>
+</div>
+{% endif %}
