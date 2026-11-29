@@ -2,7 +2,7 @@ import secrets
 
 from django.contrib import messages
 from django.contrib.auth import get_user_model
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.db.models import Count, Q, Sum
 from django.http import Http404
@@ -391,6 +391,8 @@ def platform_admin_add_member_view(request, org_id):
 
 def _get_org_member_for_credential_update(request, org_id, user_id):
     """Resolve an active non-superuser member inside `org_id` or raise Http404 on cross-org access."""
+    if not getattr(request.user, "is_superuser", False):
+        raise PermissionDenied(_("Superadmin privileges are required for this action."))
     org = get_object_or_404(Organization, pk=org_id)
     membership = (
         OrganizationMembership.objects.select_related("user")

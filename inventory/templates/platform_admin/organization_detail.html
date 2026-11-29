@@ -294,7 +294,7 @@
             </span>
           </div>
 
-          {% if not m.user.is_superuser %}
+          {% if request.user.is_superuser and not m.user.is_superuser %}
           <details id="member-creds-{{ m.user.pk }}" class="rounded-xl border border-slate-200 bg-[#F7FAFC] p-3">
             <summary class="cursor-pointer select-none text-xs font-bold text-[#0A7B79] hover:text-[#0D1B3E] min-h-[28px] flex items-center justify-between gap-2">
               <span>🔑 {% trans "Manage Email & Password" %}</span>

@@ -318,3 +318,184 @@ class AdminLoginTurnstileTests(TestCase):
         self.assertEqual(response.status_code, 302)
 
 
+class TurnstilePhase60IHardeningTests(TestCase):
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+        from django.core.cache import cache
+
+        cache.clear()
+        User = get_user_model()
+        self.user = User.objects.create_user(
+            username="hardened@shop.es",
+            email="hardened@shop.es",
+            password="StrongPass!123",
+            is_active=True,
+        )
+        self.superadmin = User.objects.create_superuser(
+            username="turnstile_super@shop.es",
+            email="turnstile_super@shop.es",
+            password="SuperStrong!123",
+        )
+
+    @override_settings(TURNSTILE_SECRET_KEY="test-secret-key-12345")
+    @patch("urllib.request.urlopen")
+    def test_verify_turnstile_token_validates_expected_action(self, mock_urlopen):
+        mock_response = MagicMock()
+        mock_response.status = 200
+        mock_response.read.return_value = json.dumps({"success": True, "action": "login"}).encode("utf-8")
+        mock_response.__enter__.return_value = mock_response
+        mock_urlopen.return_value = mock_response
+
+        self.assertTrue(verify_turnstile_token("tok", expected_action="login"))
+        self.assertFalse(verify_turnstile_token("tok", expected_action="register"))
+
+    def test_system_check_warns_when_turnstile_env_requested_without_keys(self):
+        from inventory.checks import check_turnstile_configuration
+
+        with override_settings(
+            TURNSTILE_ENV_REQUESTED=True,
+            TURNSTILE_SITE_KEY="",
+            TURNSTILE_SECRET_KEY="",
+            TURNSTILE_ENABLED=False,
+        ):
+            warnings = check_turnstile_configuration(None)
+            self.assertEqual(len(warnings), 1)
+            self.assertEqual(warnings[0].id, "inventory.W001")
+
+        with override_settings(
+            TURNSTILE_ENV_REQUESTED=True,
+            TURNSTILE_SITE_KEY="pub-key",
+            TURNSTILE_SECRET_KEY="sec-key",
+            TURNSTILE_ENABLED=True,
+        ):
+            self.assertEqual(check_turnstile_configuration(None), [])
+
+    def test_get_turnstile_config_status_exposes_non_secret_states(self):
+        from inventory.services.turnstile_service import get_turnstile_config_status
+
+        with override_settings(
+            TURNSTILE_ENV_REQUESTED=True,
+            TURNSTILE_SITE_KEY="pub",
+            TURNSTILE_SECRET_KEY="secret-value-never-exposed",
+            TURNSTILE_ENABLED=True,
+        ):
+            active = get_turnstile_config_status()
+            self.assertEqual(active["status"], "active")
+            self.assertNotIn("secret-value-never-exposed", str(active))
+
+        with override_settings(
+            TURNSTILE_ENV_REQUESTED=True,
+            TURNSTILE_SITE_KEY="",
+            TURNSTILE_SECRET_KEY="",
+            TURNSTILE_ENABLED=False,
+        ):
+            misconf = get_turnstile_config_status()
+            self.assertEqual(misconf["status"], "misconfigured")
+
+    @override_settings(
+        TURNSTILE_ENABLED=True,
+        TURNSTILE_SITE_KEY="1x00000000000000000000AA",
+        TURNSTILE_SECRET_KEY="test-secret-key",
+    )
+    def test_login_renders_localized_action_and_preserves_username_on_turnstile_error(self):
+        get_resp = self.client.get("/login/", HTTP_ACCEPT_LANGUAGE="en")
+        self.assertEqual(get_resp.status_code, 200)
+        self.assertContains(get_resp, 'data-action="login"')
+        self.assertContains(get_resp, 'data-language="en"')
+
+        post_resp = self.client.post("/login/", {
+            "username": "hardened@shop.es",
+            "password": "StrongPass!123",
+        })
+        self.assertEqual(post_resp.status_code, 200)
+        self.assertContains(post_resp, 'value="hardened@shop.es"')
+        self.assertFalse(post_resp.context["user"].is_authenticated)
+
+    @override_settings(
+        TURNSTILE_ENABLED=True,
+        TURNSTILE_SITE_KEY="1x00000000000000000000AA",
+        TURNSTILE_SECRET_KEY="test-secret-key",
+    )
+    def test_password_reset_enforces_turnstile_and_preserves_email(self):
+        from django.core import mail
+
+        mail.outbox.clear()
+        get_resp = self.client.get("/password-reset/", HTTP_ACCEPT_LANGUAGE="es")
+        self.assertEqual(get_resp.status_code, 200)
+        self.assertContains(get_resp, 'data-action="password_reset"')
+        self.assertContains(get_resp, 'data-language="es"')
+
+        missing_resp = self.client.post("/password-reset/", {"email": "hardened@shop.es"})
+        self.assertEqual(missing_resp.status_code, 200)
+        self.assertContains(missing_resp, 'value="hardened@shop.es"')
+        self.assertEqual(len(mail.outbox), 0)
+
+        with patch("inventory.forms.verify_turnstile_token", return_value=True) as mock_verify:
+            ok_resp = self.client.post(
+                "/password-reset/",
+                {"email": "hardened@shop.es", "cf-turnstile-response": "ok-reset-tok"},
+            )
+        self.assertEqual(ok_resp.status_code, 302)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mock_verify.call_args.kwargs.get("expected_action"), "password_reset")
+
+    @override_settings(
+        IS_SAAS_MODE=True,
+        TURNSTILE_ENABLED=True,
+        TURNSTILE_SITE_KEY="1x00000000000000000000AA",
+        TURNSTILE_SECRET_KEY="test-secret-key",
+    )
+    def test_verify_email_resend_enforces_turnstile(self):
+        from django.contrib.auth import get_user_model
+        from django.core import mail
+
+        from inventory.models import Organization, OrganizationMembership, OrganizationRole
+
+        User = get_user_model()
+        unverified = User.objects.create_user(
+            username="unverified@shop.es",
+            email="unverified@shop.es",
+            password="StrongPass!123",
+            is_active=False,
+        )
+        org = Organization.objects.create(name="Resend Shop", slug="resend-shop", owner=unverified)
+        OrganizationMembership.objects.create(
+            organization=org,
+            user=unverified,
+            role=OrganizationRole.OWNER,
+            is_active=True,
+        )
+
+        mail.outbox.clear()
+        pending_get = self.client.get("/verify-email/pending/")
+        self.assertEqual(pending_get.status_code, 200)
+        self.assertContains(pending_get, 'data-action="verify_resend"')
+
+        blocked = self.client.post("/verify-email/resend/", {"email": "unverified@shop.es"})
+        self.assertEqual(blocked.status_code, 200)
+        self.assertContains(blocked, 'id="verifyResendTurnstileError"')
+        self.assertEqual(len(mail.outbox), 0)
+
+        with patch("inventory.forms.verify_turnstile_token", return_value=True) as mock_verify:
+            allowed = self.client.post(
+                "/verify-email/resend/",
+                {"email": "unverified@shop.es", "cf-turnstile-response": "ok-resend-tok"},
+            )
+        self.assertEqual(allowed.status_code, 302)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mock_verify.call_args.kwargs.get("expected_action"), "verify_resend")
+
+    @override_settings(
+        TURNSTILE_ENV_REQUESTED=True,
+        TURNSTILE_ENABLED=True,
+        TURNSTILE_SITE_KEY="1x00000000000000000000AA",
+        TURNSTILE_SECRET_KEY="test-secret-key",
+    )
+    def test_platform_admin_dashboard_shows_turnstile_status_badge(self):
+        self.client.force_login(self.superadmin)
+        resp = self.client.get("/platform-admin/")
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'id="platformTurnstileStatusBadge"')
+        self.assertContains(resp, "Turnstile:")
+
+

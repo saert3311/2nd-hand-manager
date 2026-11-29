@@ -7279,3 +7279,74 @@ msgstr "ej. +34 612 345 678"
 
 msgid "new-address@shop.es"
 msgstr "nuevo-correo@tienda.es"
+
+msgid "Auto-generate temporary password instead"
+msgstr "Generar una contraseña temporal automáticamente"
+
+msgid "Confirm password"
+msgstr "Confirmar contraseña"
+
+msgid "Email address must be 150 characters or fewer."
+msgstr "El correo electrónico debe tener 150 caracteres o menos."
+
+msgid "Manage Email & Password"
+msgstr "Gestionar correo y contraseña"
+
+msgid "New password (min 8 chars)"
+msgstr "Nueva contraseña (mín. 8 caracteres)"
+
+msgid "Password must contain at least 8 characters."
+msgstr "La contraseña debe tener al menos 8 caracteres."
+
+msgid "Password reset for %(user)s. Temporary password: %(pw)s"
+msgstr "Contraseña restablecida para %(user)s. Contraseña temporal: %(pw)s"
+
+msgid "Please enter a valid email address."
+msgstr "Por favor, introduce una dirección de correo válida."
+
+msgid "Save Email"
+msgstr "Guardar correo"
+
+msgid "Set / Reset Password"
+msgstr "Definir / restablecer contraseña"
+
+msgid "Superadmin privileges are required for this action."
+msgstr "Se requieren privilegios de superadministrador para esta acción."
+
+msgid ""
+"Superuser credentials can only be changed via Django Admin or personal "
+"Account settings."
+msgstr ""
+"Las credenciales de superusuario solo pueden cambiarse desde Django Admin o "
+"los ajustes de Mi Cuenta."
+
+msgid "The new email address is identical to the current one."
+msgstr "El nuevo correo electrónico es idéntico al actual."
+
+msgid "The two passwords do not match."
+msgstr "Las dos contraseñas no coinciden."
+
+msgid ""
+"Too many password reset requests. Please wait a few minutes and try again."
+msgstr ""
+"Demasiadas solicitudes de restablecimiento de contraseña. Espera unos "
+"minutos e inténtalo de nuevo."
+
+msgid "Turnstile: Active"
+msgstr "Turnstile: Activo"
+
+msgid "Turnstile: Disabled"
+msgstr "Turnstile: Desactivado"
+
+msgid "Turnstile: Missing Keys"
+msgstr "Turnstile: Faltan claves"
+
+msgid "Updated email address to %(email)s."
+msgstr "Correo electrónico actualizado a %(email)s."
+
+msgid "Updated password for %(user)s. Active sessions have been signed out."
+msgstr ""
+"Contraseña actualizada para %(user)s. Las sesiones activas se han cerrado."
+
+msgid "Workspace member not found."
+msgstr "No se encontró el miembro en este espacio."

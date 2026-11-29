@@ -6779,3 +6779,72 @@ msgstr "e.g. +34 612 345 678"
 
 msgid "new-address@shop.es"
 msgstr "new-address@shop.es"
+
+msgid "Auto-generate temporary password instead"
+msgstr "Auto-generate temporary password instead"
+
+msgid "Confirm password"
+msgstr "Confirm password"
+
+msgid "Email address must be 150 characters or fewer."
+msgstr "Email address must be 150 characters or fewer."
+
+msgid "Manage Email & Password"
+msgstr "Manage Email & Password"
+
+msgid "New password (min 8 chars)"
+msgstr "New password (min 8 chars)"
+
+msgid "Password must contain at least 8 characters."
+msgstr "Password must contain at least 8 characters."
+
+msgid "Password reset for %(user)s. Temporary password: %(pw)s"
+msgstr "Password reset for %(user)s. Temporary password: %(pw)s"
+
+msgid "Please enter a valid email address."
+msgstr "Please enter a valid email address."
+
+msgid "Save Email"
+msgstr "Save Email"
+
+msgid "Set / Reset Password"
+msgstr "Set / Reset Password"
+
+msgid "Superadmin privileges are required for this action."
+msgstr "Superadmin privileges are required for this action."
+
+msgid ""
+"Superuser credentials can only be changed via Django Admin or personal "
+"Account settings."
+msgstr ""
+"Superuser credentials can only be changed via Django Admin or personal "
+"Account settings."
+
+msgid "The new email address is identical to the current one."
+msgstr "The new email address is identical to the current one."
+
+msgid "The two passwords do not match."
+msgstr "The two passwords do not match."
+
+msgid ""
+"Too many password reset requests. Please wait a few minutes and try again."
+msgstr ""
+"Too many password reset requests. Please wait a few minutes and try again."
+
+msgid "Turnstile: Active"
+msgstr "Turnstile: Active"
+
+msgid "Turnstile: Disabled"
+msgstr "Turnstile: Disabled"
+
+msgid "Turnstile: Missing Keys"
+msgstr "Turnstile: Missing Keys"
+
+msgid "Updated email address to %(email)s."
+msgstr "Updated email address to %(email)s."
+
+msgid "Updated password for %(user)s. Active sessions have been signed out."
+msgstr "Updated password for %(user)s. Active sessions have been signed out."
+
+msgid "Workspace member not found."
+msgstr "Workspace member not found."
