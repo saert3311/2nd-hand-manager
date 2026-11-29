@@ -13,6 +13,7 @@ from inventory.models import (
     ClarificationStatus,
     Organization,
     OrganizationApprovalStatus,
+    OrganizationFeatureOverride,
     OrganizationMembership,
     OrganizationRole,
     Pallet,
@@ -187,6 +188,11 @@ class TenantIsolationTests(TestCase):
     @override_settings(VAPID_PUBLIC_KEY="pub", VAPID_PRIVATE_KEY="priv")
     @patch("inventory.services.push_service.webpush")
     def test_push_notifications_never_cross_organization_boundaries(self, mock_webpush):
+        for org in (self.org_a, self.org_b):
+            OrganizationFeatureOverride.objects.update_or_create(
+                organization=org,
+                defaults={"feature_flags_override": {"push_notifications": True}},
+            )
         PushSubscription.objects.create(
             user=self.owner_a,
             endpoint="https://push.example.com/org-a",

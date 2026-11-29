@@ -7044,3 +7044,238 @@ msgstr "Planes"
 
 msgid "FAQ"
 msgstr "Preguntas"
+
+msgid "%(brand)s — Confirm your new email address"
+msgstr "%(brand)s — Confirma tu nuevo correo electrónico"
+
+msgid "A new confirmation link has been sent to %(email)s."
+msgstr "Se ha enviado un nuevo enlace de confirmación a %(email)s."
+
+msgid "Account & Subscription"
+msgstr "Cuenta y suscripción"
+
+msgid "Account profile updated successfully."
+msgstr "Perfil de cuenta actualizado correctamente."
+
+msgid "An account with this email address already exists."
+msgstr "Ya existe una cuenta con este correo electrónico."
+
+msgid "Another account is already using that email address."
+msgstr "Otra cuenta ya está utilizando ese correo electrónico."
+
+msgid "At least 8 characters"
+msgstr "Al menos 8 caracteres"
+
+msgid "Cancel Change"
+msgstr "Cancelar cambio"
+
+msgid "Change Email Address"
+msgstr "Cambiar correo electrónico"
+
+msgid "Change Password"
+msgstr "Cambiar contraseña"
+
+msgid ""
+"Confirmation link sent to %(email)s. Your current email stays active until "
+"you confirm."
+msgstr ""
+"Enlace de confirmación enviado a %(email)s. Tu correo actual seguirá activo "
+"hasta que lo confirmes."
+
+msgid "Contact Phone & Verification"
+msgstr "Teléfono de contacto y verificación"
+
+msgid "Current Password"
+msgstr "Contraseña actual"
+
+msgid "Current Workspace Plan"
+msgstr "Plan actual del espacio"
+
+msgid "Current email:"
+msgstr "Correo actual:"
+
+msgid "Email confirmed as %(email)s! You can sign in now."
+msgstr "¡Correo confirmado como %(email)s! Ya puedes iniciar sesión."
+
+msgid "Email verification pending"
+msgstr "Verificación de correo pendiente"
+
+msgid "Enter a valid phone number (7-15 digits, optional + prefix)."
+msgstr ""
+"Introduce un número de teléfono válido (7-15 dígitos, prefijo + opcional)."
+
+msgid ""
+"Hello %(name)s,\n"
+"\n"
+"You requested to change your %(brand)s account email to %(new_email)s.\n"
+"Click the link below within 24 hours to confirm this change:\n"
+"\n"
+"%(url)s\n"
+"\n"
+"If you did not request this change, ignore this message and your current email will stay active.\n"
+msgstr ""
+"Hola %(name)s,\n"
+"\n"
+"Has solicitado cambiar el correo de tu cuenta en %(brand)s a %(new_email)s.\n"
+"Haz clic en el siguiente enlace en un plazo de 24 horas para confirmar el cambio:\n"
+"\n"
+"%(url)s\n"
+"\n"
+"Si no solicitaste este cambio, ignora este mensaje y tu correo actual seguirá activo.\n"
+
+msgid "Included Capabilities"
+msgstr "Funciones incluidas"
+
+msgid ""
+"Keep your contact name, phone number, and workspace details up to date."
+msgstr ""
+"Mantén actualizados tu nombre de contacto, teléfono y los datos de tu "
+"espacio."
+
+msgid "My Account"
+msgstr "Mi cuenta"
+
+msgid "New Email Address"
+msgstr "Nuevo correo electrónico"
+
+msgid "Off"
+msgstr "Inactivo"
+
+msgid "On"
+msgstr "Activo"
+
+msgid "Optional contact phone (7–15 digits, e.g. +34 612 345 678)."
+msgstr "Teléfono de contacto opcional (7–15 dígitos, p. ej. +34 612 345 678)."
+
+msgid "Pending Email Address"
+msgstr "Correo electrónico pendiente"
+
+msgid "Pending Email Requested At"
+msgstr "Solicitud de nuevo correo"
+
+msgid "Pending email change cancelled."
+msgstr "Cambio de correo pendiente cancelado."
+
+msgid "Phone"
+msgstr "Teléfono"
+
+msgid "Phone Number"
+msgstr "Número de teléfono"
+
+msgid "Phone Number (optional)"
+msgstr "Número de teléfono (opcional)"
+
+msgid "Phone number must contain between 7 and 15 digits."
+msgstr "El número de teléfono debe tener entre 7 y 15 dígitos."
+
+msgid "Please enter a different email address from your current one."
+msgstr "Introduce un correo electrónico distinto al actual."
+
+msgid "Please enter your full name."
+msgstr "Por favor, introduce tu nombre completo."
+
+msgid "Profile & Contact"
+msgstr "Perfil y contacto"
+
+msgid "Push notifications are not enabled on your current plan."
+msgstr "Las notificaciones push no están activadas en tu plan actual."
+
+msgid ""
+"Real-time browser and mobile push alerts for doubts, intake batches, and "
+"sync warnings."
+msgstr ""
+"Alertas push en tiempo real para móvil y navegador sobre dudas, lotes de "
+"entrada y avisos de sincronización."
+
+msgid "Resend Link"
+msgstr "Reenviar enlace"
+
+msgid "Save Profile"
+msgstr "Guardar perfil"
+
+msgid "Send Verification to New Email"
+msgstr "Enviar verificación al nuevo correo"
+
+msgid "Team Seats Limit"
+msgstr "Límite de plazas del equipo"
+
+msgid "The two new passwords do not match."
+msgstr "Las dos contraseñas nuevas no coinciden."
+
+msgid "There is no pending email change to resend."
+msgstr "No hay ningún cambio de correo pendiente por reenviar."
+
+msgid "This email confirmation link is invalid or has expired."
+msgstr "Este enlace de confirmación de correo no es válido o ha caducado."
+
+msgid "This email confirmation link is no longer valid."
+msgstr "Este enlace de confirmación de correo ya no es válido."
+
+msgid ""
+"Too many email change requests. Please wait a few minutes before requesting "
+"another link."
+msgstr ""
+"Demasiadas solicitudes de cambio de correo. Espera unos minutos antes de "
+"pedir otro enlace."
+
+msgid "Too many verification email requests. Please wait a few minutes."
+msgstr ""
+"Demasiadas solicitudes de correo de verificación. Espera unos minutos."
+
+msgid "Unable to send confirmation email right now. Please try again shortly."
+msgstr ""
+"No se pudo enviar el correo de confirmación en este momento. Inténtalo de "
+"nuevo en breve."
+
+msgid ""
+"Unable to send confirmation email right now. Your existing email remains "
+"unchanged."
+msgstr ""
+"No se pudo enviar el correo de confirmación en este momento. Tu correo "
+"actual no ha cambiado."
+
+msgid "Update Password"
+msgstr "Actualizar contraseña"
+
+msgid "User Profile"
+msgstr "Perfil de usuario"
+
+msgid "User Profiles"
+msgstr "Perfiles de usuario"
+
+msgid "We send a verification link to your new address before switching."
+msgstr ""
+"Enviaremos un enlace de verificación a tu nueva dirección antes de aplicar "
+"el cambio."
+
+msgid ""
+"We sent a confirmation link to <strong>%(target)s</strong>. Your current "
+"email stays active until you click it."
+msgstr ""
+"Hemos enviado un enlace de confirmación a <strong>%(target)s</strong>. Tu "
+"correo actual seguirá activo hasta que lo pulses."
+
+msgid "Web Push Notifications"
+msgstr "Notificaciones Web Push"
+
+msgid "Workspace name cannot be empty."
+msgstr "El nombre del espacio no puede estar vacío."
+
+msgid "Your account email has been updated to %(email)s."
+msgstr "El correo de tu cuenta se ha actualizado a %(email)s."
+
+msgid "Your active session stays signed in after updating your password."
+msgstr ""
+"Tu sesión activa seguirá iniciada después de actualizar la contraseña."
+
+msgid "Your current password is incorrect."
+msgstr "Tu contraseña actual no es correcta."
+
+msgid "Your password has been updated."
+msgstr "Tu contraseña se ha actualizado."
+
+msgid "e.g. +34 612 345 678"
+msgstr "ej. +34 612 345 678"
+
+msgid "new-address@shop.es"
+msgstr "nuevo-correo@tienda.es"

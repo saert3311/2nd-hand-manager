@@ -6551,3 +6551,231 @@ msgstr "Plans"
 
 msgid "FAQ"
 msgstr "FAQ"
+
+msgid "%(brand)s — Confirm your new email address"
+msgstr "%(brand)s — Confirm your new email address"
+
+msgid "A new confirmation link has been sent to %(email)s."
+msgstr "A new confirmation link has been sent to %(email)s."
+
+msgid "Account & Subscription"
+msgstr "Account & Subscription"
+
+msgid "Account profile updated successfully."
+msgstr "Account profile updated successfully."
+
+msgid "An account with this email address already exists."
+msgstr "An account with this email address already exists."
+
+msgid "Another account is already using that email address."
+msgstr "Another account is already using that email address."
+
+msgid "At least 8 characters"
+msgstr "At least 8 characters"
+
+msgid "Cancel Change"
+msgstr "Cancel Change"
+
+msgid "Change Email Address"
+msgstr "Change Email Address"
+
+msgid "Change Password"
+msgstr "Change Password"
+
+msgid ""
+"Confirmation link sent to %(email)s. Your current email stays active until "
+"you confirm."
+msgstr ""
+"Confirmation link sent to %(email)s. Your current email stays active until "
+"you confirm."
+
+msgid "Contact Phone & Verification"
+msgstr "Contact Phone & Verification"
+
+msgid "Current Password"
+msgstr "Current Password"
+
+msgid "Current Workspace Plan"
+msgstr "Current Workspace Plan"
+
+msgid "Current email:"
+msgstr "Current email:"
+
+msgid "Email confirmed as %(email)s! You can sign in now."
+msgstr "Email confirmed as %(email)s! You can sign in now."
+
+msgid "Email verification pending"
+msgstr "Email verification pending"
+
+msgid "Enter a valid phone number (7-15 digits, optional + prefix)."
+msgstr "Enter a valid phone number (7-15 digits, optional + prefix)."
+
+msgid ""
+"Hello %(name)s,\n"
+"\n"
+"You requested to change your %(brand)s account email to %(new_email)s.\n"
+"Click the link below within 24 hours to confirm this change:\n"
+"\n"
+"%(url)s\n"
+"\n"
+"If you did not request this change, ignore this message and your current email will stay active.\n"
+msgstr ""
+"Hello %(name)s,\n"
+"\n"
+"You requested to change your %(brand)s account email to %(new_email)s.\n"
+"Click the link below within 24 hours to confirm this change:\n"
+"\n"
+"%(url)s\n"
+"\n"
+"If you did not request this change, ignore this message and your current email will stay active.\n"
+
+msgid "Included Capabilities"
+msgstr "Included Capabilities"
+
+msgid ""
+"Keep your contact name, phone number, and workspace details up to date."
+msgstr ""
+"Keep your contact name, phone number, and workspace details up to date."
+
+msgid "My Account"
+msgstr "My Account"
+
+msgid "New Email Address"
+msgstr "New Email Address"
+
+msgid "Off"
+msgstr "Off"
+
+msgid "On"
+msgstr "On"
+
+msgid "Optional contact phone (7–15 digits, e.g. +34 612 345 678)."
+msgstr "Optional contact phone (7–15 digits, e.g. +34 612 345 678)."
+
+msgid "Pending Email Address"
+msgstr "Pending Email Address"
+
+msgid "Pending Email Requested At"
+msgstr "Pending Email Requested At"
+
+msgid "Pending email change cancelled."
+msgstr "Pending email change cancelled."
+
+msgid "Phone"
+msgstr "Phone"
+
+msgid "Phone Number"
+msgstr "Phone Number"
+
+msgid "Phone Number (optional)"
+msgstr "Phone Number (optional)"
+
+msgid "Phone number must contain between 7 and 15 digits."
+msgstr "Phone number must contain between 7 and 15 digits."
+
+msgid "Please enter a different email address from your current one."
+msgstr "Please enter a different email address from your current one."
+
+msgid "Please enter your full name."
+msgstr "Please enter your full name."
+
+msgid "Profile & Contact"
+msgstr "Profile & Contact"
+
+msgid "Push notifications are not enabled on your current plan."
+msgstr "Push notifications are not enabled on your current plan."
+
+msgid ""
+"Real-time browser and mobile push alerts for doubts, intake batches, and "
+"sync warnings."
+msgstr ""
+"Real-time browser and mobile push alerts for doubts, intake batches, and "
+"sync warnings."
+
+msgid "Resend Link"
+msgstr "Resend Link"
+
+msgid "Save Profile"
+msgstr "Save Profile"
+
+msgid "Send Verification to New Email"
+msgstr "Send Verification to New Email"
+
+msgid "Team Seats Limit"
+msgstr "Team Seats Limit"
+
+msgid "The two new passwords do not match."
+msgstr "The two new passwords do not match."
+
+msgid "There is no pending email change to resend."
+msgstr "There is no pending email change to resend."
+
+msgid "This email confirmation link is invalid or has expired."
+msgstr "This email confirmation link is invalid or has expired."
+
+msgid "This email confirmation link is no longer valid."
+msgstr "This email confirmation link is no longer valid."
+
+msgid ""
+"Too many email change requests. Please wait a few minutes before requesting "
+"another link."
+msgstr ""
+"Too many email change requests. Please wait a few minutes before requesting "
+"another link."
+
+msgid "Too many verification email requests. Please wait a few minutes."
+msgstr "Too many verification email requests. Please wait a few minutes."
+
+msgid "Unable to send confirmation email right now. Please try again shortly."
+msgstr ""
+"Unable to send confirmation email right now. Please try again shortly."
+
+msgid ""
+"Unable to send confirmation email right now. Your existing email remains "
+"unchanged."
+msgstr ""
+"Unable to send confirmation email right now. Your existing email remains "
+"unchanged."
+
+msgid "Update Password"
+msgstr "Update Password"
+
+msgid "User Profile"
+msgstr "User Profile"
+
+msgid "User Profiles"
+msgstr "User Profiles"
+
+msgid "We send a verification link to your new address before switching."
+msgstr "We send a verification link to your new address before switching."
+
+msgid ""
+"We sent a confirmation link to <strong>%(target)s</strong>. Your current "
+"email stays active until you click it."
+msgstr ""
+"We sent a confirmation link to <strong>%(target)s</strong>. Your current "
+"email stays active until you click it."
+
+msgid "Web Push Notifications"
+msgstr "Web Push Notifications"
+
+msgid "Workspace name cannot be empty."
+msgstr "Workspace name cannot be empty."
+
+msgid "Your account email has been updated to %(email)s."
+msgstr "Your account email has been updated to %(email)s."
+
+msgid "Your active session stays signed in after updating your password."
+msgstr "Your active session stays signed in after updating your password."
+
+msgid "Your current password is incorrect."
+msgstr "Your current password is incorrect."
+
+msgid "Your password has been updated."
+msgstr "Your password has been updated."
+
+msgid "e.g. +34 612 345 678"
+msgstr "e.g. +34 612 345 678"
+
+msgid "new-address@shop.es"
+msgstr "new-address@shop.es"

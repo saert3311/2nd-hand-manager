@@ -237,10 +237,11 @@
               <button type="button"
                       id="push-toggle-btn"
                       data-subscribed="{% if user_has_push_subscription %}true{% else %}false{% endif %}"
-                      class="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 {% if user_has_push_subscription %}bg-[#E6F8F7] text-[#0A7B79] border-[#12B3B0]/40 hover:bg-[#D1F2F0]{% else %}bg-[#F7FAFC] text-[#4A5568] border-slate-200 hover:bg-slate-200{% endif %}"
+                      class="flex items-center gap-1.5 px-2 xl:px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 {% if user_has_push_subscription %}bg-[#E6F8F7] text-[#0A7B79] border-[#12B3B0]/40 hover:bg-[#D1F2F0]{% else %}bg-[#F7FAFC] text-[#4A5568] border-slate-200 hover:bg-slate-200{% endif %}"
+                      aria-label="{% trans 'Toggle push notification alerts on this device' %}"
                       title="{% trans 'Toggle push notification alerts on this device' %}">
                 <span class="push-toggle-icon">{% if user_has_push_subscription %}🔔{% else %}🔕{% endif %}</span>
-                <span class="push-toggle-label">
+                <span class="push-toggle-label hidden xl:inline">
                   {% if user_has_push_subscription %}{% trans "Alerts Active" %}{% else %}{% trans "Enable Alerts" %}{% endif %}
                 </span>
               </button>
