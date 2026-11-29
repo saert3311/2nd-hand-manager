@@ -1245,3 +1245,15 @@ Execute the two-module Phase 60I capability map (`turnstile-auth-hardening` → 
 2. **Module 2 (`superadmin-user-credentials`):**
    - Add shared service `inventory/services/user_credentials_service.py` (`CredentialUpdateError`, `admin_update_user_email`, `admin_set_user_password`) enforcing `is_superuser`, `<= 150` char + case-insensitive email/username uniqueness, conditional `username` sync, stale `UserProfile.pending_email` cleanup, `validate_password` / 16-char random temporary password generation, and automatic target session invalidation on password update.
    - Add org-scoped `@platform_admin_required` + `@require_POST` endpoints (`platform_admin_update_member_email_view`, `platform_admin_set_member_password_view`) and accessible per-member `<details>` forms in `platform_admin/organization_detail.html`, plus Django Admin `CustomUserAdmin.save_model` email/username sync & `pending_email` cleanup. Zero DB migrations and zero `storefront/` changes.
+
+---
+
+## Sub-Phase 60J: Superadmin-Only Footer Build Info & Clean Copyright Footer (`saas_feature_flags_mvp`)
+
+### Overview
+Execute `footer-debug-superadmin-only` per [`docs/prds/PRD-footer-debug-superadmin-only.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_feature_flags_mvp/docs/prds/PRD-footer-debug-superadmin-only.md).
+
+### Architecture & Design Decisions
+1. **Context Processor Gate (`inventory/context_processors.py`):** Update `build_info(request)` to return `{"build_info": get_build_info()}` strictly when `user and user.is_authenticated and user.is_superuser`; return `{"build_info": None}` otherwise.
+2. **Template Footer Cleanup (`inventory/templates/inventory/base.html`):** Render localized `#footer-copyright` (`© <year> {{ SAAS_BRAND_NAME|default:"Rápido Pack" }}. All rights reserved.`) for all visitors/users, remove `"Inventory & AI Staging Hub • Powered by Django & Gemini Vision"`, and render `#footer-build-time`, `#footer-build-sha`, and `#footer-build-env` strictly inside `{% if user.is_authenticated and user.is_superuser and build_info %}`.
+3. **Tests & Translations:** Add ES/EN `"All rights reserved."` entry, align `tests/test_build_info.py` and `tests/test_browser_daily_workflow.py` (`manager_daily` non-superuser check), and keep `0` DB migrations and `0` `storefront/` changes.

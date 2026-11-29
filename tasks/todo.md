@@ -4862,6 +4862,32 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 
 ---
 
+## Sub-Phase 60J: Superadmin-Only Footer Build Info & Clean Copyright Footer (`saas_feature_flags_mvp`)
+
+#### Task 258: Gate Footer `build_info` Context Processor & Render Copyright Footer
+**Description:** Update `build_info(request)` in `inventory/context_processors.py` to return `None` for anonymous and non-superuser accounts, and update `inventory/templates/inventory/base.html` to show `#footer-copyright` (`SAAS_BRAND_NAME`) to all users while rendering `#footer-build-*` strictly for `is_superuser=True`.
+**Acceptance criteria:**
+- [ ] Anonymous visitors, Assistants, Owners, Managers, and non-superuser Staff see `#footer-copyright` and receive `build_info=None` with zero build/SHA/env/stack details.
+- [ ] Authenticated `is_superuser=True` users retain `#footer-build-time`, `#footer-build-sha`, and `#footer-build-env`.
+
+---
+
+#### Task 259: Phase 60J Translations, Tests, Changelog & All 5 CLI Gates
+**Description:** Add `"All rights reserved."` ES/EN entries and compile via `compile_locales`, align and expand `tests/test_build_info.py` and `tests/test_browser_daily_workflow.py`, update `CHANGELOG.md`, and pass all 5 CLI gates (`ruff`, `check`, `compile_locales`, `makemigrations --check --dry-run`, full `manage.py test`).
+**Acceptance criteria:**
+- [ ] ES and EN locales compile cleanly without warnings or missing footer strings.
+- [ ] All 5 CLI quality gates pass 100% with zero Phase 60J `storefront/` diffs.
+
+---
+
+#### Task 260: Phase 60J Post-Implementation Audit (Tier 1 & Tier 2) & Merge Readiness Packet
+**Description:** Execute Tier 1 (`code-reviewer`) and Tier 2 (live `browser` across `1440×900`, `390×844`, `360×800`, `320×711` covering anonymous, normal user, and superadmin footers), resolve any findings, delete disposable test accounts and daemon server, and deliver Step 6 Merge Readiness Packet.
+**Acceptance criteria:**
+- [ ] Tier 1 fresh `code-reviewer` and Tier 2 live `browser` audit pass cleanly.
+- [ ] Step 6 Merge Readiness Packet presented for user approval before merging into `master`.
+
+---
+
 ## Sub-Phase 60I: Turnstile Auth Hardening & Superadmin User Credentials (`saas_feature_flags_mvp`)
 
 #### Task 253: Module `turnstile-auth-hardening` Backend, Check & Status
@@ -4900,4 +4926,30 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 **Description:** Execute Tier 1 (`code-reviewer`) and Tier 2 (live `browser` across `1440×900`, `390×844`, `360×800`, `320×711`) audits covering Turnstile auth forms and superadmin credential controls, resolve findings, delete disposable test rows and daemon server, verify `storefront/` untouched, and deliver the Step 6 Merge Readiness Packet.
 **Acceptance criteria:**
 - [x] Tier 1 fresh `code-reviewer` and Tier 2 live `browser` audit pass with all Critical/Required findings fixed.
+- [ ] Step 6 Merge Readiness Packet presented for user approval before merging into `master`.
+
+---
+
+## Sub-Phase 60J: Superadmin-Only Footer Build Info & Clean Copyright Footer (`saas_feature_flags_mvp`)
+
+#### Task 258: Gate Footer `build_info` Context Processor & Render Copyright Footer
+**Description:** Update `build_info(request)` in `inventory/context_processors.py` to return `None` for anonymous and non-superuser accounts, and update `inventory/templates/inventory/base.html` to show `#footer-copyright` (`SAAS_BRAND_NAME`) to all users while rendering `#footer-build-*` strictly for `is_superuser=True`.
+**Acceptance criteria:**
+- [ ] Anonymous visitors, Assistants, Owners, Managers, and non-superuser Staff see `#footer-copyright` and receive `build_info=None` with zero build/SHA/env/stack details.
+- [ ] Authenticated `is_superuser=True` users retain `#footer-build-time`, `#footer-build-sha`, and `#footer-build-env`.
+
+---
+
+#### Task 259: Phase 60J Translations, Tests, Changelog & All 5 CLI Gates
+**Description:** Add `"All rights reserved."` ES/EN entries and compile via `compile_locales`, align and expand `tests/test_build_info.py` and `tests/test_browser_daily_workflow.py`, update `CHANGELOG.md`, and pass all 5 CLI gates (`ruff`, `check`, `compile_locales`, `makemigrations --check --dry-run`, full `manage.py test`).
+**Acceptance criteria:**
+- [ ] ES and EN locales compile cleanly without warnings or missing footer strings.
+- [ ] All 5 CLI quality gates pass 100% with zero Phase 60J `storefront/` diffs.
+
+---
+
+#### Task 260: Phase 60J Post-Implementation Audit (Tier 1 & Tier 2) & Merge Readiness Packet
+**Description:** Execute Tier 1 (`code-reviewer`) and Tier 2 (live `browser` across `1440×900`, `390×844`, `360×800`, `320×711` covering anonymous, normal user, and superadmin footers), resolve any findings, delete disposable test accounts and daemon server, and deliver Step 6 Merge Readiness Packet.
+**Acceptance criteria:**
+- [ ] Tier 1 fresh `code-reviewer` and Tier 2 live `browser` audit pass cleanly.
 - [ ] Step 6 Merge Readiness Packet presented for user approval before merging into `master`.
