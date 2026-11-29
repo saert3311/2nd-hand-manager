@@ -202,13 +202,42 @@ class CustomUserAdmin(DefaultUserAdmin):
         return tuple(readonly)
 
     def save_model(self, request, obj, form, change):
+        from .services.user_credentials_service import sync_admin_user_profile_after_email_save
+
+        existing = None
+        if change and obj.pk:
+            existing = User.objects.filter(pk=obj.pk).values("is_superuser", "email", "username").first()
+
         if not request.user.is_superuser:
-            if change and obj.pk:
-                existing = User.objects.filter(pk=obj.pk).values("is_superuser").first()
-                obj.is_superuser = bool(existing and existing["is_superuser"])
+            if existing is not None:
+                obj.is_superuser = bool(existing["is_superuser"])
             else:
                 obj.is_superuser = False
+
+        old_email = (existing["email"] if existing else "") or ""
+        old_username = (existing["username"] if existing else "") or ""
+        if obj.email:
+            obj.email = obj.email.strip().lower()
+
+        if (
+            existing is not None
+            and old_email
+            and old_username.strip().lower() == old_email.strip().lower()
+            and (obj.username or "").strip().lower() == old_username.strip().lower()
+            and obj.email
+            and obj.email != old_email.strip().lower()
+            and len(obj.email) <= 150
+            and not User.objects.filter(username__iexact=obj.email).exclude(pk=obj.pk).exists()
+        ):
+            obj.username = obj.email
+
         super().save_model(request, obj, form, change)
+        if existing is not None:
+            sync_admin_user_profile_after_email_save(
+                obj,
+                old_email=old_email,
+                old_username=old_username,
+            )
 
     def get_queryset(self, request):
         qs = super().get_queryset(request).select_related("profile")

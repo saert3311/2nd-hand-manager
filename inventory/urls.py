@@ -53,7 +53,9 @@ from .views_platform_admin import (
     platform_admin_org_detail_view,
     platform_admin_org_purge_view,
     platform_admin_org_status_view,
+    platform_admin_set_member_password_view,
     platform_admin_update_entitlements_view,
+    platform_admin_update_member_email_view,
 )
 from .views_platform_plans import (
     platform_admin_plan_clone_view,
@@ -147,6 +149,16 @@ urlpatterns = [
         "platform-admin/organizations/<int:org_id>/members/add/",
         platform_admin_add_member_view,
         name="platform_admin_add_member",
+    ),
+    path(
+        "platform-admin/organizations/<int:org_id>/members/<int:user_id>/update-email/",
+        platform_admin_update_member_email_view,
+        name="platform_admin_update_member_email",
+    ),
+    path(
+        "platform-admin/organizations/<int:org_id>/members/<int:user_id>/set-password/",
+        platform_admin_set_member_password_view,
+        name="platform_admin_set_member_password",
     ),
     path(
         "platform-admin/organizations/<int:org_id>/status/",

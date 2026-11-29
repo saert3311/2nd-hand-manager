@@ -5,6 +5,7 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Count, Q, Sum
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
@@ -38,6 +39,11 @@ from .services.entitlements_service import (
     grant_credits,
 )
 from .services.turnstile_service import get_turnstile_config_status
+from .services.user_credentials_service import (
+    CredentialUpdateError,
+    admin_set_user_password,
+    admin_update_user_email,
+)
 
 User = get_user_model()
 
@@ -380,6 +386,91 @@ def platform_admin_add_member_view(request, org_id):
                 % {"role": role, "email": email, "pw": generated_pw},
             )
 
+    return redirect("inventory:platform_admin_org_detail", org_id=org.pk)
+
+
+def _get_org_member_for_credential_update(request, org_id, user_id):
+    """Resolve an active non-superuser member inside `org_id` or raise Http404 on cross-org access."""
+    org = get_object_or_404(Organization, pk=org_id)
+    membership = (
+        OrganizationMembership.objects.select_related("user")
+        .filter(organization=org, user_id=user_id, is_active=True)
+        .first()
+    )
+    if membership is None:
+        raise Http404(_("Workspace member not found."))
+    if membership.user.is_superuser:
+        messages.error(
+            request,
+            _("Superuser credentials can only be changed via Django Admin or personal Account settings."),
+        )
+        return org, None
+    return org, membership.user
+
+
+@platform_admin_required
+@require_POST
+def platform_admin_update_member_email_view(request, org_id, user_id):
+    """Superadmin manual email override for an active member of `org_id`."""
+    org, target_user = _get_org_member_for_credential_update(request, org_id, user_id)
+    if target_user is None:
+        return redirect("inventory:platform_admin_org_detail", org_id=org.pk)
+
+    try:
+        updated_email = admin_update_user_email(
+            target_user,
+            request.POST.get("new_email") or "",
+            acting_user=request.user,
+        )
+    except CredentialUpdateError as exc:
+        messages.error(request, str(exc))
+    else:
+        messages.success(
+            request,
+            _("Updated email address to %(email)s.") % {"email": updated_email},
+        )
+    return redirect("inventory:platform_admin_org_detail", org_id=org.pk)
+
+
+@platform_admin_required
+@require_POST
+def platform_admin_set_member_password_view(request, org_id, user_id):
+    """Superadmin manual or temporary-password reset for an active member of `org_id`."""
+    org, target_user = _get_org_member_for_credential_update(request, org_id, user_id)
+    if target_user is None:
+        return redirect("inventory:platform_admin_org_detail", org_id=org.pk)
+
+    generate_random = request.POST.get("generate_random") in ("1", "true", "on")
+    raw_password = request.POST.get("new_password") or ""
+    confirm_password = request.POST.get("confirm_password") or ""
+
+    if not generate_random and raw_password != confirm_password:
+        messages.error(request, _("The two passwords do not match."))
+        return redirect("inventory:platform_admin_org_detail", org_id=org.pk)
+
+    try:
+        effective_pw = admin_set_user_password(
+            target_user,
+            raw_password=raw_password,
+            acting_user=request.user,
+            generate_random=generate_random,
+        )
+    except CredentialUpdateError as exc:
+        messages.error(request, str(exc))
+    else:
+        target_label = target_user.email or target_user.username
+        if generate_random:
+            messages.success(
+                request,
+                _("Password reset for %(user)s. Temporary password: %(pw)s")
+                % {"user": target_label, "pw": effective_pw},
+            )
+        else:
+            messages.success(
+                request,
+                _("Updated password for %(user)s. Active sessions have been signed out.")
+                % {"user": target_label},
+            )
     return redirect("inventory:platform_admin_org_detail", org_id=org.pk)
 
 
