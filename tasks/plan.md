@@ -1229,3 +1229,19 @@ Execute the approved two-module capability map (`plan-notifications` → `subscr
 3. **Module 2 (`subscriber-account`):**
    - Add `inventory/views_account.py` + 7 `/account/...` routes (`account_dashboard`, profile/phone update with Owner-only workspace rename, `update_session_auth_hash` password change, and Mailjet-verified `TimestampSigner` 24h email change with Resend/Cancel & conditional username sync).
    - Add clickable navbar username link (`1024px+` compact link + `1280px+` username) + mobile drawer link in `base.html`, `inventory/templates/inventory/account.html` (OPPO A74 compliant), optional `phone` on `SaaSRegistrationForm` + `saas/register.html` (landing unchanged), `UserProfileInline` on `CustomUserAdmin`, and member `phone` visibility/creation on `/platform-admin/organizations/<id>/`. Zero changes to `storefront/`.
+
+---
+
+## Sub-Phase 60I: Turnstile Auth Hardening & Superadmin User Credentials (`saas_feature_flags_mvp`)
+
+### Overview
+Execute the two-module Phase 60I capability map (`turnstile-auth-hardening` → `superadmin-user-credentials`) per [`docs/prds/PRD-turnstile-auth-hardening.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_feature_flags_mvp/docs/prds/PRD-turnstile-auth-hardening.md) and [`docs/prds/PRD-superadmin-user-credentials.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_feature_flags_mvp/docs/prds/PRD-superadmin-user-credentials.md).
+
+### Architecture & Design Decisions
+1. **Module 1 (`turnstile-auth-hardening`):**
+   - Extend `config/settings.py` (`TURNSTILE_ENV_REQUESTED`), register `inventory.W001` in `inventory/checks.py` + `inventory/apps.py`, and add `get_turnstile_config_status()` + `expected_action` binding in `verify_turnstile_token()` (`inventory/services/turnstile_service.py`).
+   - Add `TURNSTILE_LANGUAGE` (`es`/`en`) to `context_processors.turnstile` and `CustomAdminSite.each_context`; standardize widget rendering via `inventory/templates/inventory/_turnstile_widget.html` (`data-action`, `data-language`, `data-size="flexible"`, narrow-mobile safe).
+   - Harden `TurnstileValidationMixin` (`login`, `admin_login`), `SaaSRegistrationForm` (`register`), new `TurnstilePasswordResetForm` + `CustomPasswordResetView` (`password_reset`), and `verify_email_resend_view` (`verify_resend`), preserving submitted `username`/`email` on error re-render and exposing read-only Turnstile status on `/platform-admin/`.
+2. **Module 2 (`superadmin-user-credentials`):**
+   - Add shared service `inventory/services/user_credentials_service.py` (`CredentialUpdateError`, `admin_update_user_email`, `admin_set_user_password`) enforcing `is_superuser`, `<= 150` char + case-insensitive email/username uniqueness, conditional `username` sync, stale `UserProfile.pending_email` cleanup, `validate_password` / 16-char random temporary password generation, and automatic target session invalidation on password update.
+   - Add org-scoped `@platform_admin_required` + `@require_POST` endpoints (`platform_admin_update_member_email_view`, `platform_admin_set_member_password_view`) and accessible per-member `<details>` forms in `platform_admin/organization_detail.html`, plus Django Admin `CustomUserAdmin.save_model` email/username sync & `pending_email` cleanup. Zero DB migrations and zero `storefront/` changes.

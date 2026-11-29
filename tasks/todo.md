@@ -4859,3 +4859,45 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 **Acceptance criteria:**
 - [x] Tier 1 fresh `code-reviewer` and Tier 2 live `browser` audit pass with all Critical/Required findings fixed.
 - [ ] Step 6 Merge Readiness Packet presented for user approval before merging into `master`.
+
+---
+
+## Sub-Phase 60I: Turnstile Auth Hardening & Superadmin User Credentials (`saas_feature_flags_mvp`)
+
+#### Task 253: Module `turnstile-auth-hardening` Backend, Check & Status
+**Description:** Add `TURNSTILE_ENV_REQUESTED` in `config/settings.py`, `expected_action` verification & `get_turnstile_config_status()` in `inventory/services/turnstile_service.py`, `inventory.W001` system check in `inventory/checks.py` + `inventory/apps.py`, `TURNSTILE_LANGUAGE` in `context_processors.py` + `admin.py`, `TurnstilePasswordResetForm` in `inventory/forms.py`, and Turnstile enforcement in `verify_email_resend_view` (`inventory/views_saas.py`) + `CustomPasswordResetView`.
+**Acceptance criteria:**
+- [ ] `verify_turnstile_token` rejects mismatched Cloudflare `action` payloads while keeping official dummy keys functional.
+- [ ] `manage.py check` raises `inventory.W001` when `TURNSTILE_ENABLED` env is truthy with blank keys, and `/password-reset/` + `/verify-email/resend/` enforce Turnstile cleanly.
+
+---
+
+#### Task 254: Module `turnstile-auth-hardening` Templates & Control Plane Visibility
+**Description:** Extract shared responsive `inventory/templates/inventory/_turnstile_widget.html` (`data-action`, `data-language`, `data-size="flexible"`, narrow-mobile safe), wire across `registration/login.html`, `admin/login.html`, `saas/register.html`, `saas/landing.html`, `saas/password_reset.html`, and `saas/verify_email_pending.html` (preserving submitted `username`/`email` on error re-render), and surface read-only Turnstile status on `platform_admin/dashboard.html`.
+**Acceptance criteria:**
+- [ ] All 5 auth forms render localized responsive Turnstile widgets with zero horizontal overflow at `320×711` / `360×800`.
+- [ ] `/login/` and `/password-reset/` retain user-entered identifier on Turnstile error re-render.
+
+---
+
+#### Task 255: Module `superadmin-user-credentials` Service, Platform Admin & Django Admin
+**Description:** Implement `inventory/services/user_credentials_service.py` (`admin_update_user_email`, `admin_set_user_password`), add org-scoped superadmin-only endpoints (`platform_admin_update_member_email_view`, `platform_admin_set_member_password_view`) in `inventory/views_platform_admin.py` + `inventory/urls.py`, add per-member `<details>` controls in `platform_admin/organization_detail.html`, and sync `username` + `UserProfile.pending_email` on email edits in `CustomUserAdmin.save_model` (`inventory/admin.py`).
+**Acceptance criteria:**
+- [ ] Superadmin email updates apply immediately with `<= 150` char uniqueness checks, `username == old_email` sync, and `pending_email` cleanup.
+- [ ] Superadmin manual/random password updates validate strength, invalidate active target sessions, block cross-org IDOR (`404`) and non-superusers (`403`), and never log plaintext passwords.
+
+---
+
+#### Task 256: Phase 60I Translations, Regression Suites, Changelog & Full CLI Gates
+**Description:** Add ES/EN translations in `locale/` and compile via `compile_locales`, extend `tests/test_turnstile.py` and create `tests/test_superadmin_credentials.py`, update `CHANGELOG.md`, and pass all 5 CLI quality gates (`ruff`, `check`, `compile_locales`, `makemigrations --check --dry-run`, full `manage.py test`).
+**Acceptance criteria:**
+- [ ] Zero untranslated Phase 60I strings across ES and EN.
+- [ ] All 5 CLI quality gates pass 100% with zero failures and zero Phase 60I `storefront/` diffs.
+
+---
+
+#### Task 257: Phase 60I Post-Implementation Audit (Tier 1 & Tier 2) & Merge Readiness Packet
+**Description:** Execute Tier 1 (`code-reviewer`) and Tier 2 (live `browser` across `1440×900`, `390×844`, `360×800`, `320×711`) audits covering Turnstile auth forms and superadmin credential controls, resolve findings, delete disposable test rows and daemon server, verify `storefront/` untouched, and deliver the Step 6 Merge Readiness Packet.
+**Acceptance criteria:**
+- [ ] Tier 1 fresh `code-reviewer` and Tier 2 live `browser` audit pass with all Critical/Required findings fixed.
+- [ ] Step 6 Merge Readiness Packet presented for user approval before merging into `master`.
