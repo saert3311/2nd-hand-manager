@@ -1420,6 +1420,25 @@ def service_worker_view(request):
     return response
 
 
+def _push_feature_denied_response(request):
+    """Return HTTP 403 JSON response if the user's organization lacks `push_notifications`."""
+    from .middleware import resolve_user_organization
+    from .services.entitlements_service import has_feature
+
+    org = getattr(request, "organization", None)
+    if org is None:
+        org, _ = resolve_user_organization(request.user)
+    if org is not None and not has_feature(org, "push_notifications"):
+        return JsonResponse(
+            {
+                "error": _("Push notifications are not enabled on your current plan."),
+                "feature": "push_notifications",
+            },
+            status=403,
+        )
+    return None
+
+
 @login_required
 def push_subscribe_view(request):
     """
@@ -1427,6 +1446,10 @@ def push_subscribe_view(request):
     """
     if request.method != "POST":
         return JsonResponse({"error": _("Method not allowed.")}, status=405)
+
+    denied = _push_feature_denied_response(request)
+    if denied is not None:
+        return denied
 
     try:
         data = json.loads(request.body.decode("utf-8") or "{}")
@@ -1492,6 +1515,10 @@ def push_test_view(request):
     """
     if request.method != "POST":
         return JsonResponse({"error": _("Method not allowed.")}, status=405)
+
+    denied = _push_feature_denied_response(request)
+    if denied is not None:
+        return denied
 
     from .services.push_service import is_push_configured, send_push_to_user
 

@@ -113,6 +113,19 @@ def send_push_to_subscription(
         return False
 
 
+def _org_allows_push(organization, *, user=None) -> bool:
+    """Return True unless the resolved organization explicitly disables `push_notifications`."""
+    from inventory.middleware import resolve_user_organization
+    from inventory.services.entitlements_service import has_feature
+
+    resolved_org = organization
+    if resolved_org is None and user is not None:
+        resolved_org, _ = resolve_user_organization(user)
+    if resolved_org is None:
+        return True
+    return has_feature(resolved_org, "push_notifications")
+
+
 def send_push_to_user(
     user,
     title: str,
@@ -127,6 +140,8 @@ def send_push_to_user(
     Returns the number of successfully delivered notifications.
     """
     if not user or not getattr(user, "is_active", False) or not is_push_configured():
+        return 0
+    if not _org_allows_push(organization, user=user):
         return 0
 
     subscriptions = list(PushSubscription.objects.filter(user=user, is_active=True))
@@ -200,6 +215,8 @@ def send_push_to_group(
     strictly scoped to `organization` when supplied so tenants never receive cross-org alerts.
     """
     if not is_push_configured():
+        return 0
+    if not _org_allows_push(organization):
         return 0
 
     users = _resolve_group_users_for_push(group_name, organization=organization)

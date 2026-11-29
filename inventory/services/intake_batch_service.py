@@ -107,17 +107,23 @@ def process_pending_intake_batches(
         sent_count = 0
         if not dry_run:
             if notify_managers:
-                try:
-                    sent_count = push_service.send_push_to_group(
-                        group_name=ROLE_MANAGER,
-                        title=title,
-                        body=body,
-                        url=url,
-                        tag=tag,
-                        organization=session.organization,
-                    )
-                except Exception as exc:
-                    logger.warning("Failed to dispatch push notification for intake batch %s: %s", session.id, exc)
+                from .entitlements_service import has_feature
+
+                org_allows_push = (
+                    session.organization is None or has_feature(session.organization, "push_notifications")
+                )
+                if org_allows_push:
+                    try:
+                        sent_count = push_service.send_push_to_group(
+                            group_name=ROLE_MANAGER,
+                            title=title,
+                            body=body,
+                            url=url,
+                            tag=tag,
+                            organization=session.organization,
+                        )
+                    except Exception as exc:
+                        logger.warning("Failed to dispatch push notification for intake batch %s: %s", session.id, exc)
 
             session.is_notified = True
             session.closed_at = now

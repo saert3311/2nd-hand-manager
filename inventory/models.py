@@ -1,9 +1,11 @@
 import logging
+import re
 from contextvars import ContextVar
 from datetime import timedelta
 from decimal import Decimal
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator, URLValidator
 from django.db import models, transaction
 from django.db.models.signals import post_delete, post_save
@@ -2952,6 +2954,7 @@ CANONICAL_FEATURE_FLAGS: tuple[str, ...] = (
     "inventory_pallets",
     "marketplace_sync",
     "team_assistants",
+    "push_notifications",
     "public_storefront",
 )
 
@@ -3301,6 +3304,70 @@ class FeatureDemandEvent(models.Model):
 
     def __str__(self):
         return f"{self.organization} clicked {self.feature_key} ({self.source_view or 'app'})"
+
+
+def validate_optional_phone(value: str) -> None:
+    """Validate optional subscriber phone numbers (7-15 digits, +, spaces, hyphens, parentheses)."""
+    cleaned = (value or "").strip()
+    if not cleaned:
+        return
+    if len(cleaned) > 32 or not re.fullmatch(r"\+?[0-9\s().-]+", cleaned):
+        raise ValidationError(
+            _("Enter a valid phone number (7-15 digits, optional + prefix).")
+        )
+    digits = re.sub(r"\D", "", cleaned)
+    if len(digits) < 7 or len(digits) > 15:
+        raise ValidationError(
+            _("Phone number must contain between 7 and 15 digits.")
+        )
+
+
+def normalize_optional_phone(value: str | None) -> str:
+    """Collapse internal whitespace around an optional phone input string."""
+    return " ".join((value or "").split())[:32]
+
+
+class UserProfile(models.Model):
+    """Per-user SaaS profile extending auth.User with optional phone and verified email-change state."""
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="profile",
+        verbose_name=_("User"),
+    )
+    phone = models.CharField(
+        max_length=32,
+        blank=True,
+        default="",
+        validators=[validate_optional_phone],
+        verbose_name=_("Phone Number"),
+    )
+    pending_email = models.EmailField(
+        blank=True,
+        default="",
+        verbose_name=_("Pending Email Address"),
+    )
+    pending_email_requested_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name=_("Pending Email Requested At"),
+    )
+    updated_at = models.DateTimeField(auto_now=True, verbose_name=_("Updated At"))
+
+    class Meta:
+        verbose_name = _("User Profile")
+        verbose_name_plural = _("User Profiles")
+
+    def __str__(self):
+        return f"Profile<{self.user_id}>"
+
+
+def get_or_create_user_profile(user) -> UserProfile:
+    """Safely fetch or lazily create the UserProfile row for an authenticated User."""
+    profile, _created = UserProfile.objects.get_or_create(user=user)
+    return profile
+
 
 
 

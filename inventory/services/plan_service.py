@@ -52,6 +52,11 @@ FEATURE_FLAG_META: tuple[dict[str, str], ...] = (
         "help": _lazy("Invite assistant or manager collaborators to the same workspace."),
     },
     {
+        "key": "push_notifications",
+        "label": _lazy("Web Push Notifications"),
+        "help": _lazy("Real-time browser and mobile push alerts for doubts, intake batches, and sync warnings."),
+    },
+    {
         "key": "public_storefront",
         "label": _lazy("Public Storefront"),
         "help": _lazy("Internal Rápido Pack public storefront capability."),

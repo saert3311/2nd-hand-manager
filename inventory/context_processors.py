@@ -86,20 +86,28 @@ def turnstile(request):
 def pwa_push(request):
     """
     Global context processor exposing VAPID public key, push configuration status,
-    and whether the authenticated user has at least one active PushSubscription.
+    plan entitlement visibility, and whether the user has an active PushSubscription.
     """
     from inventory.models import PushSubscription
+    from inventory.services.entitlements_service import has_feature
     from inventory.services.push_service import is_push_configured
 
     vapid_public_key = getattr(settings, "VAPID_PUBLIC_KEY", "").strip()
     push_configured = is_push_configured()
     has_sub = False
-    if getattr(request, "user", None) and request.user.is_authenticated:
-        has_sub = PushSubscription.objects.filter(user=request.user, is_active=True).exists()
+    push_feature_enabled = False
+    user = getattr(request, "user", None)
+    if user and user.is_authenticated:
+        has_sub = PushSubscription.objects.filter(user=user, is_active=True).exists()
+        org = getattr(request, "organization", None)
+        if org is None:
+            org, _ = resolve_user_organization(user)
+        push_feature_enabled = True if org is None else has_feature(org, "push_notifications")
     return {
         "VAPID_PUBLIC_KEY": vapid_public_key,
         "PUSH_CONFIGURED": push_configured,
         "user_has_push_subscription": has_sub,
+        "push_feature_enabled": push_feature_enabled,
     }
 
 

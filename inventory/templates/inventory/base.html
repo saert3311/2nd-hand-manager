@@ -231,6 +231,7 @@
             </div>
             {% endif %}
 
+            {% if push_feature_enabled %}
             <!-- Web Push Alerts Toggle (Desktop) -->
             <div class="flex items-center gap-1 shrink-0">
               <button type="button"
@@ -250,6 +251,7 @@
                 {% trans "Test Alert" %}
               </button>
             </div>
+            {% endif %}
 
             <!-- User Menu & Logout -->
             <div class="flex items-center gap-1.5 xl:gap-2 border-l border-slate-200 pl-2 xl:pl-3 ml-0.5 shrink-0">
@@ -443,6 +445,7 @@
         {% endif %}
       </div>
 
+      {% if push_feature_enabled %}
       <!-- Mobile Web Push Notifications Toggle -->
       <div class="pt-2 border-t border-slate-100 space-y-2">
         <div class="text-xs font-semibold text-[#4A5568] uppercase tracking-wider">
@@ -466,6 +469,7 @@
         </div>
         <p id="push-status-hint" class="hidden text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2"></p>
       </div>
+      {% endif %}
 
       <!-- Segmented Bilingual Language Switcher -->
       <div class="pt-2 border-t border-slate-100">
