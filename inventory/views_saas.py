@@ -81,8 +81,16 @@ def _send_verification_email(request, user, organization) -> None:
     )
 
 
+BASE_STARTER_FEATURE_LABELS: tuple[str, ...] = (
+    _lazy("AI photo identification & structured listing copy"),
+    _lazy("Mobile camera intake + WebP optimization"),
+    _lazy("Live stock pipeline (Draft, Ready, Published, Sold)"),
+    _lazy("Manual 1-tap copy & paste workflow for Marketplaces"),
+)
+
+
 def _annotate_landing_plan(plan: Plan, active_lang: str) -> Plan:
-    """Attaches localized display text and enabled Pro highlight labels for `saas/landing.html`."""
+    """Attaches localized display text, starter base checks, and enabled flag labels for `saas/landing.html`."""
     flags = plan.feature_flags or {}
     plan.display_name = plan.get_localized_name(active_lang)
     plan.display_description = plan.get_localized_description(active_lang)
@@ -91,6 +99,11 @@ def _annotate_landing_plan(plan: Plan, active_lang: str) -> Plan:
         for meta in FEATURE_FLAG_META
         if meta["key"] != "public_storefront" and flags.get(meta["key"])
     ]
+    plan.base_feature_labels = (
+        list(BASE_STARTER_FEATURE_LABELS)
+        if (plan.is_default or not plan.enabled_feature_labels)
+        else []
+    )
     return plan
 
 
