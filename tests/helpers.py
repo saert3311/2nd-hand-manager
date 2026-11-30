@@ -244,6 +244,7 @@ def goto_authenticated(page, url, wait_until="domcontentloaded"):
 
 def assert_visible_images_loaded(test_case, page, selector="img"):
     """Verify every visible matching <img> rendered cleanly without broken media URLs."""
+    page.wait_for_load_state("load", timeout=5000)
     broken = page.evaluate(
         """(sel) => {
             const imgs = Array.from(document.querySelectorAll(sel));

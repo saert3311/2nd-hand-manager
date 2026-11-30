@@ -3,6 +3,7 @@ Django settings for config project.
 """
 
 import os
+import re
 import secrets
 import sys
 from collections.abc import Mapping
@@ -75,6 +76,24 @@ SECRET_KEY = _SECURITY_DEFAULTS['SECRET_KEY']
 allowed_hosts_env = os.getenv('ALLOWED_HOSTS', '*')
 ALLOWED_HOSTS = [h.strip() for h in allowed_hosts_env.split(',') if h.strip()]
 
+APP_MODE = os.getenv('APP_MODE', 'storefront').strip().lower()
+if APP_MODE not in ('storefront', 'saas'):
+    APP_MODE = 'storefront'
+IS_SAAS_MODE = APP_MODE == 'saas'
+
+SAAS_BRAND_NAME = os.getenv('SAAS_BRAND_NAME', 'Rápido Pack').strip() or 'Rápido Pack'
+SAAS_DOMAIN = os.getenv('SAAS_DOMAIN', 'rapidopack.es').strip() or 'rapidopack.es'
+SAAS_SUPPORT_EMAIL = os.getenv('SAAS_SUPPORT_EMAIL', 'soporte@rapidopack.es').strip() or 'soporte@rapidopack.es'
+SAAS_LEGAL_ENTITY = os.getenv('SAAS_LEGAL_ENTITY', SAAS_BRAND_NAME).strip() or SAAS_BRAND_NAME
+SAAS_LEGAL_TAX_ID = os.getenv('SAAS_LEGAL_TAX_ID', '').strip()
+SAAS_LEGAL_ADDRESS = os.getenv('SAAS_LEGAL_ADDRESS', 'España').strip() or 'España'
+SAAS_HOSTS = [
+    h.strip().lower()
+    for h in os.getenv('SAAS_HOSTS', '').split(',')
+    if h.strip()
+]
+REQUIRE_ADMIN_APPROVAL = os.getenv('REQUIRE_ADMIN_APPROVAL', 'False').lower() in ('true', '1', 'yes')
+
 # Application definition
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -97,11 +116,12 @@ MIDDLEWARE = [
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'inventory.middleware.CurrentUserMiddleware',
+    'inventory.middleware.OrganizationContextMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-ROOT_URLCONF = 'config.urls'
+ROOT_URLCONF = 'config.urls_saas' if IS_SAAS_MODE else 'config.urls'
 
 TEMPLATES = [
     {
@@ -116,6 +136,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'django.template.context_processors.i18n',
                 'inventory.context_processors.notifications',
+                'inventory.context_processors.saas_context',
                 'inventory.context_processors.turnstile',
                 'inventory.context_processors.pwa_push',
                 'inventory.context_processors.build_info',
@@ -292,12 +313,10 @@ if csrf_origins_env:
     CSRF_TRUSTED_ORIGINS = [origin.strip() for origin in csrf_origins_env.split(',') if origin.strip()]
 
 # Cloudflare Turnstile Bot Protection
-TURNSTILE_SITE_KEY = os.getenv('TURNSTILE_SITE_KEY', '')
-TURNSTILE_SECRET_KEY = os.getenv('TURNSTILE_SECRET_KEY', '')
-TURNSTILE_ENABLED = (
-    os.getenv('TURNSTILE_ENABLED', 'False').lower() in ('true', '1', 'yes')
-    and bool(TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY)
-)
+TURNSTILE_SITE_KEY = os.getenv('TURNSTILE_SITE_KEY', '').strip()
+TURNSTILE_SECRET_KEY = os.getenv('TURNSTILE_SECRET_KEY', '').strip()
+TURNSTILE_ENV_REQUESTED = os.getenv('TURNSTILE_ENABLED', 'False').lower() in ('true', '1', 'yes')
+TURNSTILE_ENABLED = TURNSTILE_ENV_REQUESTED and bool(TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY)
 TURNSTILE_TIMEOUT = float(os.getenv('TURNSTILE_TIMEOUT', '5.0'))
 
 # SQLite Automated Database Backup Settings
@@ -335,7 +354,32 @@ APP_BUILD_COMMIT = os.getenv('APP_BUILD_COMMIT', '').strip()
 APP_VERSION = os.getenv('APP_VERSION', '2.11.0').strip()
 APP_ENV = os.getenv('APP_ENV', '').strip()
 
+# Transactional Email Configuration (Mailjet SMTP in production; locmem/console fallback in dev/tests)
+MAILJET_API_KEY = os.getenv('MAILJET_API_KEY', '').strip()
+MAILJET_SECRET_KEY = os.getenv('MAILJET_SECRET_KEY', '').strip()
+DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'Rápido Pack <no-reply@rapidopack.es>').strip()
+if IS_TESTING:
+    EMAIL_BACKEND = 'django.core.mail.backends.locmem.EmailBackend'
+elif MAILJET_API_KEY and MAILJET_SECRET_KEY:
+    EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+    EMAIL_HOST = os.getenv('EMAIL_HOST', 'in-v3.mailjet.com').strip()
+    EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587'))
+    EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'True').lower() in ('true', '1', 'yes')
+    EMAIL_HOST_USER = MAILJET_API_KEY
+    EMAIL_HOST_PASSWORD = MAILJET_SECRET_KEY
+    EMAIL_TIMEOUT = int(os.getenv('EMAIL_TIMEOUT', '10'))
+else:
+    EMAIL_BACKEND = os.getenv('EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend')
+
 # Google Tag Manager Container ID (shared across rapidopackvalencia.es and store subdomain)
-GTM_CONTAINER_ID = os.getenv('GTM_CONTAINER_ID', 'GTM-PGBXBVXJ').strip()
+# Suppressed automatically in SaaS mode unless explicitly overridden via SAAS_GTM_CONTAINER_ID
+if IS_SAAS_MODE:
+    GTM_CONTAINER_ID = os.getenv('SAAS_GTM_CONTAINER_ID', '').strip()
+else:
+    GTM_CONTAINER_ID = os.getenv('GTM_CONTAINER_ID', 'GTM-PGBXBVXJ').strip()
+
+META_PIXEL_ENABLED = os.getenv('META_PIXEL_ENABLED', 'True').lower() in ('true', '1', 't', 'yes')
+_raw_meta_pixel_id = os.getenv('META_PIXEL_ID', '').strip()
+META_PIXEL_ID = _raw_meta_pixel_id if re.fullmatch(r'[0-9]{5,25}', _raw_meta_pixel_id) else ''
 
 

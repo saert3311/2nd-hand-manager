@@ -5,10 +5,38 @@ from django.db.models import Count, DecimalField, Q, Sum, Value
 from django.db.models.functions import Coalesce
 from django.utils.translation import gettext as _
 
-from inventory.models import Pallet, Product, Provider
+from inventory.models import Pallet, Product, Provider, ProviderType
 
 
-def build_intake_origin_choices() -> list:
+def ensure_walkin_provider(organization) -> Provider:
+    """
+    Idempotently provisions the default in-store walk-in buyout provider for `organization`.
+    """
+    if organization is None:
+        raise ValueError("organization is required to ensure walk-in provider.")
+    org_id = organization.pk if hasattr(organization, "pk") else int(organization)
+    provider = Provider.objects.filter(
+        organization_id=org_id,
+        slug=Provider.WALK_IN_DEFAULT_SLUG,
+    ).first()
+    if provider is None:
+        provider = Provider.objects.filter(
+            organization_id=org_id,
+            provider_type=ProviderType.WALK_IN,
+        ).first()
+    if provider is None:
+        provider = Provider.objects.create(
+            organization_id=org_id,
+            name="Compra en Tienda / Particular",
+            slug=Provider.WALK_IN_DEFAULT_SLUG,
+            provider_type=ProviderType.WALK_IN,
+            notes="Origen predeterminado para compras directas en tienda o a particulares.",
+            is_active=True,
+        )
+    return provider
+
+
+def build_intake_origin_choices(organization=None) -> list:
     """
     Builds grouped choices (<optgroup>) for the single sticky Origin selector on /intake/.
     Strictly omits commercial financial figures (purchase_price, estimated_value) so
@@ -16,7 +44,14 @@ def build_intake_origin_choices() -> list:
     """
     choices: list = [("", _("— No Origin / Unspecified —"))]
 
-    pallets = list(Pallet.objects.select_related("provider").order_by("-number"))
+    pallet_qs = Pallet.objects.select_related("provider")
+    provider_qs = Provider.objects.filter(is_active=True)
+    if organization is not None:
+        org_id = organization.pk if hasattr(organization, "pk") else int(organization)
+        pallet_qs = pallet_qs.filter(organization_id=org_id)
+        provider_qs = provider_qs.filter(organization_id=org_id)
+
+    pallets = list(pallet_qs.order_by("-number"))
     if pallets:
         pallet_options = []
         for pallet in pallets:
@@ -26,7 +61,7 @@ def build_intake_origin_choices() -> list:
             pallet_options.append((f"pallet:{pallet.pk}", label))
         choices.append((str(_("📦 Active Pallets")), pallet_options))
 
-    providers = list(Provider.objects.filter(is_active=True).order_by("name"))
+    providers = list(provider_qs.order_by("name"))
     if providers:
         provider_options = [
             (f"provider:{provider.pk}", f"{provider.type_icon} {provider.name}")
@@ -37,7 +72,7 @@ def build_intake_origin_choices() -> list:
     return choices
 
 
-def parse_origin_token(token: str) -> tuple[Pallet | None, Provider | None]:
+def parse_origin_token(token: str, organization=None) -> tuple[Pallet | None, Provider | None]:
     """
     Parses a unified origin token ('pallet:<id>', 'provider:<id>', '', or 'none')
     into (pallet, provider). Raises ValidationError on invalid selections.
@@ -46,11 +81,16 @@ def parse_origin_token(token: str) -> tuple[Pallet | None, Provider | None]:
     if not cleaned or cleaned == "none":
         return None, None
 
+    org_id = (organization.pk if hasattr(organization, "pk") else int(organization)) if organization is not None else None
+
     if cleaned.startswith("pallet:"):
         raw_id = cleaned.split(":", 1)[1]
         if not raw_id.isdigit():
             raise ValidationError(_("Invalid pallet selection."))
-        pallet = Pallet.objects.select_related("provider").filter(pk=int(raw_id)).first()
+        qs = Pallet.objects.select_related("provider").filter(pk=int(raw_id))
+        if org_id is not None:
+            qs = qs.filter(organization_id=org_id)
+        pallet = qs.first()
         if not pallet:
             raise ValidationError(_("Selected pallet no longer exists."))
         return pallet, pallet.provider
@@ -59,7 +99,10 @@ def parse_origin_token(token: str) -> tuple[Pallet | None, Provider | None]:
         raw_id = cleaned.split(":", 1)[1]
         if not raw_id.isdigit():
             raise ValidationError(_("Invalid origin provider selection."))
-        provider = Provider.objects.filter(pk=int(raw_id), is_active=True).first()
+        qs = Provider.objects.filter(pk=int(raw_id), is_active=True)
+        if org_id is not None:
+            qs = qs.filter(organization_id=org_id)
+        provider = qs.first()
         if not provider:
             raise ValidationError(_("Selected origin provider is unavailable."))
         return None, provider
@@ -67,14 +110,17 @@ def parse_origin_token(token: str) -> tuple[Pallet | None, Provider | None]:
     raise ValidationError(_("Invalid product origin selection."))
 
 
-def get_pallets_with_stats():
+def get_pallets_with_stats(organization=None):
     """
     Returns Pallet queryset annotated with active item count, sold count,
     and realized sales revenue for the Manager Pallets & Providers Hub.
     """
+    qs = Pallet.objects.select_related("provider")
+    if organization is not None:
+        org_id = organization.pk if hasattr(organization, "pk") else int(organization)
+        qs = qs.filter(organization_id=org_id)
     return (
-        Pallet.objects.select_related("provider")
-        .annotate(
+        qs.annotate(
             products_count=Count(
                 "products",
                 filter=Q(products__is_deleted=False),
@@ -98,55 +144,56 @@ def get_pallets_with_stats():
     )
 
 
-def get_providers_with_roi_stats() -> list[dict]:
+def get_providers_with_roi_stats(organization=None) -> list[dict]:
     """
     Computes Provider ROI & performance summaries in 3 bounded queries (no N+1).
     Prevents double-counting by summing Pallet.purchase_price for palletized stock
     and Product.acquisition_cost ONLY where pallet__isnull=True.
     """
-    providers = list(Provider.objects.all().order_by("name"))
+    provider_qs = Provider.objects.all()
+    pallet_base = Pallet.objects.filter(provider__isnull=False)
+    product_base = Product.objects.filter(is_deleted=False, provider__isnull=False)
+    if organization is not None:
+        org_id = organization.pk if hasattr(organization, "pk") else int(organization)
+        provider_qs = provider_qs.filter(organization_id=org_id)
+        pallet_base = pallet_base.filter(organization_id=org_id)
+        product_base = product_base.filter(organization_id=org_id)
+
+    providers = list(provider_qs.order_by("name"))
     if not providers:
         return []
 
     zero = Decimal("0.00")
     dec_field = DecimalField(max_digits=12, decimal_places=2)
 
-    pallet_stats_qs = (
-        Pallet.objects.filter(provider__isnull=False)
-        .values("provider_id")
-        .annotate(
-            pallets_count=Count("id"),
-            pallet_cost_total=Coalesce(Sum("purchase_price"), Value(zero), output_field=dec_field),
-        )
+    pallet_stats_qs = pallet_base.values("provider_id").annotate(
+        pallets_count=Count("id"),
+        pallet_cost_total=Coalesce(Sum("purchase_price"), Value(zero), output_field=dec_field),
     )
     pallet_stats_map = {row["provider_id"]: row for row in pallet_stats_qs}
 
-    product_stats_qs = (
-        Product.objects.filter(is_deleted=False, provider__isnull=False)
-        .values("provider_id")
-        .annotate(
-            total_products_count=Count("id"),
-            active_products_count=Count("id", filter=Q(is_sold=False)),
-            sold_products_count=Count("id", filter=Q(is_sold=True)),
-            standalone_cost_total=Coalesce(
-                Sum("acquisition_cost", filter=Q(pallet__isnull=True)),
-                Value(zero),
-                output_field=dec_field,
+    product_stats_qs = product_base.values("provider_id").annotate(
+        total_products_count=Count("id"),
+        active_products_count=Count("id", filter=Q(is_sold=False)),
+        sold_products_count=Count("id", filter=Q(is_sold=True)),
+        standalone_cost_total=Coalesce(
+            Sum("acquisition_cost", filter=Q(pallet__isnull=True)),
+            Value(zero),
+            output_field=dec_field,
+        ),
+        realized_revenue=Coalesce(
+            Sum("sale_price", filter=Q(is_sold=True)),
+            Value(zero),
+            output_field=dec_field,
+        ),
+        active_stock_value=Coalesce(
+            Sum(
+                Coalesce("sale_price", "estimated_resale_price", Value(zero), output_field=dec_field),
+                filter=Q(is_sold=False),
             ),
-            realized_revenue=Coalesce(
-                Sum("sale_price", filter=Q(is_sold=True)),
-                Value(zero),
-                output_field=dec_field,
-            ),
-            active_stock_value=Coalesce(
-                Sum(
-                    Coalesce("sale_price", "estimated_resale_price", Value(zero), output_field=dec_field),
-                    filter=Q(is_sold=False),
-                ),
-                Value(zero),
-                output_field=dec_field,
-            ),
-        )
+            Value(zero),
+            output_field=dec_field,
+        ),
     )
     product_stats_map = {row["provider_id"]: row for row in product_stats_qs}
 

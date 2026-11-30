@@ -4389,3 +4389,681 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 - [x] `.venv\Scripts\python.exe manage.py test` passes 100%.
 - [x] Mandatory Post-Implementation Audit (`.agents/skills/post-impl-audit/SKILL.md` Tier 1 + Tier 2) completed.
 - [ ] User approval requested before merging `feat/ai-web-research-identification` into `master`.
+
+
+
+---
+
+## Phase 60: Multi-Tenant SaaS MVP, Feature Flags, Parameterized AI Credits & Prompt Firewall (`saas_feature_flags_mvp`)
+
+### Sub-Phase 60A: Foundation — Prompt Firewall & Multi-Tenant Core
+
+#### Task 221: Hardened AI Prompt-Injection Firewall & `PromptAbuseLog` (`ai-prompt-firewall`)
+**Description:** Add `PromptAbuseLog` model and migration `0032_prompt_abuse_log.py` in `inventory/models.py`. Create `inventory/services/prompt_firewall.py` providing case-insensitive XML tag stripping (`strip_xml_tag_ci`), bounded text sanitization/fencing (`fence_untrusted_text`), fenced clarification formatting (`format_fenced_clarifications` with count/length caps), and heuristic prompt-injection pattern detection (`detect_prompt_injection_patterns`). Refactor `identify_intake_product()` and `generate_product_listing()` in `inventory/services/ai_service.py` to use native `system_instruction`, fence all untrusted notes/hints/clarifications, include anti-visual-injection directives, and log heuristic triggers to `PromptAbuseLog`. Update `merge_stage2_compliance_result()` in `inventory/services/compliance_service.py` so Stage 1 `CRITICAL`/`HIGH` deterministic hard-block hits cannot be overridden by LLM `compliance_passed=True` when untrusted injection signals are present.
+**Acceptance criteria:**
+- [x] `PromptAbuseLog` model and migration `0032_prompt_abuse_log.py` created and applied cleanly.
+- [x] `identify_intake_product` sends instructions via native `config.system_instruction` and strips closing tags case-insensitively (`</UNTRUSTED_FIELD_NOTES>`).
+- [x] `generate_product_listing` fences `ProductClarification.question` and `.answer` inside `<untrusted_clarifications>` with bounded caps.
+- [x] Anti-visual-injection directive is present in intake and staging system instructions, and Stage 1 `hard_block_keywords` hits remain non-overridable on Stage 2 piggyback/injection attempts.
+**Verification:**
+- [x] `.venv\Scripts\python.exe manage.py makemigrations --check --dry-run`
+- [x] `.venv\Scripts\python.exe manage.py check`
+- [x] `.venv\Scripts\ruff.exe check inventory/models.py inventory/services/prompt_firewall.py inventory/services/ai_service.py inventory/services/compliance_service.py`
+**Dependencies:** None
+**Files likely touched:**
+- `inventory/models.py`
+- `inventory/migrations/0032_prompt_abuse_log.py`
+- `inventory/services/prompt_firewall.py`
+- `inventory/services/ai_service.py`
+- `inventory/services/compliance_service.py`
+**Estimated scope:** Medium (5 files)
+
+---
+
+#### Task 222: `PromptAbuseLog` Admin Registration & Adversarial Prompt Firewall Test Suite (`ai-prompt-firewall`)
+**Description:** Register read-only `PromptAbuseLogAdmin` in `manager_admin_site` (`inventory/admin.py`) with `endpoint`, `was_blocked`, `created_at` filters. Build `tests/test_prompt_firewall.py` verifying case-insensitive XML breakout neutralization, fenced clarifications, native `system_instruction` invocation in `identify_intake_product`, non-overridable Stage 1 ClauseGuard hard-block rules, and `PromptAbuseLog` creation on injection payloads.
+**Acceptance criteria:**
+- [x] `PromptAbuseLogAdmin` registered read-only in `manager_admin_site`.
+- [x] `tests/test_prompt_firewall.py` covers XML breakout, clarification injection, native `system_instruction`, Stage 1 non-override, and `PromptAbuseLog` recording.
+**Verification:**
+- [x] `.venv\Scripts\python.exe manage.py test tests.test_prompt_firewall tests.test_ai_service tests.test_clauseguard_compliance`
+- [x] `.venv\Scripts\ruff.exe check inventory/admin.py tests/test_prompt_firewall.py`
+**Dependencies:** Task 221
+**Files likely touched:**
+- `inventory/admin.py`
+- `tests/test_prompt_firewall.py`
+**Estimated scope:** Small (2 files)
+
+---
+
+#### Task 223: PostgreSQL Support, `APP_MODE` Settings & Mailjet SMTP Configuration (`tenant-core`)
+**Description:** Add `psycopg[binary]>=3.2.0,<4.0.0` to `requirements.txt`. Extend `config/settings.py` and `.env.example` with `APP_MODE` (`storefront` default vs. `saas`), `SAAS_HOSTS`, `REQUIRE_ADMIN_APPROVAL`, `IS_SAAS_MODE` helper, Mailjet SMTP configuration (`in-v3.mailjet.com:587`, TLS via `MAILJET_API_KEY`, `MAILJET_SECRET_KEY`, `DEFAULT_FROM_EMAIL` with `console`/`locmem` fallback in `DEBUG`/`IS_TESTING`), and suppression of store-specific `GTM_CONTAINER_ID` when `APP_MODE=saas`. Implement `UnaccentIContains.as_postgresql` in `inventory/services/search_service.py` using standard SQL `translate(LOWER(...))` without requiring PostgreSQL `SUPERUSER` extensions.
+**Acceptance criteria:**
+- [x] `psycopg[binary]` listed in `requirements.txt` and `config/settings.py` parses `APP_MODE`, `SAAS_HOSTS`, `REQUIRE_ADMIN_APPROVAL`, and Mailjet SMTP settings cleanly.
+- [x] `GTM_CONTAINER_ID` is suppressed in SaaS mode (`APP_MODE=saas`), while `APP_MODE=storefront` defaults preserve existing behavior 100%.
+- [x] `UnaccentIContains.as_postgresql` compiles SQL `translate(LOWER(...))` without requiring `unaccent` extension.
+**Verification:**
+- [x] `.venv\Scripts\python.exe manage.py check`
+- [x] `.venv\Scripts\ruff.exe check config/settings.py inventory/services/search_service.py`
+**Dependencies:** None
+**Files likely touched:**
+- `requirements.txt`
+- `config/settings.py`
+- `.env.example`
+- `inventory/services/search_service.py`
+**Estimated scope:** Medium (4 files)
+
+---
+
+#### Task 224: `Organization` & `OrganizationMembership` Schema, Per-Org Constraints & Tenant #1 Backfill (`tenant-core`)
+**Description:** Define `Organization` and `OrganizationMembership` (`owner`, `manager`, `assistant`) in `inventory/models.py` and add `organization` FKs to `Product`, `Pallet`, `Provider`, `IntakeBatchSession`, and `ProductStatusLog`. Replace global `unique=True` on `Pallet.number` and `Provider.name`/`slug` with per-organization `UniqueConstraint`s (`unique_org_pallet_number`, `unique_org_provider_name`, `unique_org_provider_slug`). Scope `ProductImage.image` `upload_to` via `product_image_upload_to` (`tenants/<org_id>/products/%Y/%m/<filename>`), add `ProductQuerySet.for_organization(org)`, and generate migration `0033_organization_and_tenant_scoping.py` (two-step backfill creating Tenant #1 `"Rápido Pack"` and assigning existing records + memberships). Update `inventory/services/origin_service.py` (`ensure_walkin_provider(organization=...)`) and register `OrganizationAdmin` / `OrganizationMembershipAdmin` in `inventory/admin.py`.
+**Acceptance criteria:**
+- [x] `Organization` and `OrganizationMembership` models created; `Product`, `Pallet`, `Provider`, and `IntakeBatchSession` have non-null `organization` FKs.
+- [x] Migration `0033_organization_and_tenant_scoping.py` creates Tenant #1 (`Rápido Pack`) and backfills all existing records without data loss.
+- [x] Two organizations can independently use `Pallet #1` and their own walk-in `Provider` without unique constraint collisions.
+- [x] `ProductImage` saves new uploads under `tenants/<org_id>/products/%Y/%m/`.
+**Verification:**
+- [x] `.venv\Scripts\python.exe manage.py migrate`
+- [x] `.venv\Scripts\python.exe manage.py makemigrations --check --dry-run`
+- [x] `.venv\Scripts\python.exe manage.py test tests.test_models tests.test_product_origins`
+**Dependencies:** Task 221, Task 223
+**Files likely touched:**
+- `inventory/models.py`
+- `inventory/migrations/0033_organization_and_tenant_scoping.py`
+- `inventory/services/origin_service.py`
+- `inventory/admin.py`
+**Estimated scope:** Medium (4 files)
+
+---
+
+#### Task 225: Tenant Context Middleware, Role Boundaries & Scoped Push/Badges (`tenant-core`)
+**Description:** Add `OrganizationContextMiddleware` in `inventory/middleware.py` (registered in `config/settings.py` if needed or sharing middleware module) resolving `request.organization` and `request.org_membership` for authenticated users (blocking suspended/inactive organizations cleanly). Refactor `inventory/permissions.py` to separate `is_platform_admin(user)` (`is_superuser` / `is_staff`) from tenant `is_manager(user, organization=None)` (`owner` or `manager` membership, or legacy `managers` group), adding `@platform_admin_required`. Scope `notifications` in `inventory/context_processors.py`, `send_push_to_group` / `_get_default_badge_count` in `inventory/services/push_service.py`, and `record_product_intake` / `process_pending_intake_batches` in `inventory/services/intake_batch_service.py` strictly by `organization`.
+**Acceptance criteria:**
+- [x] `request.organization` resolves accurately per authenticated user; suspended/unapproved organizations are denied workspace access.
+- [x] SaaS tenant owners (`is_staff=False`) pass `is_manager()` inside their workspace while failing `is_platform_admin()` and `ManagerAdminSite.has_permission()`.
+- [x] Navbar unresolved clarification counts, Web Push targets, and `IntakeBatchSession` alerts never leak across organizations.
+**Verification:**
+- [x] `.venv\Scripts\python.exe manage.py test tests.test_auth tests.test_pwa_push tests.test_intake_batch_notifications`
+- [x] `.venv\Scripts\ruff.exe check inventory/middleware.py inventory/permissions.py inventory/context_processors.py inventory/services/push_service.py inventory/services/intake_batch_service.py`
+**Dependencies:** Task 224
+**Files likely touched:**
+- `inventory/middleware.py`
+- `inventory/permissions.py`
+- `inventory/context_processors.py`
+- `inventory/services/push_service.py`
+- `inventory/services/intake_batch_service.py`
+**Estimated scope:** Medium (5 files)
+
+---
+
+#### Task 226: Strict View/Form Tenant Scoping & Cross-Tenant IDOR Test Suite (`tenant-core`)
+**Description:** Scope all queries, `get_object_or_404` lookups, creations, and ZIP exports in `inventory/views.py` (dashboard, intake, product detail/edit/delete/restore/permanent-delete, image upload/delete/edit/reorder, clarifications, marketplace links, pallets, providers) and uniqueness/queryset checks in `inventory/forms.py` strictly to `request.organization` (returning `404` on cross-tenant PKs). Create `tests/test_tenant_isolation.py` testing cross-tenant IDOR prevention across every endpoint, search scoping, ZIP export, Web Push/badge isolation, Tenant #1 backfill integrity, and PostgreSQL `UnaccentIContains.as_postgresql` SQL generation.
+**Acceptance criteria:**
+- [x] Every workspace view and form in `inventory/views.py` and `inventory/forms.py` scopes strictly to `request.organization`.
+- [x] Cross-tenant GET/POST requests to another org's products, images, clarifications, pallets, providers, or ZIP downloads return `404`.
+- [x] `tests/test_tenant_isolation.py` passes 100%.
+**Verification:**
+- [x] `.venv\Scripts\python.exe manage.py test tests.test_tenant_isolation`
+- [x] `.venv\Scripts\ruff.exe check inventory/views.py inventory/forms.py tests/test_tenant_isolation.py`
+**Dependencies:** Task 225
+**Files likely touched:**
+- `inventory/views.py`
+- `inventory/forms.py`
+- `tests/test_tenant_isolation.py`
+**Estimated scope:** Medium (3 files)
+
+---
+
+### Checkpoint 60A: Prompt Firewall & Multi-Tenant Core Verified
+- [x] Prompt-injection firewall, native `system_instruction`, and non-overridable Stage 1 compliance pass `tests/test_prompt_firewall.py`.
+- [x] Multi-tenant schema, Tenant #1 backfill, role separation, scoped notifications/push, and cross-tenant IDOR defenses pass `tests/test_tenant_isolation.py`.
+- [x] Existing storefront and inventory regression suites pass (`manage.py test`, `manage.py check`, `ruff check .`).
+
+---
+
+### Sub-Phase 60B: Entitlements Engine, Parameterized AI Credits & SaaS Identity
+
+#### Task 227: Entitlements Models, Parameterized `AICreditLedger`, Seed Command & Service (`entitlements-credits`)
+**Description:** Add `Plan`, Stripe-ready `Subscription` (nullable `stripe_customer_id`, `stripe_subscription_id`, `stripe_price_id`, `billing_provider`, `status`, `current_period_start`, `current_period_end`, `ai_credits_balance`, `ai_credits_used_period`), `OrganizationFeatureOverride`, `AICreditLedger`, and `FeatureDemandEvent` in `inventory/models.py` with migration `0034_plans_subscriptions_and_credits.py` (seeding `free-trial` [`max_active_products=50`, `monthly_ai_credits=100`, `credit_weights={"intake_identify": 1, "copywriting": 1, "verify_compliance": 1, "web_search_research": 3}`], `solo-pro`, `shop-team`, and `unlimited` linked to Tenant #1). Create `inventory/management/commands/seed_saas_plans.py` and `inventory/services/entitlements_service.py` implementing `has_feature`, `get_limit`, `get_action_credit_cost`, `check_product_quota`, `consume_credits` (`select_for_update` + `F()`), `refund_credits`, `grant_credits`, and `get_entitlement_snapshot`. Add model/service unit tests in `tests/test_entitlements_credits.py`.
+**Acceptance criteria:**
+- [x] Migration `0034_plans_subscriptions_and_credits.py` creates all 5 models and assigns Tenant #1 to `unlimited` plan.
+- [x] Base `free-trial` plan enforces `50` active products and `100` parameterized AI credits (`1` intake, `1` copywriting, `1` compliance, `3` web search), overridable via `OrganizationFeatureOverride`.
+- [x] `consume_credits()` and `refund_credits()` update `Subscription.ai_credits_balance` atomically and append immutable `AICreditLedger` entries.
+**Verification:**
+- [x] `.venv\Scripts\python.exe manage.py migrate`
+- [x] `.venv\Scripts\python.exe manage.py seed_saas_plans`
+- [x] `.venv\Scripts\python.exe manage.py test tests.test_entitlements_credits`
+**Dependencies:** Task 224
+**Files likely touched:**
+- `inventory/models.py`
+- `inventory/migrations/0034_plans_subscriptions_and_credits.py`
+- `inventory/services/entitlements_service.py`
+- `inventory/management/commands/seed_saas_plans.py`
+- `tests/test_entitlements_credits.py`
+**Estimated scope:** Medium (5 files)
+
+---
+
+#### Task 228: Server-Side Quota, Burst Rate-Limit & AI Credit Enforcement Across Views (`entitlements-credits`)
+**Description:** Enforce `check_product_quota` on product intake creation and product restore (`is_deleted=False, is_sold=False`), burst rate-limiting + atomic `consume_credits` (with automatic `refund_credits` on `AIServiceError`) in `intake_identify_view`, `generate_ai_view` (requiring `ai_web_search` and charging `web_search_research` weight when `use_web_search=True`), and `product_verify_compliance_view` (requiring `ai_policy_analyzer`). Strip MSRP/resale estimates when `ai_pricing` is `False`, gate `/pallets/` and origin creation on `inventory_pallets`, gate `marketplace_sync` clearance/UI flags cleanly, and expose `org_entitlements` in `inventory/context_processors.py`. Expand `tests/test_entitlements_credits.py` with view-level enforcement, quota boundary (`50` active products ignoring sold/erased), and credit rollback tests.
+**Acceptance criteria:**
+- [x] Reaching `max_active_products` blocks creating/restoring a 51st active product (`sold` and `erased` products do not count toward the cap).
+- [x] Exhausted AI credits or disabled feature flags return clear HTTP `402`/`403` responses without invoking Gemini.
+- [x] Failed Gemini API calls (`AIServiceError`) automatically refund deducted credits to `Subscription.ai_credits_balance`.
+- [x] `org_entitlements` (flags, limits, remaining credits, active product count) is available in templates.
+**Verification:**
+- [x] `.venv\Scripts\python.exe manage.py test tests.test_entitlements_credits`
+- [x] `.venv\Scripts\ruff.exe check inventory/views.py inventory/context_processors.py tests/test_entitlements_credits.py`
+**Dependencies:** Task 226, Task 227
+**Files likely touched:**
+- `inventory/views.py`
+- `inventory/context_processors.py`
+- `tests/test_entitlements_credits.py`
+**Estimated scope:** Medium (3 files)
+
+---
+
+#### Task 229: `APP_MODE=saas` URL Routing, Registration, Mailjet Verification & Password Reset (`saas-identity`)
+**Description:** Create `config/urls_saas.py` (used by `config/urls.py` when `APP_MODE=saas`, omitting all `storefront/` routes so `/tienda/`, `/como-comprar/`, `/go/whatsapp/` return `404` and `GET /` serves `saas_landing_view` with `HTTP 200 OK`). Implement `SaaSRegistrationForm` in `inventory/forms.py` (Turnstile-validated, unique email, workspace name, password) and views in `inventory/views_saas.py` (`saas_landing_view`, `register_view`, `verify_email_pending_view`, `verify_email_confirm_view`, `verify_email_resend_view`, plus Django password reset views) wired into `inventory/urls.py`. Provision each new verified registrant with `is_staff=False`, a 1-seat `Organization` (`approval_status='pending'` when `REQUIRE_ADMIN_APPROVAL=True`), `OrganizationMembership(role='owner')`, default `free-trial` `Subscription`, and default walk-in `Provider`, sending verification links via Django's Mailjet SMTP backend.
+**Acceptance criteria:**
+- [x] When `APP_MODE=saas`, `GET /` returns `200 OK` with SaaS landing content and `/tienda/` returns `404`.
+- [x] `/register/` validates Turnstile, creates an unverified user (`is_active=False`, `is_staff=False`), sends a signed Mailjet verification email, and provisions `Organization` + `Subscription` + `Provider`.
+- [x] Clicking `/verify-email/<uidb64>/<token>/` activates the user (respecting `REQUIRE_ADMIN_APPROVAL`) and allows login; password reset views complete end-to-end.
+**Verification:**
+- [x] `.venv\Scripts\python.exe manage.py check`
+- [x] `.venv\Scripts\ruff.exe check config/urls.py config/urls_saas.py inventory/urls.py inventory/forms.py inventory/views_saas.py`
+**Dependencies:** Task 223, Task 227
+**Files likely touched:**
+- `config/urls.py`
+- `config/urls_saas.py`
+- `inventory/urls.py`
+- `inventory/forms.py`
+- `inventory/views_saas.py`
+**Estimated scope:** Medium (5 files)
+
+---
+
+#### Task 230: Bilingual SaaS Landing & Auth Templates + `tests/test_saas_auth.py` (`saas-identity`)
+**Description:** Consult `gemini-frontend-design` and `modern-web-guidance` skills, then build responsive, OPPO A74-safe (`360×800` & `320×711`, `text-base sm:text-sm` inputs, zero horizontal overflow) templates under `inventory/templates/saas/` (`landing.html`, `register.html`, `verify_email_pending.html`, `password_reset.html` + reset flow templates). Build `tests/test_saas_auth.py` testing `APP_MODE=saas` vs `APP_MODE=storefront` routing, registration + Turnstile validation, Mailjet outbox email verification & resend, password reset, `REQUIRE_ADMIN_APPROVAL`, and `403`/redirect isolation keeping SaaS Owners out of `/admin/` and `/platform-admin/`.
+**Acceptance criteria:**
+- [x] Bilingual SaaS landing page and auth screens render cleanly without horizontal overflow down to `320×711` and suppress Rápido Pack store GTM/address/storefront links.
+- [x] `tests/test_saas_auth.py` verifies `APP_MODE` routing, Mailjet verification emails, password reset, approval toggle, and `/admin/` isolation.
+**Verification:**
+- [x] `.venv\Scripts\python.exe manage.py test tests.test_saas_auth tests.test_storefront`
+- [x] `.venv\Scripts\ruff.exe check tests/test_saas_auth.py`
+**Dependencies:** Task 229
+**Files likely touched:**
+- `inventory/templates/saas/landing.html`
+- `inventory/templates/saas/register.html`
+- `inventory/templates/saas/verify_email_pending.html`
+- `inventory/templates/saas/password_reset.html`
+- `tests/test_saas_auth.py`
+**Estimated scope:** Medium (5 files)
+
+---
+
+### Checkpoint 60B: Entitlements, Credits & SaaS Identity Verified
+- [x] Base `50` active product quota and parameterized atomic AI credit ledger pass `tests/test_entitlements_credits.py`.
+- [x] `APP_MODE=saas` domain isolation, registration, Mailjet verification, password reset, and `/admin/` separation pass `tests/test_saas_auth.py`.
+- [x] `APP_MODE=storefront` (`tests/test_storefront.py`) remains 100% green.
+
+---
+
+### Sub-Phase 60C: Visible Paywall Telemetry, Platform Superadmin Dashboard & Release Gate
+
+#### Task 231: Visible Locked-Feature UI, Credit Badges & `FeatureDemandEvent` Telemetry (`superadmin-paywall`)
+**Description:** Add `feature_demand_interest_view` (`POST /api/features/<slug:feature_key>/interest/`) in `inventory/views_saas.py` recording `FeatureDemandEvent(organization, user, feature_key, source_view)` and returning JSON for the paywall modal. Update `inventory/templates/inventory/base.html`, `intake.html`, `product_detail.html`, and `dashboard.html` to: (1) display live AI Credits (`⚡ X / Y`) and Active Products (`📦 A / B`) pills; (2) hide physical storefront links and `GTM_CONTAINER_ID` when `IS_SAAS_MODE=True`; (3) render visible `🔒 Pro` locked affordances on `ai_pricing`, `ai_web_search`, `ai_policy_analyzer`, and `inventory_pallets` that log demand and open accessible `#featurePaywallModal` (`role="dialog"`, no `alert()`/`confirm()`).
+**Acceptance criteria:**
+- [x] Clicking any locked feature affordance records a `FeatureDemandEvent` row and opens `#featurePaywallModal` cleanly across desktop and mobile (`360×800` & `320×711`).
+- [x] Credit balance and active product usage pills reflect real-time organization state; `base.html` suppresses storefront links in SaaS mode.
+- [x] Existing PWA/dashboard/intake workflows remain non-blocking and accessible.
+**Verification:**
+- [x] `.venv\Scripts\python.exe manage.py check`
+- [x] `.venv\Scripts\python.exe manage.py test tests.test_entitlements_credits tests.test_pwa_push tests.test_dashboard`
+**Dependencies:** Task 228, Task 230
+**Files likely touched:**
+- `inventory/views_saas.py`
+- `inventory/templates/inventory/base.html`
+- `inventory/templates/inventory/intake.html`
+- `inventory/templates/inventory/product_detail.html`
+- `inventory/templates/inventory/dashboard.html`
+**Estimated scope:** Medium (5 files)
+
+---
+
+#### Task 232: Platform Superadmin Control Plane (`/platform-admin/`) & Tests (`superadmin-paywall`)
+**Description:** Build `inventory/views_platform_admin.py`, register routes in `inventory/urls.py` (`/platform-admin/`, `/platform-admin/organizations/<int:org_id>/`, and POST actions for `update-entitlements`, `members/add`, `status`, and `purge`), and create responsive templates `inventory/templates/platform_admin/dashboard.html` and `organization_detail.html` (using `{% load l10n %}` + `|unlocalize` on numeric inputs, `text-base sm:text-sm`, and `role="dialog"` delete confirmation). Provide full visibility and live controls over tenants/users, active product counts, AI credit burn, plan assignment, boolean feature flag toggles, parameterized `monthly_ai_credits_override` / `max_active_products_override` / `credit_weights_override`, manual bonus credit grants (`AICreditLedger`), pilot shop Assistant creation/attachment, `FeatureDemandEvent` demand ranking, `PromptAbuseLog` inspection, account approval/suspension, and tenant + OCI media purge. Build `tests/test_platform_admin.py` covering `@platform_admin_required` (`403` for SaaS owners), overrides, credit grants, pilot assistant provisioning, demand ranking, and tenant purge.
+**Acceptance criteria:**
+- [x] `/platform-admin/` is strictly inaccessible (`403`) to Tenant Owners and Assistants and accessible to Platform Superadmins.
+- [x] Superadmin can adjust parameterized AI credit allowances, grant/deduct credits, override `max_active_products` and credit weights, toggle feature flags, approve/suspend orgs, and attach Assistant seats for pilot shops.
+- [x] `FeatureDemandEvent` leaderboard and `PromptAbuseLog` feed render accurate real-time data, and tenant purge deletes OCI objects safely.
+- [x] `tests/test_platform_admin.py` passes 100%.
+**Verification:**
+- [x] `.venv\Scripts\python.exe manage.py test tests.test_platform_admin`
+- [x] `.venv\Scripts\ruff.exe check inventory/views_platform_admin.py inventory/urls.py tests/test_platform_admin.py`
+**Dependencies:** Task 222, Task 228, Task 231
+**Files likely touched:**
+- `inventory/views_platform_admin.py`
+- `inventory/urls.py`
+- `inventory/templates/platform_admin/dashboard.html`
+- `inventory/templates/platform_admin/organization_detail.html`
+- `tests/test_platform_admin.py`
+**Estimated scope:** Medium (5 files)
+
+---
+
+#### Task 233: Bilingual ES/EN Translations, Changelog & Post-Implementation Audit (`superadmin-paywall`)
+**Description:** Add Spanish and English message catalog entries in `locale/es/LC_MESSAGES/django.po` and `locale/en/LC_MESSAGES/django.po` for all new SaaS landing, registration, verification, paywall, AI credit, prompt firewall, and `/platform-admin/` strings; compile `.mo` catalogs with `manage.py compile_locales`. Update `CHANGELOG.md` under `## [Unreleased]` and check off `tasks/todo.md`. Run the full zero-failure quality gate (`ruff check .`, `manage.py check`, `manage.py compile_locales`, full `manage.py test`), then execute `.agents/skills/post-impl-audit/SKILL.md` (Tier 1 fresh `code-reviewer` subagent + Tier 2 live `browser` viewport audit across Desktop, `390×844`, `360×800`, `320×711` in EN and ES).
+**Acceptance criteria:**
+- [x] All user-facing strings translated in ES/EN and compiled cleanly (`compile_locales`) with zero fuzzy/missing regressions.
+- [x] `CHANGELOG.md` updated and `tasks/todo.md` tasks checked off.
+- [x] Full automated test suite (`manage.py test`), `manage.py check`, and `ruff check .` pass with 0 failures/warnings.
+- [x] Post-implementation audit (Tier 1 + Tier 2 live browser critique across Desktop, `390×844`, `360×800`, `320×711`) passes and all Critical/Required/Must-fix findings are resolved.
+**Verification:**
+- [x] `.venv\Scripts\python.exe manage.py compile_locales`
+- [x] `.venv\Scripts\ruff.exe check .`
+- [x] `.venv\Scripts\python.exe manage.py check`
+- [x] `.venv\Scripts\python.exe manage.py test`
+**Dependencies:** Task 232
+**Files likely touched:**
+- `locale/es/LC_MESSAGES/django.po`
+- `locale/es/LC_MESSAGES/django.mo`
+- `locale/en/LC_MESSAGES/django.po`
+- `CHANGELOG.md`
+- `tasks/todo.md`
+**Estimated scope:** Medium (5 files)
+
+---
+
+### Checkpoint 60: Phase 60 Complete, Post-Implementation Audit & Merge Readiness Packet
+- [x] `.venv\Scripts\ruff.exe check .` passes with 0 errors/warnings.
+- [x] `.venv\Scripts\python.exe manage.py check` passes with 0 issues.
+- [x] `.venv\Scripts\python.exe manage.py compile_locales` succeeds cleanly.
+- [x] `.venv\Scripts\python.exe manage.py test` passes 100% (including all 5 new SaaS test suites + all existing `storefront` and `inventory` suites).
+- [x] Mandatory Post-Implementation Audit (`.agents/skills/post-impl-audit/SKILL.md` Tier 1 + Tier 2 live browser critique on Desktop, `390×844`, `360×800`, `320×711`) completed with Merge Readiness Packet presented.
+- [ ] User approval requested before merging `saas_feature_flags_mvp` into `master`.
+
+---
+
+### Sub-Phase 60D: SaaS Plan Management & Dynamic Landing (`saas-plan-management`)
+
+#### Task 234: Domain Schema (`Plan`), Migration `0035`, Core Fixes & `plan_service.py` (`saas-plan-management`)
+**Description:** Add `name_es`, `description_es`, `is_public`, and `display_order` + `get_localized_name()`/`get_localized_description()` on `Plan`; create data+schema migration `0035_plan_management_fields.py`; fix `seed_default_plans(reset=False)` and `get_default_plan()` in `entitlements_service.py` + `--reset` option on `seed_saas_plans`; implement `inventory/services/plan_service.py` with full validation, force-migration on disable (preserving balance by default, optional `sync_credits` logged to `AICreditLedger`), `is_default` promotion, cloning, and hard guardrails; update `PlanAdmin`.
+**Acceptance criteria:**
+- [x] `Plan` stores ES/EN names & descriptions, `is_public`, and `display_order`.
+- [x] `seed_default_plans()` is non-clobbering unless `reset=True`; `solo-pro` and `shop-team` seed as `is_active=False, is_public=False`.
+- [x] `get_default_plan()` honors `is_default=True, is_active=True` first.
+- [x] `plan_service` enforces forced migration on disable and blocks invalid/last-active/unlimited mutations.
+**Verification:**
+- [x] `C:\Users\Jose\antigravity\epic-tesla\.venv\Scripts\python.exe manage.py migrate`
+- [x] `C:\Users\Jose\antigravity\epic-tesla\.venv\Scripts\python.exe manage.py check`
+
+---
+
+#### Task 235: Superadmin Plan Views, Landing Context, Templates & OPPO A74 UI (`saas-plan-management`)
+**Description:** Build `inventory/views_platform_plans.py` and wire 7 `@platform_admin_required` routes in `inventory/urls.py`; update `platform_admin_org_detail_view` plan selector; update `saas_landing_view` and `saas/landing.html` for live `default_plan` hero card + centered adaptive `1/2/3+`-col localized plan grid; build `platform_admin/plans_list.html` (with native `<dialog id="disablePlanModal">`) and `plan_form.html` (`|unlocalize`, `text-base sm:text-sm`, 7 feature flag toggles, 4 credit weights) and add navigation link on `platform_admin/dashboard.html` & `organization_detail.html`.
+**Acceptance criteria:**
+- [x] All 7 `/platform-admin/plans/...` routes return `403` to non-superadmins and work cleanly for Platform Superadmins without raw JSON.
+- [x] `saas/landing.html` shows only `is_active=True, is_public=True, is_unlimited=False` plans in adaptive layout with live hero limits.
+- [x] All new templates maintain zero horizontal overflow at `360×800` and `320×711`.
+
+---
+
+#### Task 236: Plan Management Tests, ES/EN Locales, Changelog & Post-Impl Audit (`saas-plan-management`)
+**Description:** Update `tests/test_platform_admin.py` for phased `solo-pro` launch defaults, build comprehensive `tests/test_plan_management.py`, translate all new strings in `locale/es/LC_MESSAGES/django.po`, compile locales (`compile_locales`), update `CHANGELOG.md`, pass full CLI quality gate (`ruff`, `check`, `compile_locales`, `makemigrations --check --dry-run`, `test`), and pass Tier 1 (`code-reviewer`) + Tier 2 (live `browser` across 4 viewports) post-implementation audits.
+**Acceptance criteria:**
+- [x] All automated CLI quality gates pass 100%.
+- [x] Tier 1 fresh `code-reviewer` and Tier 2 live `browser` audits pass with all Critical/Required/Must-fix items resolved.
+- [ ] Step 6 Merge Readiness Packet presented for user merge approval.
+
+---
+
+### Sub-Phase 60E: Wallapop-Focused SaaS Landing Funnel, Inline Signup & Meta Pixel (`saas-landing-redesign`)
+
+#### Task 237: Monthly Volume Tier Schema, Migration `0036`, Frictionless Form & Meta Pixel Context
+**Description:** Document `META_PIXEL_ID` in `.env.example`, parse & numeric-validate `META_PIXEL_ID` in `config/settings.py` and `inventory/context_processors.py` (`saas_context()`, `APP_MODE=saas` only), add `MonthlyVolumeTier` + `Organization.monthly_volume_tier` (`migration 0036`) + `OrganizationAdmin` filters, make `SaaSRegistrationForm.workspace_name` optional + add optional `monthly_volume_tier`, update `register_view` & `verify_email_pending_view` for `source=landing` error preservation and one-shot `fire_meta_complete_registration` session handling.
+**Acceptance criteria:**
+- [x] `Organization.monthly_volume_tier` accepts `""`, `less_than_15`, `15_to_50`, and `more_than_50` and migrates cleanly (`0036`).
+- [x] Inline signup without `workspace_name` provisions `Organization` using `full_name` fallback and stores `monthly_volume_tier`.
+- [x] `META_PIXEL_ID` ignores non-numeric values and returns `""` whenever `IS_SAAS_MODE=False`.
+- [x] `fire_meta_complete_registration` session flag fires once on `/verify-email/pending/` and clears on refresh.
+
+---
+
+#### Task 238: Meta Pixel Partial, Platform Admin Lead Badges & 7-Section Landing Funnel UI
+**Description:** Build `saas/_meta_pixel.html` and include in `landing.html`, `register.html`, and `verify_email_pending.html`; update `register.html` with optional `monthly_volume_tier` & optional workspace note; surface `monthly_volume_tier` badges in `platform_admin/dashboard.html` and `organization_detail.html`; redesign `saas/landing.html` with Hero + interactive HTML/CSS dual-tab smartphone mockup, 3 Benefits, 3-step *Cómo funciona* (`De tu móvil a Wallapop`), Future Vision (*especiales de lanzamiento*), dynamic Phase 60D Plans grid, `#registro` inline signup form, and 3 sharpened FAQs.
+**Acceptance criteria:**
+- [x] All 7 directive sections + Phase 60D dynamic Plans render cleanly with zero horizontal overflow down to `320×711` and `360×800`.
+- [x] `#heroPhoneMockup` switches cleanly between Inventory Panel and AI Listing tabs with accessible ARIA tab attributes.
+- [x] `/platform-admin/` displays tenant monthly product volume lead qualification tiers.
+
+---
+
+#### Task 239: ES/EN Directive Translations, Regression Tests, Changelog & Tier 1/2 Audit
+**Description:** Translate all Phase 60E strings in `locale/es/LC_MESSAGES/django.po` (honoring exact Spanish PDF directive copy & handwritten annotations) and `locale/en/LC_MESSAGES/django.po`, compile via `compile_locales`, expand `tests/test_saas_auth.py` and `tests/test_platform_admin.py`, update `CHANGELOG.md`, pass all 5 CLI quality gates (`ruff`, `check`, `compile_locales`, `makemigrations --check`, `test`), and pass Tier 1 (`code-reviewer`) + Tier 2 (`browser` across 4 viewports) post-implementation audits.
+**Acceptance criteria:**
+- [x] All ES/EN translations compile cleanly (`manage.py compile_locales`).
+- [x] All CLI quality gates pass 100% (`ruff`, `check`, `compile_locales`, `makemigrations --check`, full `manage.py test`).
+- [x] Tier 1 fresh `code-reviewer` and Tier 2 live `browser` (`1440×900`, `390×844`, `360×800`, `320×711`) pass with all Required/Must-fix items resolved.
+- [ ] Step 6 Merge Readiness Packet presented for user approval before merging into `master`.
+
+
+---
+
+## Sub-Phase 60F: Rápido Pack Brand Identity, Logos, Favicons & Unified Color Palette (`saas_feature_flags_mvp`)
+
+#### Task 240: Transparent Brand Logos, Favicon/PWA Suite & Manifest Update
+**Description:** Generate transparent RGBA UI logos (`logo-mark.png`, `logo-full.png`) and regenerate the complete favicon & PWA icon suite (`favicon.ico`, `favicon-32x32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`) from uploaded artwork using Pillow corner flood-fill + anti-alias edge feathering; visually inspect PNG outputs; update `manifest_view` (`inventory/views.py`), `sw.js`, and `dashboard.html` PWA title.
+**Acceptance criteria:**
+- [x] All 7 asset files exist under `inventory/static/inventory/img/` & `icons/` with verified dimensions and transparent UI logo backgrounds.
+- [x] `/manifest.json` serves `theme_color="#0D1B3E"`, `background_color="#F7FAFC"`, `short_name="Rápido Pack"`.
+
+---
+
+#### Task 241: SaaS Landing, Base Navbar & Auth Screens Brand Rollout
+**Description:** Wire favicons, `theme-color="#0D1B3E"`, `Plus Jakarta Sans`, Tailwind brand tokens, responsive Rápido Pack logos, and official Navy/Turquoise/Mint/Neutral palette across `saas/landing.html` (including dark `#0D1B3E` footer with white-pill logo + smartphone mockup), `inventory/base.html` (responsive full/mark navbar + updated JS push button state), `registration/login.html`, `saas/register.html`, `verify_email_pending.html`, `password_reset*.html`, and `inventory/forms.py`.
+**Acceptance criteria:**
+- [x] Every primary Mint CTA (`#3FE8A3`) uses `#0D1B3E` Navy text with zero contrast failures or `transition-all`.
+- [x] Navbar stays single-line on `1024×768`+ and never overflows on `320×711` / `360×800`.
+
+---
+
+#### Task 242: Internal Workspace, Platform Admin & Django Admin Palette Rollout
+**Description:** Apply Navy/Turquoise/Mint/Neutral tokens across `dashboard.html`, `intake.html`, `product_detail.html`, `pallets.html`, `pallet_edit.html`, `provider_edit.html`, `entitlement_denied.html`, `platform_admin/*.html`, `admin/base_site.html`, `admin/login.html`, and `inventory/admin.py` (`ManagerAdminSite` headers), preserving `|unlocalize`, `text-base sm:text-sm`, semantic amber/rose/sky operational status badges, and 100% `storefront/` isolation.
+**Acceptance criteria:**
+- [x] All 22 in-scope templates follow the unified Rápido Pack visual identity.
+- [x] `git diff --name-only storefront/` is empty.
+
+---
+
+#### Task 243: Brand Identity Tests, Translations, Changelog & Tier 1/2 Audit
+**Description:** Update affected existing test assertions (`test_pwa_push.py`, `test_views.py`, `test_admin_user_management.py`), add `tests/test_brand_identity.py`, update `django.po` + compile `.mo`, update `CHANGELOG.md`, run all 5 CLI quality gates (`ruff`, `check`, `compile_locales`, `makemigrations --check`, `test`), and pass Tier 1 (`code-reviewer`) + Tier 2 (`browser` across `1440×900`, `1024×768`, `390×844`, `360×800`, `320×711`) post-implementation audits.
+**Acceptance criteria:**
+- [x] All CLI quality gates pass 100% (`0` errors).
+- [x] Tier 1 fresh `code-reviewer` and Tier 2 live `browser` audit pass with all Required/Must-fix findings resolved.
+- [ ] Step 6 Merge Readiness Packet presented for user approval before merging into `master`.
+
+---
+
+## Sub-Phase 60G: SaaS Landing Revamp (Direction B) & Legal Trust Pages (`saas_feature_flags_mvp`)
+
+#### Task 244: Legal Metadata Env Settings, Context Processor, Routes & Bilingual Templates
+**Description:** Configure `SAAS_SUPPORT_EMAIL`, `SAAS_LEGAL_ENTITY`, `SAAS_LEGAL_TAX_ID`, and `SAAS_LEGAL_ADDRESS` in `config/settings.py` and `.env.example`, expose them with `SAAS_DOMAIN` in `saas_context()`, implement `_require_saas_mode()`-guarded `saas_privacy_view` & `saas_terms_view` in `inventory/views_saas.py` mounted at `/privacy/` and `/terms/` in `config/urls_saas.py`, and author responsive bilingual `saas/privacy.html` and `saas/terms.html` templates disclosing Mailjet, Gemini, Turnstile, storage, Meta Pixel, RGPD rights, and non-affiliation with Wallapop S.L./Vinted.
+**Acceptance criteria:**
+- [x] `/privacy/` and `/terms/` return HTTP `200` in ES and EN when `APP_MODE=saas` and HTTP `404` when `APP_MODE=storefront`.
+- [x] Env overrides for legal entity, NIF/CIF, address, and support email render cleanly without placeholders.
+
+---
+
+#### Task 245: Direction B SaaS Landing Revamp & Signup RGPD Notice
+**Description:** Rebuild `inventory/templates/saas/landing.html` cleanly into Direction B's 6 alternating bands (single-row mobile header with `logo-mark.png` `< sm`, Hero with interactive Before→After `#tabMockupAi` mockup, 3-step visual workflow tour deleting duplicate Benefits, `#0D1B3E` unified 3-pill Volume & Capability switcher `#volumeGrowthSection`, 3-column active + non-priced *Próximamente* preview tiers + credit explainer preserving Phase 60D DB plan behavior, `#registro` inline form + RGPD links, 5 collapsed sharp FAQs, and clean legal/support footer without `"Staging"` jargon) and add the RGPD legal links to `inventory/templates/saas/register.html`.
+**Acceptance criteria:**
+- [x] Single-row sticky header fits without wrapping at `320×711` and `360×800`; all 6 bands have zero horizontal overflow.
+- [x] `#heroPhoneMockup` tabs and `#volumeGrowthSection` 3-pill selector switch states cleanly via accessible ARIA attributes without `transition-all` or `#3FE8A3` on white text.
+- [x] `Solo Pro` / `Shop & Team` DB private-plan checks and `0`-plan fallback in `tests/test_plan_management.py` stay green.
+
+---
+
+#### Task 246: Phase 60G Translations, Regression Tests, Changelog & Full CLI Gates
+**Description:** Translate all Phase 60G ES/EN strings in `locale/es/LC_MESSAGES/django.po` and `locale/en/LC_MESSAGES/django.po`, compile with `manage.py compile_locales`, extend `tests/test_saas_auth.py` with Direction B & `/privacy/` + `/terms/` assertions (including `storefront/` isolation), update `CHANGELOG.md`, and run all 5 CLI quality gates (`ruff`, `check`, `compile_locales`, `makemigrations --check --dry-run`, full `manage.py test`).
+**Acceptance criteria:**
+- [x] All ES/EN strings compile cleanly with `compile_locales`.
+- [x] All 5 CLI quality gates pass 100% with zero warnings or migration diffs.
+
+---
+
+#### Task 247: Post-Implementation Audit (Tier 1 & Tier 2) & Merge Readiness Packet
+**Description:** Pass Tier 1 (`code-reviewer` fusing `code-review-and-quality` + `ponytail-review`) and Tier 2 (live `browser` audit across `1440×900`, `1024×768`, `390×844`, `360×800`, and `320×711` on `/`, `/privacy/`, `/terms/`, `/register/`) audits, resolve any Critical/Required/Must-fix findings, clean up daemon server/stray files, confirm zero `storefront/` diff, and present the Step 6 Merge Readiness Packet for user merge approval.
+**Acceptance criteria:**
+- [x] Tier 1 fresh `code-reviewer` and Tier 2 live `browser` audit pass cleanly.
+- [ ] Step 6 Merge Readiness Packet presented to user before merging into `master`.
+
+---
+
+## Sub-Phase 60H: Plan-Gated Notifications & Subscriber Account Dashboard (`saas_feature_flags_mvp`)
+
+#### Task 248: Schema & Migration `0037` (`push_notifications` Flag & `UserProfile`)
+**Description:** Append `"push_notifications"` to `CANONICAL_FEATURE_FLAGS`, add `validate_optional_phone`, `UserProfile` (`phone`, `pending_email`, `pending_email_requested_at`, `updated_at`), and `get_or_create_user_profile(user)` in `inventory/models.py`, update `DEFAULT_PLANS_SPEC` & `FEATURE_FLAG_META`, and create Migration `0037` with idempotent `Plan.feature_flags` backfill.
+**Acceptance criteria:**
+- [x] `push_notifications` defaults `False` on `free-trial` and `solo-pro`, `True` on `shop-team` and `unlimited`.
+- [x] `UserProfile` migrates cleanly with `makemigrations --check --dry-run` passing and `validate_optional_phone` enforcing `7–15` digits when non-empty.
+
+---
+
+#### Task 249: Module `plan-notifications` (API, Dispatcher & Navbar Hiding)
+**Description:** Enforce `has_feature(org, "push_notifications")` in `push_subscribe_view` and `push_test_view` (`403 Forbidden`), keep `push_unsubscribe_view` open, short-circuit `send_push_to_user`, `send_push_to_group`, `send_out_of_sync_notification`, and `process_intake_batches` for unentitled tenants, expose `push_feature_enabled` in `pwa_push`, and hide desktop/mobile navbar push buttons cleanly in `base.html`.
+**Acceptance criteria:**
+- [x] Disabled plans hide `#push-toggle-btn`, `#push-test-btn`, and mobile drawer push controls completely (zero paywall clutter) and receive `403` on `/api/push/subscribe/` & `/api/push/test/`.
+- [x] `/platform-admin/plans/` & `/platform-admin/organizations/<id>/` toggle `push_notifications` cleanly without raw JSON.
+
+---
+
+#### Task 250: Module `subscriber-account` (`/account/` Dashboard, Email Verification & User Phone)
+**Description:** Implement `AccountProfileForm`, `AccountPasswordForm`, `AccountEmailChangeForm`, and optional `phone` on `SaaSRegistrationForm` in `inventory/forms.py`; build `inventory/views_account.py` + 7 `/account/` routes in `inventory/urls.py`; author OPPO A74-safe `inventory/templates/inventory/account.html`; wire desktop & mobile navbar links in `base.html`; persist optional `phone` on `saas/register.html` / `register_view` (landing `#registro` unchanged); and expose `phone` in `CustomUserAdmin` and `/platform-admin/organizations/<id>/`.
+**Acceptance criteria:**
+- [x] `/account/` shows workspace/plan/quota/credits/enabled features and supports Profile+Phone updates, Password change (`update_session_auth_hash`), and verified 24h signed Email change with Resend/Cancel and synced email usernames.
+- [x] Optional `phone` is editable on `/account/`, `/register/`, Django Admin, and `/platform-admin/organizations/<id>/`, with zero horizontal overflow at `320×711` / `360×800`.
+
+---
+
+#### Task 251: Phase 60H Translations, Regression Suites, Changelog & Full CLI Gates
+**Description:** Add all ES/EN translations in `locale/` and compile via `compile_locales`, create `tests/test_plan_notifications.py` and `tests/test_subscriber_account.py`, update `CHANGELOG.md`, and pass all 5 CLI quality gates (`ruff`, `check`, `compile_locales`, `makemigrations --check --dry-run`, full `manage.py test`).
+**Acceptance criteria:**
+- [x] Zero untranslated Phase 60H UI strings across ES and EN.
+- [x] All 5 CLI quality gates pass 100% with zero warnings or failures and zero `storefront/` diffs.
+
+---
+
+#### Task 252: Post-Implementation Audit (Tier 1 & Tier 2) & Merge Readiness Packet
+**Description:** Run Tier 1 (`code-reviewer`) and Tier 2 (live `browser` across `1440×900`, `1024×768`, `390×844`, `360×800`, `320×711` on `/dashboard/`, `/account/`, `/register/`, `/platform-admin/`) audits, resolve findings, delete disposable test accounts/orgs and daemon server, verify `storefront/` untouched, and deliver the Step 6 Merge Readiness Packet.
+**Acceptance criteria:**
+- [x] Tier 1 fresh `code-reviewer` and Tier 2 live `browser` audit pass with all Critical/Required findings fixed.
+- [ ] Step 6 Merge Readiness Packet presented for user approval before merging into `master`.
+
+---
+
+## Sub-Phase 60I: Turnstile Auth Hardening & Superadmin User Credentials (`saas_feature_flags_mvp`)
+
+#### Task 253: Module `turnstile-auth-hardening` Backend, Check & Status
+**Description:** Add `TURNSTILE_ENV_REQUESTED` in `config/settings.py`, `expected_action` verification & `get_turnstile_config_status()` in `inventory/services/turnstile_service.py`, `inventory.W001` system check in `inventory/checks.py` + `inventory/apps.py`, `TURNSTILE_LANGUAGE` in `context_processors.py` + `admin.py`, `TurnstilePasswordResetForm` in `inventory/forms.py`, and Turnstile enforcement in `verify_email_resend_view` (`inventory/views_saas.py`) + `CustomPasswordResetView`.
+**Acceptance criteria:**
+- [x] `verify_turnstile_token` rejects mismatched Cloudflare `action` payloads while keeping official dummy keys functional.
+- [x] `manage.py check` raises `inventory.W001` when `TURNSTILE_ENABLED` env is truthy with blank keys, and `/password-reset/` + `/verify-email/resend/` enforce Turnstile cleanly.
+
+---
+
+#### Task 254: Module `turnstile-auth-hardening` Templates & Control Plane Visibility
+**Description:** Extract shared responsive `inventory/templates/inventory/_turnstile_widget.html` (`data-action`, `data-language`, `data-size="flexible"`, narrow-mobile safe), wire across `registration/login.html`, `admin/login.html`, `saas/register.html`, `saas/landing.html`, `saas/password_reset.html`, and `saas/verify_email_pending.html` (preserving submitted `username`/`email` on error re-render), and surface read-only Turnstile status on `platform_admin/dashboard.html`.
+**Acceptance criteria:**
+- [x] All 5 auth forms render localized responsive Turnstile widgets with zero horizontal overflow at `320×711` / `360×800`.
+- [x] `/login/` and `/password-reset/` retain user-entered identifier on Turnstile error re-render.
+
+---
+
+#### Task 255: Module `superadmin-user-credentials` Service, Platform Admin & Django Admin
+**Description:** Implement `inventory/services/user_credentials_service.py` (`admin_update_user_email`, `admin_set_user_password`), add org-scoped superadmin-only endpoints (`platform_admin_update_member_email_view`, `platform_admin_set_member_password_view`) in `inventory/views_platform_admin.py` + `inventory/urls.py`, add per-member `<details>` controls in `platform_admin/organization_detail.html`, and sync `username` + `UserProfile.pending_email` on email edits in `CustomUserAdmin.save_model` (`inventory/admin.py`).
+**Acceptance criteria:**
+- [x] Superadmin email updates apply immediately with `<= 150` char uniqueness checks, `username == old_email` sync, and `pending_email` cleanup.
+- [x] Superadmin manual/random password updates validate strength, invalidate active target sessions, block cross-org IDOR (`404`) and non-superusers (`403`), and never log plaintext passwords.
+
+---
+
+#### Task 256: Phase 60I Translations, Regression Suites, Changelog & Full CLI Gates
+**Description:** Add ES/EN translations in `locale/` and compile via `compile_locales`, extend `tests/test_turnstile.py` and create `tests/test_superadmin_credentials.py`, update `CHANGELOG.md`, and pass all 5 CLI quality gates (`ruff`, `check`, `compile_locales`, `makemigrations --check --dry-run`, full `manage.py test`).
+**Acceptance criteria:**
+- [x] Zero untranslated Phase 60I strings across ES and EN.
+- [x] All 5 CLI quality gates pass 100% with zero failures and zero Phase 60I `storefront/` diffs.
+
+---
+
+#### Task 257: Phase 60I Post-Implementation Audit (Tier 1 & Tier 2) & Merge Readiness Packet
+**Description:** Execute Tier 1 (`code-reviewer`) and Tier 2 (live `browser` across `1440×900`, `390×844`, `360×800`, `320×711`) audits covering Turnstile auth forms and superadmin credential controls, resolve findings, delete disposable test rows and daemon server, verify `storefront/` untouched, and deliver the Step 6 Merge Readiness Packet.
+**Acceptance criteria:**
+- [x] Tier 1 fresh `code-reviewer` and Tier 2 live `browser` audit pass with all Critical/Required findings fixed.
+- [ ] Step 6 Merge Readiness Packet presented for user approval before merging into `master`.
+
+---
+
+## Sub-Phase 60J: Superadmin-Only Footer Build Info & Clean Copyright Footer (`saas_feature_flags_mvp`)
+
+#### Task 258: Gate Footer `build_info` Context Processor & Render Copyright Footer
+**Description:** Update `build_info(request)` in `inventory/context_processors.py` to return `None` for anonymous and non-superuser accounts, and update `inventory/templates/inventory/base.html` to show `#footer-copyright` (`SAAS_BRAND_NAME`) to all users while rendering `#footer-build-*` strictly for `is_superuser=True`.
+**Acceptance criteria:**
+- [x] Anonymous visitors, Assistants, Owners, Managers, and non-superuser Staff see `#footer-copyright` and receive `build_info=None` with zero build/SHA/env/stack details.
+- [x] Authenticated `is_superuser=True` users retain `#footer-build-time`, `#footer-build-sha`, and `#footer-build-env`.
+
+---
+
+#### Task 259: Phase 60J Translations, Tests, Changelog & All 5 CLI Gates
+**Description:** Add `"All rights reserved."` ES/EN entries and compile via `compile_locales`, align and expand `tests/test_build_info.py` and `tests/test_browser_daily_workflow.py`, update `CHANGELOG.md`, and pass all 5 CLI gates (`ruff`, `check`, `compile_locales`, `makemigrations --check --dry-run`, full `manage.py test`).
+**Acceptance criteria:**
+- [x] ES and EN locales compile cleanly without warnings or missing footer strings.
+- [x] All 5 CLI quality gates pass 100% with zero Phase 60J `storefront/` diffs.
+
+---
+
+#### Task 260: Phase 60J Post-Implementation Audit (Tier 1 & Tier 2) & Merge Readiness Packet
+**Description:** Execute Tier 1 (`code-reviewer`) and Tier 2 (live `browser` across `1440×900`, `390×844`, `360×800`, `320×711` covering anonymous, normal user, and superadmin footers), resolve any findings, delete disposable test accounts and daemon server, and deliver Step 6 Merge Readiness Packet.
+**Acceptance criteria:**
+- [x] Tier 1 fresh `code-reviewer` and Tier 2 live `browser` audit pass cleanly.
+- [ ] Step 6 Merge Readiness Packet presented for user approval before merging into `master`.
+
+---
+
+## Sub-Phase 60K: Configurable AI Photo Limit & SaaS Landing Marketplaces Copy (`saas_feature_flags_mvp`)
+
+#### Task 261: Schema Migration & Entitlements/Plan Service Support for `max_ai_photos_per_product`
+**Description:** Add `Plan.max_ai_photos_per_product` (`default=3`) and `OrganizationFeatureOverride.max_ai_photos_per_product_override` in `inventory/models.py`, update `DEFAULT_PLANS_SPEC` (`free-trial` lightweight copy, `solo-pro`/`shop-team` `ai_web_search` alignment, `max_ai_photos_per_product: 3`) + `get_limit`/`get_entitlement_snapshot` in `entitlements_service.py`, update `plan_service.py` (`1..20` validation on create/update/clone), and generate idempotent Migration `0038`.
+**Acceptance criteria:**
+- [x] `Plan.max_ai_photos_per_product` and `OrganizationFeatureOverride.max_ai_photos_per_product_override` migrate cleanly without clobbering customized plans.
+- [x] `get_limit(org, "max_ai_photos_per_product")` honors org overrides ahead of plan values (`1..20`).
+
+---
+
+#### Task 262: Platform Admin Plan & Organization Override Dashboard Controls
+**Description:** Wire `max_ai_photos_per_product` into `inventory/views_platform_plans.py`, `plan_form.html`, `plans_list.html`, `inventory/views_platform_admin.py`, and `organization_detail.html` (OPPO A74-safe inputs with `|unlocalize`, `min=1`, `max=20`, `text-base sm:text-sm`).
+**Acceptance criteria:**
+- [x] Superadmins can configure `Max AI Photos / Product` when creating, editing, or cloning a plan and inspect it on `/platform-admin/plans/`.
+- [x] Superadmins can override `max_ai_photos_per_product_override` (`1..20`) per organization in `/platform-admin/organizations/<id>/`.
+
+---
+
+#### Task 263: Enforce Parameterized AI Photo Limit Across AI Service & Intake
+**Description:** Update `identify_intake_product`, `generate_product_listing`, and `PREFLIGHT_*_INSTRUCTION` prompts in `inventory/services/ai_service.py`, plus `intake_view` / `intake_identify_view` (`inventory/views.py`) and `inventory/templates/inventory/intake.html` (`maxAiPhotos`) to enforce the plan/tenant AI photo cap uniformly.
+**Acceptance criteria:**
+- [x] Intake preflight (`identify_intake_product` & `intake.html` JS slice) and full listing copywriting (`generate_product_listing`) respect `get_limit(org, "max_ai_photos_per_product")` (default `3`).
+- [x] Changing plan limits to e.g. `2` or `6` visibly adjusts the number of image parts sent to Gemini Vision without altering stored photo upload caps (`max_photos_per_product`).
+
+---
+
+#### Task 264: Update SaaS Landing Copy, Anti-Bot Manual Flow & Plan Checklists
+**Description:** Update `inventory/views_saas.py` (`base_feature_labels` on starter plans), `inventory/templates/saas/landing.html`, and `inventory/templates/saas/_legal_base.html` to replace `Wallapop`/`Vinted` with `Marketplaces`, clarify manual copy-paste anti-bot mechanics, move AI web search from Pro to Team, add Free Trial base checks, reframe starter plan as a lightweight & direct tool, and add Pro custom marketplace descriptions copy (landing-only).
+**Acceptance criteria:**
+- [x] Zero `Wallapop` / `Vinted` strings appear on `landing.html` or `_legal_base.html` in EN or ES (`terms.html` legal disclaimers preserved; `storefront/` untouched).
+- [x] Free Trial shows base `✓` items + lightweight/direct framing; Pro shows custom marketplace descriptions without web search; Team includes AI web search.
+
+---
+
+#### Task 265: Phase 60K Translations, Regression Tests, Changelog & All 5 CLI Quality Gates
+**Description:** Add/update ES translations in `locale/es/LC_MESSAGES/django.po` and compile `.mo` via `compile_locales`, create/extend `tests/test_ai_photo_limit_and_landing.py` (and align existing plan/landing/AI tests), update `CHANGELOG.md`, mark completed tasks, and pass `ruff`, `check`, `compile_locales`, `makemigrations --check --dry-run`, and full `manage.py test`.
+**Acceptance criteria:**
+- [x] All new UI and plan strings compile cleanly in Spanish and English with zero untranslated gaps.
+- [x] All 5 CLI gates pass 100% with zero `storefront/` modifications.
+
+---
+
+#### Task 266: Phase 60K Post-Implementation Audit (Tier 1 & Tier 2) & Merge Readiness Packet
+**Description:** Run Tier 1 (`code-reviewer`) and Tier 2 (live `browser` audit across `1440×900`, `390×844`, `360×800`, and `320×711` covering `/`, `/platform-admin/plans/`, `/platform-admin/organizations/<id>/`, and `/intake/`), resolve any findings, clean disposable daemon/test artifacts, verify `storefront/` untouched, and present the Step 6 Merge Readiness Packet.
+**Acceptance criteria:**
+- [x] Tier 1 fresh `code-reviewer` and Tier 2 live `browser` audit pass with zero unresolved Critical/Required findings or horizontal overflow.
+- [ ] Step 6 Merge Readiness Packet presented to user before merging into `master`.
+
+---
+
+## Sub-Phase 60L: Plan Feature Surface Gating & Superuser-Only Token Metrics (`saas_feature_flags_mvp`)
+
+#### Task 267: Gate Intake Origin, Dashboard Pallets/Providers & Detail Origin/Cost Losslessly (`inventory/forms.py`, `inventory/views.py`)
+**Description:** Add plan checks for `inventory_pallets` across `ProductIntakeForm`, `ProductUpdateForm`, `product_intake_view`, `dashboard_view`, and `product_detail_view`, skipping sticky origin and pallet/provider queries while preserving existing `pallet`, `provider`, and `acquisition_cost` fields on downgrade/upgrade.
+**Acceptance criteria:**
+- [x] Non-pallet plans omit origin assignment on intake and ignore pallet/provider dashboard filters without breaking future upgrades.
+- [x] Saving edits in `ProductUpdateForm` on a non-pallet plan preserves any prior stored `pallet`, `provider`, and `acquisition_cost` values.
+
+---
+
+#### Task 268: Gate Storefront Controls (`public_storefront`), Ask Doubt (`team_assistants`) & Token Toast (`is_superuser`) in Backend
+**Description:** Separate `reserved_condition_controls_present` from `storefront_controls_present` in `ProductUpdateForm.clean()`, enforce `team_assistants` in `product_add_clarification_view`, expose `can_use_storefront` / `can_use_team` in `product_detail_view`, and restrict `"tokens saved"` flash telemetry in `verify_compliance_view` to `request.user.is_superuser`.
+**Acceptance criteria:**
+- [x] Checking/unchecking `is_reserved` persists cleanly on non-storefront plans while preserving `category`, `is_public`, and `is_featured`.
+- [x] `POST /products/<pk>/clarifications/add/` is blocked when `team_assistants=False` while `add-direct/` stays enabled; non-superusers see no token savings toast.
+
+---
+
+#### Task 269: Update Intake, Dashboard & Product Detail Templates (`intake.html`, `dashboard.html`, `product_detail.html`)
+**Description:** Hide `id_origin` (`can_use_pallets`) in `intake.html`; hide `#palletFilterForm`/`#providerFilterForm` in `dashboard.html`; hide `#product-pallet-badge`, `#product-provider-badge`, `Origin Pallet`/`Provider`/`Acquisition Cost` (`can_use_pallets`), storefront preview + category/visible/featured + views/clicks counters (`can_use_storefront`) while polishing Condition + Reserved alignment, Ask Assistant tab/form (`can_use_team`), and `#clauseGuardTokenSavings` (`request.user.is_superuser`) in `product_detail.html`.
+**Acceptance criteria:**
+- [x] All 5 UI adjustments render cleanly across Desktop (`1440×900`) and OPPO A74 (`360×800` & `320×711`) with zero horizontal overflow or dead grid gaps.
+
+---
+
+#### Task 270: Phase 60L Translations, Regression Suite, Changelog & All 5 CLI Gates
+**Description:** Add new ES translations in `locale/es/LC_MESSAGES/django.po` and run `compile_locales`, create `tests/test_feature_surface_gating.py` covering all 5 capabilities + preservation/superuser rules + upgrade flows, update `CHANGELOG.md`, mark completed tasks, and pass all 5 CLI quality gates (`ruff`, `check`, `compile_locales`, `makemigrations --check --dry-run`, full `manage.py test`).
+**Acceptance criteria:**
+- [x] ES/EN translations compile cleanly and all automated tests pass 100% with zero `storefront/` diffs.
+
+---
+
+#### Task 271: Phase 60L Post-Implementation Audit (Tier 1 & Tier 2) & Merge Readiness Packet
+**Description:** Execute Tier 1 (`code-reviewer`) and Tier 2 (live `browser` audit across `1440×900`, `390×844`, `360×800`, `320×711` covering both starter plan UI and Team/Superuser UI across `/intake/`, `/dashboard/`, and `/products/<pk>/`), fix any findings, delete disposable test data and daemon, and present the Step 6 Merge Readiness Packet.
+**Acceptance criteria:**
+- [x] Tier 1 fresh `code-reviewer` and Tier 2 live `browser` audit pass cleanly with zero unresolved issues.
+- [x] Step 6 Merge Readiness Packet presented to user before merging into `master`.
+
+---
+
+#### Task 272: Phase 60M Ready-to-Publish SaaS Landing Positioning, Localization, Tests & Tier 2 Audit
+**Description:** Replace `"manual"` / `"copy & paste"` landing friction across Hero, Mockup, Step 3, Credit Strip, Volume Tier 1, `BASE_STARTER_FEATURE_LABELS`, and FAQs #2/#3 with `"1-tap ready listing kit under your control"` messaging (keeping transparent non-bot assurance inside FAQ #1), update ES `.po`/`.mo` + tests + docs, and pass Tier 2 audit + all 5 CLI gates.
+**Acceptance criteria:**
+- [x] `landing.html`, `views_saas.py`, `locale/es/LC_MESSAGES/django.po` (`compile_locales`), `tests/test_ai_photo_limit_and_landing.py`, and `tests/test_saas_auth.py` updated and verified green.
+- [x] All 5 CLI gates + Tier 1 `code-reviewer` + Tier 2 `browser` audit pass cleanly and Merge Readiness Packet is presented for approval.
+
+
+---
+
+### Sub-Phase 60N Tasks: SaaS Meta Pixel Controls & Landing Funnel Events (`saas_feature_flags_mvp`)
+
+#### Task 273: Add `.env` Toggle, `PlatformAnalyticsSettings` Model, Migration `0039` & Django Admin
+**Description:** Document `META_PIXEL_ENABLED` in `.env.example`, parse `META_PIXEL_ENABLED` in `config/settings.py`, add `PlatformAnalyticsSettings` singleton model in `inventory/models.py` with numeric validator `^[0-9]{5,25}$` and cache invalidation on `save`/`delete`, generate Migration `0039`, and register `PlatformAnalyticsSettingsAdmin` in `inventory/admin.py`.
+**Acceptance criteria:**
+- [x] `PlatformAnalyticsSettings.get_solo()` resolves reliably, validates Tag ID strictly (`5–25` digits), and invalidates cached config on save/delete.
+- [x] Migration `0039` applies cleanly and `makemigrations --check --dry-run` reports zero pending changes.
+
+---
+
+#### Task 274: Build `marketing_service.py`, `saas_context()` Wiring & `/platform-admin/` Controls UI
+**Description:** Create `inventory/services/marketing_service.py` (`sanitize_meta_pixel_id`, `resolve_meta_pixel_config`, `update_meta_pixel_settings`, `reset_meta_pixel_settings_to_env`), inject `META_PIXEL_ID` and `META_PIXEL_ENABLED` in `inventory/context_processors.py`, mount `POST /platform-admin/marketing/meta-pixel/` (`platform_admin_update_meta_pixel_view`) in `inventory/urls.py` and `inventory/views_platform_admin.py`, and add `#platformMetaPixelStatusBadge` + Meta Pixel config card to `inventory/templates/platform_admin/dashboard.html`.
+**Acceptance criteria:**
+- [x] Superadmin can set/edit numeric Tag ID, toggle enable/disable, or reset to `.env` fallback live in `/platform-admin/`; non-superadmins are rejected cleanly (`403`/redirect).
+- [x] `IS_SAAS_MODE=False` suppresses Meta Pixel immediately without querying DB.
+
+---
+
+#### Task 275: Upgrade `_meta_pixel.html` & Wire Landing Funnel Events (`ViewContent`, `Lead`, `PageView`, `CompleteRegistration`)
+**Description:** Update `inventory/templates/saas/_meta_pixel.html` to check `IS_SAAS_MODE and META_PIXEL_ENABLED and META_PIXEL_ID`, preserve `PageView` and one-shot `CompleteRegistration`, add `data-meta-cta` tags on CTA links (`#navStartFreeBtn`, `#ctaStartFree`, plan card `#registro` links), and wire deduplicated zero-PII `ViewContent` (demo/volume/plans) and `Lead` (CTA click / `#landingRegisterForm` interaction) tracking in `inventory/templates/saas/landing.html`.
+**Acceptance criteria:**
+- [x] Enabling/disabling Meta Pixel toggles all `<script>`/`<noscript>` emission immediately without restarts.
+- [x] `PageView`, `ViewContent`, `Lead`, and one-shot `CompleteRegistration` fire accurately on SaaS routes with zero PII and zero errors when disabled or blocked.
+
+---
+
+#### Task 276: Phase 60N Translations, Comprehensive Test Suite & Changelog
+**Description:** Add Spanish translations in `locale/es/LC_MESSAGES/django.po` (`compile_locales`), create `tests/test_meta_pixel.py` covering env fallback, DB override/reset, numeric XSS rejection, storefront suppression, Platform Admin RBAC, cache invalidation, and landing/auth funnel events, update `CHANGELOG.md`, and run all 5 CLI quality gates (`ruff`, `check`, `compile_locales`, `makemigrations --check --dry-run`, full `manage.py test`).
+**Acceptance criteria:**
+- [x] `tests/test_meta_pixel.py`, `tests/test_saas_auth.py`, and the full `manage.py test` suite pass 100% with zero `storefront/` changes.
+
+---
+
+#### Task 277: Phase 60N Post-Implementation Audit (Tier 1 & Tier 2) & Merge Readiness Packet
+**Description:** Run Tier 1 (`code-reviewer`) and Tier 2 (live `browser` audit across `1440×900`, `390×844`, `360×800`, `320×711` covering `/platform-admin/` Meta Pixel config form + `/` landing funnel `fbq` events enabled vs disabled), fix any findings, delete disposable test data and daemon, and present the Step 6 Merge Readiness Packet.
+**Acceptance criteria:**
+- [x] Tier 1 fresh `code-reviewer` and Tier 2 live `browser` audit pass cleanly with zero unresolved issues.
+- [x] Step 6 Merge Readiness Packet presented to user before merging into `master`.

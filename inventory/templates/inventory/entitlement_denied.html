@@ -1,0 +1,36 @@
+{% extends "inventory/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Plan Limit or Pro Feature" %} — {{ SAAS_BRAND_NAME|default:"Rápido Pack" }}{% endblock %}
+
+{% block content %}
+<div class="min-h-[65vh] flex flex-col justify-center items-center py-8 px-3 sm:px-4">
+  <div class="w-full max-w-lg bg-white rounded-2xl border border-slate-200 p-5 sm:p-8 shadow-sm space-y-5 text-center min-w-0">
+    <div class="inline-flex w-12 h-12 rounded-xl bg-amber-100 text-amber-900 items-center justify-center text-2xl font-bold mx-auto" aria-hidden="true">
+      {% if denied_code == "insufficient_credits" or denied_code == "quota_exceeded" %}⚡{% else %}🔒{% endif %}
+    </div>
+    <h1 class="text-xl sm:text-2xl font-extrabold text-[#0D1B3E]">
+      {% if denied_code == "insufficient_credits" %}
+        {% trans "AI credits exhausted" %}
+      {% elif denied_code == "quota_exceeded" %}
+        {% trans "Active product limit reached" %}
+      {% else %}
+        {% trans "Pro Feature Required" %}
+      {% endif %}
+    </h1>
+    <div role="alert" class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-sm font-medium leading-relaxed break-words">
+      {{ denied_message }}
+    </div>
+    <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+      <a href="{% url 'inventory:dashboard' %}"
+         class="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] font-extrabold text-sm inline-flex items-center justify-center transition-colors">
+        &larr; {% trans "Back to Dashboard" %}
+      </a>
+      <a href="{% url 'inventory:intake' %}"
+         class="px-5 py-2.5 min-h-[44px] rounded-xl border border-[#0D1B3E]/25 bg-white hover:bg-[#F7FAFC] text-[#0D1B3E] font-semibold text-sm inline-flex items-center justify-center transition-colors">
+        {% trans "New Intake" %}
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,10 +1,13 @@
 import logging
+import re
 from contextvars import ContextVar
 from datetime import timedelta
 from decimal import Decimal
 
 from django.conf import settings
-from django.core.validators import MaxValueValidator, MinValueValidator, URLValidator
+from django.core.cache import cache
+from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator, URLValidator
 from django.db import models, transaction
 from django.db.models.signals import post_delete, post_save
 from django.dispatch import receiver
@@ -307,6 +310,179 @@ class StorefrontConfiguration(models.Model):
         return obj
 
 
+class OrganizationApprovalStatus(models.TextChoices):
+    APPROVED = "approved", _("Approved")
+    PENDING = "pending", _("Pending Approval")
+    SUSPENDED = "suspended", _("Suspended")
+
+
+class OrganizationRole(models.TextChoices):
+    OWNER = "owner", _("Owner")
+    MANAGER = "manager", _("Manager")
+    ASSISTANT = "assistant", _("Assistant")
+
+
+class MonthlyVolumeTier(models.TextChoices):
+    LESS_THAN_15 = "less_than_15", _("Less than 15 products/month")
+    BETWEEN_15_AND_50 = "15_to_50", _("15 to 50 products/month")
+    MORE_THAN_50 = "more_than_50", _("More than 50 products/month")
+
+
+DEFAULT_ORG_SLUG = "rapido-pack"
+
+
+class Organization(models.Model):
+    name = models.CharField(
+        max_length=150,
+        verbose_name=_("Organization Name"),
+    )
+    slug = models.SlugField(
+        max_length=160,
+        unique=True,
+        blank=True,
+        verbose_name=_("Slug"),
+    )
+    is_active = models.BooleanField(
+        default=True,
+        db_index=True,
+        verbose_name=_("Is Active"),
+    )
+    approval_status = models.CharField(
+        max_length=20,
+        choices=OrganizationApprovalStatus.choices,
+        default=OrganizationApprovalStatus.APPROVED,
+        db_index=True,
+        verbose_name=_("Approval Status"),
+    )
+    is_internal_store = models.BooleanField(
+        default=False,
+        db_index=True,
+        verbose_name=_("Is Internal Store"),
+        help_text=_("True exclusively for Tenant #1 (Rápido Pack physical store)"),
+    )
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="owned_organizations",
+        verbose_name=_("Owner"),
+    )
+    monthly_volume_tier = models.CharField(
+        max_length=20,
+        choices=MonthlyVolumeTier.choices,
+        blank=True,
+        default="",
+        db_index=True,
+        verbose_name=_("Monthly Product Volume"),
+    )
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Created At"))
+    updated_at = models.DateTimeField(auto_now=True, verbose_name=_("Updated At"))
+
+    class Meta:
+        ordering = ["id"]
+        verbose_name = _("Organization")
+        verbose_name_plural = _("Organizations")
+
+    def __str__(self):
+        return self.name
+
+    def save(self, *args, **kwargs):
+        if not self.slug and self.name:
+            base_slug = slugify(self.name)[:140] or "workspace"
+            candidate = base_slug
+            suffix = 2
+            while Organization.objects.filter(slug=candidate).exclude(pk=self.pk).exists():
+                candidate = f"{base_slug[:130]}-{suffix}"
+                suffix += 1
+            self.slug = candidate
+        super().save(*args, **kwargs)
+
+
+class OrganizationMembership(models.Model):
+    organization = models.ForeignKey(
+        Organization,
+        on_delete=models.CASCADE,
+        related_name="memberships",
+        verbose_name=_("Organization"),
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="org_memberships",
+        verbose_name=_("User"),
+    )
+    role = models.CharField(
+        max_length=20,
+        choices=OrganizationRole.choices,
+        default=OrganizationRole.OWNER,
+        db_index=True,
+        verbose_name=_("Role"),
+    )
+    is_active = models.BooleanField(
+        default=True,
+        db_index=True,
+        verbose_name=_("Is Active"),
+    )
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Created At"))
+
+    class Meta:
+        ordering = ["organization_id", "id"]
+        verbose_name = _("Organization Membership")
+        verbose_name_plural = _("Organization Memberships")
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organization", "user"],
+                name="unique_org_user_membership",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.user} @ {self.organization} ({self.role})"
+
+
+def get_default_organization() -> Organization:
+    """
+    Returns Tenant #1 (the internal Rápido Pack organization), creating it idempotently
+    if not yet present in the active database.
+    """
+    org = Organization.objects.filter(is_internal_store=True).order_by("id").first()
+    if org is not None:
+        return org
+    org, created = Organization.objects.get_or_create(
+        slug=DEFAULT_ORG_SLUG,
+        defaults={
+            "name": "Rápido Pack",
+            "is_internal_store": True,
+            "is_active": True,
+            "approval_status": OrganizationApprovalStatus.APPROVED,
+        },
+    )
+    if not created and not org.is_internal_store:
+        org.is_internal_store = True
+        org.save(update_fields=["is_internal_store"])
+    return org
+
+
+def get_default_organization_id() -> int:
+    """
+    Resolves Tenant #1's PK using minimal `id` column projection so historical
+    migrations (such as `0033`) never fail when newer columns are added to `Organization`.
+    """
+    org_id = (
+        Organization.objects.filter(is_internal_store=True)
+        .order_by("id")
+        .values_list("id", flat=True)
+        .first()
+    )
+    if org_id is not None:
+        return int(org_id)
+    org_id = Organization.objects.filter(slug=DEFAULT_ORG_SLUG).values_list("id", flat=True).first()
+    if org_id is not None:
+        return int(org_id)
+    return get_default_organization().pk
+
+
 class Provider(models.Model):
     """
     Represents a commercial origin or supplier for pallets and standalone products
@@ -315,15 +491,20 @@ class Provider(models.Model):
 
     WALK_IN_DEFAULT_SLUG = "compra-en-tienda-particular"
 
+    organization = models.ForeignKey(
+        Organization,
+        on_delete=models.CASCADE,
+        related_name="providers",
+        default=get_default_organization_id,
+        verbose_name=_("Organization"),
+    )
     name = models.CharField(
         max_length=120,
-        unique=True,
         verbose_name=_("Provider Name"),
         help_text=_("Supplier, liquidator, or acquisition origin name"),
     )
     slug = models.SlugField(
         max_length=120,
-        unique=True,
         blank=True,
         verbose_name=_("Slug"),
         help_text=_("URL-safe unique identifier (auto-generated if left blank)"),
@@ -376,6 +557,16 @@ class Provider(models.Model):
         ordering = ["name"]
         verbose_name = _("Provider")
         verbose_name_plural = _("Providers")
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organization", "name"],
+                name="unique_org_provider_name",
+            ),
+            models.UniqueConstraint(
+                fields=["organization", "slug"],
+                name="unique_org_provider_slug",
+            ),
+        ]
 
     def __str__(self):
         return self.name
@@ -393,11 +584,17 @@ class Provider(models.Model):
         return f"{self.type_icon} {self.name}"
 
     def save(self, *args, **kwargs):
+        if not self.organization_id:
+            self.organization_id = get_default_organization_id()
         if not self.slug and self.name:
             base_slug = slugify(self.name)[:110] or "provider"
             candidate = base_slug
             suffix = 2
-            while Provider.objects.filter(slug=candidate).exclude(pk=self.pk).exists():
+            while (
+                Provider.objects.filter(organization_id=self.organization_id, slug=candidate)
+                .exclude(pk=self.pk)
+                .exists()
+            ):
                 candidate = f"{base_slug[:100]}-{suffix}"
                 suffix += 1
             self.slug = candidate
@@ -408,8 +605,14 @@ class Pallet(models.Model):
     """
     Represents an acquired liquidation pallet or inventory lot.
     """
+    organization = models.ForeignKey(
+        Organization,
+        on_delete=models.CASCADE,
+        related_name="pallets",
+        default=get_default_organization_id,
+        verbose_name=_("Organization"),
+    )
     number = models.PositiveIntegerField(
-        unique=True,
         db_index=True,
         verbose_name=_("Pallet Number"),
         help_text=_("Sequential pallet identification number"),
@@ -480,6 +683,12 @@ class Pallet(models.Model):
         ordering = ["-number"]
         verbose_name = _("Pallet")
         verbose_name_plural = _("Pallets")
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organization", "number"],
+                name="unique_org_pallet_number",
+            )
+        ]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -493,6 +702,11 @@ class Pallet(models.Model):
         return f"Pallet #{self.number} ({self.received_date})"
 
     def save(self, *args, **kwargs):
+        if not self.organization_id:
+            if self.provider_id and self.provider:
+                self.organization_id = self.provider.organization_id
+            else:
+                self.organization_id = get_default_organization_id()
         is_adding = self._state.adding
         initial_provider_id = getattr(self, "_initial_provider_id", None)
         update_fields = kwargs.get("update_fields")
@@ -533,10 +747,21 @@ class ProductQuerySet(models.QuerySet):
         finally:
             _deleting_product_pks.reset(token)
 
+    def for_organization(self, organization):
+        if organization is None:
+            return self.none()
+        org_id = organization.pk if hasattr(organization, "pk") else organization
+        return self.filter(organization_id=org_id)
+
     def public_visible(self):
         seven_days_ago = timezone.now() - timedelta(days=7)
         return (
-            self.filter(is_public=True, sale_price__gt=Decimal("0.00"))
+            self.filter(
+                organization__is_internal_store=True,
+                is_deleted=False,
+                is_public=True,
+                sale_price__gt=Decimal("0.00"),
+            )
             .exclude(ai_title="")
             .filter(
                 models.Q(status__in=[ProductStatus.READY, ProductStatus.PUBLISHED], is_sold=False)
@@ -547,6 +772,14 @@ class ProductQuerySet(models.QuerySet):
 
 class Product(models.Model):
     objects = ProductQuerySet.as_manager()
+
+    organization = models.ForeignKey(
+        Organization,
+        on_delete=models.CASCADE,
+        related_name="products",
+        default=get_default_organization_id,
+        verbose_name=_("Organization"),
+    )
 
     raw_note = models.TextField(
         blank=True,
@@ -1210,6 +1443,22 @@ class Product(models.Model):
                     update_fields_arg = list(uf)
                     kwargs["update_fields"] = update_fields_arg
 
+        if not self.organization_id:
+            if self.pallet_id:
+                cached_pallet = self._state.fields_cache.get("pallet")
+                if cached_pallet is not None and cached_pallet.pk == self.pallet_id:
+                    self.organization_id = cached_pallet.organization_id
+                else:
+                    self.organization_id = Pallet.objects.filter(pk=self.pallet_id).values_list("organization_id", flat=True).first()
+            elif self.provider_id:
+                cached_provider = self._state.fields_cache.get("provider")
+                if cached_provider is not None and cached_provider.pk == self.provider_id:
+                    self.organization_id = cached_provider.organization_id
+                else:
+                    self.organization_id = Provider.objects.filter(pk=self.provider_id).values_list("organization_id", flat=True).first()
+            if not self.organization_id:
+                self.organization_id = get_default_organization_id()
+
         initial_status = getattr(self, "_initial_status", None)
         initial_is_sold = getattr(self, "_initial_is_sold", None)
         is_adding = self._state.adding
@@ -1535,6 +1784,7 @@ class Product(models.Model):
                 ]
             )
         ProductStatusLog.objects.create(
+            organization_id=self.organization_id,
             product=self,
             from_status=self.status,
             to_status=self.status,
@@ -1567,6 +1817,7 @@ class Product(models.Model):
             )
         acting_user = user if (user and getattr(user, "is_authenticated", False)) else None
         ProductStatusLog.objects.create(
+            organization_id=self.organization_id,
             product=self,
             from_status=self.status,
             to_status=self.status,
@@ -1588,13 +1839,27 @@ class Product(models.Model):
 
 
 
+def product_image_upload_to(instance, filename: str) -> str:
+    """
+    Scopes product image uploads by tenant (`tenants/<org_id>/products/YYYY/MM/<filename>`),
+    preserving clean separation in OCI Object Storage for GDPR purge and multi-tenancy.
+    """
+    now = timezone.now()
+    org_id = None
+    if getattr(instance, "product_id", None) and getattr(instance, "product", None):
+        org_id = getattr(instance.product, "organization_id", None)
+    if org_id:
+        return f"tenants/{org_id}/products/{now:%Y/%m}/{filename}"
+    return f"products/{now:%Y/%m}/{filename}"
+
+
 class ProductImage(models.Model):
     product = models.ForeignKey(
         Product,
         on_delete=models.CASCADE,
         related_name="images"
     )
-    image = models.ImageField(upload_to="products/%Y/%m/")
+    image = models.ImageField(upload_to=product_image_upload_to)
     order = models.PositiveIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -2109,6 +2374,7 @@ def sync_product_on_clarification_save(sender, instance, created=False, **kwargs
                     body=(instance.question or "")[:140],
                     url=f"/products/{product.pk}/",
                     tag=f"clarification-product-{product.pk}",
+                    organization=product.organization,
                 )
             except Exception:
                 pass
@@ -2145,6 +2411,7 @@ def sync_product_on_clarification_save(sender, instance, created=False, **kwargs
                     body=(instance.answer or str(_("Assistant provided clarification details.")))[:140],
                     url=f"/products/{product.pk}/",
                     tag=f"clarification-resolved-{product.pk}",
+                    organization=product.organization,
                 )
             except Exception:
                 pass
@@ -2187,6 +2454,7 @@ def notify_managers_on_product_lifecycle_save(sender, instance, created=False, *
                 body=str(_("Title and description are ready — waiting for sale price (€).")),
                 url=f"/products/{instance.pk}/",
                 tag=f"product-price-pending-{instance.pk}",
+                organization=instance.organization,
             )
 
         # Out-of-sync notification when published product transitions needs_platform_sync: False -> True
@@ -2425,6 +2693,14 @@ class PushSubscription(models.Model):
 
 
 class ProductStatusLog(models.Model):
+    organization = models.ForeignKey(
+        Organization,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="status_logs",
+        verbose_name=_("Organization"),
+    )
     product = models.ForeignKey(
         Product,
         on_delete=models.SET_NULL,
@@ -2502,6 +2778,8 @@ class ProductStatusLog(models.Model):
             self.product_id_snapshot = self.product_id
         if self.product and not self.product_title_snapshot:
             self.product_title_snapshot = getattr(self.product, "display_title", "")
+        if not self.organization_id and self.product_id and self.product:
+            self.organization_id = getattr(self.product, "organization_id", None)
         super().save(*args, **kwargs)
 
     def __str__(self):
@@ -2526,7 +2804,9 @@ def log_status_change(product, from_status, to_status, user=None, trigger="", no
     acting_user = user if (user and getattr(user, "is_authenticated", False)) else None
     prod_id = product.pk if product else None
     prod_title = getattr(product, "display_title", "") if product else ""
+    org_id = getattr(product, "organization_id", None) if product else None
     return ProductStatusLog.objects.create(
+        organization_id=org_id,
         product=product,
         product_id_snapshot=prod_id,
         product_title_snapshot=prod_title,
@@ -2539,6 +2819,13 @@ def log_status_change(product, from_status, to_status, user=None, trigger="", no
 
 
 class IntakeBatchSession(models.Model):
+    organization = models.ForeignKey(
+        Organization,
+        on_delete=models.CASCADE,
+        related_name="intake_batches",
+        default=get_default_organization_id,
+        verbose_name=_("Organization"),
+    )
     assistant = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -2583,6 +2870,7 @@ class IntakeBatchSession(models.Model):
         verbose_name_plural = _("Intake Batch Sessions")
         indexes = [
             models.Index(fields=["is_notified", "last_activity_at"]),
+            models.Index(fields=["organization", "is_notified", "last_activity_at"]),
             models.Index(fields=["assistant", "is_notified"]),
         ]
 
@@ -2592,3 +2880,570 @@ class IntakeBatchSession(models.Model):
         return f"Batch #{self.pk} by {assistant_name} ({self.product_count} items) - {status_label}"
 
 
+class PromptAbuseLog(models.Model):
+    organization = models.ForeignKey(
+        Organization,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="prompt_abuse_logs",
+        verbose_name=_("Organization"),
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="prompt_abuse_logs",
+        verbose_name=_("User"),
+    )
+    endpoint = models.CharField(
+        max_length=60,
+        db_index=True,
+        verbose_name=_("Endpoint"),
+        help_text=_("AI endpoint where the suspicious input was submitted"),
+    )
+    matched_rules = models.JSONField(
+        default=list,
+        blank=True,
+        verbose_name=_("Matched Firewall Rules"),
+    )
+    excerpt = models.CharField(
+        max_length=300,
+        blank=True,
+        default="",
+        verbose_name=_("Input Excerpt"),
+    )
+    was_blocked = models.BooleanField(
+        default=False,
+        db_index=True,
+        verbose_name=_("Was Blocked"),
+    )
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+        db_index=True,
+        verbose_name=_("Created At"),
+    )
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = _("Prompt Abuse Log")
+        verbose_name_plural = _("Prompt Abuse Logs")
+
+    def __str__(self):
+        rules_str = ", ".join(self.matched_rules or []) or "heuristic"
+        return f"[{self.endpoint}] {rules_str} ({self.created_at:%Y-%m-%d %H:%M})"
+
+
+class SubscriptionStatus(models.TextChoices):
+    TRIALING = "trialing", _("Trialing")
+    ACTIVE = "active", _("Active")
+    PAST_DUE = "past_due", _("Past Due")
+    CANCELED = "canceled", _("Canceled")
+    PAUSED = "paused", _("Paused")
+
+
+class BillingProvider(models.TextChoices):
+    MANUAL = "manual", _("Manual / Admin")
+    STRIPE = "stripe", _("Stripe")
+
+
+CANONICAL_FEATURE_FLAGS: tuple[str, ...] = (
+    "ai_pricing",
+    "ai_web_search",
+    "ai_policy_analyzer",
+    "inventory_pallets",
+    "marketplace_sync",
+    "team_assistants",
+    "push_notifications",
+    "public_storefront",
+)
+
+DEFAULT_CREDIT_WEIGHTS: dict[str, int] = {
+    "intake_identify": 1,
+    "copywriting": 1,
+    "verify_compliance": 1,
+    "web_search_research": 3,
+}
+
+
+class Plan(models.Model):
+    code = models.SlugField(
+        max_length=50,
+        unique=True,
+        verbose_name=_("Plan Code"),
+    )
+    name = models.CharField(
+        max_length=100,
+        verbose_name=_("Plan Name"),
+    )
+    name_es = models.CharField(
+        max_length=100,
+        blank=True,
+        default="",
+        verbose_name=_("Plan Name (Spanish)"),
+    )
+    description = models.TextField(
+        blank=True,
+        default="",
+        verbose_name=_("Description"),
+    )
+    description_es = models.TextField(
+        blank=True,
+        default="",
+        verbose_name=_("Description (Spanish)"),
+    )
+    monthly_price_eur = models.DecimalField(
+        max_digits=8,
+        decimal_places=2,
+        default=Decimal("0.00"),
+        verbose_name=_("Monthly Price (€)"),
+    )
+    stripe_price_id = models.CharField(
+        max_length=120,
+        blank=True,
+        default="",
+        verbose_name=_("Stripe Price ID"),
+    )
+    max_active_products = models.PositiveIntegerField(
+        default=50,
+        verbose_name=_("Max Active Products"),
+        help_text=_("Base cap on non-deleted, non-sold products (0 when unlimited)"),
+    )
+    monthly_ai_credits = models.PositiveIntegerField(
+        default=100,
+        verbose_name=_("Monthly AI Credits"),
+    )
+    max_photos_per_product = models.PositiveIntegerField(
+        default=10,
+        verbose_name=_("Max Photos per Product"),
+    )
+    max_ai_photos_per_product = models.PositiveIntegerField(
+        default=3,
+        verbose_name=_("Max AI Photos per Product"),
+    )
+    max_seats = models.PositiveIntegerField(
+        default=1,
+        verbose_name=_("Max Team Seats"),
+    )
+    feature_flags = models.JSONField(
+        default=dict,
+        blank=True,
+        verbose_name=_("Feature Flags"),
+    )
+    credit_weights = models.JSONField(
+        default=dict,
+        blank=True,
+        verbose_name=_("AI Credit Weights"),
+    )
+    display_order = models.PositiveSmallIntegerField(
+        default=10,
+        db_index=True,
+        verbose_name=_("Display Order"),
+    )
+    is_default = models.BooleanField(
+        default=False,
+        db_index=True,
+        verbose_name=_("Is Default Plan"),
+    )
+    is_unlimited = models.BooleanField(
+        default=False,
+        verbose_name=_("Is Unlimited"),
+    )
+    is_active = models.BooleanField(
+        default=True,
+        db_index=True,
+        verbose_name=_("Is Active"),
+    )
+    is_public = models.BooleanField(
+        default=False,
+        db_index=True,
+        verbose_name=_("Show on Public Landing"),
+    )
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Created At"))
+    updated_at = models.DateTimeField(auto_now=True, verbose_name=_("Updated At"))
+
+    class Meta:
+        ordering = ["display_order", "monthly_price_eur", "id"]
+        verbose_name = _("Plan")
+        verbose_name_plural = _("Plans")
+
+    def __str__(self):
+        return f"{self.name} ({self.code})"
+
+    def get_localized_name(self, lang: str | None = None) -> str:
+        active_lang = (lang or get_language() or "en").lower()
+        if active_lang.startswith("es") and (self.name_es or "").strip():
+            return self.name_es.strip()
+        return self.name
+
+    def get_localized_description(self, lang: str | None = None) -> str:
+        active_lang = (lang or get_language() or "en").lower()
+        if active_lang.startswith("es") and (self.description_es or "").strip():
+            return self.description_es.strip()
+        return self.description
+
+
+class Subscription(models.Model):
+    organization = models.OneToOneField(
+        Organization,
+        on_delete=models.CASCADE,
+        related_name="subscription",
+        verbose_name=_("Organization"),
+    )
+    plan = models.ForeignKey(
+        Plan,
+        on_delete=models.PROTECT,
+        related_name="subscriptions",
+        verbose_name=_("Plan"),
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=SubscriptionStatus.choices,
+        default=SubscriptionStatus.TRIALING,
+        db_index=True,
+        verbose_name=_("Status"),
+    )
+    billing_provider = models.CharField(
+        max_length=20,
+        choices=BillingProvider.choices,
+        default=BillingProvider.MANUAL,
+        verbose_name=_("Billing Provider"),
+    )
+    stripe_customer_id = models.CharField(
+        max_length=120,
+        null=True,
+        blank=True,
+        db_index=True,
+        verbose_name=_("Stripe Customer ID"),
+    )
+    stripe_subscription_id = models.CharField(
+        max_length=120,
+        null=True,
+        blank=True,
+        unique=True,
+        verbose_name=_("Stripe Subscription ID"),
+    )
+    stripe_price_id = models.CharField(
+        max_length=120,
+        null=True,
+        blank=True,
+        verbose_name=_("Stripe Price ID Snapshot"),
+    )
+    current_period_start = models.DateTimeField(
+        default=timezone.now,
+        verbose_name=_("Current Period Start"),
+    )
+    current_period_end = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name=_("Current Period End"),
+    )
+    ai_credits_balance = models.IntegerField(
+        default=100,
+        verbose_name=_("AI Credits Balance"),
+    )
+    ai_credits_used_period = models.PositiveIntegerField(
+        default=0,
+        verbose_name=_("AI Credits Used in Period"),
+    )
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Created At"))
+    updated_at = models.DateTimeField(auto_now=True, verbose_name=_("Updated At"))
+
+    class Meta:
+        ordering = ["organization_id"]
+        verbose_name = _("Subscription")
+        verbose_name_plural = _("Subscriptions")
+
+    def __str__(self):
+        return f"{self.organization} — {self.plan.code} ({self.status})"
+
+
+class OrganizationFeatureOverride(models.Model):
+    organization = models.OneToOneField(
+        Organization,
+        on_delete=models.CASCADE,
+        related_name="feature_override",
+        verbose_name=_("Organization"),
+    )
+    feature_flags_override = models.JSONField(
+        default=dict,
+        blank=True,
+        verbose_name=_("Feature Flag Overrides"),
+    )
+    max_active_products_override = models.PositiveIntegerField(
+        null=True,
+        blank=True,
+        verbose_name=_("Max Active Products Override"),
+    )
+    monthly_ai_credits_override = models.PositiveIntegerField(
+        null=True,
+        blank=True,
+        verbose_name=_("Monthly AI Credits Override"),
+    )
+    max_photos_per_product_override = models.PositiveIntegerField(
+        null=True,
+        blank=True,
+        verbose_name=_("Max Photos per Product Override"),
+    )
+    max_ai_photos_per_product_override = models.PositiveIntegerField(
+        null=True,
+        blank=True,
+        verbose_name=_("Max AI Photos per Product Override"),
+    )
+    max_seats_override = models.PositiveIntegerField(
+        null=True,
+        blank=True,
+        verbose_name=_("Max Seats Override"),
+    )
+    credit_weights_override = models.JSONField(
+        default=dict,
+        blank=True,
+        verbose_name=_("AI Credit Weight Overrides"),
+    )
+    notes = models.TextField(
+        blank=True,
+        default="",
+        verbose_name=_("Internal Notes"),
+    )
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="updated_org_overrides",
+        verbose_name=_("Updated By"),
+    )
+    updated_at = models.DateTimeField(auto_now=True, verbose_name=_("Updated At"))
+
+    class Meta:
+        verbose_name = _("Organization Feature Override")
+        verbose_name_plural = _("Organization Feature Overrides")
+
+    def __str__(self):
+        return f"Overrides for {self.organization}"
+
+
+class AICreditLedger(models.Model):
+    organization = models.ForeignKey(
+        Organization,
+        on_delete=models.CASCADE,
+        related_name="credit_ledger",
+        verbose_name=_("Organization"),
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="ai_credit_events",
+        verbose_name=_("User"),
+    )
+    product = models.ForeignKey(
+        Product,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="ai_credit_events",
+        verbose_name=_("Product"),
+    )
+    action_key = models.CharField(
+        max_length=40,
+        db_index=True,
+        verbose_name=_("Action Key"),
+    )
+    delta = models.IntegerField(verbose_name=_("Credit Delta"))
+    balance_after = models.IntegerField(verbose_name=_("Balance After"))
+    metadata = models.JSONField(
+        default=dict,
+        blank=True,
+        verbose_name=_("Metadata"),
+    )
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+        db_index=True,
+        verbose_name=_("Created At"),
+    )
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        verbose_name = _("AI Credit Ledger Entry")
+        verbose_name_plural = _("AI Credit Ledger")
+
+    def __str__(self):
+        sign = "+" if self.delta > 0 else ""
+        return f"{self.organization} [{self.action_key}] {sign}{self.delta} -> {self.balance_after}"
+
+
+class FeatureDemandEvent(models.Model):
+    organization = models.ForeignKey(
+        Organization,
+        on_delete=models.CASCADE,
+        related_name="demand_events",
+        verbose_name=_("Organization"),
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="feature_demand_events",
+        verbose_name=_("User"),
+    )
+    feature_key = models.CharField(
+        max_length=50,
+        db_index=True,
+        verbose_name=_("Feature Key"),
+    )
+    source_view = models.CharField(
+        max_length=80,
+        blank=True,
+        default="",
+        verbose_name=_("Source View"),
+    )
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+        db_index=True,
+        verbose_name=_("Created At"),
+    )
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        verbose_name = _("Feature Demand Event")
+        verbose_name_plural = _("Feature Demand Events")
+
+    def __str__(self):
+        return f"{self.organization} clicked {self.feature_key} ({self.source_view or 'app'})"
+
+
+def validate_optional_phone(value: str) -> None:
+    """Validate optional subscriber phone numbers (7-15 digits, +, spaces, hyphens, parentheses)."""
+    cleaned = (value or "").strip()
+    if not cleaned:
+        return
+    if len(cleaned) > 32 or not re.fullmatch(r"\+?[0-9\s().-]+", cleaned):
+        raise ValidationError(
+            _("Enter a valid phone number (7-15 digits, optional + prefix).")
+        )
+    digits = re.sub(r"\D", "", cleaned)
+    if len(digits) < 7 or len(digits) > 15:
+        raise ValidationError(
+            _("Phone number must contain between 7 and 15 digits.")
+        )
+
+
+def normalize_optional_phone(value: str | None) -> str:
+    """Collapse internal whitespace around an optional phone input string."""
+    return " ".join((value or "").split())[:32]
+
+
+class UserProfile(models.Model):
+    """Per-user SaaS profile extending auth.User with optional phone and verified email-change state."""
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="profile",
+        verbose_name=_("User"),
+    )
+    phone = models.CharField(
+        max_length=32,
+        blank=True,
+        default="",
+        validators=[validate_optional_phone],
+        verbose_name=_("Phone Number"),
+    )
+    pending_email = models.EmailField(
+        blank=True,
+        default="",
+        verbose_name=_("Pending Email Address"),
+    )
+    pending_email_requested_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name=_("Pending Email Requested At"),
+    )
+    updated_at = models.DateTimeField(auto_now=True, verbose_name=_("Updated At"))
+
+    class Meta:
+        verbose_name = _("User Profile")
+        verbose_name_plural = _("User Profiles")
+
+    def __str__(self):
+        return f"Profile<{self.user_id}>"
+
+
+def get_or_create_user_profile(user) -> UserProfile:
+    """Safely fetch or lazily create the UserProfile row for an authenticated User."""
+    profile, _created = UserProfile.objects.get_or_create(user=user)
+    return profile
+
+
+META_PIXEL_CONFIG_CACHE_KEY = "saas:meta_pixel_config:v1"
+META_PIXEL_ID_VALIDATOR = RegexValidator(
+    regex=r"^[0-9]{5,25}$",
+    message=_("Enter a valid numeric Meta Pixel Tag ID (5 to 25 digits)."),
+)
+
+
+class PlatformAnalyticsSettings(models.Model):
+    """Singleton platform-level SaaS analytics configuration overriding .env defaults."""
+
+    singleton_key = models.CharField(
+        max_length=20,
+        unique=True,
+        default="default",
+        editable=False,
+        verbose_name=_("Singleton Key"),
+    )
+    meta_pixel_enabled_override = models.BooleanField(
+        null=True,
+        blank=True,
+        default=None,
+        verbose_name=_("Meta Pixel Enabled Override"),
+        help_text=_("Leave unset (Unknown) to inherit the .env META_PIXEL_ENABLED setting."),
+    )
+    meta_pixel_id = models.CharField(
+        max_length=25,
+        blank=True,
+        default="",
+        validators=[META_PIXEL_ID_VALIDATOR],
+        verbose_name=_("Meta Pixel Tag ID"),
+        help_text=_("Numeric Meta Pixel Tag ID (5–25 digits). Leave blank to inherit the .env META_PIXEL_ID setting."),
+    )
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="analytics_settings_updates",
+        verbose_name=_("Updated By"),
+    )
+    updated_at = models.DateTimeField(auto_now=True, verbose_name=_("Updated At"))
+
+    class Meta:
+        verbose_name = _("Platform Analytics Settings")
+        verbose_name_plural = _("Platform Analytics Settings")
+
+    def __str__(self):
+        return f"PlatformAnalyticsSettings({self.meta_pixel_id or 'env-fallback'})"
+
+    def clean(self):
+        super().clean()
+        self.meta_pixel_id = (self.meta_pixel_id or "").strip()
+
+    def save(self, *args, **kwargs):
+        self.meta_pixel_id = (self.meta_pixel_id or "").strip()
+        super().save(*args, **kwargs)
+        cache.delete(META_PIXEL_CONFIG_CACHE_KEY)
+
+    def delete(self, *args, **kwargs):
+        result = super().delete(*args, **kwargs)
+        cache.delete(META_PIXEL_CONFIG_CACHE_KEY)
+        return result
+
+    @classmethod
+    def get_solo(cls) -> "PlatformAnalyticsSettings":
+        """Fetch or create the singleton PlatformAnalyticsSettings record."""
+        settings_obj, _created = cls.objects.get_or_create(singleton_key="default")
+        return settings_obj

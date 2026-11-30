@@ -1,4 +1,5 @@
-from django.urls import path
+from django.contrib.auth import views as auth_views
+from django.urls import path, reverse_lazy
 
 from .views import (
     CustomLoginView,
@@ -37,6 +38,43 @@ from .views import (
     root_redirect_view,
     service_worker_view,
 )
+from .views_account import (
+    account_cancel_email_change_view,
+    account_change_password_view,
+    account_confirm_email_change_view,
+    account_dashboard_view,
+    account_request_email_change_view,
+    account_resend_email_change_view,
+    account_update_profile_view,
+)
+from .views_platform_admin import (
+    platform_admin_add_member_view,
+    platform_admin_dashboard_view,
+    platform_admin_org_detail_view,
+    platform_admin_org_purge_view,
+    platform_admin_org_status_view,
+    platform_admin_set_member_password_view,
+    platform_admin_update_entitlements_view,
+    platform_admin_update_member_email_view,
+    platform_admin_update_meta_pixel_view,
+)
+from .views_platform_plans import (
+    platform_admin_plan_clone_view,
+    platform_admin_plan_create_view,
+    platform_admin_plan_edit_view,
+    platform_admin_plan_set_default_view,
+    platform_admin_plan_toggle_active_view,
+    platform_admin_plan_toggle_public_view,
+    platform_admin_plans_list_view,
+)
+from .views_saas import (
+    CustomPasswordResetView,
+    feature_demand_interest_view,
+    register_view,
+    verify_email_confirm_view,
+    verify_email_pending_view,
+    verify_email_resend_view,
+)
 
 app_name = "inventory"
 
@@ -48,8 +86,119 @@ urlpatterns = [
     path("api/push/subscribe/", push_subscribe_view, name="push_subscribe"),
     path("api/push/unsubscribe/", push_unsubscribe_view, name="push_unsubscribe"),
     path("api/push/test/", push_test_view, name="push_test"),
+    path(
+        "api/features/<slug:feature_key>/interest/",
+        feature_demand_interest_view,
+        name="feature_demand_interest",
+    ),
     path("login/", CustomLoginView.as_view(), name="login"),
     path("logout/", CustomLogoutView.as_view(), name="logout"),
+    path("register/", register_view, name="register"),
+    path("verify-email/pending/", verify_email_pending_view, name="verify_email_pending"),
+    path("verify-email/resend/", verify_email_resend_view, name="verify_email_resend"),
+    path("verify-email/<uidb64>/<token>/", verify_email_confirm_view, name="verify_email_confirm"),
+    path(
+        "password-reset/",
+        CustomPasswordResetView.as_view(),
+        name="password_reset",
+    ),
+    path(
+        "password-reset/done/",
+        auth_views.PasswordResetDoneView.as_view(
+            template_name="saas/password_reset_done.html",
+        ),
+        name="password_reset_done",
+    ),
+    path(
+        "reset/<uidb64>/<token>/",
+        auth_views.PasswordResetConfirmView.as_view(
+            template_name="saas/password_reset_confirm.html",
+            success_url=reverse_lazy("inventory:password_reset_complete"),
+        ),
+        name="password_reset_confirm",
+    ),
+    path(
+        "reset/done/",
+        auth_views.PasswordResetCompleteView.as_view(
+            template_name="saas/password_reset_complete.html",
+        ),
+        name="password_reset_complete",
+    ),
+    path("account/", account_dashboard_view, name="account_dashboard"),
+    path("account/profile/", account_update_profile_view, name="account_update_profile"),
+    path("account/password/", account_change_password_view, name="account_change_password"),
+    path("account/email/", account_request_email_change_view, name="account_request_email_change"),
+    path("account/email/resend/", account_resend_email_change_view, name="account_resend_email_change"),
+    path("account/email/cancel/", account_cancel_email_change_view, name="account_cancel_email_change"),
+    path(
+        "account/email/confirm/<str:token>/",
+        account_confirm_email_change_view,
+        name="account_confirm_email_change",
+    ),
+    path("platform-admin/", platform_admin_dashboard_view, name="platform_admin_dashboard"),
+    path(
+        "platform-admin/marketing/meta-pixel/",
+        platform_admin_update_meta_pixel_view,
+        name="platform_admin_update_meta_pixel",
+    ),
+    path(
+        "platform-admin/organizations/<int:org_id>/",
+        platform_admin_org_detail_view,
+        name="platform_admin_org_detail",
+    ),
+    path(
+        "platform-admin/organizations/<int:org_id>/update-entitlements/",
+        platform_admin_update_entitlements_view,
+        name="platform_admin_update_entitlements",
+    ),
+    path(
+        "platform-admin/organizations/<int:org_id>/members/add/",
+        platform_admin_add_member_view,
+        name="platform_admin_add_member",
+    ),
+    path(
+        "platform-admin/organizations/<int:org_id>/members/<int:user_id>/update-email/",
+        platform_admin_update_member_email_view,
+        name="platform_admin_update_member_email",
+    ),
+    path(
+        "platform-admin/organizations/<int:org_id>/members/<int:user_id>/set-password/",
+        platform_admin_set_member_password_view,
+        name="platform_admin_set_member_password",
+    ),
+    path(
+        "platform-admin/organizations/<int:org_id>/status/",
+        platform_admin_org_status_view,
+        name="platform_admin_org_status",
+    ),
+    path(
+        "platform-admin/organizations/<int:org_id>/purge/",
+        platform_admin_org_purge_view,
+        name="platform_admin_org_purge",
+    ),
+    path("platform-admin/plans/", platform_admin_plans_list_view, name="platform_admin_plans"),
+    path("platform-admin/plans/new/", platform_admin_plan_create_view, name="platform_admin_plan_create"),
+    path("platform-admin/plans/<int:plan_id>/", platform_admin_plan_edit_view, name="platform_admin_plan_edit"),
+    path(
+        "platform-admin/plans/<int:plan_id>/toggle-active/",
+        platform_admin_plan_toggle_active_view,
+        name="platform_admin_plan_toggle_active",
+    ),
+    path(
+        "platform-admin/plans/<int:plan_id>/toggle-public/",
+        platform_admin_plan_toggle_public_view,
+        name="platform_admin_plan_toggle_public",
+    ),
+    path(
+        "platform-admin/plans/<int:plan_id>/set-default/",
+        platform_admin_plan_set_default_view,
+        name="platform_admin_plan_set_default",
+    ),
+    path(
+        "platform-admin/plans/<int:plan_id>/clone/",
+        platform_admin_plan_clone_view,
+        name="platform_admin_plan_clone",
+    ),
     path("intake/", product_intake_view, name="intake"),
     path("intake/identify/", intake_identify_view, name="intake_identify"),
     path("pallets/", pallets_view, name="pallets"),

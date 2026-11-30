@@ -1,7 +1,7 @@
 {% extends "inventory/base.html" %}
 {% load i18n l10n static %}
 
-{% block title %}{% trans "Pallets & Providers - 2ndHand Staging" %}{% endblock %}
+{% block title %}{% trans "Pallets & Providers" %} — {{ SAAS_BRAND_NAME|default:"Rápido Pack" }}{% endblock %}
 
 {% block content %}
 <div class="max-w-5xl mx-auto space-y-6">
@@ -9,15 +9,15 @@
   <!-- Header -->
   <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
     <div class="min-w-0">
-      <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+      <h1 class="text-2xl sm:text-3xl font-black text-[#0D1B3E] tracking-tight flex items-center gap-2">
         <span>📦</span> {% trans "Liquidation Pallets" %} &amp; {% trans "Providers" %}
       </h1>
-      <p class="text-xs sm:text-sm text-slate-500 mt-1">
+      <p class="text-xs sm:text-sm text-[#4A5568] mt-1">
         {% trans "Create and track pallets, acquisition costs, estimated values, suppliers, and ROI." %}
       </p>
     </div>
     <div class="shrink-0">
-      <a href="{% url 'inventory:intake' %}" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition">
+      <a href="{% url 'inventory:intake' %}" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] text-xs sm:text-sm font-extrabold rounded-xl shadow-sm transition-colors">
         <span>📷</span> {% trans "Go to Intake" %}
       </a>
     </div>
@@ -26,17 +26,17 @@
   <!-- Hub Tab Switcher -->
   <div class="bg-white p-1.5 rounded-2xl border border-slate-200 shadow-2xs">
     <nav id="originsHubTabs" role="tablist" aria-label="{% trans 'Origins Workspace' %}"
-         class="flex items-center gap-1.5 overflow-x-auto flex-nowrap whitespace-nowrap no-scrollbar">
+         class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto flex-nowrap whitespace-nowrap no-scrollbar">
       <button type="button"
               id="tabBtnPallets"
               role="tab"
               aria-selected="{% if active_tab != 'providers' %}true{% else %}false{% endif %}"
               aria-controls="panelPallets"
               onclick="switchOriginsTab('pallets')"
-              class="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer min-h-[42px] {% if active_tab != 'providers' %}bg-slate-900 text-white shadow-xs{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100{% endif %}">
+              class="shrink-0 inline-flex items-center gap-1 sm:gap-2 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer min-h-[42px] {% if active_tab != 'providers' %}bg-[#0D1B3E] text-white shadow-xs{% else %}text-[#4A5568] hover:text-[#0D1B3E] hover:bg-[#F7FAFC]{% endif %}">
         <span aria-hidden="true">📦</span>
         <span>{% trans "Pallets" %}</span>
-        <span class="px-2 py-0.5 rounded-full text-xs {% if active_tab != 'providers' %}bg-slate-700 text-white{% else %}bg-slate-200 text-slate-700{% endif %}">
+        <span class="px-1.5 sm:px-2 py-0.5 rounded-full text-xs {% if active_tab != 'providers' %}bg-[#162A5A] text-[#3FE8A3]{% else %}bg-slate-200 text-[#0D1B3E]{% endif %}">
           {{ pallets|length }}
         </span>
       </button>
@@ -47,10 +47,10 @@
               aria-selected="{% if active_tab == 'providers' %}true{% else %}false{% endif %}"
               aria-controls="panelProviders"
               onclick="switchOriginsTab('providers')"
-              class="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer min-h-[42px] {% if active_tab == 'providers' %}bg-slate-900 text-white shadow-xs{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100{% endif %}">
+              class="shrink-0 inline-flex items-center gap-1 sm:gap-2 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer min-h-[42px] {% if active_tab == 'providers' %}bg-[#0D1B3E] text-white shadow-xs{% else %}text-[#4A5568] hover:text-[#0D1B3E] hover:bg-[#F7FAFC]{% endif %}">
         <span aria-hidden="true">🏢</span>
         <span>{% trans "Providers" %}</span>
-        <span class="px-2 py-0.5 rounded-full text-xs {% if active_tab == 'providers' %}bg-slate-700 text-white{% else %}bg-slate-200 text-slate-700{% endif %}">
+        <span class="px-1.5 sm:px-2 py-0.5 rounded-full text-xs {% if active_tab == 'providers' %}bg-[#162A5A] text-[#3FE8A3]{% else %}bg-slate-200 text-[#0D1B3E]{% endif %}">
           {{ providers_stats|length }}
         </span>
       </button>
@@ -189,7 +189,7 @@
         <div class="pt-2 flex justify-end">
           <button type="submit" id="btnCreatePallet"
                   data-loading-text="{% trans 'Creating...' %}"
-                  class="w-full sm:w-auto px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-base sm:text-sm cursor-pointer">
+                  class="w-full sm:w-auto px-5 py-2.5 bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] font-extrabold rounded-xl shadow-sm transition-colors flex items-center justify-center gap-2 text-base sm:text-sm cursor-pointer">
             <span>➕</span>
             <span>{% trans "Create Pallet" %}</span>
           </button>
@@ -226,7 +226,7 @@
             <!-- Provider Attribution Pill -->
             {% if pallet.provider %}
             <div class="flex flex-wrap items-center gap-1.5">
-              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-teal-50 text-teal-900 border border-teal-200 break-words max-w-full">
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-[#E6F8F7] text-[#0D1B3E] border border-[#12B3B0]/40 break-words max-w-full">
                 <span aria-hidden="true">{{ pallet.provider.type_icon }}</span>
                 <span class="break-words">{{ pallet.provider.name }}</span>
               </span>
@@ -234,36 +234,36 @@
             {% endif %}
 
             <!-- Received Date -->
-            <div class="text-xs text-slate-500 flex items-center gap-1.5">
+            <div class="text-xs text-[#4A5568] flex items-center gap-1.5">
               <span aria-hidden="true">📅</span>
-              <span>{% trans "Received:" %} <strong class="text-slate-700 font-semibold">{{ pallet.received_date|date:"Y-m-d" }}</strong></span>
+              <span>{% trans "Received:" %} <strong class="text-[#0D1B3E] font-semibold">{{ pallet.received_date|date:"Y-m-d" }}</strong></span>
             </div>
 
             <!-- Financials (Manager Exclusive) -->
-            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100 grid grid-cols-2 gap-2 text-xs">
+            <div class="p-3 bg-[#F7FAFC] rounded-xl border border-slate-200/80 grid grid-cols-2 gap-2 text-xs">
               <div>
-                <span class="text-slate-500 font-medium block">{% trans "Purchase Cost" %}</span>
-                <span class="font-bold text-slate-800 font-mono text-sm">
+                <span class="text-[#4A5568] font-medium block">{% trans "Purchase Cost" %}</span>
+                <span class="font-bold text-[#0D1B3E] font-mono text-sm">
                   {% if pallet.purchase_price is not None %}€{{ pallet.purchase_price|floatformat:2 }}{% else %}—{% endif %}
                 </span>
               </div>
               <div>
-                <span class="text-slate-500 font-medium block">{% trans "Est. Value" %}</span>
-                <span class="font-bold text-emerald-800 font-mono text-sm">
+                <span class="text-[#4A5568] font-medium block">{% trans "Est. Value" %}</span>
+                <span class="font-bold text-[#0A7B79] font-mono text-sm">
                   {% if pallet.estimated_value is not None %}€{{ pallet.estimated_value|floatformat:2 }}{% else %}—{% endif %}
                 </span>
               </div>
               {% if pallet.sold_products_count > 0 %}
               <div class="col-span-2 pt-2 border-t border-slate-200/80 flex items-center justify-between">
-                <span class="text-slate-600 font-semibold">{% trans "Sold Revenue" %} ({{ pallet.sold_products_count }})</span>
-                <span class="font-extrabold text-emerald-700 font-mono">€{{ pallet.realized_revenue|floatformat:2 }}</span>
+                <span class="text-[#4A5568] font-semibold">{% trans "Sold Revenue" %} ({{ pallet.sold_products_count }})</span>
+                <span class="font-extrabold text-[#0A7B79] font-mono">€{{ pallet.realized_revenue|floatformat:2 }}</span>
               </div>
               {% endif %}
             </div>
 
             <!-- Notes -->
             {% if pallet.notes %}
-            <p class="text-xs text-slate-600 leading-relaxed bg-amber-50/50 p-2.5 rounded-lg border border-amber-100 line-clamp-3 break-words">
+            <p class="text-xs text-[#4A5568] leading-relaxed bg-amber-50/50 p-2.5 rounded-lg border border-amber-100 line-clamp-3 break-words">
               {{ pallet.notes }}
             </p>
             {% endif %}
@@ -273,11 +273,11 @@
           <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-1.5">
               <a href="{% url 'inventory:pallet_edit' pallet.pk %}"
-                 class="inline-flex items-center gap-1 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg transition min-h-[36px]">
+                 class="inline-flex items-center gap-1 px-3 py-1.5 bg-[#F7FAFC] hover:bg-slate-200 text-[#0D1B3E] text-xs font-bold rounded-lg transition-colors min-h-[36px]">
                 <span>✏️</span> {% trans "Edit" %}
               </a>
               <a href="{% url 'inventory:dashboard' %}?pallet={{ pallet.pk }}"
-                 class="inline-flex items-center gap-1 px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold rounded-lg transition min-h-[36px]">
+                 class="inline-flex items-center gap-1 px-3 py-1.5 bg-[#E6F8F7] hover:bg-[#D1F2F0] text-[#0D1B3E] border border-[#12B3B0]/40 text-xs font-bold rounded-lg transition-colors min-h-[36px]">
                 <span>🔍</span> {% trans "Items" %}
               </a>
             </div>
@@ -392,7 +392,7 @@
 
           <button type="submit" id="btnCreateProvider"
                   data-loading-text="{% trans 'Creating...' %}"
-                  class="w-full sm:w-auto px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-base sm:text-sm cursor-pointer">
+                  class="w-full sm:w-auto px-5 py-2.5 bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] font-extrabold rounded-xl shadow-sm transition-colors flex items-center justify-center gap-2 text-base sm:text-sm cursor-pointer">
             <span>➕</span>
             <span>{% trans "Create Provider" %}</span>
           </button>
@@ -432,52 +432,52 @@
               </div>
 
               <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-800 border border-indigo-200">
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#E6F8F7] text-[#0D1B3E] border border-[#12B3B0]/40">
                   📦 {{ stat.pallets_count }} {% trans "pallets" %}
                 </span>
-                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200">
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#F7FAFC] text-[#0D1B3E] border border-slate-200">
                   🏷️ {{ stat.total_products_count }} {% trans "items" %}
                 </span>
               </div>
             </div>
 
             {% if stat.provider.contact_info %}
-            <p class="text-xs text-slate-600 flex items-center gap-1.5 break-words">
+            <p class="text-xs text-[#4A5568] flex items-center gap-1.5 break-words">
               <span aria-hidden="true">📞</span>
               <span>{{ stat.provider.contact_info }}</span>
             </p>
             {% endif %}
 
             <!-- ROI Metrics Grid (Manager Exclusive) -->
-            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200/80 grid grid-cols-2 gap-3 text-xs">
+            <div class="p-3 bg-[#F7FAFC] rounded-xl border border-slate-200/80 grid grid-cols-2 gap-3 text-xs">
               <div>
-                <span class="text-slate-500 font-medium block">{% trans "Total Cost" %}</span>
-                <span class="font-bold text-slate-900 font-mono tabular-nums text-sm">
+                <span class="text-[#4A5568] font-medium block">{% trans "Total Cost" %}</span>
+                <span class="font-bold text-[#0D1B3E] font-mono tabular-nums text-sm">
                   €{{ stat.total_cost|floatformat:2 }}
                 </span>
               </div>
               <div>
-                <span class="text-slate-500 font-medium block">{% trans "Sold Revenue" %} ({{ stat.sold_products_count }})</span>
-                <span class="font-bold text-emerald-800 font-mono tabular-nums text-sm">
+                <span class="text-[#4A5568] font-medium block">{% trans "Sold Revenue" %} ({{ stat.sold_products_count }})</span>
+                <span class="font-bold text-[#0A7B79] font-mono tabular-nums text-sm">
                   €{{ stat.realized_revenue|floatformat:2 }}
                 </span>
               </div>
               <div>
-                <span class="text-slate-500 font-medium block">{% trans "Net Margin / ROI" %}</span>
-                <span class="font-extrabold font-mono tabular-nums text-sm {% if stat.net_margin >= 0 %}text-emerald-700{% else %}text-rose-700{% endif %}">
+                <span class="text-[#4A5568] font-medium block">{% trans "Net Margin / ROI" %}</span>
+                <span class="font-extrabold font-mono tabular-nums text-sm {% if stat.net_margin >= 0 %}text-[#0A7B79]{% else %}text-rose-700{% endif %}">
                   {% if stat.net_margin >= 0 %}+{% endif %}€{{ stat.net_margin|floatformat:2 }}{% if stat.roi_pct is not None %} ({{ stat.roi_pct }}%){% endif %}
                 </span>
               </div>
               <div>
-                <span class="text-slate-500 font-medium block">{% trans "Active Stock Value" %} ({{ stat.active_products_count }})</span>
-                <span class="font-bold text-indigo-800 font-mono tabular-nums text-sm">
+                <span class="text-[#4A5568] font-medium block">{% trans "Active Stock Value" %} ({{ stat.active_products_count }})</span>
+                <span class="font-bold text-[#0D1B3E] font-mono tabular-nums text-sm">
                   €{{ stat.active_stock_value|floatformat:2 }}
                 </span>
               </div>
             </div>
 
             {% if stat.provider.notes %}
-            <p class="text-xs text-slate-600 leading-relaxed bg-amber-50/50 p-2.5 rounded-lg border border-amber-100 line-clamp-2 break-words">
+            <p class="text-xs text-[#4A5568] leading-relaxed bg-amber-50/50 p-2.5 rounded-lg border border-amber-100 line-clamp-2 break-words">
               {{ stat.provider.notes }}
             </p>
             {% endif %}
@@ -487,11 +487,11 @@
           <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-1.5">
               <a href="{% url 'inventory:provider_edit' stat.provider.pk %}"
-                 class="inline-flex items-center gap-1 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg transition min-h-[36px]">
+                 class="inline-flex items-center gap-1 px-3 py-1.5 bg-[#F7FAFC] hover:bg-slate-200 text-[#0D1B3E] text-xs font-bold rounded-lg transition-colors min-h-[36px]">
                 <span>✏️</span> {% trans "Edit" %}
               </a>
               <a href="{% url 'inventory:dashboard' %}?provider={{ stat.provider.pk }}"
-                 class="inline-flex items-center gap-1 px-3 py-1.5 bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-200 text-xs font-bold rounded-lg transition min-h-[36px]">
+                 class="inline-flex items-center gap-1 px-3 py-1.5 bg-[#E6F8F7] hover:bg-[#D1F2F0] text-[#0D1B3E] border border-[#12B3B0]/40 text-xs font-bold rounded-lg transition-colors min-h-[36px]">
                 <span>🔍</span> {% trans "View Products" %}
               </a>
             </div>
@@ -569,8 +569,8 @@
     btnPallets.setAttribute("aria-selected", isProviders ? "false" : "true");
     btnProviders.setAttribute("aria-selected", isProviders ? "true" : "false");
 
-    const activeClasses = ["bg-slate-900", "text-white", "shadow-xs"];
-    const inactiveClasses = ["text-slate-600", "hover:text-slate-900", "hover:bg-slate-100"];
+    const activeClasses = ["bg-[#0D1B3E]", "text-white", "shadow-xs"];
+    const inactiveClasses = ["text-[#4A5568]", "hover:text-[#0D1B3E]", "hover:bg-[#F7FAFC]"];
 
     if (isProviders) {
       btnProviders.classList.add(...activeClasses);

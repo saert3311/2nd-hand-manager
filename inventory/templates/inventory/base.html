@@ -1,15 +1,20 @@
 {% load i18n static %}<!DOCTYPE html>
-<html lang="{{ LANGUAGE_CODE|default:'en' }}" class="h-full bg-slate-50 text-slate-900">
+<html lang="{{ LANGUAGE_CODE|default:'en' }}" class="h-full bg-[#F7FAFC] text-[#0D1B3E]">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="text-scale" content="scale">
-  <title>{% block title %}2ndHand Staging{% endblock %}</title>
+  <title>{% block title %}Rápido Pack{% endblock %}</title>
   <!-- PWA Icons & Theme Metadata (install manifest injected only on /dashboard/ for authenticated staff) -->
   {% block pwa_install_head %}{% endblock %}
-  <meta name="theme-color" content="#059669">
-  <link rel="apple-touch-icon" href="{% static 'inventory/icons/apple-touch-icon.png' %}">
+  <meta name="theme-color" content="#0D1B3E">
+  <link rel="icon" href="{% static 'inventory/icons/favicon.ico' %}" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'inventory/icons/favicon-32x32.png' %}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{% static 'inventory/icons/apple-touch-icon.png' %}">
   <link rel="icon" type="image/png" sizes="192x192" href="{% static 'inventory/icons/icon-192.png' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -18,10 +23,19 @@
         extend: {
           colors: {
             brand: {
-              50: '#f0fdf4',
-              500: '#22c55e',
-              600: '#16a34a',
-              700: '#15803d',
+              50: '#E6F8F7',
+              500: '#3FE8A3',
+              600: '#12B3B0',
+              700: '#0D1B3E',
+              navy: '#0D1B3E',
+              'navy-hover': '#162A5A',
+              teal: '#12B3B0',
+              'teal-dark': '#0A7B79',
+              'teal-wash': '#E6F8F7',
+              mint: '#3FE8A3',
+              'mint-hover': '#2BD993',
+              canvas: '#F7FAFC',
+              body: '#4A5568',
             }
           }
         }
@@ -31,6 +45,7 @@
   <style>
     /* Mobile tap target and scroll optimizations */
     body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
     /* Ensure input, select and textarea fonts on mobile viewports are at least 16px to prevent iOS auto-zoom and squinting */
@@ -82,6 +97,14 @@
         display: none;
       }
     }
+    dialog:modal {
+      overscroll-behavior: contain;
+    }
+    dialog::backdrop {
+      overflow: hidden;
+      overscroll-behavior: contain;
+      background: rgba(15, 23, 42, 0.55);
+    }
   </style>
   {% block extra_head %}{% endblock %}
 </head>
@@ -89,44 +112,47 @@
 
   <!-- Skip to Main Content Link (WCAG 2.4.1) -->
   <a href="#main-content"
-     class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2.5 focus:bg-emerald-700 focus:text-white focus:font-bold focus:rounded-lg focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500">
+     class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2.5 focus:bg-[#3FE8A3] focus:text-[#0D1B3E] focus:font-bold focus:rounded-lg focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#12B3B0]">
     {% trans "Skip to main content" %}
   </a>
 
   <!-- Main Navigation Header -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex justify-between items-center h-16">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-16 gap-2">
         
         <!-- Logo / App Name -->
-        <div class="flex items-center gap-3">
-          <a href="{% url 'inventory:root' %}" class="flex items-center gap-2 group">
-            <div class="w-9 h-9 bg-emerald-600 rounded-lg flex items-center justify-center text-white font-bold text-lg shadow-sm group-hover:bg-emerald-700 transition">
-              📦
-            </div>
-            <div>
-              <span class="font-extrabold text-slate-900 text-lg tracking-tight">2ndHand</span>
-              <span class="text-xs bg-emerald-100 text-emerald-800 font-semibold px-2 py-0.5 rounded-full ml-1">Staging</span>
-            </div>
+        <div class="flex items-center min-w-0 shrink-0">
+          <a href="{% url 'inventory:root' %}" class="flex items-center gap-2 group min-w-0">
+            <img src="{% static 'inventory/img/logo-full.png' %}"
+                 alt="Rápido Pack"
+                 class="hidden sm:block h-8 sm:h-9 w-auto object-contain">
+            <span class="flex sm:hidden items-center gap-1.5 min-w-0">
+              <img src="{% static 'inventory/img/logo-mark.png' %}"
+                   alt=""
+                   aria-hidden="true"
+                   class="h-8 w-8 object-contain shrink-0">
+              <span class="font-extrabold text-[#0D1B3E] text-sm tracking-tight truncate">Rápido <span class="text-[#0A7B79]">Pack</span></span>
+            </span>
           </a>
         </div>
 
         <!-- Desktop Navigation Bar (≥ 1024px / lg:) -->
-        <div class="hidden lg:flex items-center gap-4">
+        <div class="hidden lg:flex items-center gap-2 xl:gap-4 min-w-0">
 
           <!-- Language Selector -->
-          <form action="{% url 'set_language' %}" method="post" class="inline-flex items-center">
+          <form action="{% url 'set_language' %}" method="post" class="inline-flex items-center shrink-0">
             {% csrf_token %}
             <input name="next" type="hidden" value="{{ request.get_full_path }}">
             {% get_current_language as CURRENT_LANG %}
-            <div class="flex items-center bg-slate-100 rounded-lg p-0.5 text-xs font-bold border border-slate-200">
+            <div class="flex items-center bg-[#F7FAFC] rounded-lg p-0.5 text-xs font-bold border border-slate-200">
               <button type="submit" name="language" value="en"
-                      class="px-2 py-1 rounded-md transition {% if CURRENT_LANG == 'en' %}bg-white text-slate-900 shadow-sm{% else %}text-slate-500 hover:text-slate-900{% endif %}"
+                      class="px-1.5 xl:px-2 py-1 rounded-md transition-colors {% if CURRENT_LANG == 'en' %}bg-white text-[#0D1B3E] shadow-sm{% else %}text-[#4A5568] hover:text-[#0D1B3E]{% endif %}"
                       title="English">
                 🇬🇧 EN
               </button>
               <button type="submit" name="language" value="es"
-                      class="px-2 py-1 rounded-md transition {% if CURRENT_LANG == 'es' %}bg-white text-emerald-800 shadow-sm{% else %}text-slate-500 hover:text-slate-900{% endif %}"
+                      class="px-1.5 xl:px-2 py-1 rounded-md transition-colors {% if CURRENT_LANG == 'es' %}bg-white text-[#0D1B3E] shadow-sm{% else %}text-[#4A5568] hover:text-[#0D1B3E]{% endif %}"
                       title="Español">
                 🇪🇸 ES
               </button>
@@ -134,69 +160,113 @@
           </form>
 
           {% if user.is_authenticated %}
-          <nav id="desktop-nav" class="flex items-center gap-2 sm:gap-3" aria-label="{% trans 'Primary' %}">
-            <a href="{% url 'inventory:intake' %}" class="flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition border border-emerald-200">
+          <nav id="desktop-nav" class="flex items-center gap-1.5 xl:gap-2.5 min-w-0" aria-label="{% trans 'Primary' %}">
+            <a href="{% url 'inventory:intake' %}" class="flex items-center gap-1 px-2.5 xl:px-3 py-1.5 text-xs xl:text-sm font-extrabold rounded-lg bg-[#3FE8A3] text-[#0D1B3E] hover:bg-[#2BD993] transition-colors border border-[#2BD993]/60 shadow-sm whitespace-nowrap">
               <span aria-hidden="true">📷</span>
               <span>{% trans "New Intake" %}</span>
             </a>
-            <a href="{% url 'inventory:dashboard' %}" class="px-3 py-1.5 text-sm font-medium text-slate-700 hover:text-emerald-600 hover:bg-slate-50 rounded-lg transition">
+            <a href="{% url 'inventory:dashboard' %}" class="px-2 xl:px-3 py-1.5 text-xs xl:text-sm font-medium text-[#4A5568] hover:text-[#0D1B3E] hover:bg-[#F7FAFC] rounded-lg transition-colors whitespace-nowrap">
               {% trans "Dashboard" %}
             </a>
             {% if can_manage %}
-            <a href="{% url 'inventory:pallets' %}" class="px-3 py-1.5 text-sm font-medium text-slate-700 hover:text-emerald-600 hover:bg-slate-50 rounded-lg transition">
-              <span aria-hidden="true">📦</span> {% trans "Pallets" %}
-            </a>
+              {% if not org_entitlements or org_entitlements.flags.inventory_pallets %}
+              <a href="{% url 'inventory:pallets' %}" class="px-2 xl:px-3 py-1.5 text-xs xl:text-sm font-medium text-[#4A5568] hover:text-[#0D1B3E] hover:bg-[#F7FAFC] rounded-lg transition-colors whitespace-nowrap">
+                <span aria-hidden="true">📦</span> {% trans "Pallets" %}
+              </a>
+              {% else %}
+              <button type="button"
+                      data-locked-feature="inventory_pallets"
+                      data-source-view="navbar"
+                      class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-[#F7FAFC] text-[#4A5568] hover:bg-amber-50 hover:text-amber-900 border border-slate-200 transition-colors whitespace-nowrap">
+                <span aria-hidden="true">📦</span>
+                <span>{% trans "Pallets" %}</span>
+                <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-xs">🔒 Pro</span>
+              </button>
+              {% endif %}
             {% endif %}
+            {% if not IS_SAAS_MODE %}
             <a href="{% url 'storefront:catalog' %}"
                target="_blank"
                rel="noopener noreferrer"
-               class="px-3 py-1.5 text-sm font-medium text-slate-700 hover:text-emerald-600 hover:bg-slate-50 rounded-lg transition">
+               class="px-2 xl:px-3 py-1.5 text-xs xl:text-sm font-medium text-[#4A5568] hover:text-[#0D1B3E] hover:bg-[#F7FAFC] rounded-lg transition-colors whitespace-nowrap">
               <span aria-hidden="true">🏪</span> {% trans "Storefront" %}
             </a>
+            {% endif %}
             {% if pending_clarifications_count > 0 %}
             <a href="{% url 'inventory:dashboard' %}?status=awaiting_info"
                id="badge-pending-clarifications"
-               class="badge-pending-clarifications flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold rounded-lg bg-amber-100 text-amber-800 hover:bg-amber-200 border border-amber-300 transition shadow-sm animate-pulse"
+               class="badge-pending-clarifications flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold rounded-lg bg-amber-100 text-amber-800 hover:bg-amber-200 border border-amber-300 transition-colors shadow-sm animate-pulse whitespace-nowrap"
                title="{% trans 'Pending clarifications from manager' %}">
               <span aria-hidden="true">❓</span>
               <span>{% trans "Doubts" %}</span>
               <span class="bg-amber-700 text-white text-xs font-extrabold px-1.5 py-0.5 rounded-full">{{ pending_clarifications_count }}</span>
             </a>
             {% endif %}
+            {% if is_platform_admin %}
+            <a href="{% url 'inventory:platform_admin_dashboard' %}" class="px-2 py-1 text-xs font-bold rounded-lg bg-[#0D1B3E] text-white hover:bg-[#162A5A] transition-colors whitespace-nowrap">
+              🛡️ <span class="hidden xl:inline">{% trans "Platform" %}</span>
+            </a>
+            {% endif %}
             {% if user.is_staff %}
-            <a href="{% url 'admin:index' %}" class="px-3 py-1.5 text-sm font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-50 rounded-lg transition">
+            <a href="{% url 'admin:index' %}" class="px-2 xl:px-3 py-1.5 text-xs xl:text-sm font-medium text-[#4A5568] hover:text-[#0D1B3E] hover:bg-[#F7FAFC] rounded-lg transition-colors whitespace-nowrap">
               {% trans "Admin" %}
             </a>
             {% endif %}
+            {% if org_entitlements and not org_entitlements.is_unlimited %}
+            <div class="flex items-center gap-1.5 shrink-0" aria-label="{% trans 'Workspace plan usage' %}">
+              {% if not org_entitlements.unlimited_credits %}
+              <span id="navAiCreditsPill"
+                    class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-bold font-mono tabular-nums bg-[#E6F8F7] text-[#0D1B3E] border border-[#12B3B0]/40 whitespace-nowrap"
+                    title="{% trans 'Remaining AI credits' %}">
+                <span aria-hidden="true">⚡</span>{{ org_entitlements.ai_credits_balance }}/{{ org_entitlements.monthly_ai_credits }}
+              </span>
+              {% endif %}
+              {% if org_entitlements.max_active_products %}
+              <span id="navProductQuotaPill"
+                    class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-bold font-mono tabular-nums bg-[#F7FAFC] text-[#0D1B3E] border border-slate-200 whitespace-nowrap"
+                    title="{% trans 'Active products used' %}">
+                <span aria-hidden="true">📦</span>{{ org_entitlements.active_products_count }}/{{ org_entitlements.max_active_products }}
+              </span>
+              {% endif %}
+            </div>
+            {% endif %}
 
+            {% if push_feature_enabled %}
             <!-- Web Push Alerts Toggle (Desktop) -->
-            <div class="flex items-center gap-1">
+            <div class="flex items-center gap-1 shrink-0">
               <button type="button"
                       id="push-toggle-btn"
                       data-subscribed="{% if user_has_push_subscription %}true{% else %}false{% endif %}"
-                      class="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition {% if user_has_push_subscription %}bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100{% else %}bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200{% endif %}"
+                      class="flex items-center gap-1.5 px-2 xl:px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 {% if user_has_push_subscription %}bg-[#E6F8F7] text-[#0A7B79] border-[#12B3B0]/40 hover:bg-[#D1F2F0]{% else %}bg-[#F7FAFC] text-[#4A5568] border-slate-200 hover:bg-slate-200{% endif %}"
+                      aria-label="{% trans 'Toggle push notification alerts on this device' %}"
                       title="{% trans 'Toggle push notification alerts on this device' %}">
                 <span class="push-toggle-icon">{% if user_has_push_subscription %}🔔{% else %}🔕{% endif %}</span>
-                <span class="push-toggle-label">
+                <span class="push-toggle-label hidden xl:inline">
                   {% if user_has_push_subscription %}{% trans "Alerts Active" %}{% else %}{% trans "Enable Alerts" %}{% endif %}
                 </span>
               </button>
               <button type="button"
                       id="push-test-btn"
-                      class="{% if not user_has_push_subscription %}hidden {% endif %}px-2 py-1.5 text-xs font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900 border border-slate-200 transition"
+                      class="{% if not user_has_push_subscription %}hidden {% endif %}px-2 py-1.5 text-xs font-medium rounded-lg bg-[#F7FAFC] text-[#4A5568] hover:bg-slate-200 hover:text-[#0D1B3E] border border-slate-200 transition-colors whitespace-nowrap shrink-0"
                       title="{% trans 'Send Test Alert' %}">
                 {% trans "Test Alert" %}
               </button>
             </div>
+            {% endif %}
 
             <!-- User Menu & Logout -->
-            <div class="flex items-center gap-2 border-l border-slate-200 pl-3 ml-1">
-              <span class="text-xs font-medium text-slate-600">
-                {{ user.username }}
-              </span>
+            <div class="flex items-center gap-1.5 xl:gap-2 border-l border-slate-200 pl-2 xl:pl-3 ml-0.5 shrink-0">
+              <a href="{% url 'inventory:account_dashboard' %}"
+                 id="nav-account-link"
+                 title="{% trans 'My Account' %}"
+                 aria-label="{% trans 'My Account' %}: {{ user.username }}"
+                 class="inline-flex items-center gap-1 px-1.5 xl:px-2 py-1 rounded-lg text-xs font-semibold text-[#0A7B79] hover:text-[#0D1B3E] hover:bg-[#F7FAFC] transition-colors">
+                <span aria-hidden="true">👤</span>
+                <span class="hidden xl:inline max-w-[120px] truncate">{{ user.username }}</span>
+              </a>
               <form action="{% url 'inventory:logout' %}" method="post" class="inline">
                 {% csrf_token %}
-                <button type="submit" class="text-xs text-slate-500 hover:text-rose-600 px-2 py-1 rounded transition hover:bg-rose-50" title="{% trans 'Sign Out' %}">
+                <button type="submit" class="text-xs text-[#4A5568] hover:text-rose-600 px-2 py-1 rounded transition-colors hover:bg-rose-50 whitespace-nowrap" title="{% trans 'Sign Out' %}">
                   {% trans "Sign Out" %}
                 </button>
               </form>
@@ -207,12 +277,12 @@
         </div>
 
         <!-- Mobile/Tablet Header Controls (< 1024px / lg:hidden) -->
-        <div class="flex lg:hidden items-center gap-2">
+        <div class="flex lg:hidden items-center gap-1.5 shrink-0">
           {% if user.is_authenticated %}
             {% if pending_clarifications_count > 0 %}
             <a href="{% url 'inventory:dashboard' %}?status=awaiting_info"
                id="mobile-doubts-badge"
-               class="badge-pending-clarifications flex items-center gap-1.5 px-3 py-1.5 text-sm font-bold rounded-lg bg-amber-100 text-amber-800 hover:bg-amber-200 border border-amber-300 transition shadow-sm animate-pulse min-h-[38px]"
+               class="badge-pending-clarifications flex items-center gap-1.5 px-2.5 py-1.5 text-sm font-bold rounded-lg bg-amber-100 text-amber-800 hover:bg-amber-200 border border-amber-300 transition-colors shadow-sm animate-pulse min-h-[38px]"
                title="{% trans 'Pending clarifications from manager' %}">
               <span>❓</span>
               <span class="bg-amber-600 text-white text-xs font-black px-2 py-0.5 rounded-full">{{ pending_clarifications_count }}</span>
@@ -222,7 +292,7 @@
             <!-- Sandwich Hamburger Toggle Button -->
             <button id="mobile-menu-button"
                     type="button"
-                    class="inline-flex items-center justify-center p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-emerald-500 w-11 h-11 transition"
+                    class="inline-flex items-center justify-center p-2 rounded-lg text-[#0D1B3E] hover:bg-[#F7FAFC] focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[#12B3B0] w-11 h-11 transition-colors"
                     aria-controls="mobile-menu"
                     aria-expanded="false"
                     aria-label="{% trans 'Open menu' %}">
@@ -241,14 +311,14 @@
               {% csrf_token %}
               <input name="next" type="hidden" value="{{ request.get_full_path }}">
               {% get_current_language as CURRENT_LANG %}
-              <div class="flex items-center bg-slate-100 rounded-lg p-0.5 text-xs font-bold border border-slate-200">
+              <div class="flex items-center bg-[#F7FAFC] rounded-lg p-0.5 text-xs font-bold border border-slate-200">
                 <button type="submit" name="language" value="en"
-                        class="px-2 py-1 rounded-md transition {% if CURRENT_LANG == 'en' %}bg-white text-slate-900 shadow-sm{% else %}text-slate-500 hover:text-slate-900{% endif %}"
+                        class="px-2 py-1 rounded-md transition-colors {% if CURRENT_LANG == 'en' %}bg-white text-[#0D1B3E] shadow-sm{% else %}text-[#4A5568] hover:text-[#0D1B3E]{% endif %}"
                         title="English">
                   🇬🇧 EN
                 </button>
                 <button type="submit" name="language" value="es"
-                        class="px-2 py-1 rounded-md transition {% if CURRENT_LANG == 'es' %}bg-white text-emerald-800 shadow-sm{% else %}text-slate-500 hover:text-slate-900{% endif %}"
+                        class="px-2 py-1 rounded-md transition-colors {% if CURRENT_LANG == 'es' %}bg-white text-[#0D1B3E] shadow-sm{% else %}text-[#4A5568] hover:text-[#0D1B3E]{% endif %}"
                         title="Español">
                   🇪🇸 ES
                 </button>
@@ -267,64 +337,94 @@
          aria-label="{% trans 'Mobile navigation' %}">
       
       <!-- User Profile Card -->
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-sm font-bold text-slate-700">
+      <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100 flex-wrap">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-full bg-[#F7FAFC] border border-slate-200 flex items-center justify-center text-sm font-bold text-[#0D1B3E] shrink-0">
             👤
           </div>
-          <div>
-            <div class="text-sm font-semibold text-slate-900 leading-tight">{{ user.username }}</div>
-            <div class="text-xs text-slate-500">
+          <div class="min-w-0">
+            <div class="text-sm font-semibold text-[#0D1B3E] leading-tight truncate">{{ user.username }}</div>
+            <div class="text-xs text-[#4A5568]">
               {% if user.is_superuser %}
-                <span class="text-purple-700 font-semibold">{% trans "Superuser" %}</span>
-              {% elif user.is_staff %}
-                <span class="text-blue-700 font-semibold">{% trans "Manager" %}</span>
+                <span class="text-[#0D1B3E] font-semibold">{% trans "Superuser" %}</span>
+              {% elif can_manage %}
+                <span class="text-[#0A7B79] font-semibold">{% trans "Manager" %}</span>
               {% else %}
-                <span class="text-emerald-700 font-semibold">{% trans "Assistant" %}</span>
+                <span class="text-[#0A7B79] font-semibold">{% trans "Assistant" %}</span>
               {% endif %}
             </div>
           </div>
         </div>
+        {% if org_entitlements and not org_entitlements.is_unlimited %}
+        <div class="flex items-center gap-1.5 flex-wrap">
+          {% if not org_entitlements.unlimited_credits %}
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-bold font-mono tabular-nums bg-[#E6F8F7] text-[#0D1B3E] border border-[#12B3B0]/40">
+            ⚡ {{ org_entitlements.ai_credits_balance }}/{{ org_entitlements.monthly_ai_credits }}
+          </span>
+          {% endif %}
+          {% if org_entitlements.max_active_products %}
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-bold font-mono tabular-nums bg-[#F7FAFC] text-[#0D1B3E] border border-slate-200">
+            📦 {{ org_entitlements.active_products_count }}/{{ org_entitlements.max_active_products }}
+          </span>
+          {% endif %}
+        </div>
+        {% endif %}
       </div>
 
       <!-- Primary Navigation Links -->
       <div class="space-y-1">
         <a href="{% url 'inventory:intake' %}"
            id="mobile-link-intake"
-           class="flex items-center gap-3 px-3 py-2.5 text-base font-semibold rounded-lg bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200 transition min-h-[44px]">
+           class="flex items-center gap-3 px-3 py-2.5 text-base font-extrabold rounded-lg bg-[#3FE8A3] text-[#0D1B3E] hover:bg-[#2BD993] border border-[#2BD993]/60 transition-colors min-h-[44px]">
           <span class="text-lg">📷</span>
           <span>{% trans "New Intake" %}</span>
         </a>
 
         <a href="{% url 'inventory:dashboard' %}"
            id="mobile-link-dashboard"
-           class="flex items-center gap-3 px-3 py-2.5 text-base font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-50 rounded-lg transition min-h-[44px]">
+           class="flex items-center gap-3 px-3 py-2.5 text-base font-medium text-[#4A5568] hover:text-[#0D1B3E] hover:bg-[#F7FAFC] rounded-lg transition-colors min-h-[44px]">
           <span class="text-lg">📊</span>
           <span>{% trans "Dashboard" %}</span>
         </a>
 
         {% if can_manage %}
-        <a href="{% url 'inventory:pallets' %}"
-           id="mobile-link-pallets"
-           class="flex items-center gap-3 px-3 py-2.5 text-base font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-50 rounded-lg transition min-h-[44px]">
-          <span class="text-lg">📦</span>
-          <span>{% trans "Pallets" %}</span>
-        </a>
+          {% if not org_entitlements or org_entitlements.flags.inventory_pallets %}
+          <a href="{% url 'inventory:pallets' %}"
+             id="mobile-link-pallets"
+             class="flex items-center gap-3 px-3 py-2.5 text-base font-medium text-[#4A5568] hover:text-[#0D1B3E] hover:bg-[#F7FAFC] rounded-lg transition-colors min-h-[44px]">
+            <span class="text-lg">📦</span>
+            <span>{% trans "Pallets" %}</span>
+          </a>
+          {% else %}
+          <button type="button"
+                  id="mobile-link-pallets-locked"
+                  data-locked-feature="inventory_pallets"
+                  data-source-view="navbar"
+                  class="w-full flex items-center justify-between gap-2 px-3 py-2.5 text-base font-medium text-[#4A5568] hover:bg-amber-50 rounded-lg transition-colors min-h-[44px]">
+            <span class="flex items-center gap-3 min-w-0">
+              <span class="text-lg" aria-hidden="true">📦</span>
+              <span class="truncate">{% trans "Pallets" %}</span>
+            </span>
+            <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-xs shrink-0">🔒 Pro</span>
+          </button>
+          {% endif %}
         {% endif %}
 
+        {% if not IS_SAAS_MODE %}
         <a href="{% url 'storefront:catalog' %}"
            id="mobile-link-storefront"
            target="_blank"
            rel="noopener noreferrer"
-           class="flex items-center gap-3 px-3 py-2.5 text-base font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-50 rounded-lg transition min-h-[44px]">
+           class="flex items-center gap-3 px-3 py-2.5 text-base font-medium text-[#4A5568] hover:text-[#0D1B3E] hover:bg-[#F7FAFC] rounded-lg transition-colors min-h-[44px]">
           <span class="text-lg">🏪</span>
           <span>{% trans "Public Storefront" %}</span>
         </a>
+        {% endif %}
 
         {% if pending_clarifications_count > 0 %}
         <a href="{% url 'inventory:dashboard' %}?status=awaiting_info"
            id="mobile-link-doubts"
-           class="badge-pending-clarifications flex items-center justify-between px-3 py-2.5 text-base font-semibold rounded-lg bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 transition min-h-[44px]">
+           class="badge-pending-clarifications flex items-center justify-between px-3 py-2.5 text-base font-semibold rounded-lg bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 transition-colors min-h-[44px]">
           <div class="flex items-center gap-3">
             <span class="text-lg">❓</span>
             <span>{% trans "Pending Doubts" %}</span>
@@ -333,26 +433,41 @@
         </a>
         {% endif %}
 
+        {% if is_platform_admin %}
+        <a href="{% url 'inventory:platform_admin_dashboard' %}"
+           id="mobile-link-platform-admin"
+           class="flex items-center gap-3 px-3 py-2.5 text-base font-semibold rounded-lg bg-[#0D1B3E] text-white hover:bg-[#162A5A] transition-colors min-h-[44px]">
+          <span class="text-lg">🛡️</span>
+          <span>{% trans "Platform Control Plane" %}</span>
+        </a>
+        {% endif %}
+        <a href="{% url 'inventory:account_dashboard' %}"
+           id="mobile-link-account"
+           class="flex items-center gap-3 px-3 py-2.5 text-base font-medium text-[#4A5568] hover:text-[#0D1B3E] hover:bg-[#F7FAFC] rounded-lg transition-colors min-h-[44px]">
+          <span class="text-lg">👤</span>
+          <span>{% trans "My Account" %}</span>
+        </a>
         {% if user.is_staff %}
         <a href="{% url 'admin:index' %}"
            id="mobile-link-admin"
-           class="flex items-center gap-3 px-3 py-2.5 text-base font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-50 rounded-lg transition min-h-[44px]">
+           class="flex items-center gap-3 px-3 py-2.5 text-base font-medium text-[#4A5568] hover:text-[#0D1B3E] hover:bg-[#F7FAFC] rounded-lg transition-colors min-h-[44px]">
           <span class="text-lg">⚙️</span>
           <span>{% trans "Administration Panel" %}</span>
         </a>
         {% endif %}
       </div>
 
+      {% if push_feature_enabled %}
       <!-- Mobile Web Push Notifications Toggle -->
       <div class="pt-2 border-t border-slate-100 space-y-2">
-        <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+        <div class="text-xs font-semibold text-[#4A5568] uppercase tracking-wider">
           {% trans "Push Notifications" %}
         </div>
         <div class="flex items-center gap-2">
           <button type="button"
                   id="mobile-push-toggle-btn"
                   data-subscribed="{% if user_has_push_subscription %}true{% else %}false{% endif %}"
-                  class="flex-1 flex items-center justify-center gap-2 px-3 py-2.5 text-sm font-semibold rounded-lg border transition min-h-[44px] {% if user_has_push_subscription %}bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100{% else %}bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200{% endif %}">
+                  class="flex-1 flex items-center justify-center gap-2 px-3 py-2.5 text-sm font-semibold rounded-lg border transition-colors min-h-[44px] {% if user_has_push_subscription %}bg-[#E6F8F7] text-[#0A7B79] border-[#12B3B0]/40 hover:bg-[#D1F2F0]{% else %}bg-[#F7FAFC] text-[#4A5568] border-slate-200 hover:bg-slate-200{% endif %}">
             <span class="push-toggle-icon" aria-hidden="true">{% if user_has_push_subscription %}🔔{% else %}🔕{% endif %}</span>
             <span class="push-toggle-label">
               {% if user_has_push_subscription %}{% trans "Alerts Active" %}{% else %}{% trans "Enable Alerts" %}{% endif %}
@@ -360,31 +475,32 @@
           </button>
           <button type="button"
                   id="mobile-push-test-btn"
-                  class="{% if not user_has_push_subscription %}hidden {% endif %}px-3 py-2.5 text-sm font-medium rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition min-h-[44px]">
+                  class="{% if not user_has_push_subscription %}hidden {% endif %}px-3 py-2.5 text-sm font-medium rounded-lg bg-[#F7FAFC] text-[#4A5568] hover:bg-slate-200 border border-slate-200 transition-colors min-h-[44px]">
             {% trans "Test Alert" %}
           </button>
         </div>
         <p id="push-status-hint" class="hidden text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2"></p>
       </div>
+      {% endif %}
 
       <!-- Segmented Bilingual Language Switcher -->
       <div class="pt-2 border-t border-slate-100">
-        <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+        <div class="text-xs font-semibold text-[#4A5568] uppercase tracking-wider mb-2">
           {% trans "Language" %}
         </div>
         <form action="{% url 'set_language' %}" method="post" class="w-full">
           {% csrf_token %}
           <input name="next" type="hidden" value="{{ request.get_full_path }}">
           {% get_current_language as CURRENT_LANG %}
-          <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-lg border border-slate-200">
+          <div class="grid grid-cols-2 gap-2 bg-[#F7FAFC] p-1 rounded-lg border border-slate-200">
             <button type="submit" name="language" value="en"
-                    class="flex items-center justify-center gap-2 py-2 px-3 text-sm font-semibold rounded-md transition min-h-[44px] {% if CURRENT_LANG == 'en' %}bg-white text-slate-900 shadow-sm border border-slate-200{% else %}text-slate-600 hover:text-slate-900{% endif %}"
+                    class="flex items-center justify-center gap-2 py-2 px-3 text-sm font-semibold rounded-md transition-colors min-h-[44px] {% if CURRENT_LANG == 'en' %}bg-white text-[#0D1B3E] shadow-sm border border-slate-200{% else %}text-[#4A5568] hover:text-[#0D1B3E]{% endif %}"
                     title="English">
               <span>🇬🇧</span>
               <span>English</span>
             </button>
             <button type="submit" name="language" value="es"
-                    class="flex items-center justify-center gap-2 py-2 px-3 text-sm font-semibold rounded-md transition min-h-[44px] {% if CURRENT_LANG == 'es' %}bg-white text-emerald-800 shadow-sm border border-slate-200{% else %}text-slate-600 hover:text-slate-900{% endif %}"
+                    class="flex items-center justify-center gap-2 py-2 px-3 text-sm font-semibold rounded-md transition-colors min-h-[44px] {% if CURRENT_LANG == 'es' %}bg-white text-[#0D1B3E] shadow-sm border border-slate-200{% else %}text-[#4A5568] hover:text-[#0D1B3E]{% endif %}"
                     title="Español">
               <span>🇪🇸</span>
               <span>Español</span>
@@ -398,7 +514,7 @@
         <form action="{% url 'inventory:logout' %}" method="post" class="w-full">
           {% csrf_token %}
           <button type="submit"
-                  class="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg border border-rose-200 transition min-h-[44px]"
+                  class="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg border border-rose-200 transition-colors min-h-[44px]"
                   title="{% trans 'Sign Out' %}">
             <span>🚪</span>
             <span>{% trans "Sign Out" %}</span>
@@ -412,12 +528,12 @@
 
   <!-- Global Push Status Banner (Desktop & Mobile Feedback) -->
   <div id="global-push-banner" role="status" aria-live="polite" class="hidden max-w-4xl mx-auto px-4 mt-3 w-full">
-    <div class="p-3 rounded-lg text-xs font-medium flex items-center justify-between shadow-sm bg-emerald-50 text-emerald-800 border border-emerald-200">
+    <div class="p-3 rounded-lg text-xs font-medium flex items-center justify-between shadow-sm bg-[#E6F8F7] text-[#0D1B3E] border border-[#12B3B0]/50">
       <span id="global-push-banner-text"></span>
       <button type="button"
               onclick="document.getElementById('global-push-banner').classList.add('hidden')"
               aria-label="{% trans 'Dismiss notification' %}"
-              class="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-md text-slate-500 hover:text-slate-800 hover:bg-emerald-100/60 ml-3 text-base leading-none transition">&times;</button>
+              class="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-md text-[#4A5568] hover:text-[#0D1B3E] hover:bg-[#12B3B0]/15 ml-3 text-base leading-none transition-colors">&times;</button>
     </div>
   </div>
 
@@ -429,30 +545,30 @@
          aria-live="polite"
          class="flash-message p-3.5 mb-2 rounded-lg text-sm font-medium flex items-center justify-between shadow-sm
       {% if message.tags == 'error' %} bg-rose-50 text-rose-800 border border-rose-200
-      {% elif message.tags == 'success' %} bg-emerald-50 text-emerald-800 border border-emerald-200
+      {% elif message.tags == 'success' %} bg-[#E6F8F7] text-[#0D1B3E] border border-[#12B3B0]/50
       {% elif message.tags == 'warning' %} bg-amber-50 text-amber-800 border border-amber-200
       {% else %} bg-sky-50 text-sky-800 border border-sky-200 {% endif %}">
       <span>{{ message }}</span>
       <button type="button"
               onclick="this.parentElement.remove()"
               aria-label="{% trans 'Dismiss notification' %}"
-              class="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-md text-slate-500 hover:text-slate-800 ml-3 text-lg leading-none transition">&times;</button>
+              class="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-md text-[#4A5568] hover:text-[#0D1B3E] ml-3 text-lg leading-none transition-colors">&times;</button>
     </div>
     {% endfor %}
   </div>
   {% endif %}
 
   <!-- Main Content Body -->
-  <main id="main-content" tabindex="-1" class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full focus:outline-none">
+  <main id="main-content" tabindex="-1" class="flex-grow max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 w-full focus:outline-none">
     {% block content %}{% endblock %}
   </main>
 
-  <!-- Application Footer with Compilation & Build Metadata -->
-  <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500 space-y-1.5" role="contentinfo">
-    <div>
-      {% trans "2ndHand Product Intake & Staging Hub • Powered by Django & Gemini Vision" %}
+  <!-- Application Footer (Copyright for all users; build metadata strictly for superadmins) -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-[#4A5568] space-y-1.5" role="contentinfo">
+    <div id="footer-copyright" class="text-xs sm:text-sm text-[#4A5568]">
+      &copy; {% now "Y" %} {{ SAAS_BRAND_NAME|default:"Rápido Pack" }}. {% trans "All rights reserved." %}
     </div>
-    {% if build_info %}
+    {% if user.is_authenticated and user.is_superuser and build_info %}
     <div class="flex items-center justify-center flex-wrap gap-x-2 gap-y-1 text-slate-500 text-xs">
       <span class="inline-flex items-center gap-1 font-mono">
         <span aria-hidden="true">⏱️</span>
@@ -563,6 +679,7 @@
         });
       }
 
+      {% if push_feature_enabled %}
       // Web Push Notification Subscription Controls
       const vapidPublicKey = "{{ VAPID_PUBLIC_KEY|escapejs }}";
       const pushToggleBtns = [
@@ -606,12 +723,12 @@
           }
           if (isSubscribed) {
             btn.className = btn.className
-              .replace(/bg-slate-100|text-slate-700|border-slate-200|hover:bg-slate-200/g, '')
-              .trim() + ' bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100';
+              .replace(/bg-\[#F7FAFC\]|bg-slate-100|text-\[#4A5568\]|text-slate-700|border-slate-200|hover:bg-slate-200/g, '')
+              .trim() + ' bg-[#E6F8F7] text-[#0A7B79] border-[#12B3B0]/40 hover:bg-[#D1F2F0]';
           } else {
             btn.className = btn.className
-              .replace(/bg-emerald-50|text-emerald-800|border-emerald-200|hover:bg-emerald-100/g, '')
-              .trim() + ' bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200';
+              .replace(/bg-\[#E6F8F7\]|bg-emerald-50|text-\[#0A7B79\]|text-emerald-800|border-\[#12B3B0\]\/40|border-emerald-200|hover:bg-\[#D1F2F0\]|hover:bg-emerald-100/g, '')
+              .trim() + ' bg-[#F7FAFC] text-[#4A5568] border-slate-200 hover:bg-slate-200';
           }
         });
         pushTestBtns.forEach(function(btn) {
@@ -744,6 +861,7 @@
       pushTestBtns.forEach(function(btn) {
         btn.addEventListener('click', handlePushTest);
       });
+      {% endif %}
     })();
   </script>
   {% endif %}
@@ -930,6 +1048,127 @@
       };
     })();
   </script>
+
+      <!-- Desktop Feedback & Paywall Modal -->
+  {% if user.is_authenticated %}
+  <dialog id="featurePaywallModal"
+          aria-labelledby="featurePaywallTitle"
+          closedby="any"
+          data-csrf-token="{{ csrf_token }}"
+          data-interest-url-template="{% url 'inventory:feature_demand_interest' feature_key='__KEY__' %}"
+          class="m-auto w-[calc(100%-1.5rem)] max-w-md rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl">
+    <div class="p-5 sm:p-6 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-200 mb-2">
+            🔒 {% trans "Pro Feature" %}
+          </span>
+          <h1 id="featurePaywallTitle" class="text-lg sm:text-xl font-bold text-[#0D1B3E] break-words">
+            {% trans "Unlock Pro Capabilities" %}
+          </h1>
+        </div>
+        <form method="dialog">
+          <button type="submit"
+                  value="close"
+                  aria-label="{% trans 'Close dialog' %}"
+                  class="min-w-[40px] min-h-[40px] rounded-xl text-[#4A5568] hover:text-[#0D1B3E] hover:bg-[#F7FAFC] inline-flex items-center justify-center text-lg">
+            ✕
+          </button>
+        </form>
+      </div>
+      <p id="featurePaywallDesc" class="text-sm text-[#4A5568] leading-relaxed">
+        {% trans "This capability is part of our Pro workspace plan." %}
+      </p>
+      <p id="featurePaywallStatus"
+         role="status"
+         aria-live="polite"
+         class="p-3 rounded-xl bg-[#E6F8F7] border border-[#12B3B0]/40 text-[#0D1B3E] text-xs sm:text-sm font-medium">
+        {% trans "Recording your early-access interest..." %}
+      </p>
+      <form method="dialog" class="flex justify-end pt-1">
+        <button type="submit"
+                value="close"
+                autofocus
+                class="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] font-extrabold text-sm transition-colors">
+          {% trans "Got it" %}
+        </button>
+      </form>
+    </div>
+  </dialog>
+  <script>
+    (function() {
+      const dialog = document.getElementById('featurePaywallModal');
+      if (!dialog) return;
+
+      const titleEl = document.getElementById('featurePaywallTitle');
+      const descEl = document.getElementById('featurePaywallDesc');
+      const statusEl = document.getElementById('featurePaywallStatus');
+      const urlTemplate = dialog.getAttribute('data-interest-url-template') || '';
+
+      function getCsrfToken() {
+        const hiddenInput = document.querySelector('input[name="csrfmiddlewaretoken"]');
+        if (hiddenInput && hiddenInput.value) return hiddenInput.value;
+        return dialog.getAttribute('data-csrf-token') || '';
+      }
+
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        const outside = function(e, d) {
+          const r = d.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        let pressedOutside = false;
+        dialog.addEventListener('pointerdown', function(e) {
+          pressedOutside = outside(e, dialog);
+        });
+        dialog.addEventListener('pointerup', function(e) {
+          if (pressedOutside && outside(e, dialog)) dialog.close();
+        });
+      }
+
+      document.addEventListener('click', function(e) {
+        const trigger = e.target.closest('[data-locked-feature]');
+        if (!trigger) return;
+        e.preventDefault();
+        const featureKey = trigger.getAttribute('data-locked-feature');
+        const sourceView = trigger.getAttribute('data-source-view') || 'app';
+        if (!featureKey) return;
+
+        if (titleEl) titleEl.textContent = trigger.getAttribute('data-locked-title') || "{% trans 'Unlock Pro Capabilities' %}";
+        if (descEl) descEl.textContent = trigger.getAttribute('data-locked-desc') || "{% trans 'This capability is part of our Pro workspace plan.' %}";
+        if (statusEl) statusEl.textContent = "{% trans 'Recording your early-access interest...' %}";
+
+        if (typeof dialog.showModal === 'function') {
+          dialog.showModal();
+        } else {
+          dialog.setAttribute('open', '');
+        }
+
+        if (urlTemplate) {
+          const endpoint = urlTemplate.replace('__KEY__', encodeURIComponent(featureKey));
+          fetch(endpoint, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRFToken': getCsrfToken(),
+              'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({ source_view: sourceView })
+          })
+            .then(function(resp) { return resp.json(); })
+            .then(function(data) {
+              if (data && data.title && titleEl) titleEl.textContent = data.title;
+              if (data && data.description && descEl) descEl.textContent = data.description;
+              if (data && data.message && statusEl) statusEl.textContent = data.message;
+            })
+            .catch(function() {
+              if (statusEl) statusEl.textContent = "{% trans 'Pro access can be enabled by the workspace administrator.' %}";
+            });
+        }
+      });
+    })();
+  </script>
+  {% endif %}
 
   {% block extra_scripts %}{% endblock %}
 </body>

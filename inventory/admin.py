@@ -1,7 +1,6 @@
 from functools import update_wrapper
 
 from django import forms
-from django.conf import settings
 from django.contrib import admin, messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.admin import GroupAdmin
@@ -16,15 +15,22 @@ from django.utils.translation import gettext_lazy as _
 
 from .forms import TurnstileAdminAuthenticationForm
 from .models import (
+    AICreditLedger,
     AIPromptConfiguration,
     BackupStatus,
     BackupTriggerType,
     Category,
     ComplianceVerdict,
     DatabaseBackupLog,
+    FeatureDemandEvent,
     IntakeBatchSession,
     MarketplaceSite,
+    Organization,
+    OrganizationFeatureOverride,
+    OrganizationMembership,
     Pallet,
+    Plan,
+    PlatformAnalyticsSettings,
     PolicyClause,
     PolicySeverity,
     Product,
@@ -33,10 +39,13 @@ from .models import (
     ProductListingLink,
     ProductStatus,
     ProductStatusLog,
+    PromptAbuseLog,
     Provider,
     PushSubscription,
     SaleChannelType,
     StorefrontConfiguration,
+    Subscription,
+    UserProfile,
 )
 from .permissions import ROLE_ASSISTANT, ROLE_MANAGER, is_assistant, is_manager
 from .services.backup_service import backup_database
@@ -52,17 +61,16 @@ URLFIELD_HTTPS_OVERRIDES = {
 
 
 class ManagerAdminSite(admin.AdminSite):
-    site_header = _("2ndHand Staging - Administration")
-    site_title = _("2ndHand Staging Admin")
+    site_header = _("Rápido Pack - Administration")
+    site_title = _("Rápido Pack Admin")
     index_title = _("Store Administration & User Management")
     login_form = TurnstileAdminAuthenticationForm
 
     def login(self, request, extra_context=None):
+        from .services.turnstile_service import get_turnstile_template_context
+
         extra_context = extra_context or {}
-        extra_context.update({
-            "TURNSTILE_SITE_KEY": getattr(settings, "TURNSTILE_SITE_KEY", ""),
-            "TURNSTILE_ENABLED": getattr(settings, "TURNSTILE_ENABLED", False),
-        })
+        extra_context.update(get_turnstile_template_context())
         return super().login(request, extra_context=extra_context)
 
     def each_context(self, request):
@@ -79,7 +87,14 @@ class ManagerAdminSite(admin.AdminSite):
         return context
 
     def has_permission(self, request):
-        return bool(request.user and request.user.is_active and is_manager(request.user))
+        user = getattr(request, "user", None)
+        if not user or not user.is_authenticated or not user.is_active:
+            return False
+        return bool(
+            user.is_superuser
+            or user.is_staff
+            or user.groups.filter(name=ROLE_MANAGER).exists()
+        )
 
     def admin_view(self, view, cacheable=False):
         parent_func = super().admin_view(view, cacheable=cacheable)
@@ -127,11 +142,22 @@ class RoleListFilter(admin.SimpleListFilter):
         return queryset
 
 
+class UserProfileInline(admin.StackedInline):
+    model = UserProfile
+    can_delete = False
+    fk_name = "user"
+    fields = ("phone", "pending_email", "pending_email_requested_at")
+    readonly_fields = ("pending_email_requested_at",)
+    verbose_name_plural = _("Contact Phone & Verification")
+
+
 @admin.register(User, site=admin_site)
 class CustomUserAdmin(DefaultUserAdmin):
+    inlines = (UserProfileInline,)
     list_display = (
         "username",
         "email",
+        "phone_display",
         "role_badge",
         "cataloged_items_count",
         "is_active",
@@ -139,6 +165,11 @@ class CustomUserAdmin(DefaultUserAdmin):
     )
     list_filter = (RoleListFilter, "is_active", "date_joined")
     actions = ["make_assistant", "make_manager", "deactivate_users", "activate_users"]
+
+    @admin.display(description=_("Phone"))
+    def phone_display(self, obj):
+        profile = getattr(obj, "profile", None)
+        return (profile.phone if profile and profile.phone else "—")
 
     def has_module_permission(self, request):
         return bool(request.user and request.user.is_active and is_manager(request.user))
@@ -172,16 +203,42 @@ class CustomUserAdmin(DefaultUserAdmin):
         return tuple(readonly)
 
     def save_model(self, request, obj, form, change):
+        from .services.user_credentials_service import sync_admin_user_profile_after_email_save
+
+        existing = None
+        if change and obj.pk:
+            existing = User.objects.filter(pk=obj.pk).values("is_superuser", "email", "username").first()
+
         if not request.user.is_superuser:
-            if change and obj.pk:
-                existing = User.objects.filter(pk=obj.pk).values("is_superuser").first()
-                obj.is_superuser = bool(existing and existing["is_superuser"])
+            if existing is not None:
+                obj.is_superuser = bool(existing["is_superuser"])
             else:
                 obj.is_superuser = False
+
+        old_email = (existing["email"] if existing else "") or ""
+        old_username = (existing["username"] if existing else "") or ""
+        if obj.email:
+            obj.email = obj.email.strip().lower()
+
+        if (
+            existing is not None
+            and old_email
+            and old_username.strip().lower() == old_email.strip().lower()
+            and (obj.username or "").strip().lower() == old_username.strip().lower()
+            and obj.email
+            and obj.email != old_email.strip().lower()
+            and len(obj.email) <= 150
+            and not User.objects.filter(username__iexact=obj.email).exclude(pk=obj.pk).exists()
+        ):
+            obj.username = obj.email
+
         super().save_model(request, obj, form, change)
+        if existing is not None:
+            form._admin_email_changed_old = old_email
+            sync_admin_user_profile_after_email_save(obj, old_email=old_email)
 
     def get_queryset(self, request):
-        qs = super().get_queryset(request)
+        qs = super().get_queryset(request).select_related("profile")
         return qs.annotate(cataloged_count=Count("created_products"))
 
     def role_badge(self, obj):
@@ -222,8 +279,13 @@ class CustomUserAdmin(DefaultUserAdmin):
     cataloged_items_count.admin_order_field = "cataloged_count"
 
     def save_related(self, request, form, formsets, change):
+        from .services.user_credentials_service import sync_admin_user_profile_after_email_save
+
         super().save_related(request, form, formsets, change)
         user = form.instance
+        old_email = getattr(form, "_admin_email_changed_old", None)
+        if old_email is not None:
+            sync_admin_user_profile_after_email_save(user, old_email=old_email)
         if user.groups.filter(name=ROLE_MANAGER).exists() or user.is_superuser:
             if not user.is_staff:
                 user.is_staff = True
@@ -400,6 +462,7 @@ class ProductStatusLogInline(admin.TabularInline):
 class ProductAdmin(admin.ModelAdmin):
     list_display = (
         "id",
+        "organization",
         "display_title",
         "category",
         "provider",
@@ -425,6 +488,7 @@ class ProductAdmin(admin.ModelAdmin):
         "created_at",
     )
     list_filter = (
+        "organization",
         "status",
         "compliance_status",
         "category",
@@ -441,7 +505,7 @@ class ProductAdmin(admin.ModelAdmin):
         "sold_marketplace",
         "created_at",
     )
-    search_fields = ("ai_title", "raw_note", "ai_description", "provider__name")
+    search_fields = ("ai_title", "raw_note", "ai_description", "provider__name", "organization__name")
     inlines = [ProductImageInline, ProductListingLinkInline, ProductClarificationInline, ProductStatusLogInline]
     readonly_fields = (
         "created_at",
@@ -458,7 +522,7 @@ class ProductAdmin(admin.ModelAdmin):
         "whatsapp_clicks",
     )
     actions = ["soft_delete_selected", "restore_selected", "recheck_stage1_compliance"]
-    list_select_related = ("category", "provider", "pallet", "created_by", "batch_session", "sold_marketplace")
+    list_select_related = ("organization", "category", "provider", "pallet", "created_by", "batch_session", "sold_marketplace")
 
     def has_module_permission(self, request):
         return bool(request.user and request.user.is_active and is_manager(request.user))
@@ -1023,6 +1087,7 @@ class CategoryAdmin(admin.ModelAdmin):
 class ProviderAdmin(admin.ModelAdmin):
     list_display = (
         "name",
+        "organization",
         "provider_type",
         "pallets_count",
         "products_count",
@@ -1030,8 +1095,8 @@ class ProviderAdmin(admin.ModelAdmin):
         "created_by",
         "created_at",
     )
-    list_filter = ("provider_type", "is_active", "created_at")
-    search_fields = ("name", "slug", "contact_info", "notes")
+    list_filter = ("organization", "provider_type", "is_active", "created_at")
+    search_fields = ("name", "slug", "contact_info", "notes", "organization__name")
     prepopulated_fields = {"slug": ("name",)}
     readonly_fields = ("created_at", "updated_at")
     ordering = ["name"]
@@ -1078,6 +1143,7 @@ class ProviderAdmin(admin.ModelAdmin):
 class PalletAdmin(admin.ModelAdmin):
     list_display = (
         "number",
+        "organization",
         "provider",
         "received_date",
         "products_count",
@@ -1086,9 +1152,9 @@ class PalletAdmin(admin.ModelAdmin):
         "created_by",
         "created_at",
     )
-    list_filter = ("provider", "received_date", "created_at")
-    search_fields = ("number", "notes", "provider__name", "created_by__username")
-    list_select_related = ("provider", "created_by")
+    list_filter = ("organization", "provider", "received_date", "created_at")
+    search_fields = ("number", "notes", "provider__name", "created_by__username", "organization__name")
+    list_select_related = ("organization", "provider", "created_by")
     readonly_fields = ("created_at", "updated_at")
     ordering = ["-number"]
 
@@ -1339,7 +1405,7 @@ class PushSubscriptionAdmin(admin.ModelAdmin):
         for sub in queryset:
             if send_push_to_subscription(
                 subscription=sub,
-                title=str(_("🔔 2ndHand Staging Test Alert")),
+                title=str(_("🔔 Rápido Pack Test Alert")),
                 body=str(_("Push notifications are working on this device!")),
                 url=reverse("inventory:dashboard"),
                 tag="2ndhand-test-push",
@@ -1548,4 +1614,188 @@ class IntakeBatchSessionAdmin(admin.ModelAdmin):
 
 
 
+
+
+
+@admin.register(PromptAbuseLog, site=admin_site)
+class PromptAbuseLogAdmin(admin.ModelAdmin):
+    list_display = ("id", "organization", "endpoint", "user", "matched_rules_display", "was_blocked", "created_at")
+    list_filter = ("organization", "endpoint", "was_blocked", "created_at")
+    search_fields = ("endpoint", "excerpt", "user__username", "user__email", "organization__name")
+    readonly_fields = ("organization", "user", "endpoint", "matched_rules", "excerpt", "was_blocked", "created_at")
+    ordering = ("-created_at",)
+
+    def matched_rules_display(self, obj):
+        return ", ".join(obj.matched_rules or []) or "-"
+
+    matched_rules_display.short_description = _("Matched Rules")
+
+    def has_module_permission(self, request):
+        return bool(request.user and request.user.is_active and is_manager(request.user))
+
+    def has_view_permission(self, request, obj=None):
+        return bool(request.user and request.user.is_active and is_manager(request.user))
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return bool(request.user and request.user.is_superuser)
+
+
+class SuperuserOnlyAdminMixin:
+    """Restricts Django Admin access strictly to active superusers."""
+
+    def has_module_permission(self, request):
+        return bool(request.user and request.user.is_active and request.user.is_superuser)
+
+    def has_view_permission(self, request, obj=None):
+        return bool(request.user and request.user.is_active and request.user.is_superuser)
+
+    def has_change_permission(self, request, obj=None):
+        return bool(request.user and request.user.is_active and request.user.is_superuser)
+
+    def has_add_permission(self, request):
+        return bool(request.user and request.user.is_active and request.user.is_superuser)
+
+    def has_delete_permission(self, request, obj=None):
+        return bool(request.user and request.user.is_active and request.user.is_superuser)
+
+
+class ReadOnlySuperuserAdminMixin(SuperuserOnlyAdminMixin):
+    """Superuser-only read-only audit ledger mixin."""
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+
+class OrganizationMembershipInline(admin.TabularInline):
+    model = OrganizationMembership
+    extra = 0
+    autocomplete_fields = ("user",)
+
+
+@admin.register(Organization, site=admin_site)
+class OrganizationAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
+    list_display = (
+        "id",
+        "name",
+        "slug",
+        "owner",
+        "monthly_volume_tier",
+        "approval_status",
+        "is_active",
+        "is_internal_store",
+        "created_at",
+    )
+    list_filter = ("approval_status", "monthly_volume_tier", "is_active", "is_internal_store", "created_at")
+    search_fields = ("name", "slug", "owner__username", "owner__email")
+    prepopulated_fields = {"slug": ("name",)}
+    readonly_fields = ("created_at", "updated_at")
+    inlines = [OrganizationMembershipInline]
+    ordering = ("id",)
+
+
+@admin.register(OrganizationMembership, site=admin_site)
+class OrganizationMembershipAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
+    list_display = ("id", "organization", "user", "role", "is_active", "created_at")
+    list_filter = ("role", "is_active", "organization")
+    search_fields = ("organization__name", "user__username", "user__email")
+    readonly_fields = ("created_at",)
+    ordering = ("organization_id", "id")
+
+
+@admin.register(Plan, site=admin_site)
+class PlanAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
+    list_display = (
+        "code",
+        "name",
+        "name_es",
+        "monthly_price_eur",
+        "max_active_products",
+        "monthly_ai_credits",
+        "max_photos_per_product",
+        "max_ai_photos_per_product",
+        "max_seats",
+        "display_order",
+        "is_default",
+        "is_unlimited",
+        "is_active",
+        "is_public",
+    )
+    list_filter = ("is_default", "is_unlimited", "is_active", "is_public")
+    search_fields = ("code", "name", "name_es", "stripe_price_id")
+    readonly_fields = ("created_at", "updated_at")
+    ordering = ("display_order", "monthly_price_eur", "id")
+
+
+@admin.register(Subscription, site=admin_site)
+class SubscriptionAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
+    list_display = (
+        "organization",
+        "plan",
+        "status",
+        "billing_provider",
+        "ai_credits_balance",
+        "ai_credits_used_period",
+        "current_period_end",
+    )
+    list_filter = ("status", "billing_provider", "plan")
+    search_fields = ("organization__name", "stripe_customer_id", "stripe_subscription_id")
+    readonly_fields = ("created_at", "updated_at")
+
+
+@admin.register(OrganizationFeatureOverride, site=admin_site)
+class OrganizationFeatureOverrideAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
+    list_display = (
+        "organization",
+        "max_active_products_override",
+        "monthly_ai_credits_override",
+        "max_photos_per_product_override",
+        "max_ai_photos_per_product_override",
+        "max_seats_override",
+        "updated_by",
+        "updated_at",
+    )
+    search_fields = ("organization__name", "notes")
+    readonly_fields = ("updated_at",)
+
+
+@admin.register(AICreditLedger, site=admin_site)
+class AICreditLedgerAdmin(ReadOnlySuperuserAdminMixin, admin.ModelAdmin):
+    list_display = ("id", "organization", "action_key", "delta", "balance_after", "user", "product", "created_at")
+    list_filter = ("action_key", "organization", "created_at")
+    search_fields = ("organization__name", "user__username", "action_key")
+    readonly_fields = ("organization", "user", "product", "action_key", "delta", "balance_after", "metadata", "created_at")
+    ordering = ("-created_at", "-id")
+
+
+@admin.register(FeatureDemandEvent, site=admin_site)
+class FeatureDemandEventAdmin(ReadOnlySuperuserAdminMixin, admin.ModelAdmin):
+    list_display = ("id", "organization", "feature_key", "source_view", "user", "created_at")
+    list_filter = ("feature_key", "source_view", "organization", "created_at")
+    search_fields = ("organization__name", "feature_key", "user__username")
+    readonly_fields = ("organization", "user", "feature_key", "source_view", "created_at")
+    ordering = ("-created_at", "-id")
+
+
+@admin.register(PlatformAnalyticsSettings, site=admin_site)
+class PlatformAnalyticsSettingsAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
+    list_display = ("singleton_key", "meta_pixel_enabled_override", "meta_pixel_id", "updated_by", "updated_at")
+    readonly_fields = ("singleton_key", "updated_by", "updated_at")
+
+    def has_add_permission(self, request):
+        if not super().has_add_permission(request):
+            return False
+        return not PlatformAnalyticsSettings.objects.exists()
+
+    def save_model(self, request, obj, form, change):
+        obj.updated_by = request.user
+        super().save_model(request, obj, form, change)
 

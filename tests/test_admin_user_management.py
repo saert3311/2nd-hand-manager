@@ -32,7 +32,7 @@ class AdminAccessAndUserManagementTests(TestCase):
         self.client.force_login(self.manager)
         resp = self.client.get(self.admin_url)
         self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, "2ndHand Staging")
+        self.assertContains(resp, "Rápido Pack")
 
     def test_superuser_can_access_admin_portal(self):
         self.client.force_login(self.superuser)

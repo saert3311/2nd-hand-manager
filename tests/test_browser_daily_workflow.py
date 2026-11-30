@@ -390,7 +390,8 @@ class BrowserDailyWorkflowValuationTests(StaticLiveServerTestCase):
             self.assertTrue(apply_btn.is_visible())
             self.assertEqual(apply_btn.get_attribute("data-resale"), "165.00")
 
-            self.assertTrue(len(page.locator("#footer-build-time").inner_text()) > 0)
+            self.assertIn("Rápido Pack", page.locator("#footer-copyright").inner_text())
+            self.assertEqual(page.locator("#footer-build-time").count(), 0)
             page.screenshot(path=str(self.artifacts_dir / "daily_04_product_detail_valuation_benchmarks.png"))
 
             # Configure Storefront Controls & Description

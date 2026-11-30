@@ -51,11 +51,25 @@ from .models import (
     PushSubscription,
     SaleChannelType,
 )
-from .permissions import is_assistant, is_manager, manager_required
-from .services.ai_service import identify_intake_product, sanitize_ai_research_data
+from .permissions import is_assistant, is_manager, manager_required, require_active_organization
+from .services.ai_service import (
+    identify_intake_product,
+    resolve_max_ai_photos_limit,
+    sanitize_ai_research_data,
+)
 from .services.compliance_service import (
     evaluate_stage1_local_for_product,
     verify_product_compliance_ai,
+)
+from .services.entitlements_service import (
+    InsufficientCreditsError,
+    QuotaExceededError,
+    check_product_quota,
+    consume_credits,
+    get_action_credit_cost,
+    get_limit,
+    has_feature,
+    refund_credits,
 )
 from .services.image_service import (
     MAX_IMAGES_PER_PRODUCT,
@@ -114,6 +128,37 @@ def _is_ai_rate_limited(user_id: int) -> bool:
     return False
 
 
+def _get_request_org(request):
+    """Returns the authenticated user's active approved Organization or raises PermissionDenied."""
+    return require_active_organization(request)
+
+
+def _entitlement_denied_response(request, message, status_code=403, code="feature_disabled"):
+    """Returns structured JSON for AJAX/API callers or a styled HTML page at HTTP 402/403."""
+    accept_header = request.headers.get("Accept", "")
+    is_json = request.headers.get("X-Requested-With") == "XMLHttpRequest" or "application/json" in accept_header
+    if is_json:
+        return JsonResponse({"success": False, "code": code, "error": str(message)}, status=status_code)
+    messages.error(request, str(message))
+    return render(
+        request,
+        "inventory/entitlement_denied.html",
+        {
+            "denied_message": str(message),
+            "denied_code": code,
+            "status_code": status_code,
+        },
+        status=status_code,
+    )
+
+
+def _require_feature(request, organization, feature_key: str, message: str):
+    """Returns None if `feature_key` is enabled for `organization`, else an HTTP 403 denied response."""
+    if has_feature(organization, feature_key):
+        return None
+    return _entitlement_denied_response(request, message, status_code=403, code="feature_disabled")
+
+
 class CustomLoginView(LoginView):
     template_name = "registration/login.html"
     authentication_form = TurnstileAuthenticationForm
@@ -121,7 +166,8 @@ class CustomLoginView(LoginView):
 
     def get_success_url(self):
         user = self.request.user
-        if is_assistant(user) and not is_manager(user):
+        org = getattr(self.request, "organization", None)
+        if is_assistant(user, organization=org) and not is_manager(user, organization=org):
             return reverse_lazy("inventory:intake")
         return reverse_lazy("inventory:dashboard")
 
@@ -137,7 +183,8 @@ def root_redirect_view(request):
     """
     if not request.user.is_authenticated:
         return redirect("inventory:login")
-    if is_assistant(request.user) and not is_manager(request.user):
+    org = getattr(request, "organization", None)
+    if is_assistant(request.user, organization=org) and not is_manager(request.user, organization=org):
         return redirect("inventory:intake")
     return redirect("inventory:dashboard")
 
@@ -149,18 +196,27 @@ def product_intake_view(request):
     Captures raw notes, pallet attribution, and up to 10 photos, auto-converting them to WebP.
     Maintains sticky pallet selection across consecutive requests via session.
     """
+    org = _get_request_org(request)
+    can_use_pallets = has_feature(org, "inventory_pallets")
+    quota_exceeded = False
     if request.method == "POST":
-        form = ProductIntakeForm(request.POST)
+        form = ProductIntakeForm(request.POST, organization=org, can_use_pallets=can_use_pallets)
         files = request.FILES.getlist("images")
 
         # Validate photos
         has_file_errors = False
+        max_photos = get_limit(org, "max_photos_per_product") or MAX_IMAGES_PER_PRODUCT
         if not files:
             form.add_error(None, _("Please attach at least one photo of the product."))
             has_file_errors = True
         else:
             try:
                 validate_images_count(files)
+                if max_photos < MAX_IMAGES_PER_PRODUCT and len(files) > max_photos:
+                    raise ValidationError(
+                        _("Photo limit exceeded (maximum %(limit)d photos per product on your plan).")
+                        % {"limit": max_photos}
+                    )
                 for f in files:
                     validate_image_file(f)
             except ValidationError as e:
@@ -170,7 +226,9 @@ def product_intake_view(request):
         if form.is_valid() and not has_file_errors:
             try:
                 with transaction.atomic():
+                    check_product_quota(org, lock=True)
                     product = form.save(commit=False)
+                    product.organization = org
                     product.created_by = request.user
                     product.save()
 
@@ -182,13 +240,14 @@ def product_intake_view(request):
                             order=idx,
                         )
 
-                # Persist sticky origin in session
-                if product.pallet_id:
-                    request.session["last_intake_origin"] = f"pallet:{product.pallet_id}"
-                elif product.provider_id:
-                    request.session["last_intake_origin"] = f"provider:{product.provider_id}"
-                else:
-                    request.session["last_intake_origin"] = "none"
+                # Persist sticky origin in session only when pallet/origin tracking is enabled
+                if can_use_pallets:
+                    if product.pallet_id:
+                        request.session["last_intake_origin"] = f"pallet:{product.pallet_id}"
+                    elif product.provider_id:
+                        request.session["last_intake_origin"] = f"provider:{product.provider_id}"
+                    else:
+                        request.session["last_intake_origin"] = "none"
 
                 messages.success(
                     request,
@@ -200,42 +259,53 @@ def product_intake_view(request):
                     },
                 )
                 return redirect("inventory:intake")
+            except QuotaExceededError as exc:
+                form.add_error(None, str(exc))
+                quota_exceeded = True
             except Exception as exc:
                 form.add_error(None, _("Error saving product: %(error)s") % {"error": exc})
     else:
-        last_origin = request.session.get("last_intake_origin")
-        initial_pallet = None
-        initial_origin = ""
+        initial_data = {}
+        if can_use_pallets:
+            last_origin = request.session.get("last_intake_origin")
+            initial_pallet = None
+            initial_origin = ""
 
-        if isinstance(last_origin, str) and last_origin and last_origin != "none":
-            try:
-                initial_pallet, initial_provider = parse_origin_token(last_origin)
+            if isinstance(last_origin, str) and last_origin and last_origin != "none":
+                try:
+                    initial_pallet, initial_provider = parse_origin_token(last_origin, organization=org)
+                    if initial_pallet:
+                        initial_origin = f"pallet:{initial_pallet.pk}"
+                    elif initial_provider:
+                        initial_origin = f"provider:{initial_provider.pk}"
+                except ValidationError:
+                    initial_pallet = None
+
+            if not initial_origin and last_origin != "none":
+                initial_pallet = Pallet.objects.filter(organization=org).order_by("-number").first()
                 if initial_pallet:
                     initial_origin = f"pallet:{initial_pallet.pk}"
-                elif initial_provider:
-                    initial_origin = f"provider:{initial_provider.pk}"
-            except ValidationError:
-                initial_pallet = None
 
-        if not initial_origin and last_origin != "none":
-            initial_pallet = Pallet.objects.order_by("-number").first()
+            initial_data = {"origin": initial_origin}
             if initial_pallet:
-                initial_origin = f"pallet:{initial_pallet.pk}"
+                initial_data["pallet"] = initial_pallet.pk
 
-        initial_data = {"origin": initial_origin}
-        if initial_pallet:
-            initial_data["pallet"] = initial_pallet.pk
+        form = ProductIntakeForm(initial=initial_data, organization=org, can_use_pallets=can_use_pallets)
 
-        form = ProductIntakeForm(initial=initial_data)
-
-    recent_products = Product.objects.filter(created_by=request.user).order_by("-created_at")[:5]
+    recent_products = (
+        Product.objects.for_organization(org)
+        .filter(created_by=request.user)
+        .order_by("-created_at")[:5]
+    )
 
     context = {
         "form": form,
-        "max_images": MAX_IMAGES_PER_PRODUCT,
+        "can_use_pallets": can_use_pallets,
+        "max_images": get_limit(org, "max_photos_per_product") or MAX_IMAGES_PER_PRODUCT,
+        "max_ai_photos": resolve_max_ai_photos_limit(org),
         "recent_products": recent_products,
     }
-    return render(request, "inventory/intake.html", context)
+    return render(request, "inventory/intake.html", context, status=402 if quota_exceeded else 200)
 
 
 @login_required
@@ -247,6 +317,8 @@ def intake_identify_view(request):
     """
     if request.method != "POST":
         return JsonResponse({"success": False, "error": _("Method not allowed. Use POST.")}, status=405)
+
+    org = _get_request_org(request)
 
     if _is_ai_rate_limited(request.user.pk):
         return JsonResponse(
@@ -271,12 +343,42 @@ def intake_identify_view(request):
             status=400,
         )
 
+    try:
+        cost, remaining = consume_credits(org, "intake_identify", user=request.user)
+    except InsufficientCreditsError as exc:
+        return JsonResponse(
+            {"success": False, "code": "insufficient_credits", "error": str(exc)},
+            status=402,
+        )
+
     raw_note = request.POST.get("raw_note", "").strip()[:5000]
     language = get_language() or "es"
+    max_ai_photos = resolve_max_ai_photos_limit(org)
 
-    images_bytes = [f.read() for f in files[:3]]
-    result = identify_intake_product(images_bytes=images_bytes, raw_note=raw_note, language=language)
+    images_bytes = [f.read() for f in files[:max_ai_photos]]
+    try:
+        result = identify_intake_product(
+            images_bytes=images_bytes,
+            raw_note=raw_note,
+            language=language,
+            user=request.user,
+            organization=org,
+            max_ai_photos=max_ai_photos,
+        )
+    except Exception as exc:
+        if cost > 0:
+            remaining = refund_credits(org, cost, user=request.user, reason=str(exc))
+        return JsonResponse({"success": False, "error": str(exc)}, status=500)
 
+    if not result.get("success") and cost > 0:
+        remaining = refund_credits(org, cost, user=request.user, reason=str(result.get("error") or "intake_failed"))
+
+    if result.get("success") and not has_feature(org, "ai_pricing"):
+        result["estimated_retail_price"] = None
+        result["estimated_resale_price"] = None
+        result["pricing_locked"] = True
+
+    result["ai_credits_remaining"] = remaining
     return JsonResponse(result, status=200)
 
 
@@ -301,25 +403,35 @@ def _apply_dashboard_scope_filters(qs, platform_filter: str, pallet_filter: str,
 def dashboard_view(request):
     """
     Catalog overview dashboard with status filters, platform filtering,
-    multi-field search, and server-side pagination.
+    multi-field search, and server-side pagination, strictly scoped to `request.organization`.
     """
+    org = _get_request_org(request)
     status_filter = request.GET.get("status", "all").strip().lower()
     search_query = request.GET.get("q", "").strip()
     platform_filter = request.GET.get("platform", "").strip().lower()
     channel_filter = request.GET.get("channel", "").strip().lower()
     sync_filter = request.GET.get("sync", "").strip().lower()
-    pallet_filter = request.GET.get("pallet", "").strip()
-    provider_filter = request.GET.get("provider", "").strip()
+    can_use_pallets = has_feature(org, "inventory_pallets")
+    pallet_filter = request.GET.get("pallet", "").strip() if can_use_pallets else ""
+    provider_filter = request.GET.get("provider", "").strip() if can_use_pallets else ""
     compliance_filter = request.GET.get("compliance", "").strip().lower()
     per_page = _resolve_dashboard_page_size(request)
 
-    # Query only marketplace sites that have at least one active published product
+    # Query only marketplace sites that have at least one active published product in this org
     available_platforms = (
-        MarketplaceSite.objects.filter(product_links__is_active=True, product_links__product__is_deleted=False)
+        MarketplaceSite.objects.filter(
+            product_links__is_active=True,
+            product_links__product__organization=org,
+            product_links__product__is_deleted=False,
+        )
         .annotate(
             published_count=Count(
                 "product_links__product",
-                filter=Q(product_links__is_active=True, product_links__product__is_deleted=False),
+                filter=Q(
+                    product_links__is_active=True,
+                    product_links__product__organization=org,
+                    product_links__product__is_deleted=False,
+                ),
                 distinct=True,
             )
         )
@@ -327,43 +439,56 @@ def dashboard_view(request):
         .order_by("order", "name")
     )
 
-    available_pallets = (
-        Pallet.objects.select_related("provider").annotate(
-            products_count=Count(
-                "products",
-                filter=Q(products__is_deleted=False),
-                distinct=True,
+    if can_use_pallets:
+        available_pallets = (
+            Pallet.objects.filter(organization=org)
+            .select_related("provider")
+            .annotate(
+                products_count=Count(
+                    "products",
+                    filter=Q(products__is_deleted=False),
+                    distinct=True,
+                )
             )
+            .order_by("-number")
         )
-        .order_by("-number")
-    )
-    unassigned_products_count = Product.objects.filter(is_deleted=False, pallet__isnull=True).count()
+        unassigned_products_count = Product.objects.for_organization(org).filter(
+            is_deleted=False, pallet__isnull=True
+        ).count()
 
-    available_providers = (
-        Provider.objects.annotate(
-            products_count=Count(
-                "products",
-                filter=Q(products__is_deleted=False),
-                distinct=True,
+        available_providers = (
+            Provider.objects.filter(organization=org)
+            .annotate(
+                products_count=Count(
+                    "products",
+                    filter=Q(products__is_deleted=False),
+                    distinct=True,
+                )
             )
+            .order_by("name")
         )
-        .order_by("name")
-    )
-    no_provider_count = Product.objects.filter(is_deleted=False, provider__isnull=True).count()
+        no_provider_count = Product.objects.for_organization(org).filter(
+            is_deleted=False, provider__isnull=True
+        ).count()
+    else:
+        available_pallets = []
+        unassigned_products_count = 0
+        available_providers = []
+        no_provider_count = 0
 
     products = _apply_dashboard_scope_filters(
-        Product.objects.select_related("category", "sold_marketplace", "pallet", "provider")
+        Product.objects.for_organization(org)
+        .select_related("category", "sold_marketplace", "pallet", "provider")
         .prefetch_related(
             Prefetch("images", queryset=ProductImage.objects.order_by("order", "id")),
             "listing_links__site",
-        )
-        .all(),
+        ),
         platform_filter,
         pallet_filter,
         provider_filter,
     )
 
-    can_manage = is_manager(request.user)
+    can_manage = is_manager(request.user, organization=org)
     if status_filter == "erased":
         if not can_manage:
             messages.warning(request, _("This product has been moved to trash and is not accessible."))
@@ -409,9 +534,9 @@ def dashboard_view(request):
             compliance_status__in=[ComplianceVerdict.MANUAL_REVIEW, ComplianceVerdict.REJECTED]
         )
 
-    # Calculate status counts (scoped to selected platform, pallet, provider, and search filters)
+    # Calculate status counts (scoped to organization, platform, pallet, provider, and search filters)
     counts_qs = _apply_dashboard_scope_filters(
-        Product.objects.all(),
+        Product.objects.for_organization(org),
         platform_filter,
         pallet_filter,
         provider_filter,
@@ -477,6 +602,9 @@ def dashboard_view(request):
     # Clean query string for pagination links preserving status, platform, search & page size
     extra_params = request.GET.copy()
     extra_params.pop("page", None)
+    if not can_use_pallets:
+        extra_params.pop("pallet", None)
+        extra_params.pop("provider", None)
     if per_page != PAGE_SIZE:
         extra_params["per_page"] = str(per_page)
     else:
@@ -487,9 +615,12 @@ def dashboard_view(request):
     per_page_params = request.GET.copy()
     per_page_params.pop("page", None)
     per_page_params.pop("per_page", None)
+    if not can_use_pallets:
+        per_page_params.pop("pallet", None)
+        per_page_params.pop("provider", None)
     per_page_base_query = per_page_params.urlencode()
 
-    trash_metrics = get_trash_metrics() if status_filter == "erased" else None
+    trash_metrics = get_trash_metrics(organization=org) if status_filter == "erased" else None
 
     search_other_tabs = []
     if search_query and paginator.count == 0:
@@ -525,6 +656,7 @@ def dashboard_view(request):
         "search_other_tabs": search_other_tabs,
         "platform_filter": platform_filter,
         "available_platforms": available_platforms,
+        "can_use_pallets": can_use_pallets,
         "pallet_filter": pallet_filter,
         "available_pallets": available_pallets,
         "unassigned_products_count": unassigned_products_count,
@@ -562,10 +694,13 @@ def dashboard_view(request):
 def product_detail_view(request, pk):
     """
     Product staging detail view: inspect photos, copy listing copy,
-    download ZIP, and edit pricing / sold status.
+    download ZIP, and edit pricing / sold status, scoped to `request.organization`.
     """
+    org = _get_request_org(request)
     product = get_object_or_404(
-        Product.objects.select_related("category", "pallet", "provider").prefetch_related(
+        Product.objects.for_organization(org)
+        .select_related("category", "pallet", "provider")
+        .prefetch_related(
             "images",
             "listing_links__site",
             "clarifications__asked_by",
@@ -577,7 +712,10 @@ def product_detail_view(request, pk):
         ),
         pk=pk,
     )
-    can_manage = is_manager(request.user)
+    can_manage = is_manager(request.user, organization=org)
+    can_use_pallets = has_feature(org, "inventory_pallets")
+    can_use_storefront = has_feature(org, "public_storefront")
+    can_use_team = has_feature(org, "team_assistants")
 
     if product.is_deleted and not can_manage:
         messages.warning(request, _("This product has been moved to trash and is not accessible."))
@@ -588,7 +726,13 @@ def product_detail_view(request, pk):
             messages.error(request, _("Manager privileges required to edit product details."))
             return redirect("inventory:product_detail", pk=pk)
 
-        form = ProductUpdateForm(request.POST, instance=product)
+        form = ProductUpdateForm(
+            request.POST,
+            instance=product,
+            organization=org,
+            can_use_pallets=can_use_pallets,
+            can_use_storefront=can_use_storefront,
+        )
         if form.is_valid():
             from datetime import timedelta
 
@@ -606,10 +750,11 @@ def product_detail_view(request, pk):
                     updated_product.reserved_until = None
             updated_product.save(changed_by=request.user)
 
+            max_photos = get_limit(org, "max_photos_per_product") or MAX_IMAGES_PER_PRODUCT
             files = request.FILES.getlist("images")
             if files:
                 current_count = product.images.count()
-                if current_count + len(files) <= 10:
+                if current_count + len(files) <= max_photos:
                     with transaction.atomic():
                         max_order = product.images.aggregate(m=Max("order"))["m"]
                         start_order = 0 if max_order is None else max_order + 1
@@ -630,7 +775,12 @@ def product_detail_view(request, pk):
             messages.success(request, _("Product listing updated successfully."))
             return redirect("inventory:product_detail", pk=pk)
     else:
-        form = ProductUpdateForm(instance=product)
+        form = ProductUpdateForm(
+            instance=product,
+            organization=org,
+            can_use_pallets=can_use_pallets,
+            can_use_storefront=can_use_storefront,
+        )
 
     active_sites = MarketplaceSite.objects.filter(is_active=True).order_by("order", "name")
     compliance_report = product.compliance_report or evaluate_stage1_local_for_product(product)["report"]
@@ -661,10 +811,14 @@ def product_detail_view(request, pk):
     resolved_clarifications = [c for c in all_clarifications if c.status == ClarificationStatus.RESOLVED]
     has_unapplied_clarifications = bool(resolved_clarifications)
 
-    available_slots = max(0, 10 - product.images.count())
+    max_photos = get_limit(org, "max_photos_per_product") or MAX_IMAGES_PER_PRODUCT
+    available_slots = max(0, max_photos - product.images.count())
     pallet_provider_map = (
-        {str(p.pk): (str(p.provider_id) if p.provider_id else "") for p in Pallet.objects.only("id", "provider_id")}
-        if can_manage
+        {
+            str(p.pk): (str(p.provider_id) if p.provider_id else "")
+            for p in Pallet.objects.filter(organization=org).only("id", "provider_id")
+        }
+        if can_manage and can_use_pallets
         else {}
     )
 
@@ -674,6 +828,9 @@ def product_detail_view(request, pk):
         "product": product,
         "form": form,
         "can_manage": can_manage,
+        "can_use_pallets": can_use_pallets,
+        "can_use_storefront": can_use_storefront,
+        "can_use_team": can_use_team,
         "ai_research_data": ai_research_data,
         "has_ai_research_insights": has_ai_research_insights,
         "pallet_provider_map_json": json.dumps(pallet_provider_map),
@@ -717,8 +874,9 @@ def product_add_direct_clarification_view(request, pk):
     if request.method != "POST":
         return redirect("inventory:product_detail", pk=pk)
 
-    product = get_object_or_404(Product, pk=pk)
-    if product.is_deleted and not is_manager(request.user):
+    org = _get_request_org(request)
+    product = get_object_or_404(Product.objects.for_organization(org), pk=pk)
+    if product.is_deleted and not is_manager(request.user, organization=org):
         messages.warning(request, _("This product has been moved to trash and is not accessible."))
         return redirect("inventory:dashboard")
 
@@ -751,14 +909,17 @@ def product_add_clarification_view(request, pk):
     Allows managers to post a structured clarification question attached to a product.
     Immediately updates product status to AWAITING_INFO.
     """
-    if not is_manager(request.user):
+    org = _get_request_org(request)
+    if not is_manager(request.user, organization=org):
         messages.error(request, _("Manager privileges required to ask clarifications."))
         return redirect("inventory:product_detail", pk=pk)
 
     if request.method != "POST":
         return redirect("inventory:product_detail", pk=pk)
 
-    product = get_object_or_404(Product, pk=pk)
+    product = get_object_or_404(Product.objects.for_organization(org), pk=pk)
+    if denied := _require_feature(request, org, "team_assistants", _("Asking assistant doubts requires a Team plan.")):
+        return denied
     form = ProductClarificationForm(request.POST)
     if form.is_valid():
         clarification = form.save(commit=False)
@@ -788,8 +949,9 @@ def product_answer_clarification_view(request, pk, clarification_pk):
     if request.method != "POST":
         return redirect("inventory:product_detail", pk=pk)
 
-    product = get_object_or_404(Product, pk=pk)
-    if product.is_deleted and not is_manager(request.user):
+    org = _get_request_org(request)
+    product = get_object_or_404(Product.objects.for_organization(org), pk=pk)
+    if product.is_deleted and not is_manager(request.user, organization=org):
         messages.warning(request, _("This product has been moved to trash and is not accessible."))
         return redirect("inventory:dashboard")
     clarification = get_object_or_404(ProductClarification, pk=clarification_pk, product=product)
@@ -822,14 +984,15 @@ def product_delete_clarification_view(request, pk, clarification_pk):
     """
     Allows managers to delete/dismiss a clarification question.
     """
-    if not is_manager(request.user):
+    org = _get_request_org(request)
+    if not is_manager(request.user, organization=org):
         messages.error(request, _("Manager privileges required to delete clarifications."))
         return redirect("inventory:product_detail", pk=pk)
 
     if request.method != "POST":
         return redirect("inventory:product_detail", pk=pk)
 
-    product = get_object_or_404(Product, pk=pk)
+    product = get_object_or_404(Product.objects.for_organization(org), pk=pk)
     clarification = get_object_or_404(ProductClarification, pk=clarification_pk, product=product)
     clarification.delete()
 
@@ -849,14 +1012,15 @@ def product_manage_link_view(request, pk):
     Handles adding, updating, and removing marketplace links for a product.
     Restricted to managers.
     """
-    if not is_manager(request.user):
+    org = _get_request_org(request)
+    if not is_manager(request.user, organization=org):
         messages.error(request, _("Manager privileges required to manage listing links."))
         return redirect("inventory:product_detail", pk=pk)
 
     if request.method != "POST":
         return redirect("inventory:product_detail", pk=pk)
 
-    product = get_object_or_404(Product, pk=pk)
+    product = get_object_or_404(Product.objects.for_organization(org), pk=pk)
     action = request.POST.get("action", "save")
     site_id = request.POST.get("site_id")
 
@@ -906,8 +1070,9 @@ def product_download_zip_view(request, pk):
     """
     Packages all product photos into an in-memory ZIP archive and streams it for download.
     """
-    product = get_object_or_404(Product.objects.prefetch_related("images"), pk=pk)
-    if product.is_deleted and not is_manager(request.user):
+    org = _get_request_org(request)
+    product = get_object_or_404(Product.objects.for_organization(org).prefetch_related("images"), pk=pk)
+    if product.is_deleted and not is_manager(request.user, organization=org):
         messages.warning(request, _("This product has been moved to trash and is not accessible."))
         return redirect("inventory:dashboard")
     images = product.images.all()
@@ -944,7 +1109,8 @@ def product_soft_delete_view(request, pk):
     if request.method != "POST":
         return HttpResponseNotAllowed(["POST"])
 
-    product = get_object_or_404(Product, pk=pk)
+    org = _get_request_org(request)
+    product = get_object_or_404(Product.objects.for_organization(org), pk=pk)
     product.soft_delete(user=request.user)
     messages.success(request, _("Product successfully moved to trash."))
     return redirect(f"{reverse('inventory:dashboard')}?status=erased")
@@ -959,8 +1125,17 @@ def product_restore_view(request, pk):
     if request.method != "POST":
         return HttpResponseNotAllowed(["POST"])
 
-    product = get_object_or_404(Product, pk=pk)
-    product.restore(user=request.user)
+    org = _get_request_org(request)
+    product = get_object_or_404(Product.objects.for_organization(org), pk=pk)
+    if product.is_deleted and not product.is_sold and product.status != ProductStatus.SOLD:
+        try:
+            with transaction.atomic():
+                check_product_quota(org, lock=True)
+                product.restore(user=request.user)
+        except QuotaExceededError as exc:
+            return _entitlement_denied_response(request, exc, status_code=402, code="quota_exceeded")
+    else:
+        product.restore(user=request.user)
     messages.success(request, _("Product successfully restored to catalog."))
     return redirect("inventory:product_detail", pk=pk)
 
@@ -974,7 +1149,8 @@ def product_permanent_delete_view(request, pk):
     if request.method != "POST":
         return HttpResponseNotAllowed(["POST"])
 
-    product = get_object_or_404(Product.objects.prefetch_related("images"), pk=pk)
+    org = _get_request_org(request)
+    product = get_object_or_404(Product.objects.for_organization(org).prefetch_related("images"), pk=pk)
     if not product.is_deleted:
         messages.error(request, _("Cannot permanently delete an active product. Move to trash first."))
         return redirect("inventory:product_detail", pk=pk)
@@ -999,16 +1175,17 @@ def dashboard_empty_trash_view(request):
     if request.method != "POST":
         return HttpResponseNotAllowed(["POST"])
 
+    org = _get_request_org(request)
     mode = request.POST.get("mode", "expired").strip().lower()
     if mode == "all":
-        res = empty_all_trash(user=request.user)
+        res = empty_all_trash(user=request.user, organization=org)
         messages.success(
             request,
             _("Trash emptied: %(count)d product(s) and %(images)d photo(s) permanently deleted from cloud storage.")
             % {"count": res.get("purged_count", 0), "images": res.get("purged_images", 0)},
         )
     else:
-        res = purge_expired_trash(user=request.user)
+        res = purge_expired_trash(user=request.user, organization=org)
         retention_days = res.get("retention_days", 30)
         messages.success(
             request,
@@ -1034,11 +1211,26 @@ def generate_ai_view(request, pk):
     if request.method != "POST":
         return redirect("inventory:product_detail", pk=pk)
 
+    org = _get_request_org(request)
+    product = get_object_or_404(Product.objects.for_organization(org).prefetch_related("images"), pk=pk)
     if _is_ai_rate_limited(request.user.pk):
         messages.error(request, _("Too many AI requests. Please wait a moment and try again."))
         return redirect("inventory:product_detail", pk=pk)
 
-    product = get_object_or_404(Product.objects.prefetch_related("images"), pk=pk)
+    use_web_search = request.POST.get("use_web_search", "").strip().lower() in ("1", "true", "on", "yes")
+    if use_web_search and not has_feature(org, "ai_web_search"):
+        return _entitlement_denied_response(
+            request,
+            _("AI Web Research is a Pro feature not enabled on your current plan."),
+            status_code=403,
+            code="feature_disabled",
+        )
+
+    action_key = "web_search_research" if use_web_search else "copywriting"
+    try:
+        cost, _bal = consume_credits(org, action_key, user=request.user, product=product)
+    except InsufficientCreditsError as exc:
+        return _entitlement_denied_response(request, exc, status_code=402, code="insufficient_credits")
 
     try:
         from .services.ai_service import (
@@ -1048,13 +1240,14 @@ def generate_ai_view(request, pk):
         )
 
         active_language = get_language() or "en"
-        use_web_search = request.POST.get("use_web_search", "").strip().lower() in ("1", "true", "on", "yes")
         search_hint = request.POST.get("search_hint", "").strip()[:200] if use_web_search else ""
         listing_data = generate_product_listing(
             product,
             language=active_language,
             use_web_search=use_web_search,
             search_hint=search_hint,
+            user=request.user,
+            organization=org,
         )
 
         product.ai_title = (listing_data.get("title") or "").strip()[:255]
@@ -1079,15 +1272,16 @@ def generate_ai_view(request, pk):
             product.condition = cond_code
             update_fields.append("condition")
 
-        est_retail = listing_data.get("estimated_retail_price")
-        if est_retail is not None:
-            product.estimated_retail_price = Decimal(f"{float(est_retail):.2f}")
-            update_fields.append("estimated_retail_price")
+        if has_feature(org, "ai_pricing"):
+            est_retail = listing_data.get("estimated_retail_price")
+            if est_retail is not None:
+                product.estimated_retail_price = Decimal(f"{float(est_retail):.2f}")
+                update_fields.append("estimated_retail_price")
 
-        est_resale = listing_data.get("estimated_resale_price")
-        if est_resale is not None:
-            product.estimated_resale_price = Decimal(f"{float(est_resale):.2f}")
-            update_fields.append("estimated_resale_price")
+            est_resale = listing_data.get("estimated_resale_price")
+            if est_resale is not None:
+                product.estimated_resale_price = Decimal(f"{float(est_resale):.2f}")
+                update_fields.append("estimated_resale_price")
 
         research_data = listing_data.get("research_data")
         if isinstance(research_data, dict) and research_data:
@@ -1101,6 +1295,17 @@ def generate_ai_view(request, pk):
         else:
             product.save(update_fields=update_fields)
 
+        if use_web_search and listing_data.get("web_search_fallback") and cost > 0:
+            copy_cost = get_action_credit_cost(org, "copywriting")
+            if cost > copy_cost:
+                refund_credits(
+                    org,
+                    cost - copy_cost,
+                    user=request.user,
+                    product=product,
+                    reason="web_search_fallback",
+                )
+
         if listing_data.get("web_search_fallback"):
             messages.warning(
                 request,
@@ -1111,8 +1316,12 @@ def generate_ai_view(request, pk):
         else:
             messages.success(request, _("AI listing successfully generated from photos and notes!"))
     except AIServiceError as e:
+        if cost > 0:
+            refund_credits(org, cost, user=request.user, product=product, reason=str(e))
         messages.error(request, str(e))
     except Exception as exc:
+        if cost > 0:
+            refund_credits(org, cost, user=request.user, product=product, reason=str(exc))
         messages.error(request, _("Unexpected error during AI generation: %(error)s") % {"error": exc})
 
     return redirect("inventory:product_detail", pk=pk)
@@ -1126,23 +1335,59 @@ def product_verify_compliance_view(request, pk):
     On-demand Manager endpoint running Stage 1 local filter + targeted Stage 2 verification
     using ONLY the top-3 matched policy clauses without overwriting custom listing text.
     """
-    product = get_object_or_404(Product, pk=pk)
-    active_language = get_language() or "es"
+    org = _get_request_org(request)
+    product = get_object_or_404(Product.objects.for_organization(org), pk=pk)
+    if not has_feature(org, "ai_policy_analyzer"):
+        return _entitlement_denied_response(
+            request,
+            _("AI Policy Analyzer is a Pro feature not enabled on your current plan."),
+            status_code=403,
+            code="feature_disabled",
+        )
+    if _is_ai_rate_limited(request.user.pk):
+        return _entitlement_denied_response(
+            request,
+            _("Too many AI requests. Please wait a moment and try again."),
+            status_code=429,
+            code="rate_limited",
+        )
+    try:
+        cost, _bal = consume_credits(org, "verify_compliance", user=request.user, product=product)
+    except InsufficientCreditsError as exc:
+        return _entitlement_denied_response(request, exc, status_code=402, code="insufficient_credits")
 
-    result = verify_product_compliance_ai(product, language=active_language)
+    active_language = get_language() or "es"
+    try:
+        result = verify_product_compliance_ai(
+            product,
+            language=active_language,
+            user=request.user,
+            organization=org,
+        )
+    except Exception as exc:
+        if cost > 0:
+            refund_credits(org, cost, user=request.user, product=product, reason=str(exc))
+        messages.error(request, _("ClauseGuard verification failed: %(error)s") % {"error": exc})
+        return redirect(f"{reverse('inventory:product_detail', kwargs={'pk': pk})}#clauseGuardCard")
+
     product.apply_compliance_result(result, commit=True, update_fields=["updated_at"])
 
     telemetry = (product.compliance_report or {}).get("telemetry") or {}
-    saved_pct = telemetry.get("tokens_saved_percent", 100.0)
-    messages.success(
-        request,
-        _("ClauseGuard check completed: %(status)s (Risk %(score)s/100 · %(saved)s%% tokens saved).")
-        % {
+    if request.user.is_superuser:
+        saved_pct = telemetry.get("tokens_saved_percent", 100.0)
+        success_msg = _(
+            "ClauseGuard check completed: %(status)s (Risk %(score)s/100 · %(saved)s%% tokens saved)."
+        ) % {
             "status": product.get_compliance_status_display(),
             "score": product.compliance_risk_score,
             "saved": saved_pct,
-        },
-    )
+        }
+    else:
+        success_msg = _("ClauseGuard check completed: %(status)s (Risk %(score)s/100).") % {
+            "status": product.get_compliance_status_display(),
+            "score": product.compliance_risk_score,
+        }
+    messages.success(request, success_msg)
     return redirect(f"{reverse('inventory:product_detail', kwargs={'pk': pk})}#clauseGuardCard")
 
 
@@ -1152,15 +1397,15 @@ def manifest_view(request):
     """
     manifest_data = {
         "id": "/dashboard/",
-        "name": "2ndHand Product Intake & Staging Hub",
-        "short_name": "2ndHand",
+        "name": "Rápido Pack — Inventory & AI Staging",
+        "short_name": "Rápido Pack",
         "description": str(_("Mobile intake & AI staging workspace for second-hand inventory.")),
         "start_url": "/dashboard/",
         "scope": "/",
         "display": "standalone",
         "orientation": "portrait-primary",
-        "background_color": "#f8fafc",
-        "theme_color": "#059669",
+        "background_color": "#F7FAFC",
+        "theme_color": "#0D1B3E",
         "icons": [
             {
                 "src": "/static/inventory/icons/icon-192.png",
@@ -1225,6 +1470,25 @@ def service_worker_view(request):
     return response
 
 
+def _push_feature_denied_response(request):
+    """Return HTTP 403 JSON response if the user's organization lacks `push_notifications`."""
+    from .middleware import resolve_user_organization
+    from .services.entitlements_service import has_feature
+
+    org = getattr(request, "organization", None)
+    if org is None:
+        org, _membership = resolve_user_organization(request.user)
+    if org is None or not has_feature(org, "push_notifications"):
+        return JsonResponse(
+            {
+                "error": _("Push notifications are not enabled on your current plan."),
+                "feature": "push_notifications",
+            },
+            status=403,
+        )
+    return None
+
+
 @login_required
 def push_subscribe_view(request):
     """
@@ -1232,6 +1496,10 @@ def push_subscribe_view(request):
     """
     if request.method != "POST":
         return JsonResponse({"error": _("Method not allowed.")}, status=405)
+
+    denied = _push_feature_denied_response(request)
+    if denied is not None:
+        return denied
 
     try:
         data = json.loads(request.body.decode("utf-8") or "{}")
@@ -1298,6 +1566,10 @@ def push_test_view(request):
     if request.method != "POST":
         return JsonResponse({"error": _("Method not allowed.")}, status=405)
 
+    denied = _push_feature_denied_response(request)
+    if denied is not None:
+        return denied
+
     from .services.push_service import is_push_configured, send_push_to_user
 
     if not is_push_configured():
@@ -1308,7 +1580,7 @@ def push_test_view(request):
 
     sent_count = send_push_to_user(
         user=request.user,
-        title=str(_("🔔 2ndHand Staging Test Alert")),
+        title=str(_("🔔 Rápido Pack Test Alert")),
         body=str(_("Push notifications are working on this device!")),
         url=str(reverse_lazy("inventory:dashboard")),
         tag="2ndhand-test-push",
@@ -1324,7 +1596,8 @@ def product_reorder_images_view(request, pk):
     Payload: JSON { "image_ids": [id1, id2, ...] } or form-data image_ids.
     Validates that all image IDs belong to the product and updates their order in a single atomic transaction.
     """
-    product = get_object_or_404(Product, pk=pk)
+    org = _get_request_org(request)
+    product = get_object_or_404(Product.objects.for_organization(org), pk=pk)
 
     try:
         if request.content_type == "application/json" or (request.body and request.body.startswith(b"{")):
@@ -1389,19 +1662,23 @@ def product_upload_images_view(request, pk):
     Enforces maximum of 10 photos total, processes images into WebP,
     and flags needs_platform_sync = True if product is published.
     """
-    product = get_object_or_404(Product, pk=pk)
+    org = _get_request_org(request)
+    product = get_object_or_404(Product.objects.for_organization(org), pk=pk)
     files = request.FILES.getlist("images")
     if not files:
         messages.error(request, _("Please select at least one photo to upload."))
         return redirect("inventory:product_detail", pk=pk)
 
+    max_photos = get_limit(org, "max_photos_per_product") or MAX_IMAGES_PER_PRODUCT
     current_count = product.images.count()
-    if current_count + len(files) > 10:
-        messages.error(
-            request,
-            _("Cannot upload %(new)d photo(s). Product already has %(current)d photo(s) (maximum is 10).")
-            % {"new": len(files), "current": current_count},
+    if current_count + len(files) > max_photos:
+        msg = (
+            _("Cannot upload %(new)d photo(s). Product already has %(current)d photo(s) (maximum is %(max)d).")
+            % {"new": len(files), "current": current_count, "max": max_photos}
         )
+        if max_photos < MAX_IMAGES_PER_PRODUCT:
+            return _entitlement_denied_response(request, msg, status_code=402, code="quota_exceeded")
+        messages.error(request, msg)
         return redirect("inventory:product_detail", pk=pk)
 
     try:
@@ -1445,7 +1722,8 @@ def product_delete_image_view(request, pk, image_id):
     Reindexes remaining photos to maintain clean order indexing (0, 1, 2...).
     If the product is published, flags needs_platform_sync = True.
     """
-    product = get_object_or_404(Product, pk=pk)
+    org = _get_request_org(request)
+    product = get_object_or_404(Product.objects.for_organization(org), pk=pk)
     image = get_object_or_404(ProductImage, id=image_id, product=product)
 
     if product.images.count() <= 1:
@@ -1484,7 +1762,8 @@ def product_edit_image_view(request, pk, image_id):
     replaces the file in image_obj, and flags needs_platform_sync = True if published.
     Returns JSON response with success status and new image URL.
     """
-    product = get_object_or_404(Product, pk=pk)
+    org = _get_request_org(request)
+    product = get_object_or_404(Product.objects.for_organization(org), pk=pk)
     image_obj = get_object_or_404(ProductImage, id=image_id, product=product)
 
     uploaded_file = request.FILES.get("image")
@@ -1530,28 +1809,37 @@ def product_mark_platform_synced_view(request, pk):
     Allows managers to mark a published product's external listings as synchronized.
     Clears needs_platform_sync and records an audit log entry.
     """
-    product = get_object_or_404(Product, pk=pk)
+    org = _get_request_org(request)
+    product = get_object_or_404(Product.objects.for_organization(org), pk=pk)
     product.mark_platform_synced(user=request.user)
     messages.success(request, _("Platforms marked as updated successfully."))
     return redirect("inventory:product_detail", pk=pk)
 
 
-def _build_pallets_hub_context(request, pallet_form=None, provider_form=None, active_tab=None):
+def _build_pallets_hub_context(request, pallet_form=None, provider_form=None, active_tab=None, organization=None):
+    org = organization or _get_request_org(request)
     if pallet_form is None:
-        max_number = Pallet.objects.aggregate(Max("number"))["number__max"] or 0
-        pallet_form = PalletForm(initial={
-            "number": max_number + 1,
-            "received_date": timezone.localdate(),
-        })
+        max_number = Pallet.objects.filter(organization=org).aggregate(Max("number"))["number__max"] or 0
+        pallet_form = PalletForm(
+            initial={
+                "number": max_number + 1,
+                "received_date": timezone.localdate(),
+            },
+            organization=org,
+        )
     if provider_form is None:
-        provider_form = ProviderForm(initial={"is_active": True}, auto_id="id_provider_%s")
+        provider_form = ProviderForm(
+            initial={"is_active": True},
+            auto_id="id_provider_%s",
+            organization=org,
+        )
 
     resolved_tab = active_tab or request.GET.get("tab", "pallets").strip().lower()
     if resolved_tab not in ("pallets", "providers"):
         resolved_tab = "pallets"
 
-    pallets = get_pallets_with_stats()
-    providers_stats = get_providers_with_roi_stats()
+    pallets = get_pallets_with_stats(organization=org)
+    providers_stats = get_providers_with_roi_stats(organization=org)
     return {
         "form": pallet_form,
         "provider_form": provider_form,
@@ -1562,23 +1850,30 @@ def _build_pallets_hub_context(request, pallet_form=None, provider_form=None, ac
     }
 
 
+_PALLETS_PRO_MSG = _("Pallets & Providers ROI Hub is a Pro feature not enabled on your current plan.")
+
+
 @login_required
 @manager_required
 def pallets_view(request):
     """
     Unified Manager hub for listing and creating liquidation pallets and origin providers.
     """
+    org = _get_request_org(request)
+    if denied := _require_feature(request, org, "inventory_pallets", _PALLETS_PRO_MSG):
+        return denied
     pallet_form = None
     if request.method == "POST":
-        pallet_form = PalletForm(request.POST)
+        pallet_form = PalletForm(request.POST, organization=org)
         if pallet_form.is_valid():
             pallet = pallet_form.save(commit=False)
+            pallet.organization = org
             pallet.created_by = request.user
             pallet.save()
             messages.success(request, _("Pallet #%(number)s created successfully.") % {"number": pallet.number})
             return redirect("inventory:pallets")
 
-    context = _build_pallets_hub_context(request, pallet_form=pallet_form)
+    context = _build_pallets_hub_context(request, pallet_form=pallet_form, organization=org)
     return render(request, "inventory/pallets.html", context)
 
 
@@ -1588,16 +1883,19 @@ def pallet_edit_view(request, pk):
     """
     Manager view for editing pallet metadata, provider attribution, and financials.
     """
-    pallet = get_object_or_404(Pallet, pk=pk)
+    org = _get_request_org(request)
+    pallet = get_object_or_404(Pallet, pk=pk, organization=org)
+    if denied := _require_feature(request, org, "inventory_pallets", _PALLETS_PRO_MSG):
+        return denied
 
     if request.method == "POST":
-        form = PalletForm(request.POST, instance=pallet)
+        form = PalletForm(request.POST, instance=pallet, organization=org)
         if form.is_valid():
             form.save()
             messages.success(request, _("Pallet #%(number)s updated successfully.") % {"number": pallet.number})
             return redirect("inventory:pallets")
     else:
-        form = PalletForm(instance=pallet)
+        form = PalletForm(instance=pallet, organization=org)
 
     context = {
         "form": form,
@@ -1615,7 +1913,10 @@ def pallet_delete_view(request, pk):
     Manager endpoint to delete a pallet.
     Products associated with the pallet have their pallet foreign key set to NULL.
     """
-    pallet = get_object_or_404(Pallet, pk=pk)
+    org = _get_request_org(request)
+    pallet = get_object_or_404(Pallet, pk=pk, organization=org)
+    if denied := _require_feature(request, org, "inventory_pallets", _PALLETS_PRO_MSG):
+        return denied
     number = pallet.number
     pallet.delete()
     messages.success(request, _("Pallet #%(number)s deleted.") % {"number": number})
@@ -1629,9 +1930,13 @@ def provider_create_view(request):
     """
     Manager endpoint to create a commercial origin provider from the Pallets & Providers Hub.
     """
-    provider_form = ProviderForm(request.POST, auto_id="id_provider_%s")
+    org = _get_request_org(request)
+    if denied := _require_feature(request, org, "inventory_pallets", _PALLETS_PRO_MSG):
+        return denied
+    provider_form = ProviderForm(request.POST, auto_id="id_provider_%s", organization=org)
     if provider_form.is_valid():
         provider = provider_form.save(commit=False)
+        provider.organization = org
         provider.created_by = request.user
         provider.save()
         messages.success(request, _("Provider '%(name)s' created successfully.") % {"name": provider.name})
@@ -1641,6 +1946,7 @@ def provider_create_view(request):
         request,
         provider_form=provider_form,
         active_tab="providers",
+        organization=org,
     )
     return render(request, "inventory/pallets.html", context)
 
@@ -1651,16 +1957,19 @@ def provider_edit_view(request, pk):
     """
     Manager view for editing provider metadata, origin classification, and active state.
     """
-    provider = get_object_or_404(Provider, pk=pk)
+    org = _get_request_org(request)
+    provider = get_object_or_404(Provider, pk=pk, organization=org)
+    if denied := _require_feature(request, org, "inventory_pallets", _PALLETS_PRO_MSG):
+        return denied
 
     if request.method == "POST":
-        form = ProviderForm(request.POST, instance=provider)
+        form = ProviderForm(request.POST, instance=provider, organization=org)
         if form.is_valid():
             form.save()
             messages.success(request, _("Provider '%(name)s' updated successfully.") % {"name": provider.name})
             return redirect(f"{reverse('inventory:pallets')}?tab=providers")
     else:
-        form = ProviderForm(instance=provider)
+        form = ProviderForm(instance=provider, organization=org)
 
     context = {
         "form": form,
@@ -1680,7 +1989,10 @@ def provider_delete_view(request, pk):
     Manager endpoint to delete a provider.
     Associated pallets and products remain intact with provider set to NULL.
     """
-    provider = get_object_or_404(Provider, pk=pk)
+    org = _get_request_org(request)
+    provider = get_object_or_404(Provider, pk=pk, organization=org)
+    if denied := _require_feature(request, org, "inventory_pallets", _PALLETS_PRO_MSG):
+        return denied
     name = provider.name
     provider.delete()
     messages.success(request, _("Provider '%(name)s' deleted.") % {"name": name})

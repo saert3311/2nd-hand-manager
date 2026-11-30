@@ -84,7 +84,10 @@ def storefront_config(request):
     """
     Injects the StorefrontConfiguration singleton, Astro landing base URL, canonical URL,
     GTM & cookie consent flags, live store status, and staff role flags into public templates.
+    Short-circuits cleanly in `APP_MODE=saas` where physical storefront routes are disabled.
     """
+    if getattr(settings, "IS_SAAS_MODE", False):
+        return {}
     config = get_request_storefront_config(request)
 
     user = getattr(request, "user", None)

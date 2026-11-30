@@ -4121,20 +4121,32 @@ msgstr "Show active only"
 msgid "1. Pickup in Alfafar"
 msgstr "1. Pickup in Alfafar"
 
-msgid "Hold 24h free via WhatsApp, test in store with power, and pay by Cash, Bizum, or Card."
-msgstr "Hold 24h free via WhatsApp, test in store with power, and pay by Cash, Bizum, or Card."
+msgid ""
+"Hold 24h free via WhatsApp, test in store with power, and pay by Cash, "
+"Bizum, or Card."
+msgstr ""
+"Hold 24h free via WhatsApp, test in store with power, and pay by Cash, "
+"Bizum, or Card."
 
 msgid "2. Protected shipping"
 msgstr "2. Protected shipping"
 
-msgid "Available on items listed on Wallapop, Vinted, or Milanuncios with escrow protection and shock-proof packaging."
-msgstr "Available on items listed on Wallapop, Vinted, or Milanuncios with escrow protection and shock-proof packaging."
+msgid ""
+"Available on items listed on Wallapop, Vinted, or Milanuncios with escrow "
+"protection and shock-proof packaging."
+msgstr ""
+"Available on items listed on Wallapop, Vinted, or Milanuncios with escrow "
+"protection and shock-proof packaging."
 
 msgid "3. Inspected & real photos"
 msgstr "3. Inspected & real photos"
 
-msgid "Every unit is checked in Alfafar. Need extra photos or video? Ask us directly on WhatsApp."
-msgstr "Every unit is checked in Alfafar. Need extra photos or video? Ask us directly on WhatsApp."
+msgid ""
+"Every unit is checked in Alfafar. Need extra photos or video? Ask us "
+"directly on WhatsApp."
+msgstr ""
+"Every unit is checked in Alfafar. Need extra photos or video? Ask us "
+"directly on WhatsApp."
 
 msgid "Privacy"
 msgstr "Privacy"
@@ -4154,14 +4166,22 @@ msgstr "Cookie Control"
 msgid "Temporarily close cookie notice"
 msgstr "Temporarily close cookie notice"
 
-msgid "At Rápido Pack Valencia we use essential technical cookies for secure operation and Google analytics cookies to measure visits in aggregate and improve our catalog."
-msgstr "At Rápido Pack Valencia we use essential technical cookies for secure operation and Google analytics cookies to measure visits in aggregate and improve our catalog."
+msgid ""
+"At Rápido Pack Valencia we use essential technical cookies for secure "
+"operation and Google analytics cookies to measure visits in aggregate and "
+"improve our catalog."
+msgstr ""
+"At Rápido Pack Valencia we use essential technical cookies for secure "
+"operation and Google analytics cookies to measure visits in aggregate and "
+"improve our catalog."
 
 msgid "Technical & Security Cookies"
 msgstr "Technical & Security Cookies"
 
-msgid "Essential for navigation, Turnstile anti-spam, and saving your preferences."
-msgstr "Essential for navigation, Turnstile anti-spam, and saving your preferences."
+msgid ""
+"Essential for navigation, Turnstile anti-spam, and saving your preferences."
+msgstr ""
+"Essential for navigation, Turnstile anti-spam, and saving your preferences."
 
 msgid "Mandatory"
 msgstr "Mandatory"
@@ -4169,8 +4189,10 @@ msgstr "Mandatory"
 msgid "Analytics Cookies (Google)"
 msgstr "Analytics Cookies (Google)"
 
-msgid "Anonymous aggregated measurement of web traffic and most viewed sections."
-msgstr "Anonymous aggregated measurement of web traffic and most viewed sections."
+msgid ""
+"Anonymous aggregated measurement of web traffic and most viewed sections."
+msgstr ""
+"Anonymous aggregated measurement of web traffic and most viewed sections."
 
 msgid "Read Cookies Policy"
 msgstr "Read Cookies Policy"
@@ -4187,8 +4209,14 @@ msgstr "Reject"
 msgid "Configure preferences"
 msgstr "Configure preferences"
 
-msgid "%(category)s at Rápido Pack Valencia (Alfafar): inspected second-hand and outlet items, free 24h WhatsApp hold, in-store testing benches, and protected shipping across Spain."
-msgstr "%(category)s at Rápido Pack Valencia (Alfafar): inspected second-hand and outlet items, free 24h WhatsApp hold, in-store testing benches, and protected shipping across Spain."
+msgid ""
+"%(category)s at Rápido Pack Valencia (Alfafar): inspected second-hand and "
+"outlet items, free 24h WhatsApp hold, in-store testing benches, and "
+"protected shipping across Spain."
+msgstr ""
+"%(category)s at Rápido Pack Valencia (Alfafar): inspected second-hand and "
+"outlet items, free 24h WhatsApp hold, in-store testing benches, and "
+"protected shipping across Spain."
 
 msgid "Catalog products"
 msgstr "Catalog products"
@@ -4205,8 +4233,12 @@ msgstr "Show %(count)s products per page"
 msgid "AI Web Research Data"
 msgstr "AI Web Research Data"
 
-msgid "Structured brand/model identification, technical specifications, and web reference sources from Gemini Google Search Grounding"
-msgstr "Structured brand/model identification, technical specifications, and web reference sources from Gemini Google Search Grounding"
+msgid ""
+"Structured brand/model identification, technical specifications, and web "
+"reference sources from Gemini Google Search Grounding"
+msgstr ""
+"Structured brand/model identification, technical specifications, and web "
+"reference sources from Gemini Google Search Grounding"
 
 msgid "AI listing successfully generated with live web research!"
 msgstr "AI listing successfully generated with live web research!"
@@ -4226,8 +4258,12 @@ msgstr "Search clue or model code (optional)"
 msgid "e.g. HY300, Magcubic, EAN or AliExpress keyword..."
 msgstr "e.g. HY300, Magcubic, EAN or AliExpress keyword..."
 
-msgid "Optional hint to guide Google Search toward the exact model, AliExpress listing, or spec sheet."
-msgstr "Optional hint to guide Google Search toward the exact model, AliExpress listing, or spec sheet."
+msgid ""
+"Optional hint to guide Google Search toward the exact model, AliExpress "
+"listing, or spec sheet."
+msgstr ""
+"Optional hint to guide Google Search toward the exact model, AliExpress "
+"listing, or spec sheet."
 
 msgid "Web Research Insights"
 msgstr "Web Research Insights"
@@ -4259,9 +4295,2556 @@ msgstr "Searching AliExpress, Amazon & web catalogs..."
 msgid "Drafting grounded specs, pricing & listing copy..."
 msgstr "Drafting grounded specs, pricing & listing copy..."
 
-msgid "Web search was temporarily unavailable; AI listing was generated using standard photo analysis."
-msgstr "Web search was temporarily unavailable; AI listing was generated using standard photo analysis."
+msgid ""
+"Web search was temporarily unavailable; AI listing was generated using "
+"standard photo analysis."
+msgstr ""
+"Web search was temporarily unavailable; AI listing was generated using "
+"standard photo analysis."
 
-msgid "Sampling temperature between 0.0 and 1.0 (use 0.0–0.1 for strict template consistency across runs)."
-msgstr "Sampling temperature between 0.0 and 1.0 (use 0.0–0.1 for strict template consistency across runs)."
+msgid ""
+"Sampling temperature between 0.0 and 1.0 (use 0.0–0.1 for strict template "
+"consistency across runs)."
+msgstr ""
+"Sampling temperature between 0.0 and 1.0 (use 0.0–0.1 for strict template "
+"consistency across runs)."
 
+msgid "%(brand)s — Confirm your email address"
+msgstr "%(brand)s — Confirm your email address"
+
+msgid ""
+"1 credit per standard identification or copywriting draft. Upgrade or "
+"customize limits anytime."
+msgstr ""
+"1 credit per standard identification or copywriting draft. Upgrade or "
+"customize limits anytime."
+
+msgid "A pallet with this number already exists in your workspace."
+msgstr "A pallet with this number already exists in your workspace."
+
+msgid "A provider with this name already exists in your workspace."
+msgstr "A provider with this name already exists in your workspace."
+
+msgid "AI Credit Balance"
+msgstr "AI Credit Balance"
+
+msgid "AI Credits"
+msgstr "AI Credits"
+
+msgid "AI Live Web Research"
+msgstr "AI Live Web Research"
+
+msgid "AI Policy Analyzer is a Pro feature not enabled on your current plan."
+msgstr "AI Policy Analyzer is a Pro feature not enabled on your current plan."
+
+msgid "AI Pricing & Valuation Benchmarks"
+msgstr "AI Pricing & Valuation Benchmarks"
+
+msgid "AI Pricing Estimates"
+msgstr "AI Pricing Estimates"
+
+msgid "AI Retail & Resale Valuation Estimates"
+msgstr "AI Retail & Resale Valuation Estimates"
+
+msgid "AI Second-Hand Inventory & Listing SaaS"
+msgstr "AI Second-Hand Inventory & Listing SaaS"
+
+msgid "AI Web Research is a Pro feature not enabled on your current plan."
+msgstr "AI Web Research is a Pro feature not enabled on your current plan."
+
+msgid "AI product identification & bilingual copywriting"
+msgstr "AI product identification & bilingual copywriting"
+
+msgid "Account created! Check your inbox to confirm %(email)s."
+msgstr "Account created! Check your inbox to confirm %(email)s."
+
+msgid "Actions"
+msgstr "Actions"
+
+msgid "Active Catalog"
+msgstr "Active Catalog"
+
+msgid "Active Items"
+msgstr "Active Items"
+
+msgid "Active Products"
+msgstr "Active Products"
+
+msgid ""
+"Active product limit reached (%(current)d / %(limit)d). Mark sold items or "
+"archive drafts to free capacity."
+msgstr ""
+"Active product limit reached (%(current)d / %(limit)d). Mark sold items or "
+"archive drafts to free capacity."
+
+msgid "Active products"
+msgstr "Active products"
+
+msgid "Active products used"
+msgstr "Active products used"
+
+msgid "Add Assistant or Manager Seat"
+msgstr "Add Assistant or Manager Seat"
+
+msgid "All Statuses"
+msgstr "All Statuses"
+
+msgid "Already have an account?"
+msgstr "Already have an account?"
+
+msgid ""
+"An account with this email already exists. Try signing in or resetting your "
+"password."
+msgstr ""
+"An account with this email already exists. Try signing in or resetting your "
+"password."
+
+msgid "Approval status"
+msgstr "Approval status"
+
+msgid "Approve Workspace"
+msgstr "Approve Workspace"
+
+msgid "Attach / Create Seat"
+msgstr "Attach / Create Seat"
+
+msgid "Attached %(email)s to %(org)s as %(role)s."
+msgstr "Attached %(email)s to %(org)s as %(role)s."
+
+msgid "Auto-generate if blank"
+msgstr "Auto-generate if blank"
+
+msgid ""
+"Automatically estimate new retail price (MSRP) and recommended second-hand "
+"resale ranges directly from product photos."
+msgstr ""
+"Automatically estimate new retail price (MSRP) and recommended second-hand "
+"resale ranges directly from product photos."
+
+msgid "Back to Platform Control Plane"
+msgstr "Back to Platform Control Plane"
+
+msgid "Back to Sign In"
+msgstr "Back to Sign In"
+
+msgid "Base Free Trial Allowance"
+msgstr "Base Free Trial Allowance"
+
+msgid "Built for Second-Hand Shops & Resellers"
+msgstr "Built for Second-Hand Shops & Resellers"
+
+msgid "Capture"
+msgstr "Capture"
+
+msgid ""
+"Catalog second-hand inventory faster with AI photo identification, "
+"marketplace copywriting, and listing compliance checks."
+msgstr ""
+"Catalog second-hand inventory faster with AI photo identification, "
+"marketplace copywriting, and listing compliance checks."
+
+msgid "Check Your Email"
+msgstr "Check Your Email"
+
+msgid "Check your inbox and click the activation link to verify your account."
+msgstr ""
+"Check your inbox and click the activation link to verify your account."
+
+msgid "Choose New Password"
+msgstr "Choose New Password"
+
+msgid "Choose a new password by opening this link:"
+msgstr "Choose a new password by opening this link:"
+
+msgid "ClauseGuard AI Policy Analyzer"
+msgstr "ClauseGuard AI Policy Analyzer"
+
+msgid "ClauseGuard verification failed: %(error)s"
+msgstr "ClauseGuard verification failed: %(error)s"
+
+msgid "Confirm New Password"
+msgstr "Confirm New Password"
+
+msgid "Confirm workspace slug"
+msgstr "Confirm workspace slug"
+
+msgid "Confirm your email address"
+msgstr "Confirm your email address"
+
+msgid "Confirmation slug did not match %(slug)s. Purge aborted."
+msgstr "Confirmation slug did not match %(slug)s. Purge aborted."
+
+msgid "Create Account"
+msgstr "Create Account"
+
+msgid "Create Free Account"
+msgstr "Create Free Account"
+
+msgid "Create free workspace"
+msgstr "Create free workspace"
+
+msgid "Create your workspace"
+msgstr "Create your workspace"
+
+msgid "Created %(role)s account %(email)s with temporary password: %(pw)s"
+msgstr "Created %(role)s account %(email)s with temporary password: %(pw)s"
+
+msgid "Created %(role)s account for %(email)s."
+msgstr "Created %(role)s account for %(email)s."
+
+msgid "Credit adjustment delta must be a whole integer."
+msgstr "Credit adjustment delta must be a whole integer."
+
+msgid "Credits Used"
+msgstr "Credits Used"
+
+msgid "Django Admin"
+msgstr "Django Admin"
+
+msgid ""
+"Draft persuasive Spanish or English listings, set prices, and organize "
+"Wallapop, Vinted, or Milanuncios links."
+msgstr ""
+"Draft persuasive Spanish or English listings, set prices, and organize "
+"Wallapop, Vinted, or Milanuncios links."
+
+msgid "Effective:"
+msgstr "Effective:"
+
+msgid "Email"
+msgstr "Email"
+
+msgid "Email Address"
+msgstr "Email Address"
+
+msgid ""
+"Enter your account email address and we will send a password reset link."
+msgstr ""
+"Enter your account email address and we will send a password reset link."
+
+msgid "Enter your new password below to regain access to your workspace."
+msgstr "Enter your new password below to regain access to your workspace."
+
+msgid "Feature Flag Overrides"
+msgstr "Feature Flag Overrides"
+
+msgid "Filter"
+msgstr "Filter"
+
+msgid "Filter by workspace, slug, or owner email..."
+msgstr "Filter by workspace, slug, or owner email..."
+
+msgid "Firewall Hits"
+msgstr "Firewall Hits"
+
+msgid "Force Disable (OFF)"
+msgstr "Force Disable (OFF)"
+
+msgid "Force Enable (ON)"
+msgstr "Force Enable (ON)"
+
+msgid "Forgot password?"
+msgstr "Forgot password?"
+
+msgid ""
+"Free Trial includes 50 active products and 100 monthly AI credits — no "
+"credit card required."
+msgstr ""
+"Free Trial includes 50 active products and 100 monthly AI credits — no "
+"credit card required."
+
+msgid "Full Name"
+msgstr "Full Name"
+
+msgid "Generate listings & track sync"
+msgstr "Generate listings & track sync"
+
+msgid "Get Started"
+msgstr "Get Started"
+
+msgid "Go to Workspace"
+msgstr "Go to Workspace"
+
+msgid "Got it"
+msgstr "Got it"
+
+msgid "Grant / Deduct AI Credits (+/-)"
+msgstr "Grant / Deduct AI Credits (+/-)"
+
+msgid ""
+"Ground Gemini Vision copywriting with live Google Search model specs, "
+"technical sheets, and current market prices."
+msgstr ""
+"Ground Gemini Vision copywriting with live Google Search model specs, "
+"technical sheets, and current market prices."
+
+msgid "Hello,"
+msgstr "Hello,"
+
+msgid ""
+"Hello %(name)s,\n"
+"\n"
+"Thank you for creating your %(workspace)s workspace on %(brand)s.\n"
+"Click the link below to verify your email address and activate your account:\n"
+"\n"
+"%(url)s\n"
+"\n"
+"If you did not request this account, you can safely ignore this message.\n"
+msgstr ""
+"Hello %(name)s,\n"
+"\n"
+"Thank you for creating your %(workspace)s workspace on %(brand)s.\n"
+"Click the link below to verify your email address and activate your account:\n"
+"\n"
+"%(url)s\n"
+"\n"
+"If you did not request this account, you can safely ignore this message.\n"
+
+msgid "Heuristic prompt-injection detections logged across AI endpoints."
+msgstr "Heuristic prompt-injection detections logged across AI endpoints."
+
+msgid "Hide"
+msgstr "Hide"
+
+msgid ""
+"If an account exists for that email address, you will receive instructions "
+"to set a new password shortly."
+msgstr ""
+"If an account exists for that email address, you will receive instructions "
+"to set a new password shortly."
+
+msgid ""
+"If an unverified account matches that email address, a new verification link"
+" has been sent."
+msgstr ""
+"If an unverified account matches that email address, a new verification link"
+" has been sent."
+
+msgid "If you did not request this change, you can ignore this email."
+msgstr "If you did not request this change, you can ignore this email."
+
+msgid "Inherit Plan"
+msgstr "Inherit Plan"
+
+msgid ""
+"Insufficient AI credits for this action (requires %(required)d, remaining "
+"balance %(balance)d)."
+msgstr ""
+"Insufficient AI credits for this action (requires %(required)d, remaining "
+"balance %(balance)d)."
+
+msgid "Internal"
+msgstr "Internal"
+
+msgid "Internal Notes"
+msgstr "Internal Notes"
+
+msgid "Invalid credit weight for %(action)s."
+msgstr "Invalid credit weight for %(action)s."
+
+msgid "Invalid numeric value for %(field)s."
+msgstr "Invalid numeric value for %(field)s."
+
+msgid ""
+"Invite mobile intake assistants to photograph incoming stock and answer "
+"product clarifications."
+msgstr ""
+"Invite mobile intake assistants to photograph incoming stock and answer "
+"product clarifications."
+
+msgid ""
+"Leave numeric override inputs blank to inherit defaults from the selected "
+"plan."
+msgstr ""
+"Leave numeric override inputs blank to inherit defaults from the selected "
+"plan."
+
+msgid "Ledger Reason"
+msgstr "Ledger Reason"
+
+msgid "Locked Pro features clicked by tenant users across workspaces."
+msgstr "Locked Pro features clicked by tenant users across workspaces."
+
+msgid "Manage"
+msgstr "Manage"
+
+msgid ""
+"Manage SaaS tenants, feature flags, parameterized AI credits, Pro demand "
+"radar, and prompt firewall logs."
+msgstr ""
+"Manage SaaS tenants, feature flags, parameterized AI credits, Pro demand "
+"radar, and prompt firewall logs."
+
+msgid "Max Active Products Override"
+msgstr "Max Active Products Override"
+
+msgid "Max Photos / Product Override"
+msgstr "Max Photos / Product Override"
+
+msgid "Max Seats Override"
+msgstr "Max Seats Override"
+
+msgid "Member email address is required."
+msgstr "Member email address is required."
+
+msgid "Minimum 8 characters. Use a unique password."
+msgstr "Minimum 8 characters. Use a unique password."
+
+msgid "Mobile photo intake with automatic WebP compression"
+msgstr "Mobile photo intake with automatic WebP compression"
+
+msgid "Monthly AI Credits Override"
+msgstr "Monthly AI Credits Override"
+
+msgid "Monthly AI credits"
+msgstr "Monthly AI credits"
+
+msgid "Multi-Marketplace Sync Tracker"
+msgstr "Multi-Marketplace Sync Tracker"
+
+msgid "Multi-channel sales tracking & trash recovery"
+msgstr "Multi-channel sales tracking & trash recovery"
+
+msgid "New Password"
+msgstr "New Password"
+
+msgid "New here?"
+msgstr "New here?"
+
+msgid "No AI credit transactions yet."
+msgstr "No AI credit transactions yet."
+
+msgid "No active workspace organization is assigned to your account."
+msgstr "No active workspace organization is assigned to your account."
+
+msgid "No locked-feature interest events recorded yet."
+msgstr "No locked-feature interest events recorded yet."
+
+msgid "No organizations matched your filter."
+msgstr "No organizations matched your filter."
+
+msgid "No prompt firewall alerts recorded."
+msgstr "No prompt firewall alerts recorded."
+
+msgid ""
+"Note: Private beta workspaces also require administrator approval before "
+"first sign-in."
+msgstr ""
+"Note: Private beta workspaces also require administrator approval before "
+"first sign-in."
+
+msgid "OFF"
+msgstr "OFF"
+
+msgid "ON"
+msgstr "ON"
+
+msgid ""
+"Pallets & Providers ROI Hub is a Pro feature not enabled on your current "
+"plan."
+msgstr ""
+"Pallets & Providers ROI Hub is a Pro feature not enabled on your current "
+"plan."
+
+msgid "Pallets & Suppliers ROI Hub"
+msgstr "Pallets & Suppliers ROI Hub"
+
+msgid "Parameterized AI Credit Cost Overrides"
+msgstr "Parameterized AI Credit Cost Overrides"
+
+msgid "Password (optional)"
+msgstr "Password (optional)"
+
+msgid "Password Updated"
+msgstr "Password Updated"
+
+msgid "Password reset sent"
+msgstr "Password reset sent"
+
+msgid "Password reset — Rápido Pack"
+msgstr "Password reset — Rápido Pack"
+
+msgid "Password updated successfully"
+msgstr "Password updated successfully"
+
+msgid "Pending Approval"
+msgstr "Pending Approval"
+
+msgid "Permanently Purge Workspace"
+msgstr "Permanently Purge Workspace"
+
+msgid ""
+"Photo limit exceeded (maximum %(limit)d photos per product on your plan)."
+msgstr ""
+"Photo limit exceeded (maximum %(limit)d photos per product on your plan)."
+
+msgid "Plan"
+msgstr "Plan"
+
+msgid "Plan, Feature Flags & Parameterized Limits"
+msgstr "Plan, Feature Flags & Parameterized Limits"
+
+msgid "Platform"
+msgstr "Platform"
+
+msgid "Platform Control Plane"
+msgstr "Platform Control Plane"
+
+msgid "Platform administrator privileges required."
+msgstr "Platform administrator privileges required."
+
+msgid "Platform superusers cannot be attached as standard tenant seats."
+msgstr "Platform superusers cannot be attached as standard tenant seats."
+
+msgid "Pro Clicks"
+msgstr "Pro Clicks"
+
+msgid "Pro Feature"
+msgstr "Pro Feature"
+
+msgid "Pro Feature Demand Radar"
+msgstr "Pro Feature Demand Radar"
+
+msgid "Pro access can be enabled by the workspace administrator."
+msgstr "Pro access can be enabled by the workspace administrator."
+
+msgid "Purge Forever"
+msgstr "Purge Forever"
+
+msgid "Purge Tenant"
+msgstr "Purge Tenant"
+
+msgid "Purged workspace %(name)s and deleted %(files)d stored media file(s)."
+msgstr "Purged workspace %(name)s and deleted %(files)d stored media file(s)."
+
+msgid "Reactivate"
+msgstr "Reactivate"
+
+msgid "Recent AI Credit Ledger"
+msgstr "Recent AI Credit Ledger"
+
+msgid "Recent Prompt Firewall Alerts"
+msgstr "Recent Prompt Firewall Alerts"
+
+msgid "Recording your early-access interest..."
+msgstr "Recording your early-access interest..."
+
+msgid "Remaining AI credits"
+msgstr "Remaining AI credits"
+
+msgid "Request New Link"
+msgstr "Request New Link"
+
+msgid "Resend Verification Email"
+msgstr "Resend Verification Email"
+
+msgid "Reset Password"
+msgstr "Reset Password"
+
+msgid "Reset link invalid or expired"
+msgstr "Reset link invalid or expired"
+
+msgid "Reset your password"
+msgstr "Reset your password"
+
+msgid "Return to Sign In"
+msgstr "Return to Sign In"
+
+msgid ""
+"Run targeted AI policy verification across Wallapop, Vinted, Milanuncios, "
+"and eBay listing rules before publishing."
+msgstr ""
+"Run targeted AI policy verification across Wallapop, Vinted, Milanuncios, "
+"and eBay listing rules before publishing."
+
+msgid "SaaS navigation"
+msgstr "SaaS navigation"
+
+msgid "Save Entitlements & Overrides"
+msgstr "Save Entitlements & Overrides"
+
+msgid "Save New Password"
+msgstr "Save New Password"
+
+msgid "Scale when you need Pro"
+msgstr "Scale when you need Pro"
+
+msgid "Seats"
+msgstr "Seats"
+
+msgid "Second-Hand Staging & AI Listing Hub"
+msgstr "Second-Hand Staging & AI Listing Hub"
+
+msgid "Send Reset Link"
+msgstr "Send Reset Link"
+
+msgid "Set a new password"
+msgstr "Set a new password"
+
+msgid "Show"
+msgstr "Show"
+
+msgid "Simple, transparent plans"
+msgstr "Simple, transparent plans"
+
+msgid ""
+"Snap items in seconds, generate structured bilingual titles and descriptions"
+" with Gemini Vision, keep marketplace links organized, and track sales "
+"across channels in one lightweight hub."
+msgstr ""
+"Snap items in seconds, generate structured bilingual titles and descriptions"
+" with Gemini Vision, keep marketplace links organized, and track sales "
+"across channels in one lightweight hub."
+
+msgid "Snap photos from your phone"
+msgstr "Snap photos from your phone"
+
+msgid "Stage"
+msgstr "Stage"
+
+msgid "Start Free"
+msgstr "Start Free"
+
+msgid ""
+"Start with 50 active items and 100 AI credits free. Unlock web price "
+"research, policy checks, and team seats anytime."
+msgstr ""
+"Start with 50 active items and 100 AI credits free. Unlock web price "
+"research, policy checks, and team seats anytime."
+
+msgid "Start with 50 active products and 100 AI credits free."
+msgstr "Start with 50 active products and 100 AI credits free."
+
+msgid "Starter"
+msgstr "Starter"
+
+msgid "Store or Workspace Name"
+msgstr "Store or Workspace Name"
+
+msgid "Subscription Plan"
+msgstr "Subscription Plan"
+
+msgid "Subscription Status"
+msgstr "Subscription Status"
+
+msgid "Suspend"
+msgstr "Suspend"
+
+msgid "Suspended"
+msgstr "Suspended"
+
+msgid "Team Assistants & Clarifications"
+msgstr "Team Assistants & Clarifications"
+
+msgid "Team seats"
+msgstr "Team seats"
+
+msgid "Tenant #1 internal store cannot be purged."
+msgstr "Tenant #1 internal store cannot be purged."
+
+msgid "Tenant #1 internal store cannot be suspended."
+msgstr "Tenant #1 internal store cannot be suspended."
+
+msgid "Tenant Settings"
+msgstr "Tenant Settings"
+
+msgid ""
+"Thanks! We recorded your interest in this Pro feature and will notify you "
+"when beta access opens."
+msgstr ""
+"Thanks! We recorded your interest in this Pro feature and will notify you "
+"when beta access opens."
+
+msgid "This capability is part of our Pro workspace plan."
+msgstr "This capability is part of our Pro workspace plan."
+
+msgid "This feature is not enabled on your current plan."
+msgstr "This feature is not enabled on your current plan."
+
+msgid ""
+"This password reset link is no longer valid. Please request a new reset "
+"email."
+msgstr ""
+"This password reset link is no longer valid. Please request a new reset "
+"email."
+
+msgid ""
+"This permanently deletes all products, logs, and stored photos for this "
+"workspace. Type <strong>%(slug)s</strong> below to confirm."
+msgstr ""
+"This permanently deletes all products, logs, and stored photos for this "
+"workspace. Type <strong>%(slug)s</strong> below to confirm."
+
+msgid ""
+"This verification link is invalid or has expired. Request a new verification"
+" email below."
+msgstr ""
+"This verification link is invalid or has expired. Request a new verification"
+" email below."
+
+msgid "This workspace account is suspended or inactive."
+msgstr "This workspace account is suspended or inactive."
+
+msgid "Three steps from arrival to sale"
+msgstr "Three steps from arrival to sale"
+
+msgid ""
+"Too many registration attempts. Please wait a few minutes and try again."
+msgstr ""
+"Too many registration attempts. Please wait a few minutes and try again."
+
+msgid ""
+"Track liquidation pallets, wholesale suppliers, acquisition costs, and per-"
+"pallet profit ROI across your stock."
+msgstr ""
+"Track liquidation pallets, wholesale suppliers, acquisition costs, and per-"
+"pallet profit ROI across your stock."
+
+msgid ""
+"Track out-of-sync price, photo, and title updates across all active "
+"marketplace listings."
+msgstr ""
+"Track out-of-sync price, photo, and title updates across all active "
+"marketplace listings."
+
+msgid "Turn quick product photos into ready-to-publish marketplace listings."
+msgstr "Turn quick product photos into ready-to-publish marketplace listings."
+
+msgid "Unknown feature flag."
+msgstr "Unknown feature flag."
+
+msgid "Unlock Pro Capabilities"
+msgstr "Unlock Pro Capabilities"
+
+msgid "Unsupported status action."
+msgstr "Unsupported status action."
+
+msgid "Updated plan, feature flags, and AI credit settings for %(org)s."
+msgstr "Updated plan, feature flags, and AI credit settings for %(org)s."
+
+msgid ""
+"Upgrade your plan or request beta access from the workspace administrator."
+msgstr ""
+"Upgrade your plan or request beta access from the workspace administrator."
+
+msgid ""
+"Upload photos and field notes cleanly. AI pre-flight extracts item model, "
+"condition, and missing details."
+msgstr ""
+"Upload photos and field notes cleanly. AI pre-flight extracts item model, "
+"condition, and missing details."
+
+msgid "Used This Period"
+msgstr "Used This Period"
+
+msgid "Username or Email"
+msgstr "Username or Email"
+
+msgid "Verify Your Email"
+msgstr "Verify Your Email"
+
+msgid ""
+"We sent an activation link to <strong>%(email)s</strong>. Open the link to "
+"activate your account."
+msgstr ""
+"We sent an activation link to <strong>%(email)s</strong>. Open the link to "
+"activate your account."
+
+msgid "Work Email"
+msgstr "Work Email"
+
+msgid "Workspace %(org)s approved."
+msgstr "Workspace %(org)s approved."
+
+msgid "Workspace %(org)s reactivated."
+msgstr "Workspace %(org)s reactivated."
+
+msgid "Workspace %(org)s suspended."
+msgstr "Workspace %(org)s suspended."
+
+msgid "Workspace Members & Pilot Seat Provisioning"
+msgstr "Workspace Members & Pilot Seat Provisioning"
+
+msgid "Workspace plan usage"
+msgstr "Workspace plan usage"
+
+msgid "Workspaces"
+msgstr "Workspaces"
+
+msgid ""
+"You are receiving this email because you requested a password reset for your"
+" workspace account."
+msgstr ""
+"You are receiving this email because you requested a password reset for your"
+" workspace account."
+
+msgid "You can now sign in with your new password."
+msgstr "You can now sign in with your new password."
+
+msgid "Your account is pending administrator approval."
+msgstr "Your account is pending administrator approval."
+
+msgid "Your email has been verified! You can now sign in to your workspace."
+msgstr "Your email has been verified! You can now sign in to your workspace."
+
+msgid ""
+"Your email is verified! Your workspace is awaiting administrator approval "
+"before sign-in."
+msgstr ""
+"Your email is verified! Your workspace is awaiting administrator approval "
+"before sign-in."
+
+msgid "Your sign-in identifier:"
+msgstr "Your sign-in identifier:"
+
+msgid "active"
+msgstr "active"
+
+msgid "cr"
+msgstr "cr"
+
+msgid "credits"
+msgstr "credits"
+
+msgid "e.g. Laura Martínez"
+msgstr "e.g. Laura Martínez"
+
+msgid "e.g. Pilot beta bonus credits"
+msgstr "e.g. Pilot beta bonus credits"
+
+msgid "e.g. Vintage Valencia"
+msgstr "e.g. Vintage Valencia"
+
+msgid "identify + copy"
+msgstr "identify + copy"
+
+msgid "left"
+msgstr "left"
+
+msgid "live products"
+msgstr "live products"
+
+msgid "mo"
+msgstr "mo"
+
+msgid "month"
+msgstr "month"
+
+msgid "orgs"
+msgstr "orgs"
+
+msgid "Workspace"
+msgstr "Workspace"
+
+msgid "Plan Limit or Pro Feature"
+msgstr "Plan Limit or Pro Feature"
+
+msgid "AI credits exhausted"
+msgstr "AI credits exhausted"
+
+msgid "Active product limit reached"
+msgstr "Active product limit reached"
+
+msgid "Pro Feature Required"
+msgstr "Pro Feature Required"
+
+msgid "Catalog Taxonomy & Flags"
+msgstr "Catalog Taxonomy & Flags"
+
+msgid "Leave blank to auto-generate"
+msgstr "Leave blank to auto-generate"
+
+msgid "Platform administrators cannot be attached as standard tenant seats."
+msgstr "Platform administrators cannot be attached as standard tenant seats."
+
+msgid "This user already belongs to another active workspace."
+msgstr "This user already belongs to another active workspace."
+
+msgid "Unable to send verification email right now. Please try again shortly."
+msgstr ""
+"Unable to send verification email right now. Please try again shortly."
+
+msgid "Your workspace subscription is currently paused or canceled."
+msgstr "Your workspace subscription is currently paused or canceled."
+
+msgid ""
+"Cannot upload %(new)d photo(s). Product already has %(current)d photo(s) "
+"(maximum is %(max)d)."
+msgstr ""
+"Cannot upload %(new)d photo(s). Product already has %(current)d photo(s) "
+"(maximum is %(max)d)."
+
+msgid "Base starter plan with 50 active products and 100 monthly AI credits."
+msgstr "Base starter plan with 50 active products and 100 monthly AI credits."
+
+msgid ""
+"Pro workspace for solo resellers with AI pricing, web search, and "
+"ClauseGuard."
+msgstr ""
+"Pro workspace for solo resellers with AI pricing, web search, and "
+"ClauseGuard."
+
+msgid ""
+"Multi-seat shop plan adding Pallets & Suppliers ROI and Assistant accounts."
+msgstr ""
+"Multi-seat shop plan adding Pallets & Suppliers ROI and Assistant accounts."
+
+msgid "Manage Plans"
+msgstr "Manage Plans"
+
+msgid "Inactive"
+msgstr "Inactive"
+
+msgid "Private"
+msgstr "Private"
+
+msgid "SaaS Plans"
+msgstr "SaaS Plans"
+
+msgid "SaaS Plan Catalog & Rollout"
+msgstr "SaaS Plan Catalog & Rollout"
+
+msgid ""
+"Configure plan names, monthly AI credits, parameterized action costs, "
+"feature flags, and progressive landing rollout."
+msgstr ""
+"Configure plan names, monthly AI credits, parameterized action costs, "
+"feature flags, and progressive landing rollout."
+
+msgid "Create Plan"
+msgstr "Create Plan"
+
+msgid "Total Plans"
+msgstr "Total Plans"
+
+msgid "Active in System"
+msgstr "Active in System"
+
+msgid "Public on Landing"
+msgstr "Public on Landing"
+
+msgid "Assigned Workspaces"
+msgstr "Assigned Workspaces"
+
+msgid "workspace(s)"
+msgstr "workspace(s)"
+
+msgid "Disabled"
+msgstr "Disabled"
+
+msgid "Private / Hidden"
+msgstr "Private / Hidden"
+
+msgid "Default Signup"
+msgstr "Default Signup"
+
+msgid "Internal Unlimited"
+msgstr "Internal Unlimited"
+
+msgid "Products"
+msgstr "Products"
+
+msgid "Enabled Features"
+msgstr "Enabled Features"
+
+msgid ""
+"Base workspace only — Pro features remain locked with upgrade telemetry."
+msgstr ""
+"Base workspace only — Pro features remain locked with upgrade telemetry."
+
+msgid "Edit Plan"
+msgstr "Edit Plan"
+
+msgid "Disable & Migrate"
+msgstr "Disable & Migrate"
+
+msgid "Disable"
+msgstr "Disable"
+
+msgid "Last active plan"
+msgstr "Last active plan"
+
+msgid "Hide from Landing"
+msgstr "Hide from Landing"
+
+msgid "Show on Landing"
+msgstr "Show on Landing"
+
+msgid "Make Default"
+msgstr "Make Default"
+
+msgid "Enable Plan"
+msgstr "Enable Plan"
+
+msgid "Clone"
+msgstr "Clone"
+
+msgid "Disable Plan & Migrate Workspaces"
+msgstr "Disable Plan & Migrate Workspaces"
+
+msgid ""
+"This is currently the Default Signup Plan. New registrations and this banner"
+" will automatically switch to the destination plan."
+msgstr ""
+"This is currently the Default Signup Plan. New registrations and this banner"
+" will automatically switch to the destination plan."
+
+msgid "Migrate active subscribers to"
+msgstr "Migrate active subscribers to"
+
+msgid ""
+"Also reset migrated workspaces' current AI credit balance to the destination"
+" plan's monthly allowance (logged in ledger)."
+msgstr ""
+"Also reset migrated workspaces' current AI credit balance to the destination"
+" plan's monthly allowance (logged in ledger)."
+
+msgid "Disable & Migrate Now"
+msgstr "Disable & Migrate Now"
+
+msgid ""
+"Plan __PLAN__ currently has __COUNT__ active workspace(s). Pick an active "
+"destination plan to migrate them onto before disabling."
+msgstr ""
+"Plan __PLAN__ currently has __COUNT__ active workspace(s). Pick an active "
+"destination plan to migrate them onto before disabling."
+
+msgid "Back to Plan Catalog"
+msgstr "Back to Plan Catalog"
+
+msgid "Create SaaS Plan"
+msgstr "Create SaaS Plan"
+
+msgid "Plan Identity & Bilingual Copy"
+msgstr "Plan Identity & Bilingual Copy"
+
+msgid "Plan Code (Slug)"
+msgstr "Plan Code (Slug)"
+
+msgid ""
+"Lowercase letters, numbers, hyphens or underscores. Immutable after "
+"creation."
+msgstr ""
+"Lowercase letters, numbers, hyphens or underscores. Immutable after "
+"creation."
+
+msgid "Display Order"
+msgstr "Display Order"
+
+msgid "Lower numbers appear first on the landing page and plan dropdowns."
+msgstr "Lower numbers appear first on the landing page and plan dropdowns."
+
+msgid "Name (English)"
+msgstr "Name (English)"
+
+msgid "Name (Spanish)"
+msgstr "Name (Spanish)"
+
+msgid "Optional Spanish display title"
+msgstr "Optional Spanish display title"
+
+msgid "Description (English)"
+msgstr "Description (English)"
+
+msgid "Description (Spanish)"
+msgstr "Description (Spanish)"
+
+msgid "Optional Spanish card description"
+msgstr "Optional Spanish card description"
+
+msgid "Pricing, Quotas & Monthly AI Credits"
+msgstr "Pricing, Quotas & Monthly AI Credits"
+
+msgid "Monthly Price (€)"
+msgstr "Monthly Price (€)"
+
+msgid "Stripe Price ID (optional future billing seam)"
+msgstr "Stripe Price ID (optional future billing seam)"
+
+msgid "Max Active Products"
+msgstr "Max Active Products"
+
+msgid "Monthly AI Credits"
+msgstr "Monthly AI Credits"
+
+msgid "Max Photos / Product"
+msgstr "Max Photos / Product"
+
+msgid "Max Team Seats"
+msgstr "Max Team Seats"
+
+msgid "Parameterized AI Credit Cost Weights"
+msgstr "Parameterized AI Credit Cost Weights"
+
+msgid "Enabled Feature Flags"
+msgstr "Enabled Feature Flags"
+
+msgid "Initial Rollout Visibility"
+msgstr "Initial Rollout Visibility"
+
+msgid "Set as Default Signup"
+msgstr "Set as Default Signup"
+
+msgid ""
+"Activation, landing-page visibility, and subscriber migration controls live "
+"on the Plan Catalog overview to keep subscriber migrations atomic."
+msgstr ""
+"Activation, landing-page visibility, and subscriber migration controls live "
+"on the Plan Catalog overview to keep subscriber migrations atomic."
+
+msgid "Save Plan Changes"
+msgstr "Save Plan Changes"
+
+msgid "AI Pricing Estimates"
+msgstr "AI Pricing Estimates"
+
+msgid "MSRP and resale valuation suggestions during intake and listing AI."
+msgstr "MSRP and resale valuation suggestions during intake and listing AI."
+
+msgid "AI Web Research"
+msgstr "AI Web Research"
+
+msgid "Google Search grounding for model specs, retail prices, and sources."
+msgstr "Google Search grounding for model specs, retail prices, and sources."
+
+msgid "ClauseGuard AI Policy Check"
+msgstr "ClauseGuard AI Policy Check"
+
+msgid ""
+"Stage 2 AI compliance verification and marketplace compatibility matrix."
+msgstr ""
+"Stage 2 AI compliance verification and marketplace compatibility matrix."
+
+msgid "Pallets & Suppliers ROI"
+msgstr "Pallets & Suppliers ROI"
+
+msgid "Bulk pallet tracking, supplier management, and acquisition margin ROI."
+msgstr ""
+"Bulk pallet tracking, supplier management, and acquisition margin ROI."
+
+msgid "Marketplace Link Sync"
+msgstr "Marketplace Link Sync"
+
+msgid "External listing links and out-of-sync tracking across platforms."
+msgstr "External listing links and out-of-sync tracking across platforms."
+
+msgid "Team & Assistant Seats"
+msgstr "Team & Assistant Seats"
+
+msgid "Invite assistant or manager collaborators to the same workspace."
+msgstr "Invite assistant or manager collaborators to the same workspace."
+
+msgid "Public Storefront"
+msgstr "Public Storefront"
+
+msgid "Internal Rápido Pack public storefront capability."
+msgstr "Internal Rápido Pack public storefront capability."
+
+msgid "Intake Identification"
+msgstr "Intake Identification"
+
+msgid "AI Listing Copywriting"
+msgstr "AI Listing Copywriting"
+
+msgid "ClauseGuard Verify"
+msgstr "ClauseGuard Verify"
+
+msgid "AI Web Research Mode"
+msgstr "AI Web Research Mode"
+
+msgid "Credit cost for %(action)s must be a whole integer."
+msgstr "Credit cost for %(action)s must be a whole integer."
+
+msgid "Credit cost for %(action)s cannot be negative."
+msgstr "Credit cost for %(action)s cannot be negative."
+
+msgid "Plan name (English) is required."
+msgstr "Plan name (English) is required."
+
+msgid "Monthly price must be a valid decimal amount."
+msgstr "Monthly price must be a valid decimal amount."
+
+msgid "Monthly price cannot be negative."
+msgstr "Monthly price cannot be negative."
+
+msgid "Max active products cannot be negative."
+msgstr "Max active products cannot be negative."
+
+msgid "Monthly AI credits cannot be negative."
+msgstr "Monthly AI credits cannot be negative."
+
+msgid "Max photos per product must be at least 1."
+msgstr "Max photos per product must be at least 1."
+
+msgid "Max team seats must be at least 1."
+msgstr "Max team seats must be at least 1."
+
+msgid "Display order must be a whole number between 0 and 999."
+msgstr "Display order must be a whole number between 0 and 999."
+
+msgid "Display order must be between 0 and 999."
+msgstr "Display order must be between 0 and 999."
+
+msgid "Plan code must be a non-empty slug of at most 50 characters."
+msgstr "Plan code must be a non-empty slug of at most 50 characters."
+
+msgid ""
+"Plan code may only contain lowercase letters, numbers, hyphens, or "
+"underscores."
+msgstr ""
+"Plan code may only contain lowercase letters, numbers, hyphens, or "
+"underscores."
+
+msgid "A plan with code '%(code)s' already exists."
+msgstr "A plan with code '%(code)s' already exists."
+
+msgid "The internal unlimited plan cannot be disabled."
+msgstr "The internal unlimited plan cannot be disabled."
+
+msgid "Cannot disable the last remaining active plan."
+msgstr "Cannot disable the last remaining active plan."
+
+msgid ""
+"Select an active destination plan to migrate existing subscribers before "
+"disabling."
+msgstr ""
+"Select an active destination plan to migrate existing subscribers before "
+"disabling."
+
+msgid "Destination migration plan must be different from the disabled plan."
+msgstr "Destination migration plan must be different from the disabled plan."
+
+msgid "Destination migration plan must be an active SaaS plan."
+msgstr "Destination migration plan must be an active SaaS plan."
+
+msgid ""
+"The internal unlimited plan cannot be shown on the public landing page."
+msgstr ""
+"The internal unlimited plan cannot be shown on the public landing page."
+
+msgid "Enable the plan before publishing it on the public landing page."
+msgstr "Enable the plan before publishing it on the public landing page."
+
+msgid ""
+"The internal unlimited plan cannot be set as the default public signup plan."
+msgstr ""
+"The internal unlimited plan cannot be set as the default public signup plan."
+
+msgid "Enable the plan before setting it as the default signup plan."
+msgstr "Enable the plan before setting it as the default signup plan."
+
+msgid "Created plan '%(name)s' (%(code)s)."
+msgstr "Created plan '%(name)s' (%(code)s)."
+
+msgid "Updated plan '%(name)s' (%(code)s)."
+msgstr "Updated plan '%(name)s' (%(code)s)."
+
+msgid "Unsupported plan activation action."
+msgstr "Unsupported plan activation action."
+
+msgid "Invalid destination migration plan selected."
+msgstr "Invalid destination migration plan selected."
+
+msgid "Enabled plan '%(name)s'."
+msgstr "Enabled plan '%(name)s'."
+
+msgid ""
+"Disabled '%(name)s' and migrated %(count)d workspace(s) to '%(target)s'."
+msgstr ""
+"Disabled '%(name)s' and migrated %(count)d workspace(s) to '%(target)s'."
+
+msgid "Disabled plan '%(name)s'."
+msgstr "Disabled plan '%(name)s'."
+
+msgid "Promoted '%(name)s' as the new default starter plan."
+msgstr "Promoted '%(name)s' as the new default starter plan."
+
+msgid "Unsupported landing visibility action."
+msgstr "Unsupported landing visibility action."
+
+msgid "Plan '%(name)s' is now visible on the public landing page."
+msgstr "Plan '%(name)s' is now visible on the public landing page."
+
+msgid "Plan '%(name)s' is now hidden from the public landing page."
+msgstr "Plan '%(name)s' is now hidden from the public landing page."
+
+msgid "Set '%(name)s' as the default signup plan."
+msgstr "Set '%(name)s' as the default signup plan."
+
+msgid "Cloned '%(source)s' into inactive draft '%(clone)s'."
+msgstr "Cloned '%(source)s' into inactive draft '%(clone)s'."
+
+msgid "Plan Name (Spanish)"
+msgstr "Plan Name (Spanish)"
+
+msgid "Description (Spanish)"
+msgstr "Description (Spanish)"
+
+msgid "Show on Public Landing"
+msgstr "Show on Public Landing"
+
+msgid "Scale as your catalog grows"
+msgstr "Scale as your catalog grows"
+
+msgid "Start free, zero friction"
+msgstr "Start free, zero friction"
+
+msgid ""
+"%(name)s includes %(items)s active products and %(credits)s monthly AI "
+"credits — no credit card required."
+msgstr ""
+"%(name)s includes %(items)s active products and %(credits)s monthly AI "
+"credits — no credit card required."
+
+msgid ""
+"Start with %(items)s active items and %(credits)s AI credits free. Request "
+"extra capacity, Pro tools, or team seats anytime."
+msgstr ""
+"Start with %(items)s active items and %(credits)s AI credits free. Request "
+"extra capacity, Pro tools, or team seats anytime."
+
+msgid "Credit cost for %(action)s must be between 0 and 2,147,483,647."
+msgstr "Credit cost for %(action)s must be between 0 and 2,147,483,647."
+
+msgid "Monthly price must be between 0.00 and 999999.99."
+msgstr "Monthly price must be between 0.00 and 999999.99."
+
+msgid "Max active products must be between 0 and 2,147,483,647."
+msgstr "Max active products must be between 0 and 2,147,483,647."
+
+msgid "Monthly AI credits must be between 0 and 2,147,483,647."
+msgstr "Monthly AI credits must be between 0 and 2,147,483,647."
+
+msgid "Max photos per product must be between 1 and 2,147,483,647."
+msgstr "Max photos per product must be between 1 and 2,147,483,647."
+
+msgid "Max team seats must be between 1 and 2,147,483,647."
+msgstr "Max team seats must be between 1 and 2,147,483,647."
+
+msgid ""
+"Control your inventory from your phone, generate real product-focused AI "
+"listings, and publish safely on Wallapop one by one without bots."
+msgstr ""
+"Control your inventory from your phone, generate real product-focused AI "
+"listings, and publish safely on Wallapop one by one without bots."
+
+msgid "New tool for active Wallapop sellers"
+msgstr "New tool for active Wallapop sellers"
+
+msgid ""
+"Control your inventory, write real AI listings, and publish on Wallapop "
+"without risking your account."
+msgstr ""
+"Control your inventory, write real AI listings, and publish on Wallapop "
+"without risking your account."
+
+msgid ""
+"Organize every item in one mobile control panel, let our AI write titles and"
+" descriptions that actually sell, and publish one by one quickly, safely, "
+"and without mass bots."
+msgstr ""
+"Organize every item in one mobile control panel, let our AI write titles and"
+" descriptions that actually sell, and publish one by one quickly, safely, "
+"and without mass bots."
+
+msgid "Start my free trial now"
+msgstr "Start my free trial now"
+
+msgid "No credit card · 1-minute setup · 100%% safe for your ratings"
+msgstr "No credit card · 1-minute setup · 100%% safe for your ratings"
+
+msgid "Mobile workspace preview tabs"
+msgstr "Mobile workspace preview tabs"
+
+msgid "Inventory Panel"
+msgstr "Inventory Panel"
+
+msgid "AI Listing"
+msgstr "AI Listing"
+
+msgid "Ordered stock"
+msgstr "Ordered stock"
+
+msgid "active"
+msgstr "active"
+
+msgid "Wallapop"
+msgstr "Wallapop"
+
+msgid "Live"
+msgstr "Live"
+
+msgid "Generated from photo"
+msgstr "Generated from photo"
+
+msgid "Bosch GSR 12V-15 Professional Cordless Drill + 2 Batteries & Case"
+msgstr "Bosch GSR 12V-15 Professional Cordless Drill + 2 Batteries & Case"
+
+msgid ""
+"Tested and working 100%%. Includes 2 lithium batteries, fast charger, and "
+"original hard case. Clean chuck, ready for immediate pickup or shipping."
+msgstr ""
+"Tested and working 100%%. Includes 2 lithium batteries, fast charger, and "
+"original hard case. Clean chuck, ready for immediate pickup or shipping."
+
+msgid "1-by-1 safe publish"
+msgstr "1-by-1 safe publish"
+
+msgid "Copy to Wallapop"
+msgstr "Copy to Wallapop"
+
+msgid "Why active sellers are changing how they publish"
+msgstr "Why active sellers are changing how they publish"
+
+msgid "Your own command center (Inventory)"
+msgstr "Your own command center (Inventory)"
+
+msgid ""
+"Stop running your sales blind. Upload your items into the app first and keep"
+" nearly 100%% of your catalog tracked, organized, and ready to manage from "
+"one mobile panel."
+msgstr ""
+"Stop running your sales blind. Upload your items into the app first and keep"
+" nearly 100%% of your catalog tracked, organized, and ready to manage from "
+"one mobile panel."
+
+msgid "AI focused on the real product"
+msgstr "AI focused on the real product"
+
+msgid ""
+"Forget generic filler descriptions that convince nobody. Our AI inspects "
+"your actual item and writes detailed, high-converting titles and copy "
+"without mental fatigue."
+msgstr ""
+"Forget generic filler descriptions that convince nobody. Our AI inspects "
+"your actual item and writes detailed, high-converting titles and copy "
+"without mental fatigue."
+
+msgid "Real speed without blocking risk"
+msgstr "Real speed without blocking risk"
+
+msgid ""
+"Zero mass bots putting your profile and ratings at risk. Publish one by one "
+"from your panel in an assisted, agile way that keeps your Wallapop account "
+"completely safe."
+msgstr ""
+"Zero mass bots putting your profile and ratings at risk. Publish one by one "
+"from your panel in an assisted, agile way that keeps your Wallapop account "
+"completely safe."
+
+msgid "From your phone to Wallapop"
+msgstr "From your phone to Wallapop"
+
+msgid "Upload your product to your panel"
+msgstr "Upload your product to your panel"
+
+msgid ""
+"Add basic photos and notes and let AI instantly draft a ready-to-sell title "
+"and description."
+msgstr ""
+"Add basic photos and notes and let AI instantly draft a ready-to-sell title "
+"and description."
+
+msgid "Keep your stock under control"
+msgstr "Keep your stock under control"
+
+msgid ""
+"Your item stays saved and organized inside your private inventory so you "
+"never lose track of what you hold."
+msgstr ""
+"Your item stays saved and organized inside your private inventory so you "
+"never lose track of what you hold."
+
+msgid "Publish fast on Wallapop"
+msgstr "Publish fast on Wallapop"
+
+msgid ""
+"Carry your finished listing over to Wallapop in one tap, publish safely, and"
+" move straight to the next item."
+msgstr ""
+"Carry your finished listing over to Wallapop in one tap, publish safely, and"
+" move straight to the next item."
+
+msgid "This is just the beginning: grow with us"
+msgstr "This is just the beginning: grow with us"
+
+msgid ""
+"Today you can start professionalizing your Wallapop sales with our launch "
+"release. Very soon we will activate direct Vinted connection and the ability"
+" to generate your own web store synchronized with your inventory — all "
+"managed from this same panel."
+msgstr ""
+"Today you can start professionalizing your Wallapop sales with our launch "
+"release. Very soon we will activate direct Vinted connection and the ability"
+" to generate your own web store synchronized with your inventory — all "
+"managed from this same panel."
+
+msgid "Sign up today and lock in"
+msgstr "Sign up today and lock in"
+
+msgid "special launch terms"
+msgstr "special launch terms"
+
+msgid "when we activate new features."
+msgstr "when we activate new features."
+
+msgid "Activate your free access today"
+msgstr "Activate your free access today"
+
+msgid ""
+"Includes %(items)s active products and %(credits)s monthly AI credits — "
+"takes less than 1 minute."
+msgstr ""
+"Includes %(items)s active products and %(credits)s monthly AI credits — "
+"takes less than 1 minute."
+
+msgid "You are already signed in and ready to manage your inventory."
+msgstr "You are already signed in and ready to manage your inventory."
+
+msgid "Name"
+msgstr "Name"
+
+msgid "e.g. Carlos Ruiz"
+msgstr "e.g. Carlos Ruiz"
+
+msgid "Email address"
+msgstr "Email address"
+
+msgid "Minimum 8 characters."
+msgstr "Minimum 8 characters."
+
+msgid "How many products do you usually manage per month?"
+msgstr "How many products do you usually manage per month?"
+
+msgid "optional"
+msgstr "optional"
+
+msgid "Create my free account"
+msgstr "Create my free account"
+
+msgid "Frequently Asked Questions"
+msgstr "Frequently Asked Questions"
+
+msgid "Is it safe for my Wallapop account?"
+msgstr "Is it safe for my Wallapop account?"
+
+msgid ""
+"Completely. We do not use bots or automated mass-posting systems. You stay "
+"in full control and publish one by one in an assisted way, protecting your "
+"profile and ratings."
+msgstr ""
+"Completely. We do not use bots or automated mass-posting systems. You stay "
+"in full control and publish one by one in an assisted way, protecting your "
+"profile and ratings."
+
+msgid "Do I need to use a computer?"
+msgstr "Do I need to use a computer?"
+
+msgid ""
+"It is not mandatory, and you can use both. The entire workflow —from "
+"snapping item photos and generating AI descriptions to publishing on "
+"Wallapop— runs straight from your phone, and your catalog stays synced if "
+"you ever prefer editing on a desktop browser."
+msgstr ""
+"It is not mandatory, and you can use both. The entire workflow —from "
+"snapping item photos and generating AI descriptions to publishing on "
+"Wallapop— runs straight from your phone, and your catalog stays synced if "
+"you ever prefer editing on a desktop browser."
+
+msgid "How is this AI different from using ChatGPT on my own?"
+msgstr "How is this AI different from using ChatGPT on my own?"
+
+msgid ""
+"Our AI inspects your item photos directly, writes structured resale titles "
+"and descriptions tailored for secondhand buyers, and saves everything "
+"straight into your organized inventory with prices, statuses, and links — "
+"zero prompt copy-pasting or re-explaining context on every item."
+msgstr ""
+"Our AI inspects your item photos directly, writes structured resale titles "
+"and descriptions tailored for secondhand buyers, and saves everything "
+"straight into your organized inventory with prices, statuses, and links — "
+"zero prompt copy-pasting or re-explaining context on every item."
+
+msgid "Less than 15 products/month"
+msgstr "Less than 15 products/month"
+
+msgid "15 to 50 products/month"
+msgstr "15 to 50 products/month"
+
+msgid "More than 50 products/month"
+msgstr "More than 50 products/month"
+
+msgid "Monthly Product Volume"
+msgstr "Monthly Product Volume"
+
+msgid "Select monthly volume (optional)"
+msgstr "Select monthly volume (optional)"
+
+msgid "e.g. Vintage Valencia (optional)"
+msgstr "e.g. Vintage Valencia (optional)"
+
+msgid "you@email.com"
+msgstr "you@email.com"
+
+msgid "Rápido Pack - Administration"
+msgstr "Rápido Pack - Administration"
+
+msgid "Rápido Pack Admin"
+msgstr "Rápido Pack Admin"
+
+msgid ""
+"Rápido Pack • Inventory & AI Staging Hub • Powered by Django & Gemini Vision"
+msgstr ""
+"Rápido Pack • Inventory & AI Staging Hub • Powered by Django & Gemini Vision"
+
+msgid "🔔 Rápido Pack Test Alert"
+msgstr "🔔 Rápido Pack Test Alert"
+
+msgid ""
+"%(name)s includes %(items)s active products and %(credits)s monthly AI "
+"credits."
+msgstr ""
+"%(name)s includes %(items)s active products and %(credits)s monthly AI "
+"credits."
+
+msgid "1 credit = AI listing draft"
+msgstr "1 credit = AI listing draft"
+
+msgid "1 credit = photo identification"
+msgstr "1 credit = photo identification"
+
+msgid "1-tap clipboard + photos"
+msgstr "1-tap clipboard + photos"
+
+msgid "1-tap copy + live URL & out-of-sync alerts"
+msgstr "1-tap copy + live URL & out-of-sync alerts"
+
+msgid "1. Data Controller & Contact"
+msgstr "1. Data Controller & Contact"
+
+msgid "1. Service Provider & Scope"
+msgstr "1. Service Provider & Scope"
+
+msgid "1–2 AI credits"
+msgstr "1–2 AI credits"
+
+msgid "2 credits per complete item; unused credits reset monthly."
+msgstr "2 credits per complete item; unused credits reset monthly."
+
+msgid "2. Data We Collect & Why"
+msgstr "2. Data We Collect & Why"
+
+msgid "2. Zero Mass Bots & Seller Responsibility"
+msgstr "2. Zero Mass Bots & Seller Responsibility"
+
+msgid "3. Accounts, Verification & AI Credit Quotas"
+msgstr "3. Accounts, Verification & AI Credit Quotas"
+
+msgid "3. Legal Basis (GDPR Art. 6)"
+msgstr "3. Legal Basis (GDPR Art. 6)"
+
+msgid "4. Ownership of Content & Acceptable Use"
+msgstr "4. Ownership of Content & Acceptable Use"
+
+msgid "4. Technical Subprocessors"
+msgstr "4. Technical Subprocessors"
+
+msgid "5. Availability, Liability & Applicable Law"
+msgstr "5. Availability, Liability & Applicable Law"
+
+msgid "5. Retention, Deletion & Your Rights"
+msgstr "5. Retention, Deletion & Your Rights"
+
+msgid "AI Output · 2 credits"
+msgstr "AI Output · 2 credits"
+
+msgid "AI retail & resale price suggestions"
+msgstr "AI retail & resale price suggestions"
+
+msgid "AI web research on exact model codes"
+msgstr "AI web research on exact model codes"
+
+msgid ""
+"About 2 hours saved every month turning drawer finds and spare electronics "
+"into clean Wallapop listings from your phone."
+msgstr ""
+"About 2 hours saved every month turning drawer finds and spare electronics "
+"into clean Wallapop listings from your phone."
+
+msgid ""
+"Account & workspace data: full name, email address, securely hashed "
+"password, optional workspace name, and optional monthly product volume tier "
+"used to configure your account and isolate your inventory."
+msgstr ""
+"Account & workspace data: full name, email address, securely hashed "
+"password, optional workspace name, and optional monthly product volume tier "
+"used to configure your account and isolate your inventory."
+
+msgid "Active reseller · Covered by Free Trial"
+msgstr "Active reseller · Covered by Free Trial"
+
+msgid ""
+"Attempting to bypass quotas, inject adversarial prompts, or automate abusive"
+" requests may result in account suspension."
+msgstr ""
+"Attempting to bypass quotas, inject adversarial prompts, or automate abusive"
+" requests may result in account suspension."
+
+msgid "Auto-reads brands, models & visible accessories"
+msgstr "Auto-reads brands, models & visible accessories"
+
+msgid "Automatic monthly reset"
+msgstr "Automatic monthly reset"
+
+msgid "Available now"
+msgstr "Available now"
+
+msgid "Back to home"
+msgstr "Back to home"
+
+msgid "Before → After AI"
+msgstr "Before → After AI"
+
+msgid ""
+"Built for liquidation flippers and multi-person secondhand shops scaling "
+"operations."
+msgstr ""
+"Built for liquidation flippers and multi-person secondhand shops scaling "
+"operations."
+
+msgid ""
+"Built for solo high-frequency resellers needing pricing benchmarks and "
+"marketplace safety checks."
+msgstr ""
+"Built for solo high-frequency resellers needing pricing benchmarks and "
+"marketplace safety checks."
+
+msgid "Built-in Pro headroom (Coming Soon)"
+msgstr "Built-in Pro headroom (Coming Soon)"
+
+msgid "By creating an account, you agree to our"
+msgstr "By creating an account, you agree to our"
+
+msgid "ClauseGuard policy & prohibited-term checks"
+msgstr "ClauseGuard policy & prohibited-term checks"
+
+msgid "Cloud Object Storage (Oracle Cloud / server storage)"
+msgstr "Cloud Object Storage (Oracle Cloud / server storage)"
+
+msgid "Coming Soon"
+msgstr "Coming Soon"
+
+msgid "Controller"
+msgstr "Controller"
+
+msgid "Copy in one tap & publish safely 1-by-1"
+msgstr "Copy in one tap & publish safely 1-by-1"
+
+msgid ""
+"Cut listing prep time by 12+ hours per month while managing liquidation "
+"pallets, suppliers, and assistants in one shared catalog."
+msgstr ""
+"Cut listing prep time by 12+ hours per month while managing liquidation "
+"pallets, suppliers, and assistants in one shared catalog."
+
+msgid "Delivers transactional verification and password-reset emails."
+msgstr "Delivers transactional verification and password-reset emails."
+
+msgid "Early access to Vinted & synced web store"
+msgstr "Early access to Vinted & synced web store"
+
+msgid ""
+"Everything you need to go from a pile of unorganized items to clean, "
+"trackable listings without prompt juggling."
+msgstr ""
+"Everything you need to go from a pile of unorganized items to clean, "
+"trackable listings without prompt juggling."
+
+msgid "Extracts brand, model & product traits during intake."
+msgstr "Extracts brand, model & product traits during intake."
+
+msgid "Full staging workflow today"
+msgstr "Full staging workflow today"
+
+msgid "High-volume flipper & Shop · Grow when ready"
+msgstr "High-volume flipper & Shop · Grow when ready"
+
+msgid "Higher active inventory & monthly AI credit limits"
+msgstr "Higher active inventory & monthly AI credit limits"
+
+msgid "How are monthly AI credits spent?"
+msgstr "How are monthly AI credits spent?"
+
+msgid "How does publishing to Wallapop work in practice?"
+msgstr "How does publishing to Wallapop work in practice?"
+
+msgid "How many items do you move per month?"
+msgstr "How many items do you move per month?"
+
+msgid ""
+"In accordance with Regulation (EU) 2016/679 (GDPR) and Spanish Organic Law "
+"3/2018 (LOPDGDD), personal data processed on this platform is managed by:"
+msgstr ""
+"In accordance with Regulation (EU) 2016/679 (GDPR) and Spanish Organic Law "
+"3/2018 (LOPDGDD), personal data processed on this platform is managed by:"
+
+msgid "Included today (Free)"
+msgstr "Included today (Free)"
+
+msgid ""
+"Inventory & AI inputs: product photos, rough notes, prices, marketplace "
+"listing links, and status logs that you upload into your private workspace "
+"to generate titles, descriptions, and stock reports."
+msgstr ""
+"Inventory & AI inputs: product photos, rough notes, prices, marketplace "
+"listing links, and status logs that you upload into your private workspace "
+"to generate titles, descriptions, and stock reports."
+
+msgid ""
+"It is not mandatory, and you can use both. The entire workflow (from "
+"snapping item photos and generating AI descriptions to publishing on "
+"Wallapop) runs straight from your phone, and your catalog stays synced if "
+"you ever prefer editing on a desktop browser."
+msgstr ""
+"It is not mandatory, and you can use both. The entire workflow (from "
+"snapping item photos and generating AI descriptions to publishing on "
+"Wallapop) runs straight from your phone, and your catalog stays synced if "
+"you ever prefer editing on a desktop browser."
+
+msgid ""
+"Keep 50 active items tracked simultaneously across Draft, Price Pending, "
+"Ready, Published, and Sold channels."
+msgstr ""
+"Keep 50 active items tracked simultaneously across Draft, Price Pending, "
+"Ready, Published, and Sold channels."
+
+msgid "Keep your stock under real control"
+msgstr "Keep your stock under real control"
+
+msgid "Last updated: November 2026"
+msgstr "Last updated: November 2026"
+
+msgid "Launch pricing coming soon"
+msgstr "Launch pricing coming soon"
+
+msgid "Legal information and privacy notice for Rápido Pack."
+msgstr "Legal information and privacy notice for Rápido Pack."
+
+msgid "Legal navigation"
+msgstr "Legal navigation"
+
+msgid "Manual final post keeps your ratings safe"
+msgstr "Manual final post keeps your ratings safe"
+
+msgid "Marketplace link sync & out-of-sync alerts"
+msgstr "Marketplace link sync & out-of-sync alerts"
+
+msgid ""
+"Measures registration campaign conversions if active on public SaaS signup "
+"routes; never loaded inside your private catalog."
+msgstr ""
+"Measures registration campaign conversions if active on public SaaS signup "
+"routes; never loaded inside your private catalog."
+
+msgid "Meta Pixel (optional, SaaS signup pages only when enabled)"
+msgstr "Meta Pixel (optional, SaaS signup pages only when enabled)"
+
+msgid "Mobile + PC synced"
+msgstr "Mobile + PC synced"
+
+msgid "Mobile camera + WebP compression"
+msgstr "Mobile camera + WebP compression"
+
+msgid "Mobile inventory & AI Wallapop listings"
+msgstr "Mobile inventory & AI Wallapop listings"
+
+msgid "Monthly seller volume tiers"
+msgstr "Monthly seller volume tiers"
+
+msgid "Multi-seat Assistants & mobile doubt resolution"
+msgstr "Multi-seat Assistants & mobile doubt resolution"
+
+msgid "Next rollout: Vinted & Webstore"
+msgstr "Next rollout: Vinted & Webstore"
+
+msgid "No credit card · 1-minute setup · 100% safe for your ratings"
+msgstr "No credit card · 1-minute setup · 100% safe for your ratings"
+
+msgid "Notify me at launch"
+msgstr "Notify me at launch"
+
+msgid "Occasional seller · Start Free"
+msgstr "Occasional seller · Start Free"
+
+msgid ""
+"Open your prepared item, copy title and description in one tap, download the"
+" ready photos for Wallapop, and paste the live URL back to track sales and "
+"edits."
+msgstr ""
+"Open your prepared item, copy title and description in one tap, download the"
+" ready photos for Wallapop, and paste the live URL back to track sales and "
+"edits."
+
+msgid ""
+"Our AI inspects your item photos directly, writes structured resale titles "
+"and descriptions tailored for secondhand buyers, and saves everything "
+"straight into your organized inventory with prices, statuses, and links, "
+"without copy-pasting prompts on every item."
+msgstr ""
+"Our AI inspects your item photos directly, writes structured resale titles "
+"and descriptions tailored for secondhand buyers, and saves everything "
+"straight into your organized inventory with prices, statuses, and links, "
+"without copy-pasting prompts on every item."
+
+msgid "Pallet & supplier tracking with acquisition ROI"
+msgstr "Pallet & supplier tracking with acquisition ROI"
+
+msgid "Pallets, Providers & Team seats"
+msgstr "Pallets, Providers & Team seats"
+
+msgid ""
+"Photo intake (up to 10/item), AI identification, listing copywriting, status"
+" dashboard, and 1-tap copy."
+msgstr ""
+"Photo intake (up to 10/item), AI identification, listing copywriting, status"
+" dashboard, and 1-tap copy."
+
+msgid ""
+"Plans apply active-product quotas and monthly AI credit allowances displayed"
+" on the site. Unused monthly credits do not accumulate unless explicitly "
+"indicated in a custom plan, and any future paid plans or pricing changes "
+"will always be presented transparently before any charge."
+msgstr ""
+"Plans apply active-product quotas and monthly AI credit allowances displayed"
+" on the site. Unused monthly credits do not accumulate unless explicitly "
+"indicated in a custom plan, and any future paid plans or pricing changes "
+"will always be presented transparently before any charge."
+
+msgid "Privacy & support contact"
+msgstr "Privacy & support contact"
+
+msgid "Pro Plan"
+msgstr "Pro Plan"
+
+msgid ""
+"Processes the product photos and notes you explicitly submit for AI "
+"identification and copywriting."
+msgstr ""
+"Processes the product photos and notes you explicitly submit for AI "
+"identification and copywriting."
+
+msgid "Protects registration and login forms against automated bots."
+msgstr "Protects registration and login forms against automated bots."
+
+msgid ""
+"RGPD privacy policy, subprocessors, data retention, and user rights for "
+"Rápido Pack."
+msgstr ""
+"RGPD privacy policy, subprocessors, data retention, and user rights for "
+"Rápido Pack."
+
+msgid "Request early shop access"
+msgstr "Request early shop access"
+
+msgid ""
+"Runs on your smartphone browser cleanly, with desktop sync waiting if you "
+"want to review in bulk."
+msgstr ""
+"Runs on your smartphone browser cleanly, with desktop sync waiting if you "
+"want to review in bulk."
+
+msgid ""
+"Rápido Pack is an independent software workspace for inventory organization,"
+" AI listing drafting, and assisted manual publishing. We are not affiliated "
+"with, sponsored by, or endorsed by Wallapop S.L. or Vinted UAB."
+msgstr ""
+"Rápido Pack is an independent software workspace for inventory organization,"
+" AI listing drafting, and assisted manual publishing. We are not affiliated "
+"with, sponsored by, or endorsed by Wallapop S.L. or Vinted UAB."
+
+msgid ""
+"Rápido Pack never performs unattended mass posting or automated scraping "
+"against external marketplaces. You personally review, copy, upload, and "
+"publish every listing one by one inside your destination marketplace "
+"account, and you remain solely responsible for item truthfulness, pricing, "
+"legality of goods sold, and compliance with Wallapop or third-party "
+"marketplace rules."
+msgstr ""
+"Rápido Pack never performs unattended mass posting or automated scraping "
+"against external marketplaces. You personally review, copy, upload, and "
+"publish every listing one by one inside your destination marketplace "
+"account, and you remain solely responsible for item truthfulness, pricing, "
+"legality of goods sold, and compliance with Wallapop or third-party "
+"marketplace rules."
+
+msgid ""
+"Save 5 to 8 hours per month. Your 100 launch credits cover up to 50 complete"
+" item workflows (1 identification + 1 copywriting draft each)."
+msgstr ""
+"Save 5 to 8 hours per month. Your 100 launch credits cover up to 50 complete"
+" item workflows (1 identification + 1 copywriting draft each)."
+
+msgid "Search by title, note, date, or channel"
+msgstr "Search by title, note, date, or channel"
+
+msgid ""
+"Security & service telemetry: session cookies strictly required to stay "
+"signed in, language preference cookie, Cloudflare Turnstile anti-bot "
+"verification tokens, and credit usage logs."
+msgstr ""
+"Security & service telemetry: session cookies strictly required to stay "
+"signed in, language preference cookie, Cloudflare Turnstile anti-bot "
+"verification tokens, and credit usage logs."
+
+msgid ""
+"See the exact credit math for your monthly pace and explore the Pro and Team"
+" capabilities built into the platform as your volume grows."
+msgstr ""
+"See the exact credit math for your monthly pace and explore the Pro and Team"
+" capabilities built into the platform as your volume grows."
+
+msgid ""
+"Set up your private inventory panel in less than 1 minute and publish your "
+"first items right away."
+msgstr ""
+"Set up your private inventory panel in less than 1 minute and publish your "
+"first items right away."
+
+msgid ""
+"Shoot or upload up to 10 photos with built-in crop and rotate. Add a brief "
+"condition note and our AI inspects the actual photos to write structured "
+"titles and copy."
+msgstr ""
+"Shoot or upload up to 10 photos with built-in crop and rotate. Add a brief "
+"condition note and our AI inspects the actual photos to write structured "
+"titles and copy."
+
+msgid "Shop"
+msgstr "Shop"
+
+msgid "Snap photos & let AI draft from the real item"
+msgstr "Snap photos & let AI draft from the real item"
+
+msgid ""
+"Snap your items from your phone, let AI turn raw photos and brief notes into"
+" ready-to-sell copy, and publish one by one safely without mass bots."
+msgstr ""
+"Snap your items from your phone, let AI turn raw photos and brief notes into"
+" ready-to-sell copy, and publish one by one safely without mass bots."
+
+msgid ""
+"Standard photo identification costs 1 credit and full listing copywriting "
+"costs 1 credit (2 credits per complete item). Manual text edits, photo "
+"cropping, status changes, and copying text cost 0 credits. Monthly balances "
+"reset automatically on your billing cycle."
+msgstr ""
+"Standard photo identification costs 1 credit and full listing copywriting "
+"costs 1 credit (2 credits per complete item). Manual text edits, photo "
+"cropping, status changes, and copying text cost 0 credits. Monthly balances "
+"reset automatically on your billing cycle."
+
+msgid ""
+"Start with full access to your mobile catalog and AI copywriting today, and "
+"scale smoothly when Pro and Team tiers open."
+msgstr ""
+"Start with full access to your mobile catalog and AI copywriting today, and "
+"scale smoothly when Pro and Team tiers open."
+
+msgid "Statuses: Draft · Ready · Published · Sold"
+msgstr "Statuses: Draft · Ready · Published · Sold"
+
+msgid ""
+"Stop running your sales blind. Every item lives in your private workspace "
+"organized by lifecycle status so you always know what is drafted, priced, "
+"ready, or sold."
+msgstr ""
+"Stop running your sales blind. Every item lives in your private workspace "
+"organized by lifecycle status so you always know what is drafted, priced, "
+"ready, or sold."
+
+msgid "Stores your tenant-isolated WebP product photos and encrypted backups."
+msgstr ""
+"Stores your tenant-isolated WebP product photos and encrypted backups."
+
+msgid "Tax ID (NIF/CIF)"
+msgstr "Tax ID (NIF/CIF)"
+
+msgid "Team Plan"
+msgstr "Team Plan"
+
+msgid "Terms of Service"
+msgstr "Terms of Service"
+
+msgid ""
+"Terms of service, assisted publishing scope, AI credits, and intellectual "
+"property for Rápido Pack."
+msgstr ""
+"Terms of service, assisted publishing scope, AI credits, and intellectual "
+"property for Rápido Pack."
+
+msgid ""
+"Tested and working 100%. Includes 2 lithium batteries, fast charger, and "
+"original hard case. Clean chuck, ready for immediate pickup or shipping."
+msgstr ""
+"Tested and working 100%. Includes 2 lithium batteries, fast charger, and "
+"original hard case. Clean chuck, ready for immediate pickup or shipping."
+
+msgid "These terms govern access to and use of Rápido Pack, operated by"
+msgstr "These terms govern access to and use of Rápido Pack, operated by"
+
+msgid ""
+"Track pallet cost vs. estimated ROI, assign supplier origins, and "
+"collaborate with Assistants via mobile clarification threads."
+msgstr ""
+"Track pallet cost vs. estimated ROI, assign supplier origins, and "
+"collaborate with Assistants via mobile clarification threads."
+
+msgid ""
+"Unlock AI pricing comps, Google web research on model codes, ClauseGuard "
+"policy verification, and out-of-sync link alerts."
+msgstr ""
+"Unlock AI pricing comps, Google web research on model codes, ClauseGuard "
+"policy verification, and out-of-sync link alerts."
+
+msgid ""
+"We never connect bots to your profile or automate bulk posting. You prepare "
+"each item with AI, copy the title and description in one tap, upload your "
+"cropped WebP photos to Wallapop yourself, and save the public link in your "
+"dashboard to track status and sales."
+msgstr ""
+"We never connect bots to your profile or automate bulk posting. You prepare "
+"each item with AI, copy the title and description in one tap, upload your "
+"cropped WebP photos to Wallapop yourself, and save the public link in your "
+"dashboard to track status and sales."
+
+msgid ""
+"We never sell your personal data or share your private catalog with third "
+"parties for advertising. We rely strictly on essential infrastructure "
+"subprocessors:"
+msgstr ""
+"We never sell your personal data or share your private catalog with third "
+"parties for advertising. We rely strictly on essential infrastructure "
+"subprocessors:"
+
+msgid ""
+"We process your account and inventory data strictly to perform the service "
+"contract you initiate when registering (Art. 6.1.b GDPR), to protect the "
+"security and integrity of accounts against automated abuse (Art. 6.1.f "
+"GDPR), and where applicable with your consent for optional analytics cookies"
+" (Art. 6.1.a GDPR)."
+msgstr ""
+"We process your account and inventory data strictly to perform the service "
+"contract you initiate when registering (Art. 6.1.b GDPR), to protect the "
+"security and integrity of accounts against automated abuse (Art. 6.1.f "
+"GDPR), and where applicable with your consent for optional analytics cookies"
+" (Art. 6.1.a GDPR)."
+
+msgid ""
+"We strive for high availability, while AI outputs serve as assisted drafts "
+"that you must verify before publishing. These terms are governed by Spanish "
+"law, and any disputes shall be submitted to the competent courts in Spain in"
+" accordance with applicable consumer and commercial regulations."
+msgstr ""
+"We strive for high availability, while AI outputs serve as assisted drafts "
+"that you must verify before publishing. These terms are governed by Spanish "
+"law, and any disputes shall be submitted to the competent courts in Spain in"
+" accordance with applicable consumer and commercial regulations."
+
+msgid ""
+"We will soon activate direct Vinted workflows and your own web store synced "
+"directly with your inventory."
+msgstr ""
+"We will soon activate direct Vinted workflows and your own web store synced "
+"directly with your inventory."
+
+msgid "What happens to my photos and data if I stop using the service?"
+msgstr "What happens to my photos and data if I stop using the service?"
+
+msgid "Writes title & sales copy (manual edits cost 0 credits)."
+msgstr "Writes title & sales copy (manual edits cost 0 credits)."
+
+msgid ""
+"You agree not to upload illegal content, prohibited goods, malware, or "
+"third-party data without authorization."
+msgstr ""
+"You agree not to upload illegal content, prohibited goods, malware, or "
+"third-party data without authorization."
+
+msgid ""
+"You can exercise your GDPR rights of access, rectification, erasure, "
+"restriction, portability, and objection at any time via that email, and you "
+"hold the right to lodge a complaint before the Spanish Data Protection "
+"Agency (AEPD)."
+msgstr ""
+"You can exercise your GDPR rights of access, rectification, erasure, "
+"restriction, portability, and objection at any time via that email, and you "
+"hold the right to lodge a complaint before the Spanish Data Protection "
+"Agency (AEPD)."
+
+msgid ""
+"You must provide a valid email address and keep your credentials "
+"confidential."
+msgstr ""
+"You must provide a valid email address and keep your credentials "
+"confidential."
+
+msgid ""
+"You retain full ownership of the photos, notes, pricing data, and catalog "
+"records you upload to your workspace. You grant us only the limited "
+"technical right to store, optimize, and process those assets via our AI and "
+"cloud subprocessors to provide the service to you."
+msgstr ""
+"You retain full ownership of the photos, notes, pricing data, and catalog "
+"records you upload to your workspace. You grant us only the limited "
+"technical right to store, optimize, and process those assets via our AI and "
+"cloud subprocessors to provide the service to you."
+
+msgid ""
+"Your inventory and photos remain active while you maintain your workspace. "
+"Trashed items and expired images can be purged automatically according to "
+"retention policies, and you may request complete account and media deletion "
+"at any time by writing to"
+msgstr ""
+"Your inventory and photos remain active while you maintain your workspace. "
+"Trashed items and expired images can be purged automatically according to "
+"retention policies, and you may request complete account and media deletion "
+"at any time by writing to"
+
+msgid ""
+"Your photos and catalog belong strictly to you inside an isolated tenant "
+"workspace. We never sell your inventory data, and you can request full "
+"account and media deletion anytime under our Privacy Policy via"
+msgstr ""
+"Your photos and catalog belong strictly to you inside an isolated tenant "
+"workspace. We never sell your inventory data, and you can request full "
+"account and media deletion anytime under our Privacy Policy via"
+
+msgid "Your quick input"
+msgstr "Your quick input"
+
+msgid "Zero desktop required"
+msgstr "Zero desktop required"
+
+msgid "Zero mass bots"
+msgstr "Zero mass bots"
+
+msgid "and"
+msgstr "and"
+
+msgid "credits / month"
+msgstr "credits / month"
+
+msgid "when we activate Vinted, synchronized web stores, and advanced plans."
+msgstr "when we activate Vinted, synchronized web stores, and advanced plans."
+
+msgid "Log in"
+msgstr "Log in"
+
+msgid "Page sections"
+msgstr "Page sections"
+
+msgid "Your volume"
+msgstr "Your volume"
+
+msgid "Plans"
+msgstr "Plans"
+
+msgid "FAQ"
+msgstr "FAQ"
+
+msgid "%(brand)s — Confirm your new email address"
+msgstr "%(brand)s — Confirm your new email address"
+
+msgid "A new confirmation link has been sent to %(email)s."
+msgstr "A new confirmation link has been sent to %(email)s."
+
+msgid "Account & Subscription"
+msgstr "Account & Subscription"
+
+msgid "Account profile updated successfully."
+msgstr "Account profile updated successfully."
+
+msgid "An account with this email address already exists."
+msgstr "An account with this email address already exists."
+
+msgid "Another account is already using that email address."
+msgstr "Another account is already using that email address."
+
+msgid "At least 8 characters"
+msgstr "At least 8 characters"
+
+msgid "Cancel Change"
+msgstr "Cancel Change"
+
+msgid "Change Email Address"
+msgstr "Change Email Address"
+
+msgid "Change Password"
+msgstr "Change Password"
+
+msgid ""
+"Confirmation link sent to %(email)s. Your current email stays active until "
+"you confirm."
+msgstr ""
+"Confirmation link sent to %(email)s. Your current email stays active until "
+"you confirm."
+
+msgid "Contact Phone & Verification"
+msgstr "Contact Phone & Verification"
+
+msgid "Current Password"
+msgstr "Current Password"
+
+msgid "Current Workspace Plan"
+msgstr "Current Workspace Plan"
+
+msgid "Current email:"
+msgstr "Current email:"
+
+msgid "Email confirmed as %(email)s! You can sign in now."
+msgstr "Email confirmed as %(email)s! You can sign in now."
+
+msgid "Email verification pending"
+msgstr "Email verification pending"
+
+msgid "Enter a valid phone number (7-15 digits, optional + prefix)."
+msgstr "Enter a valid phone number (7-15 digits, optional + prefix)."
+
+msgid ""
+"Hello %(name)s,\n"
+"\n"
+"You requested to change your %(brand)s account email to %(new_email)s.\n"
+"Click the link below within 24 hours to confirm this change:\n"
+"\n"
+"%(url)s\n"
+"\n"
+"If you did not request this change, ignore this message and your current email will stay active.\n"
+msgstr ""
+"Hello %(name)s,\n"
+"\n"
+"You requested to change your %(brand)s account email to %(new_email)s.\n"
+"Click the link below within 24 hours to confirm this change:\n"
+"\n"
+"%(url)s\n"
+"\n"
+"If you did not request this change, ignore this message and your current email will stay active.\n"
+
+msgid "Included Capabilities"
+msgstr "Included Capabilities"
+
+msgid ""
+"Keep your contact name, phone number, and workspace details up to date."
+msgstr ""
+"Keep your contact name, phone number, and workspace details up to date."
+
+msgid "My Account"
+msgstr "My Account"
+
+msgid "New Email Address"
+msgstr "New Email Address"
+
+msgid "Off"
+msgstr "Off"
+
+msgid "On"
+msgstr "On"
+
+msgid "Optional contact phone (7–15 digits, e.g. +34 612 345 678)."
+msgstr "Optional contact phone (7–15 digits, e.g. +34 612 345 678)."
+
+msgid "Pending Email Address"
+msgstr "Pending Email Address"
+
+msgid "Pending Email Requested At"
+msgstr "Pending Email Requested At"
+
+msgid "Pending email change cancelled."
+msgstr "Pending email change cancelled."
+
+msgid "Phone"
+msgstr "Phone"
+
+msgid "Phone Number"
+msgstr "Phone Number"
+
+msgid "Phone Number (optional)"
+msgstr "Phone Number (optional)"
+
+msgid "Phone number must contain between 7 and 15 digits."
+msgstr "Phone number must contain between 7 and 15 digits."
+
+msgid "Please enter a different email address from your current one."
+msgstr "Please enter a different email address from your current one."
+
+msgid "Please enter your full name."
+msgstr "Please enter your full name."
+
+msgid "Profile & Contact"
+msgstr "Profile & Contact"
+
+msgid "Push notifications are not enabled on your current plan."
+msgstr "Push notifications are not enabled on your current plan."
+
+msgid ""
+"Real-time browser and mobile push alerts for doubts, intake batches, and "
+"sync warnings."
+msgstr ""
+"Real-time browser and mobile push alerts for doubts, intake batches, and "
+"sync warnings."
+
+msgid "Resend Link"
+msgstr "Resend Link"
+
+msgid "Save Profile"
+msgstr "Save Profile"
+
+msgid "Send Verification to New Email"
+msgstr "Send Verification to New Email"
+
+msgid "Team Seats Limit"
+msgstr "Team Seats Limit"
+
+msgid "The two new passwords do not match."
+msgstr "The two new passwords do not match."
+
+msgid "There is no pending email change to resend."
+msgstr "There is no pending email change to resend."
+
+msgid "This email confirmation link is invalid or has expired."
+msgstr "This email confirmation link is invalid or has expired."
+
+msgid "This email confirmation link is no longer valid."
+msgstr "This email confirmation link is no longer valid."
+
+msgid ""
+"Too many email change requests. Please wait a few minutes before requesting "
+"another link."
+msgstr ""
+"Too many email change requests. Please wait a few minutes before requesting "
+"another link."
+
+msgid "Too many verification email requests. Please wait a few minutes."
+msgstr "Too many verification email requests. Please wait a few minutes."
+
+msgid "Unable to send confirmation email right now. Please try again shortly."
+msgstr ""
+"Unable to send confirmation email right now. Please try again shortly."
+
+msgid ""
+"Unable to send confirmation email right now. Your existing email remains "
+"unchanged."
+msgstr ""
+"Unable to send confirmation email right now. Your existing email remains "
+"unchanged."
+
+msgid "Update Password"
+msgstr "Update Password"
+
+msgid "User Profile"
+msgstr "User Profile"
+
+msgid "User Profiles"
+msgstr "User Profiles"
+
+msgid "We send a verification link to your new address before switching."
+msgstr "We send a verification link to your new address before switching."
+
+msgid ""
+"We sent a confirmation link to <strong>%(target)s</strong>. Your current "
+"email stays active until you click it."
+msgstr ""
+"We sent a confirmation link to <strong>%(target)s</strong>. Your current "
+"email stays active until you click it."
+
+msgid "Web Push Notifications"
+msgstr "Web Push Notifications"
+
+msgid "Workspace name cannot be empty."
+msgstr "Workspace name cannot be empty."
+
+msgid "Your account email has been updated to %(email)s."
+msgstr "Your account email has been updated to %(email)s."
+
+msgid "Your active session stays signed in after updating your password."
+msgstr "Your active session stays signed in after updating your password."
+
+msgid "Your current password is incorrect."
+msgstr "Your current password is incorrect."
+
+msgid "Your password has been updated."
+msgstr "Your password has been updated."
+
+msgid "e.g. +34 612 345 678"
+msgstr "e.g. +34 612 345 678"
+
+msgid "new-address@shop.es"
+msgstr "new-address@shop.es"
+
+msgid "Auto-generate temporary password instead"
+msgstr "Auto-generate temporary password instead"
+
+msgid "Confirm password"
+msgstr "Confirm password"
+
+msgid "Email address must be 150 characters or fewer."
+msgstr "Email address must be 150 characters or fewer."
+
+msgid "Manage Email & Password"
+msgstr "Manage Email & Password"
+
+msgid "New password (min 8 chars)"
+msgstr "New password (min 8 chars)"
+
+msgid "Password must contain at least 8 characters."
+msgstr "Password must contain at least 8 characters."
+
+msgid "Password reset for %(user)s. Temporary password: %(pw)s"
+msgstr "Password reset for %(user)s. Temporary password: %(pw)s"
+
+msgid "Please enter a valid email address."
+msgstr "Please enter a valid email address."
+
+msgid "Save Email"
+msgstr "Save Email"
+
+msgid "Set / Reset Password"
+msgstr "Set / Reset Password"
+
+msgid "Superadmin privileges are required for this action."
+msgstr "Superadmin privileges are required for this action."
+
+msgid ""
+"Superuser credentials can only be changed via Django Admin or personal "
+"Account settings."
+msgstr ""
+"Superuser credentials can only be changed via Django Admin or personal "
+"Account settings."
+
+msgid "The new email address is identical to the current one."
+msgstr "The new email address is identical to the current one."
+
+msgid "The two passwords do not match."
+msgstr "The two passwords do not match."
+
+msgid ""
+"Too many password reset requests. Please wait a few minutes and try again."
+msgstr ""
+"Too many password reset requests. Please wait a few minutes and try again."
+
+msgid "Turnstile: Active"
+msgstr "Turnstile: Active"
+
+msgid "Turnstile: Disabled"
+msgstr "Turnstile: Disabled"
+
+msgid "Turnstile: Missing Keys"
+msgstr "Turnstile: Missing Keys"
+
+msgid "Updated email address to %(email)s."
+msgstr "Updated email address to %(email)s."
+
+msgid "Updated password for %(user)s. Active sessions have been signed out."
+msgstr "Updated password for %(user)s. Active sessions have been signed out."
+
+msgid "Workspace member not found."
+msgstr "Workspace member not found."

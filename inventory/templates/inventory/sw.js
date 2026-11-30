@@ -1,5 +1,5 @@
 /*
- * 2ndHand Staging Hub - Root Service Worker (/sw.js)
+ * Rápido Pack - Root Service Worker (/sw.js)
  * Minimal pass-through Service Worker for PWA installability and Web Push Notifications.
  * Zero HTML / CSRF caching by design to guarantee real-time inventory state.
  */
@@ -21,7 +21,7 @@ self.addEventListener('fetch', (event) => {
 // Web Push Notification handler
 self.addEventListener('push', (event) => {
   let payload = {
-    title: '2ndHand Staging',
+    title: 'Rápido Pack',
     body: 'New activity in the inventory hub.',
     url: '/dashboard/',
     tag: '2ndhand-general',

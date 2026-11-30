@@ -6,7 +6,7 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from inventory.models import IntakeBatchSession, Product
+from inventory.models import IntakeBatchSession, Product, get_default_organization_id
 from inventory.permissions import ROLE_MANAGER
 from inventory.services import push_service
 
@@ -24,15 +24,14 @@ def get_debounce_minutes() -> int:
 @transaction.atomic
 def record_product_intake(product: Product, assistant=None) -> IntakeBatchSession | None:
     """
-    Associate a newly cataloged draft product with an active IntakeBatchSession.
-    If an open session exists for this assistant with activity within the debounce
-    window, increments product_count and updates last_activity_at.
-    Otherwise, initializes a fresh IntakeBatchSession.
+    Associate a newly cataloged draft product with an active IntakeBatchSession scoped
+    by `(organization, assistant)`.
     """
     user = assistant or product.created_by
     if not user:
         return None
 
+    org_id = getattr(product, "organization_id", None) or get_default_organization_id()
     debounce_minutes = get_debounce_minutes()
     now = timezone.now()
     cutoff = now - timedelta(minutes=debounce_minutes)
@@ -40,6 +39,7 @@ def record_product_intake(product: Product, assistant=None) -> IntakeBatchSessio
     active_session = (
         IntakeBatchSession.objects.select_for_update()
         .filter(
+            organization_id=org_id,
             assistant=user,
             is_notified=False,
             last_activity_at__gte=cutoff,
@@ -54,6 +54,7 @@ def record_product_intake(product: Product, assistant=None) -> IntakeBatchSessio
         active_session.save(update_fields=["product_count", "last_activity_at", "updated_at"])
     else:
         active_session = IntakeBatchSession.objects.create(
+            organization_id=org_id,
             assistant=user,
             started_at=now,
             last_activity_at=now,
@@ -75,10 +76,8 @@ def process_pending_intake_batches(
 ) -> list[dict]:
     """
     Finds and processes open IntakeBatchSessions whose inactivity window has expired.
-    Dispatches a single consolidated Web Push notification to store managers and
-    marks each session as closed and notified.
-
-    Returns a list of summary dicts for each processed batch session.
+    Dispatches a single consolidated Web Push notification to that organization's managers
+    and marks each session as closed and notified.
     """
     if debounce_minutes is None:
         debounce_minutes = get_debounce_minutes()
@@ -86,13 +85,12 @@ def process_pending_intake_batches(
     now = timezone.now()
     cutoff = now - timedelta(minutes=debounce_minutes)
 
-    # Query expired unnotified sessions
     expired_sessions = list(
         IntakeBatchSession.objects.filter(
             is_notified=False,
             last_activity_at__lte=cutoff,
         )
-        .select_related("assistant")
+        .select_related("assistant", "organization")
         .order_by("last_activity_at")
     )
 
@@ -109,16 +107,23 @@ def process_pending_intake_batches(
         sent_count = 0
         if not dry_run:
             if notify_managers:
-                try:
-                    sent_count = push_service.send_push_to_group(
-                        group_name=ROLE_MANAGER,
-                        title=title,
-                        body=body,
-                        url=url,
-                        tag=tag,
-                    )
-                except Exception as exc:
-                    logger.warning("Failed to dispatch push notification for intake batch %s: %s", session.id, exc)
+                from .entitlements_service import has_feature
+
+                org_allows_push = (
+                    session.organization is None or has_feature(session.organization, "push_notifications")
+                )
+                if org_allows_push:
+                    try:
+                        sent_count = push_service.send_push_to_group(
+                            group_name=ROLE_MANAGER,
+                            title=title,
+                            body=body,
+                            url=url,
+                            tag=tag,
+                            organization=session.organization,
+                        )
+                    except Exception as exc:
+                        logger.warning("Failed to dispatch push notification for intake batch %s: %s", session.id, exc)
 
             session.is_notified = True
             session.closed_at = now
@@ -126,6 +131,7 @@ def process_pending_intake_batches(
 
         results.append({
             "session_id": session.id,
+            "organization_id": session.organization_id,
             "assistant": session.assistant.username,
             "assistant_display": assistant_name,
             "product_count": count,

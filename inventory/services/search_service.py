@@ -86,16 +86,33 @@ def register_sqlite_search_functions(connection) -> None:
 class UnaccentIContains(IContains):
     """
     Case- and Spanish-accent-insensitive containment lookup scoped strictly to
-    search queries via SQLite's `unaccent_like` scalar function (falling back
-    to standard `icontains` on non-SQLite backends).
+    search queries via SQLite's `unaccent_like` scalar function and PostgreSQL's
+    native `translate(LOWER(...))` without requiring superuser extensions.
     """
 
     lookup_name = "unaccent_icontains"
+    _PG_ACCENT_SRC = "áàäâéèëêíìïîóòöôúùüûñç"
+    _PG_ACCENT_DST = "aaaaeeeeiiiioooouuuunc"
 
     def as_sqlite(self, compiler, connection):
         lhs_sql, lhs_params = self.process_lhs(compiler, connection)
         rhs_sql, rhs_params = self.process_rhs(compiler, connection)
         return f"unaccent_like({rhs_sql}, {lhs_sql}, '\\')", (*lhs_params, *rhs_params)
+
+    def as_postgresql(self, compiler, connection):
+        lhs_sql, lhs_params = self.process_lhs(compiler, connection)
+        rhs_sql, rhs_params = self.process_rhs(compiler, connection)
+        return (
+            f"translate(LOWER({lhs_sql}), %s, %s) LIKE translate(LOWER({rhs_sql}), %s, %s) ESCAPE '\\'",
+            (
+                *lhs_params,
+                self._PG_ACCENT_SRC,
+                self._PG_ACCENT_DST,
+                *rhs_params,
+                self._PG_ACCENT_SRC,
+                self._PG_ACCENT_DST,
+            ),
+        )
 
 
 CharField.register_lookup(UnaccentIContains)

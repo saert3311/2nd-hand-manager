@@ -320,14 +320,16 @@ class IntakePreflightServiceTests(TestCase):
         identify_intake_product([b"fake"], language="es")
         call_args_es = mock_client.models.generate_content.call_args
         prompt_es = call_args_es.kwargs.get("contents")[0]
-        self.assertIn("COMPLETAMENTE EN ESPAÑOL", prompt_es)
+        sys_es = call_args_es.kwargs.get("config").system_instruction
+        self.assertIn("COMPLETAMENTE EN ESPAÑOL", sys_es)
         self.assertIn("NOTAS PRELIMINARES DEL ASISTENTE", prompt_es)
 
         # English
         identify_intake_product([b"fake"], language="en")
         call_args_en = mock_client.models.generate_content.call_args
         prompt_en = call_args_en.kwargs.get("contents")[0]
-        self.assertIn("COMPLETELY IN ENGLISH", prompt_en)
+        sys_en = call_args_en.kwargs.get("config").system_instruction
+        self.assertIn("COMPLETELY IN ENGLISH", sys_en)
         self.assertIn("ASSISTANT PRELIMINARY NOTES", prompt_en)
 
     @override_settings(GEMINI_API_KEY="test-key")

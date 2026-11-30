@@ -1054,3 +1054,280 @@ Task 216 (Domain Model Product.ai_research_data, Migration 0031 & Admin Exposure
 
 ### Open Questions
 - None — design and scope confirmed by the user.
+
+
+
+---
+
+## Phase 60: Multi-Tenant SaaS MVP, Feature Flags, Parameterized AI Credits & Prompt Firewall (`saas_feature_flags_mvp`)
+
+### Overview
+Transform the single-store **2ndHand Staging Hub** into the **Rápido Pack SaaS MVP** (`rapidopack.es`) using **Direction B (`APP_MODE` Twin Deployment)** from one unified codebase and Docker image per [`docs/prds/PRD-saas-feature-flags-mvp.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_feature_flags_mvp/docs/prds/PRD-saas-feature-flags-mvp.md). `APP_MODE=storefront` (default) preserves the physical store (`rapidopackvalencia.es`, Tenant #1 with all features unlocked) with zero regressions, while `APP_MODE=saas` serves a lean bilingual SaaS landing page (`/`), Turnstile + Mailjet email-verified self-registration, isolated PostgreSQL (`DATABASE_URL`), tenant-prefixed OCI storage, a decoupled Entitlements Engine + Parameterized AI Credit Wallet (`50` base active products, `100` base credits, `1` intake / `1` copywriting / `1` compliance / `3` web search), visible locked-feature `FeatureDemandEvent` telemetry, a dedicated `/platform-admin/` Superadmin control plane, and a hardened AI prompt-injection firewall.
+
+### Architecture Decisions
+1. **Twin-Deployment Runtime (`config/settings.py`, `config/urls.py`, `config/urls_saas.py`):**
+   - Controlled via `APP_MODE` (`storefront` default vs. `saas`) and `SAAS_HOSTS`.
+   - Under `APP_MODE=saas`, `GET /` renders the bilingual SaaS landing page (`HTTP 200 OK` so Docker `HEALTHCHECK` passes cleanly), physical storefront routes (`/tienda/`, `/como-comprar/`, `/go/whatsapp/`, `/go/link/`) return `404`, and physical store `GTM_CONTAINER_ID`, store address, and storefront navbar links are suppressed.
+2. **PostgreSQL & Mailjet Parity (`requirements.txt`, `config/settings.py`, `inventory/services/search_service.py`):**
+   - Add `psycopg[binary]>=3.2.0,<4.0.0` to `requirements.txt` for PostgreSQL (`DATABASE_URL`), while retaining SQLite for `APP_MODE=storefront` and fast unit tests.
+   - Implement `UnaccentIContains.as_postgresql` using native SQL `translate(LOWER(...))` so managed PostgreSQL instances work without `SUPERUSER` `unaccent` extension privileges.
+   - Configure **Mailjet** SMTP (`in-v3.mailjet.com:587`, TLS via `MAILJET_API_KEY`, `MAILJET_SECRET_KEY`, `DEFAULT_FROM_EMAIL`) for verification and password resets, falling back automatically to `console`/`locmem` in `DEBUG`/`IS_TESTING`.
+3. **Multi-Tenant Isolation & Tenant #1 Backfill (`inventory/models.py`, `inventory/middleware.py`, `inventory/services/push_service.py`):**
+   - Introduce `Organization` and `OrganizationMembership` (`owner`, `manager`, `assistant`).
+   - Add non-null `organization` FKs via two-step nullable → Tenant #1 (`"Rápido Pack"`) backfill → non-null migration on `Product`, `Pallet`, `Provider`, and `IntakeBatchSession` (plus nullable `organization` snapshot on `ProductStatusLog`), replacing global `unique=True` on `Pallet.number` and `Provider.name`/`slug` with per-organization `UniqueConstraint`s.
+   - Scope `ProductImage` upload paths to `tenants/<org_id>/products/%Y/%m/`, add `ProductQuerySet.for_organization(org)`, resolve `request.organization` in `OrganizationContextMiddleware`, and scope `context_processors.notifications`, `push_service.py`, and `intake_batch_service.py` strictly per tenant.
+4. **Three-Tier Role Boundary (`inventory/permissions.py`):**
+   - Separate **Platform Superadmin** (`is_platform_admin`: `is_superuser`/`is_staff`, allowed on `/admin/` and `/platform-admin/`) from **Tenant Owner / Manager** (`is_staff=False, is_superuser=False`, `OrganizationMembership.role in ('owner', 'manager')`, strictly blocked from `/admin/` and `/platform-admin/`) and **Tenant Assistant**.
+5. **Entitlements, Parameterized AI Credits & Stripe Seam (`inventory/services/entitlements_service.py`):**
+   - Model `Plan`, Stripe-ready `Subscription` (nullable `stripe_customer_id`, `stripe_subscription_id`, `stripe_price_id`, `billing_provider`, `status`, `current_period_start`, `current_period_end`), `OrganizationFeatureOverride`, and `AICreditLedger`.
+   - Enforce `max_active_products = 50` (non-deleted, non-sold) and atomic `select_for_update` + `F()` credit deductions (`1` intake, `1` copywriting, `1` compliance verify, `3` web search), automatically refunding credits if `AIServiceError` occurs.
+6. **Hardened AI Prompt-Injection Firewall (`inventory/services/prompt_firewall.py`, `ai_service.py`, `compliance_service.py`):**
+   - Refactor `identify_intake_product` to use Gemini's native `system_instruction` parameter, replace case-sensitive tag stripping with case-insensitive `strip_xml_tag_ci`, fence `raw_note`, `search_hint`, and `ProductClarification.question`/`.answer` inside explicit untrusted XML data tags with length/count caps, add anti-visual-injection instructions, prevent LLM overrides of Stage 1 ClauseGuard hard-block matches (`prevent_hard_block_clear`) when injection signatures trigger, enforce per-user burst rate-limiting before deducting credits, and log detections to `PromptAbuseLog`.
+7. **Visible Locked-Feature Telemetry & Mobile Ergonomics (`views_saas.py`, `views_platform_admin.py`, templates):**
+   - Render disabled premium features (`ai_pricing`, `ai_web_search`, `ai_policy_analyzer`, `inventory_pallets`, `team_assistants`) as visible `🔒 Pro` affordances logging `FeatureDemandEvent` + opening accessible `#featurePaywallModal` (`role="dialog"`).
+   - Apply `|unlocalize` on numeric override inputs, `text-base sm:text-sm` (`>=16px` mobile inputs), and `min-w-0 flex-wrap` across all new SaaS and `/platform-admin/` templates for zero horizontal overflow on OPPO A74 (`360×800` & `320×711`).
+
+### Dependency Graph & Task Index
+```text
+Sub-Phase 60A (Foundation: Prompt Firewall & Multi-Tenant Core)
+├── Task 221 (Prompt Firewall Service, Native Intake System Instruction & PromptAbuseLog)
+│       └── Task 222 (PromptAbuseLog Admin & Adversarial Firewall Tests)
+├── Task 223 (PostgreSQL psycopg, UnaccentIContains.as_postgresql, APP_MODE & Mailjet SMTP)
+└── Task 224 (Organization & Membership Schema, Per-Org Constraints & Tenant #1 Backfill)
+        └── Task 225 (OrganizationContextMiddleware, Role Boundaries & Scoped Push/Badges)
+                └── Task 226 (Strict View/Form Tenant Scoping & Cross-Tenant IDOR Tests)
+                        └── Checkpoint 60A
+
+Sub-Phase 60B (Entitlements, Parameterized AI Credits & SaaS Identity)
+└── Task 227 (Plan, Subscription, Override, AICreditLedger & entitlements_service)
+        └── Task 228 (Server-Side Quota, Burst Rate-Limit & Atomic Credit Enforcement in Views)
+                └── Task 229 (APP_MODE=saas URLs, Turnstile Register, Mailjet Verify & Password Reset)
+                        └── Task 230 (Bilingual SaaS Landing/Auth Templates & Auth Isolation Tests)
+                                └── Checkpoint 60B
+
+Sub-Phase 60C (Visible Paywalls, Platform Superadmin Dashboard & Release Gate)
+└── Task 231 (Visible Locked-Feature UI, Credit Badges & FeatureDemandEvent Telemetry)
+        └── Task 232 (Platform Superadmin Control Plane /platform-admin/ & Tests)
+                └── Task 233 (Bilingual ES/EN Catalogs, Changelog & Post-Implementation Audit)
+                        └── Checkpoint 60 (Quality Gate & Merge Approval Request)
+```
+
+### Parallelization Opportunities
+- **Independent work:** `Task 221`/`222` (`ai-prompt-firewall`) and `Task 223` (PostgreSQL/Mailjet/`APP_MODE` settings) touch disjoint files (`prompt_firewall.py`/`ai_service.py` vs. `requirements.txt`/`settings.py`/`search_service.py`) and can be verified independently.
+- **Sequential constraints:** Schema migrations (`0032` in Task 221, `0033` in Task 224, `0034` in Task 227) must run strictly in order so Django migration history remains linear without merge migrations.
+
+### Risks and Mitigations
+| Risk | Impact | Mitigation |
+|---|---|---|
+| Global `unique=True` on `Pallet.number` or `Provider.name`/`slug` collides across tenants | High | Replace with per-organization `UniqueConstraint(fields=["organization", ...])` in migration `0033` and validate uniqueness per org in `forms.py`. |
+| Cross-tenant leakage via Web Push alerts, navbar badge counts, or ZIP downloads | High | Scope `notifications` context processor, `push_service.py`, `intake_batch_service.py`, and every `get_object_or_404` queryset via `for_organization(request.organization)`; lock with `test_tenant_isolation.py`. |
+| Managed PostgreSQL lacks `SUPERUSER` for `CREATE EXTENSION unaccent` | Med | Implement `UnaccentIContains.as_postgresql` using standard SQL `translate(LOWER(...))` with zero extension dependencies. |
+| Failed Gemini API calls burn a tenant's monthly AI credits | High | Wrap AI calls with atomic credit deduction (`consume_credits`) + automatic `refund_credits` on `AIServiceError`, verified by unit tests. |
+| Docker `HEALTHCHECK` (`curl -f http://127.0.0.1:8000/`) fails under `APP_MODE=saas` | High | Ensure `GET /` (`saas_landing_view`) always returns `HTTP 200 OK` without redirecting anonymous healthcheck requests. |
+| Spanish locale decimal formatting wipes numeric inputs in `/platform-admin/` overrides | Med | Apply `{% load l10n %}` and `|unlocalize` on all `<input type="number">` override values (`AGENTS.md` Section 4). |
+| Horizontal overflow on OPPO A74 (`360×800` & `320×711`) on SaaS landing or Superadmin tables | Med | Use `min-w-0`, `flex-wrap`, responsive card layouts / `overflow-x-auto` tables, `text-base sm:text-sm` inputs, and Tier 2 Playwright browser verification. |
+
+### Open Questions
+- None — specification and capability map approved by the user in Step 2.
+
+---
+
+## Sub-Phase 60D: SaaS Plan Management & Dynamic Landing (`saas_feature_flags_mvp`)
+
+### Overview
+Enable Platform Superadmins to create, edit (bilingual EN/ES names & descriptions, monthly EUR pricing, product/seat/photo caps, monthly AI credits, parameterized credit weights, and all 7 canonical feature flags), clone, publish/unpublish (`is_public`), and safely activate/deactivate (`is_active`) subscription plans directly inside `/platform-admin/plans/` without raw JSON, while migrating existing subscribers atomically when disabling a plan and driving `saas/landing.html` from live active+public database records per [`docs/prds/PRD-saas-plan-management.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_feature_flags_mvp/docs/prds/PRD-saas-plan-management.md).
+
+### Architecture Decisions
+1. **Plan Bilingual & Rollout Visibility Fields (`inventory/models.py`, Migration `0035`):**
+   - Add `name_es`, `description_es`, `is_public` (`default=False`), and `display_order` (`default=10`) to `Plan`; order by `["display_order", "monthly_price_eur", "id"]`; expose `get_localized_name()` and `get_localized_description()`.
+   - Seed launch defaults cleanly: `free-trial` (`is_active=True, is_public=True, is_default=True`), `solo-pro` (`is_active=False, is_public=False`), `shop-team` (`is_active=False, is_public=False`), and `unlimited` (`is_active=True, is_public=False, is_unlimited=True`). Migration `0035` preserves any plan that already holds active subscriptions.
+2. **Non-Clobbering Seeding & Default Lookup (`entitlements_service.py`, `seed_saas_plans.py`):**
+   - Switch `seed_default_plans(reset=False)` to `Plan.objects.get_or_create(...)` by default so runtime edits survive deploys/re-seeds, adding an explicit `--reset` flag on `manage.py seed_saas_plans`.
+   - Fix `get_default_plan(is_internal_store=False)` to resolve `is_default=True, is_active=True, is_unlimited=False` first.
+3. **Atomic Force-Migration & Guardrails (`inventory/services/plan_service.py`):**
+   - Disabling a plan locks the plan, active alternatives, and linked `Subscription` rows via `select_for_update()`. If subscribers exist, requires a distinct active non-unlimited `target_plan`, migrates subscriptions cleanly, keeps current-period `ai_credits_balance` by default unless `sync_credits=True` (recording an `AICreditLedger` `plan_migration_sync` entry), and promotes `is_default` when the disabled plan was default.
+   - Blocks disabling `is_unlimited` or the last remaining active non-unlimited plan, and blocks marking inactive or `is_unlimited` plans `is_public=True`.
+4. **Superadmin `/platform-admin/plans/` Console & Adaptive Landing (`views_platform_plans.py`, `views_saas.py`, templates):**
+   - Expose 7 `@platform_admin_required` views (`plans`, `new`, `edit`, `toggle-active`, `toggle-public`, `set-default`, `clone`), responsive OPPO A74-safe templates with `|unlocalize` numeric inputs, native `<dialog id="disablePlanModal">`, and centered adaptive 1/2/3+ column cards on `saas/landing.html` with live `default_plan` hero values.
+
+---
+
+## Sub-Phase 60E: High-Conversion Wallapop SaaS Landing Page, Frictionless Inline Signup & Meta Pixel (`saas_feature_flags_mvp`)
+
+### Overview
+Transform `APP_MODE=saas` `GET /` (`saas/landing.html`) into a focused, ES-first + EN bilingual conversion funnel tailored to active Wallapop sellers per [`docs/prds/PRD-saas-landing-redesign.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_feature_flags_mvp/docs/prds/PRD-saas-landing-redesign.md), featuring an interactive HTML/CSS dual-tab smartphone mockup, 3 benefits, 3-step *Cómo funciona* (`De tu móvil a Wallapop`), future Vinted/webstore callout (*especiales de lanzamiento*), live Phase 60D dynamic Plans cards, a frictionless inline signup form (`#registro`) with optional monthly product volume tier (`Organization.monthly_volume_tier`, migration `0036`), 3 sharpened FAQs, and sanitized one-shot Meta Pixel `PageView` / `CompleteRegistration` tracking (`META_PIXEL_ID`).
+
+### Architecture Decisions
+1. **Lead Qualification Schema (`inventory/models.py`, Migration `0036`, `/platform-admin/`):**
+   - Add `MonthlyVolumeTier` (`less_than_15`, `15_to_50`, `more_than_50`) and `Organization.monthly_volume_tier` (`blank=True, default=""`, `db_index=True`), exposed in `OrganizationAdmin` and surfaced cleanly on `/platform-admin/` (`dashboard.html`, `organization_detail.html`).
+2. **Frictionless Signup Compatibility (`inventory/forms.py`, `inventory/views_saas.py`):**
+   - Make `SaaSRegistrationForm.workspace_name` optional (defaulting cleanly to `full_name` when omitted from `#registro` inline signup) and add optional `monthly_volume_tier`.
+   - When `source=landing` fails validation/submission, re-render `saas/landing.html` cleanly with `scroll_to_register=True` and preserved user inputs + inline alerts without losing dynamic plans or FAQs.
+3. **Sanitized One-Shot Meta Pixel (`config/settings.py`, `context_processors.py`, `saas/_meta_pixel.html`):**
+   - Validate `META_PIXEL_ID` strictly with `re.fullmatch(r"\d{5,25}", ...)` in both `settings.py` and `saas_context()` (returning `""` in `APP_MODE=storefront`).
+   - Store `request.session["fire_meta_complete_registration"] = True` upon successful registration and pop it once in `verify_email_pending_view` so `fbq('track', 'CompleteRegistration')` fires exactly once per signup and never on refresh or resend.
+4. **Directive-Aligned Responsive Funnel & Interactive Mockup (`inventory/templates/saas/landing.html`):**
+   - Render all 7 sections cleanly down to OPPO A74 `360×800` and `320×711` with `text-base sm:text-sm` form inputs, `>= 44px`/`48px` buttons, WCAG AA contrast, and vanilla JS tab switching on `#heroPhoneMockup`.
+
+
+---
+
+## Sub-Phase 60F: Rápido Pack Brand Identity, Logos, Favicons & Unified Color Palette (`saas_feature_flags_mvp`)
+
+### Overview
+Roll out the official **Rápido Pack** visual identity (transparent `logo-mark.png` & `logo-full.png`, full favicon/PWA icon suite, and the 6-token Navy `#0D1B3E` / Turquoise `#12B3B0` / Mint `#3FE8A3` / White `#FFFFFF` / Ultra-Light Gray `#F7FAFC` / Slate `#4A5568` palette from `Color_pallete_rapido.pdf`) across the SaaS landing page, SaaS auth screens, internal workspace templates, Platform Superadmin, Django Admin, and `manifest.json` per [`docs/prds/PRD-saas-brand-identity-and-palette.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_feature_flags_mvp/docs/prds/PRD-saas-brand-identity-and-palette.md), while keeping the physical `storefront/` (`rapidopackvalencia.es`) 100% isolated.
+
+### Architecture & Design Decisions
+1. **Pillow Logo & Favicon Pipeline (`inventory/static/inventory/img/`, `inventory/static/inventory/icons/`):**
+   - Corner flood-fill white background removal + 1px anti-alias feathering + tight crop -> transparent `logo-mark.png` (`512px` max) and `logo-full.png` (`800px` max width).
+   - Regenerate `icon-512.png`, `icon-192.png`, `apple-touch-icon.png` (`180×180`), `favicon-32x32.png` (`32×32`), and `favicon.ico` (`16×16`/`32×32`) from `logo-mark.png`.
+   - Update `manifest_view` (`theme_color: "#0D1B3E"`, `background_color: "#F7FAFC"`, `short_name: "Rápido Pack"`, `name: "Rápido Pack — Inventory & AI Staging"`) and `sw.js`.
+2. **WCAG 2.1 AA Palette Pairing & Dark-Surface Logo Rule:**
+   - Primary CTAs (`#3FE8A3` Mint) strictly paired with `#0D1B3E` Deep Navy text (`10.7:1` AAA).
+   - Small light-surface links/tags use accessible `#0A7B79` darkened teal (`5.14:1` AA) alongside `#12B3B0` icons/borders and `#4A5568` body prose (`7.5:1` AAA).
+   - Dark `#0D1B3E` surfaces wrap `logo-full.png` inside a crisp `#FFFFFF` pill container so `RÁPIDO` navy lettering retains full legibility.
+   - Internal operational status badges (`amber` pending/doubts/drafts, `rose` blocked/delete/errors, `sky` published) remain distinct alongside brand chrome.
+3. **Responsive Internal Navbar (`inventory/templates/inventory/base.html`) & Storefront Isolation:**
+   - `logo-full.png` on `sm:`+ (`>= 640px`) and `saas/landing.html`, compact `logo-mark.png` + tight wordmark on `< 640px` OPPO A74 (`320×711`, `360×800`) to guarantee zero nav wrapping or horizontal overflow.
+   - Zero changes to `storefront/`.
+
+---
+
+## Sub-Phase 60G: SaaS Landing Revamp (Direction B) & Legal Trust Pages (`saas_feature_flags_mvp`)
+
+### Overview
+Revamp `APP_MODE=saas` `GET /` ([`inventory/templates/saas/landing.html`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_feature_flags_mvp/inventory/templates/saas/landing.html)) using **Direction B (Unified Volume-Driven Product Showcase)** alongside real bilingual `/privacy/` and `/terms/` routes powered by env-configurable legal metadata, per [`docs/ideas/saas-landing-revamp.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_feature_flags_mvp/docs/ideas/saas-landing-revamp.md) and [`docs/prds/PRD-saas-landing-revamp-and-legal.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_feature_flags_mvp/docs/prds/PRD-saas-landing-revamp-and-legal.md).
+
+### Architecture & Design Decisions
+1. **Env-Driven Legal Metadata (`config/settings.py`, `inventory/context_processors.py`, `.env.example`):**
+   - Configure `SAAS_SUPPORT_EMAIL` (`soporte@rapidopack.es`), `SAAS_LEGAL_ENTITY` (`Rápido Pack`), `SAAS_LEGAL_TAX_ID` (`""`), and `SAAS_LEGAL_ADDRESS` (`España`), injected into templates alongside `SAAS_DOMAIN` via `saas_context()`.
+2. **Bilingual Legal Pages (`config/urls_saas.py`, `inventory/views_saas.py`, `inventory/templates/saas/{privacy,terms}.html`):**
+   - Mount `privacy/` (`saas_privacy`) and `terms/` (`saas_terms`) exclusively in `config/urls_saas.py` guarded by `_require_saas_mode()` (`200 OK` in `APP_MODE=saas`, `404` in `APP_MODE=storefront`).
+   - Disclose real subprocessors cleanly (Mailjet SMTP, Google Gemini Vision API, Cloudflare Turnstile, OCI/cloud storage, optional Meta Pixel) and clarify zero-bot assisted publishing & non-affiliation with Wallapop S.L. / Vinted.
+3. **Direction B 6-Band Landing & RGPD Links (`saas/landing.html`, `saas/register.html`):**
+   - Replace the 2-row mobile sticky header with a compact single-row bar (`logo-mark.png` `< sm`, `logo-full.png` `sm:+`).
+   - Upgrade Hero `#heroPhoneMockup` `#tabMockupAi` to a concrete Before→After demo (`2 créditos: 1 id + 1 redacción` + copy/link buttons).
+   - Delete duplicate *Benefits* grid and merge value + concrete mechanics into one 3-step visual tour (`De tu móvil a Wallapop`).
+   - Add Dark Navy `#0D1B3E` unified 3-pill volume/credit/capability switcher (`#volumeGrowthSection`) covering Free Trial vs. Pro/Team capabilities (`AI pricing`, `ClauseGuard`, `Pallets ROI`, `Team Assistants`, upcoming Vinted + webstore).
+   - Keep Phase 60D live DB plan rendering intact while complementing the launch single-plan view (`public_plan_count == 1`) with non-priced *Próximamente* preview tiers (`Plan Pro`, `Plan Equipo`) showing *"Precio de lanzamiento próximamente"*, collapsed 5-item FAQs, RGPD consent links on `#registro` & `/register/`, and clean trust/legal footer without *"Staging"* jargon. Zero DB migrations and zero `storefront/` changes.
+
+---
+
+## Sub-Phase 60H: Plan-Gated Notifications & Subscriber Account Dashboard (`saas_feature_flags_mvp`)
+
+### Overview
+Execute the approved two-module capability map (`plan-notifications` → `subscriber-account`) per [`docs/prds/PRD-plan-notifications.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_feature_flags_mvp/docs/prds/PRD-plan-notifications.md) and [`docs/prds/PRD-subscriber-account-dashboard.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_feature_flags_mvp/docs/prds/PRD-subscriber-account-dashboard.md).
+
+### Architecture & Design Decisions
+1. **Shared Schema & Backfill (`inventory/models.py`, Migration `0037`):**
+   - Append `"push_notifications"` to `CANONICAL_FEATURE_FLAGS`.
+   - Add `validate_optional_phone` (7–15 digit international/local validation) and `UserProfile` (`user` 1-to-1, `phone`, `pending_email`, `pending_email_requested_at`, `updated_at`), plus `get_or_create_user_profile(user)`.
+   - Generate Migration `0037_user_profile_and_plan_notifications.py` with idempotent `RunPython` backfill populating `Plan.feature_flags["push_notifications"]` (`True` for `shop-team`/`is_unlimited=True`, `False` otherwise when absent).
+2. **Module 1 (`plan-notifications`):**
+   - Seed `push_notifications` defaults (`False` on `free-trial` and `solo-pro`; `True` on `shop-team` and `unlimited`) in `DEFAULT_PLANS_SPEC` + metadata in `FEATURE_FLAG_META`.
+   - Enforce `has_feature(org, "push_notifications")` inside `push_subscribe_view` and `push_test_view` (`403 Forbidden`), leave `push_unsubscribe_view` open, short-circuit server push dispatchers (`push_service.py`, `intake_batch_service.py`) returning `0`, expose `push_feature_enabled` in `pwa_push`, and hide desktop/mobile navbar push controls cleanly in `base.html` when disabled.
+3. **Module 2 (`subscriber-account`):**
+   - Add `inventory/views_account.py` + 7 `/account/...` routes (`account_dashboard`, profile/phone update with Owner-only workspace rename, `update_session_auth_hash` password change, and Mailjet-verified `TimestampSigner` 24h email change with Resend/Cancel & conditional username sync).
+   - Add clickable navbar username link (`1024px+` compact link + `1280px+` username) + mobile drawer link in `base.html`, `inventory/templates/inventory/account.html` (OPPO A74 compliant), optional `phone` on `SaaSRegistrationForm` + `saas/register.html` (landing unchanged), `UserProfileInline` on `CustomUserAdmin`, and member `phone` visibility/creation on `/platform-admin/organizations/<id>/`. Zero changes to `storefront/`.
+
+---
+
+## Sub-Phase 60I: Turnstile Auth Hardening & Superadmin User Credentials (`saas_feature_flags_mvp`)
+
+### Overview
+Execute the two-module Phase 60I capability map (`turnstile-auth-hardening` → `superadmin-user-credentials`) per [`docs/prds/PRD-turnstile-auth-hardening.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_feature_flags_mvp/docs/prds/PRD-turnstile-auth-hardening.md) and [`docs/prds/PRD-superadmin-user-credentials.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_feature_flags_mvp/docs/prds/PRD-superadmin-user-credentials.md).
+
+### Architecture & Design Decisions
+1. **Module 1 (`turnstile-auth-hardening`):**
+   - Extend `config/settings.py` (`TURNSTILE_ENV_REQUESTED`), register `inventory.W001` in `inventory/checks.py` + `inventory/apps.py`, and add `get_turnstile_config_status()` + `expected_action` binding in `verify_turnstile_token()` (`inventory/services/turnstile_service.py`).
+   - Add `TURNSTILE_LANGUAGE` (`es`/`en`) to `context_processors.turnstile` and `CustomAdminSite.each_context`; standardize widget rendering via `inventory/templates/inventory/_turnstile_widget.html` (`data-action`, `data-language`, `data-size="flexible"`, narrow-mobile safe).
+   - Harden `TurnstileValidationMixin` (`login`, `admin_login`), `SaaSRegistrationForm` (`register`), new `TurnstilePasswordResetForm` + `CustomPasswordResetView` (`password_reset`), and `verify_email_resend_view` (`verify_resend`), preserving submitted `username`/`email` on error re-render and exposing read-only Turnstile status on `/platform-admin/`.
+2. **Module 2 (`superadmin-user-credentials`):**
+   - Add shared service `inventory/services/user_credentials_service.py` (`CredentialUpdateError`, `admin_update_user_email`, `admin_set_user_password`) enforcing `is_superuser`, `<= 150` char + case-insensitive email/username uniqueness, conditional `username` sync, stale `UserProfile.pending_email` cleanup, `validate_password` / 16-char random temporary password generation, and automatic target session invalidation on password update.
+   - Add org-scoped `@platform_admin_required` + `@require_POST` endpoints (`platform_admin_update_member_email_view`, `platform_admin_set_member_password_view`) and accessible per-member `<details>` forms in `platform_admin/organization_detail.html`, plus Django Admin `CustomUserAdmin.save_model` email/username sync & `pending_email` cleanup. Zero DB migrations and zero `storefront/` changes.
+
+---
+
+## Sub-Phase 60J: Superadmin-Only Footer Build Info & Clean Copyright Footer (`saas_feature_flags_mvp`)
+
+### Overview
+Execute `footer-debug-superadmin-only` per [`docs/prds/PRD-footer-debug-superadmin-only.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_feature_flags_mvp/docs/prds/PRD-footer-debug-superadmin-only.md).
+
+### Architecture & Design Decisions
+1. **Context Processor Gate (`inventory/context_processors.py`):** Update `build_info(request)` to return `{"build_info": get_build_info()}` strictly when `user and user.is_authenticated and user.is_superuser`; return `{"build_info": None}` otherwise.
+2. **Template Footer Cleanup (`inventory/templates/inventory/base.html`):** Render localized `#footer-copyright` (`© <year> {{ SAAS_BRAND_NAME|default:"Rápido Pack" }}. All rights reserved.`) for all visitors/users, remove `"Inventory & AI Staging Hub • Powered by Django & Gemini Vision"`, and render `#footer-build-time`, `#footer-build-sha`, and `#footer-build-env` strictly inside `{% if user.is_authenticated and user.is_superuser and build_info %}`.
+3. **Tests & Translations:** Add ES/EN `"All rights reserved."` entry, align `tests/test_build_info.py` and `tests/test_browser_daily_workflow.py` (`manager_daily` non-superuser check), and keep `0` DB migrations and `0` `storefront/` changes.
+
+---
+
+## Sub-Phase 60K: Configurable AI Photo Limit & SaaS Landing Marketplaces Copy (`saas_feature_flags_mvp`)
+
+### Overview
+Execute the approved two-module Phase 60K capability map (`ai-photo-analysis-limit` → `saas-landing-marketplaces-copy`) per [`docs/prds/PRD-ai-photo-analysis-limit.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_feature_flags_mvp/docs/prds/PRD-ai-photo-analysis-limit.md) and [`docs/prds/PRD-saas-landing-marketplaces-copy.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_feature_flags_mvp/docs/prds/PRD-saas-landing-marketplaces-copy.md).
+
+### Architecture & Design Decisions
+1. **Schema & Data Migration (`inventory/models.py`, `inventory/migrations/0038_plan_max_ai_photos_and_copy_sync.py`):**
+   - Add `max_ai_photos_per_product` (`PositiveIntegerField(default=3)`) on `Plan` and `max_ai_photos_per_product_override` (`PositiveIntegerField(null=True, blank=True)`) on `OrganizationFeatureOverride`.
+   - Include an idempotent `RunPython` migration step updating uncustomized `free-trial` descriptions (`"Herramienta ligera y directa..."` / `"Lightweight, direct tool..."`), syncing `solo-pro` (`ai_web_search=False`, removing web search from description) and `shop-team` (`ai_web_search=True`) when matching prior default values.
+2. **Module 1 (`ai-photo-analysis-limit`):**
+   - Expose `"max_ai_photos_per_product"` in `DEFAULT_PLANS_SPEC`, `get_limit()`, and `get_entitlement_snapshot()` (`entitlements_service.py`), plus CRUD + validation (`1..20`) in `plan_service.py`.
+   - Wire `max_ai_photos_per_product` in `views_platform_plans.py`, `plan_form.html`, `plans_list.html`, `views_platform_admin.py` (with `1..20` validation), and `organization_detail.html`.
+   - Enforce the limit uniformly in `intake_view` / `intake_identify_view` (`inventory/views.py`), `intake.html` (`maxAiPhotos` client slice), `identify_intake_product`, `generate_product_listing`, and count-agnostic `PREFLIGHT_*_INSTRUCTION` prompts (`inventory/services/ai_service.py`).
+3. **Module 2 (`saas-landing-marketplaces-copy`):**
+   - Update `DEFAULT_PLANS_SPEC` (`entitlements_service.py`) and `_annotate_landing_plan` (`views_saas.py`) to expose base-feature checks (`base_feature_labels`) on starter plans so Free Trial shows concrete `✓` capabilities cleanly.
+   - Update `inventory/templates/saas/landing.html` and `inventory/templates/saas/_legal_base.html` to replace Wallapop/Vinted references with `Marketplaces`, make manual copy-paste/no-bots crystal clear, move AI Web Research from Pro to Team, reframe starter positioning as a lightweight direct tool (`herramienta ligera y directa`, removing `básico`/`base`), and add `"Custom AI descriptions tailored for major marketplaces"` preview copy to Pro. Preserve `terms.html` non-affiliation legal names and keep `storefront/` untouched.
+
+---
+
+## Sub-Phase 60L: Plan Feature Surface Gating & Superuser-Only Token Metrics (`saas_feature_flags_mvp`)
+
+### Overview
+Execute the approved two-module Phase 60L capability map (`pallets-and-team-feature-gating` → `channels-storefront-and-token-visibility`) per [`docs/prds/PRD-pallets-and-team-feature-gating.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_feature_flags_mvp/docs/prds/PRD-pallets-and-team-feature-gating.md) and [`docs/prds/PRD-channels-storefront-and-token-visibility.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_feature_flags_mvp/docs/prds/PRD-channels-storefront-and-token-visibility.md). Zero DB migrations and zero `storefront/` edits.
+
+### Architecture & Design Decisions
+1. **Module 1 (`pallets-and-team-feature-gating`):**
+   - **Intake (`inventory/views.py`, `inventory/forms.py`, `intake.html`):** Pass `can_use_pallets = has_feature(org, "inventory_pallets")`, hide `Product Origin` (`id_origin`) on `/intake/`, skip sticky `last_intake_origin` session prefill/persistence, and ignore `origin` in `ProductIntakeForm` when `inventory_pallets=False` while leaving underlying nullable DB columns ready for plan upgrades.
+   - **Dashboard (`inventory/views.py`, `dashboard.html`):** Compute `can_use_pallets` in `dashboard_view`; omit pallet/provider queries and query filters (`?pallet=`, `?provider=`) and hide `#palletFilterForm` and `#providerFilterForm` when `False`.
+   - **Product Detail & Data Preservation (`inventory/views.py`, `inventory/forms.py`, `product_detail.html`):** Hide `#product-pallet-badge`, `#product-provider-badge`, `form.pallet`, `form.provider`, and `#acquisitionCostFieldGroup` (`form.acquisition_cost`) when `can_use_pallets=False`. Preserve stored `pallet`, `provider`, and `acquisition_cost` values inside `ProductUpdateForm.clean()` when hidden so upgrades/downgrades are lossless.
+   - **Notes Tab (`inventory/views.py`, `product_detail.html`):** Expose `can_use_team = has_feature(org, "team_assistants")`; hide the Manager dual switcher and `#panelAskDoubt` when `False` (rendering `#panelDirectNote` directly), and gate `product_add_clarification_view` behind `_require_feature(request, org, "team_assistants", ...)` while leaving `product_add_direct_clarification_view` open.
+2. **Module 2 (`channels-storefront-and-token-visibility`):**
+   - **Channels Storefront Gating (`inventory/views.py`, `inventory/forms.py`, `product_detail.html`):** Expose `can_use_storefront = has_feature(org, "public_storefront")`. Hide Storefront Preview link, Storefront Category (`category`), Visible in Storefront (`is_public`), Featured (`is_featured`), `public_reference`, and Views/WhatsApp/Platform Clicks counters when `False`. Render **Condition State** + **Reserved (⏳)** side-by-side (`sm:grid-cols-2`) with `<input type="hidden" name="reserved_condition_controls_present" value="1">`, and preserve `category`/`is_public`/`is_featured` inside `ProductUpdateForm.clean()`.
+   - **Superuser-Only Token Telemetry (`inventory/views.py`, `product_detail.html`):** Gate `#clauseGuardTokenSavings` in `product_detail.html` and the `"· %(saved)s%% tokens saved"` portion of `verify_compliance_view`'s flash message strictly behind `request.user.is_superuser`.
+
+
+---
+
+## Sub-Phase 60M: SaaS Landing "Ready-to-Publish Under Your Control" Positioning (`saas_feature_flags_mvp`)
+
+### Overview
+Apply the refined positioning agreed in [`docs/ideas/saas-ready-to-sell-positioning.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_feature_flags_mvp/docs/ideas/saas-ready-to-sell-positioning.md) (`1 + 2 + 6`) across `inventory/templates/saas/landing.html`, `inventory/views_saas.py` (`BASE_STARTER_FEATURE_LABELS`), `locale/es/LC_MESSAGES/django.po`, and regression tests with zero DB migrations and zero `storefront/` changes.
+
+
+---
+
+## Sub-Phase 60N: SaaS Meta Pixel Controls & Landing Funnel Events (`saas_feature_flags_mvp`)
+
+### Overview
+Execute the two-module Phase 60N capability map (`meta-pixel-config` → `meta-pixel-landing-events`) per [`docs/prds/PRD-saas-meta-pixel-controls-and-events.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_feature_flags_mvp/docs/prds/PRD-saas-meta-pixel-controls-and-events.md). Follows `AGENTS.md` non-destructive rules (`APP_MODE=storefront` always suppresses Meta Pixel before hitting DB; zero `storefront/` modifications).
+
+### Architecture & Design Decisions
+1. **Module 1 (`meta-pixel-config`):**
+   - **Settings & `.env` Fallback (`config/settings.py`, `.env.example`):** Add `META_PIXEL_ENABLED = os.getenv('META_PIXEL_ENABLED', 'True').lower() in ('true', '1', 't', 'yes')` alongside numeric-validated `META_PIXEL_ID`.
+   - **Database Singleton (`inventory/models.py`, Migration `0039`):** Add `PlatformAnalyticsSettings` (`singleton_key` unique default `"default"`, `meta_pixel_id` validated via `RegexValidator(r"^$|^[0-9]{5,25}$")`, `meta_pixel_enabled_override` nullable `BooleanField(null=True, blank=True, default=None)`, `updated_by`, `updated_at`), with classmethod `get_solo()`. Register in `manager_admin_site` (`inventory/admin.py`).
+   - **Cached Resolution & Cache Invalidation (`inventory/services/marketing_service.py`):**
+     - `sanitize_meta_pixel_id(raw)` strictly enforces `^[0-9]{5,25}$`.
+     - `resolve_meta_pixel_config()` immediately returns inactive state when `IS_SAAS_MODE=False` (0 SQL queries), otherwise checks Django cache (`saas:meta_pixel_config:v1`) backed by `PlatformAnalyticsSettings.objects.filter(singleton_key="default").first()` plus fallback to `settings.META_PIXEL_ID` and `settings.META_PIXEL_ENABLED`.
+     - `update_meta_pixel_settings(enabled, pixel_id, user)` & `reset_meta_pixel_settings_to_env(user)` update DB cleanly and call `invalidate_meta_pixel_cache()`. Register cache invalidation on `PlatformAnalyticsSettings` `save()`/`delete()`.
+   - **Context & Platform Control Plane UI (`inventory/context_processors.py`, `inventory/views_platform_admin.py`, `inventory/urls.py`, `platform_admin/dashboard.html`):**
+     - Inject `META_PIXEL_ID` and `META_PIXEL_ENABLED` in `saas_context()`.
+     - Add `@platform_admin_required` + `@require_POST` view `platform_admin_update_meta_pixel_view` at `/platform-admin/marketing/meta-pixel/` supporting save (`enabled` toggle + numeric `meta_pixel_id`) and reset-to-`.env` actions (`action=reset`).
+     - Render `#platformMetaPixelStatusBadge` beside `#platformTurnstileStatusBadge` and add a compact OPPO A74-safe Meta Pixel configuration card on `/platform-admin/`.
+2. **Module 2 (`meta-pixel-landing-events`):**
+   - **Snippet Guard (`inventory/templates/saas/_meta_pixel.html`):** Update guard to `{% if IS_SAAS_MODE and META_PIXEL_ENABLED and META_PIXEL_ID %}`. Preserve `PageView` + one-shot `CompleteRegistration` (with `{ status: true }`), expose `window.RP_META_PIXEL_ACTIVE = true;` or call `window.fbq` directly via a guarded helper inside `landing.html`.
+   - **Deduplicated SaaS Landing Funnel Events (`inventory/templates/saas/landing.html`):**
+     - Add `data-meta-cta="..."` attributes on signup CTAs (`#navStartFreeBtn`, `#ctaStartFree`, and Free/Pro/Team card `#registro` links).
+     - `ViewContent`: fires once per page load on `#tabMockupAi` interaction, `#volumeModeTabs` selection, or `#planes` entering viewport (`IntersectionObserver`, threshold `0.25`) — payload `{ content_name: 'saas_landing_value', content_category: source }` (no PII).
+     - `Lead`: fires once per page load on any `[data-meta-cta]` click OR first `focusin` inside `#landingRegisterForm` (or `submit` fallback if neither fired yet) — payload `{ content_name: source }` (no PII).
+     - Never fires if `typeof fbq !== 'function'`.
+3. **Localization, Tests, Audit & Release Gates:**
+   - Add Spanish translations to `locale/es/LC_MESSAGES/django.po` (`compile_locales`), create `tests/test_meta_pixel.py`, update `CHANGELOG.md` and `tasks/todo.md`, pass all 5 CLI gates (`ruff`, `check`, `compile_locales`, `makemigrations --check --dry-run`, full `manage.py test`), and pass Tier 1 (`code-reviewer`) + Tier 2 (`browser` across `1440×900`, `390×844`, `360×800`, `320×711`).

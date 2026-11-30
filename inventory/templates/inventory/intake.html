@@ -1,7 +1,7 @@
 {% extends "inventory/base.html" %}
 {% load i18n static %}
 
-{% block title %}{% trans "Quick Intake - 2ndHand Staging" %}{% endblock %}
+{% block title %}{% trans "Quick Intake" %} — {{ SAAS_BRAND_NAME|default:"Rápido Pack" }}{% endblock %}
 
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'inventory/vendor/cropper.min.css' %}">
@@ -22,7 +22,7 @@
 
   <!-- Header -->
   <div>
-    <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+    <h1 class="text-2xl sm:text-3xl font-black text-[#0D1B3E] tracking-tight flex items-center gap-2">
       <span>📸</span> {% trans "New Product Intake" %}
     </h1>
   </div>
@@ -87,40 +87,40 @@
           <span class="text-slate-500 font-normal lowercase text-xs sm:text-sm" id="photoCount">0 / {{ max_images }} {% trans "selected" %}</span>
         </label>
         
-        <div class="border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-2xl p-5 sm:p-6 text-center bg-slate-50 hover:bg-emerald-50/40 transition cursor-pointer relative group" id="dropZone">
+        <div class="border-2 border-dashed border-slate-300 hover:border-[#12B3B0] rounded-2xl p-5 sm:p-6 text-center bg-[#F7FAFC] hover:bg-[#E6F8F7]/40 transition-colors cursor-pointer relative group" id="dropZone">
           <input type="file" name="images" id="imageInput" multiple accept="image/*"
                  class="sr-only">
           <input type="file" id="cameraInput" accept="image/*" capture="environment"
                  class="sr-only">
           <div class="space-y-3">
-            <div class="w-12 h-12 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl group-hover:scale-105 transition duration-150" aria-hidden="true">
+            <div class="w-12 h-12 mx-auto rounded-full bg-[#E6F8F7] text-[#0A7B79] flex items-center justify-center text-2xl group-hover:scale-105 transition-transform duration-150" aria-hidden="true">
               📷
             </div>
             <div>
-              <p class="text-base sm:text-lg font-bold text-slate-800">{% trans "Tap to take photos or upload" %}</p>
-              <p class="text-xs sm:text-sm text-slate-500 mt-1">{% blocktrans with max=max_images %}Select up to {{ max }} photos (auto-optimized to WebP 2560px){% endblocktrans %}</p>
+              <p class="text-base sm:text-lg font-bold text-[#0D1B3E]">{% trans "Tap to take photos or upload" %}</p>
+              <p class="text-xs sm:text-sm text-[#4A5568] mt-1">{% blocktrans with max=max_images %}Select up to {{ max }} photos (auto-optimized to WebP 2560px){% endblocktrans %}</p>
             </div>
             <!-- Dual Action Buttons: Dedicated Camera & Multi-file Gallery -->
             <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
               <label for="cameraInput" id="btnTriggerCamera" role="button" tabindex="0"
-                     class="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold rounded-xl shadow-sm text-xs sm:text-sm transition cursor-pointer min-h-[40px] select-none">
+                     class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] font-extrabold rounded-xl shadow-sm text-xs sm:text-sm transition-colors cursor-pointer min-h-[40px] select-none">
                 <span class="text-base leading-none" aria-hidden="true">📸</span>
                 <span>{% trans "Take Photo" %}</span>
               </label>
               <label for="imageInput" id="btnTriggerGallery" role="button" tabindex="0"
-                     class="inline-flex items-center gap-2 px-4 py-2.5 bg-white hover:bg-slate-100 active:bg-slate-200 text-slate-700 font-bold rounded-xl border border-slate-300 shadow-sm text-xs sm:text-sm transition cursor-pointer min-h-[40px] select-none">
+                     class="inline-flex items-center gap-2 px-4 py-2.5 bg-white hover:bg-[#F7FAFC] text-[#0D1B3E] font-bold rounded-xl border border-slate-300 shadow-sm text-xs sm:text-sm transition-colors cursor-pointer min-h-[40px] select-none">
                 <span class="text-base leading-none" aria-hidden="true">🖼️</span>
                 <span>{% trans "Choose from Gallery" %}</span>
               </label>
             </div>
-            <p class="text-xs text-slate-500 hidden sm:block">{% trans "Or drop photos anywhere in this box" %}</p>
+            <p class="text-xs text-[#4A5568] hidden sm:block">{% trans "Or drop photos anywhere in this box" %}</p>
           </div>
         </div>
 
         <!-- Inline Compression / Optimization Indicator -->
         <div id="compressionIndicator" role="status" aria-live="polite"
-             class="hidden mt-2 p-2.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-900 text-xs font-semibold flex items-center justify-center gap-2 shadow-xs transition-all duration-200">
-          <svg class="animate-spin h-4 w-4 text-emerald-600 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+             class="hidden mt-2 p-2.5 rounded-xl border border-[#12B3B0]/40 bg-[#E6F8F7] text-[#0D1B3E] text-xs font-semibold flex items-center justify-center gap-2 shadow-xs transition-colors duration-200">
+          <svg class="animate-spin h-4 w-4 text-[#0A7B79] shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
           </svg>
@@ -154,28 +154,33 @@
       </div>
 
       <!-- Pre-flight Identification Trigger Button -->
-      <div class="flex items-center">
+      <div class="flex flex-wrap items-center gap-2.5 min-w-0">
         <button type="button" id="identifyBtn" disabled
                 class="inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-[background-color,color,border-color,box-shadow] duration-150 ease-out motion-reduce:transition-none border bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed min-h-[40px] max-w-full">
           <span id="identifyBtnIcon" class="shrink-0">🔍</span>
           <span id="identifyBtnText" class="min-w-0 break-words text-left">{% trans "Identify product" %}</span>
         </button>
+        {% if org_entitlements and not org_entitlements.unlimited_credits %}
+        <span id="intakeCreditCostPill" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 font-mono tabular-nums">
+          ⚡ {{ org_entitlements.credit_weights.intake_identify }} {% trans "cr" %} · {{ org_entitlements.ai_credits_balance }} {% trans "left" %}
+        </span>
+        {% endif %}
       </div>
 
       <!-- Non-Blocking AI Pre-flight Progress & Skeleton Placeholder -->
       <div id="aiIdentificationSkeleton" role="status" aria-live="polite" aria-busy="false"
-           class="hidden mb-2.5 p-3 sm:p-4 rounded-xl border border-slate-200 bg-slate-50 shadow-2xs space-y-3 min-w-0">
+           class="hidden mb-2.5 p-3 sm:p-4 rounded-xl border border-[#12B3B0]/40 bg-[#F7FAFC] shadow-2xs space-y-3 min-w-0">
         <div class="flex items-start justify-between gap-2 min-w-0">
           <div class="flex items-center gap-2 min-w-0 flex-1">
-            <svg class="animate-spin h-4 w-4 text-emerald-700 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+            <svg class="animate-spin h-4 w-4 text-[#0A7B79] shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
               <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
             </svg>
-            <span id="aiIdentifyStageText" class="text-xs sm:text-sm font-bold text-slate-800 min-w-0 break-words">
+            <span id="aiIdentifyStageText" class="text-xs sm:text-sm font-bold text-[#0D1B3E] min-w-0 break-words">
               {% trans "Uploading & preparing photos..." %}
             </span>
           </div>
-          <span id="aiIdentifyElapsed" class="font-mono tabular-nums text-xs font-bold px-2 py-0.5 rounded-md bg-slate-200/80 text-slate-800 shrink-0">0s</span>
+          <span id="aiIdentifyElapsed" class="font-mono tabular-nums text-xs font-bold px-2 py-0.5 rounded-md bg-slate-200/80 text-[#0D1B3E] shrink-0">0s</span>
         </div>
         <div class="space-y-2" aria-hidden="true">
           <div class="flex items-center gap-2 min-w-0">
@@ -234,14 +239,27 @@
         </div>
 
         <!-- AI Valuation Estimates (New Retail MSRP & Used Resale) -->
-        <div id="advisoryValuationContainer" class="hidden mt-2.5 pt-2.5 border-t border-indigo-100/60 grid grid-cols-2 gap-2 text-xs">
-          <div class="bg-white/85 rounded-xl p-2 sm:p-2.5 border border-indigo-100/80 shadow-xs flex flex-col justify-between">
-            <span class="text-slate-500 font-semibold block text-xs uppercase tracking-wider">{% trans "Est. New Retail (MSRP)" %}</span>
-            <span id="advisoryRetailPrice" class="font-extrabold text-slate-800 text-sm sm:text-base font-mono mt-0.5">--</span>
+        {% if org_entitlements and not org_entitlements.flags.ai_pricing %}
+        <div class="mt-2.5 pt-2.5 border-t border-indigo-100/60 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-slate-700">
+            💰 {% trans "AI Retail & Resale Valuation Estimates" %}
+          </span>
+          <button type="button"
+                  data-locked-feature="ai_pricing"
+                  data-source-view="intake"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-bold transition min-h-[36px]">
+            🔒 Pro
+          </button>
+        </div>
+        {% endif %}
+        <div id="advisoryValuationContainer" class="hidden mt-2.5 pt-2.5 border-t border-[#12B3B0]/30 grid grid-cols-2 gap-2 text-xs">
+          <div class="bg-white rounded-xl p-2 sm:p-2.5 border border-slate-200 shadow-xs flex flex-col justify-between">
+            <span class="text-[#4A5568] font-semibold block text-xs uppercase tracking-wider">{% trans "Est. New Retail (MSRP)" %}</span>
+            <span id="advisoryRetailPrice" class="font-extrabold text-[#0D1B3E] text-sm sm:text-base font-mono mt-0.5">--</span>
           </div>
-          <div class="bg-white/85 rounded-xl p-2 sm:p-2.5 border border-emerald-100/80 shadow-xs flex flex-col justify-between">
-            <span class="text-emerald-700 font-semibold block text-xs uppercase tracking-wider">{% trans "Est. Used Resale" %}</span>
-            <span id="advisoryResalePrice" class="font-extrabold text-emerald-800 text-sm sm:text-base font-mono mt-0.5">--</span>
+          <div class="bg-white rounded-xl p-2 sm:p-2.5 border border-[#12B3B0]/40 shadow-xs flex flex-col justify-between">
+            <span class="text-[#0A7B79] font-semibold block text-xs uppercase tracking-wider">{% trans "Est. Used Resale" %}</span>
+            <span id="advisoryResalePrice" class="font-extrabold text-[#0D1B3E] text-sm sm:text-base font-mono mt-0.5">--</span>
           </div>
         </div>
 
@@ -256,16 +274,17 @@
         </div>
 
         <!-- Action Shortcut: Append to Notes (No helper text, full-width responsive button) -->
-        <div id="advisoryActionContainer" class="hidden mt-2.5 pt-2.5 border-t border-indigo-100/60">
+        <div id="advisoryActionContainer" class="hidden mt-2.5 pt-2.5 border-t border-[#12B3B0]/30">
           <button type="button" id="applySuggestionBtn"
-                  class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-xs sm:text-sm font-bold rounded-xl shadow-xs transition min-h-[38px] max-w-full">
+                  class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-[#0D1B3E] hover:bg-[#162A5A] text-white text-xs sm:text-sm font-bold rounded-xl shadow-xs transition-colors min-h-[38px] max-w-full">
             <span class="shrink-0">✍️</span>
             <span id="applySuggestionBtnText" class="truncate sm:whitespace-normal">{% trans "Apply suggestion to notes" %}</span>
           </button>
         </div>
       </div>
 
-      <!-- Unified Product Origin Attribution (Sticky Selector) -->
+      {% if can_use_pallets %}
+      <!-- Unified Product Origin Attribution (Sticky Selector — Team / Pallets plans only) -->
       <div>
         <label for="id_origin" class="block text-xs sm:text-sm font-bold text-slate-800 uppercase tracking-wider mb-1.5 flex items-center justify-between">
           <span class="flex items-center gap-1.5">
@@ -284,6 +303,7 @@
           {% trans "Pre-selected from your last item. Choose an active pallet or a direct origin (walk-in / supplier)." %}
         </p>
       </div>
+      {% endif %}
 
       <!-- Optional Target Sale Price -->
       <div>
@@ -299,15 +319,15 @@
         <!-- Benchmark Reference Pills & One-Click Resale Adoption -->
         <div id="intakePriceBenchmarks" class="hidden mt-2 space-y-2">
           <div class="flex flex-wrap items-center gap-1.5 text-xs">
-            <span id="badgeRefRetail" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium">
-              <span class="text-slate-400">🏷️</span> <span class="font-semibold">{% trans "New Retail (MSRP):" %}</span> <span id="badgeRefRetailVal" class="font-mono font-bold">--</span>
+            <span id="badgeRefRetail" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F7FAFC] text-[#0D1B3E] border border-slate-200 font-medium">
+              <span class="text-[#4A5568]">🏷️</span> <span class="font-semibold">{% trans "New Retail (MSRP):" %}</span> <span id="badgeRefRetailVal" class="font-mono font-bold">--</span>
             </span>
-            <span id="badgeRefResale" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200/60 font-medium">
-              <span class="text-emerald-500">✨</span> <span class="font-semibold">{% trans "Estimated resale:" %}</span> <span id="badgeRefResaleVal" class="font-mono font-bold">--</span>
+            <span id="badgeRefResale" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#E6F8F7] text-[#0D1B3E] border border-[#12B3B0]/40 font-medium">
+              <span class="text-[#0A7B79]">✨</span> <span class="font-semibold">{% trans "Estimated resale:" %}</span> <span id="badgeRefResaleVal" class="font-mono font-bold">--</span>
             </span>
           </div>
           <div>
-            <button type="button" id="btnUseEstimatedResale" class="hidden text-xs font-bold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3 py-1.5 rounded-lg transition items-center gap-1.5 cursor-pointer shadow-xs active:scale-95">
+            <button type="button" id="btnUseEstimatedResale" class="hidden text-xs font-bold text-[#0D1B3E] bg-[#3FE8A3]/30 hover:bg-[#3FE8A3]/50 border border-[#12B3B0]/40 px-3 py-1.5 rounded-lg transition-colors items-center gap-1.5 cursor-pointer shadow-xs">
               <span>✨</span> <span>{% trans "Use estimated resale price" %}</span>
             </button>
           </div>
@@ -352,7 +372,7 @@
             <p class="text-xs sm:text-sm text-slate-500">{{ prod.created_at|date:"M d, H:i" }} &bull; {{ prod.images.count }} {% trans "photos" %}</p>
           </div>
         </div>
-        <span class="text-xs px-2 py-0.5 rounded-full font-semibold {% if prod.is_sold %}bg-slate-100 text-slate-600{% else %}bg-emerald-100 text-emerald-800{% endif %}">
+        <span class="text-xs px-2 py-0.5 rounded-full font-semibold {% if prod.is_sold %}bg-slate-100 text-[#4A5568]{% else %}bg-[#E6F8F7] text-[#0A7B79] border border-[#12B3B0]/40{% endif %}">
           {% if prod.is_sold %}{% trans "Sold" %}{% else %}{% trans "Active" %}{% endif %}
         </span>
       </div>
@@ -401,7 +421,7 @@
           </button>
         </div>
         <button type="button" id="applyCropBtn"
-                class="px-3 py-1.5 min-h-[36px] rounded-lg bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-bold text-xs inline-flex items-center gap-1.5 shadow-xs transition cursor-pointer">
+                class="px-3 py-1.5 min-h-[36px] rounded-lg bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] font-extrabold text-xs inline-flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer">
           <span>✂️</span>
           <span id="applyCropBtnText">{% trans "Apply crop & rotate" %}</span>
         </button>
@@ -486,6 +506,7 @@
   const dismissClientAlertBtn = document.getElementById('dismissClientAlertBtn');
 
   const maxImages = {{ max_images }};
+  const maxAiPhotos = {{ max_ai_photos|default:3 }};
   const selectedLabel = "{% trans 'selected' %}";
   const identifyUrl = "{% url 'inventory:intake_identify' %}";
 
@@ -525,18 +546,18 @@
 
   function clearDropZoneHighlight() {
     dropZone.classList.remove('border-rose-400', 'ring-2', 'ring-rose-200', 'bg-rose-50/40');
-    dropZone.classList.add('border-slate-300', 'bg-slate-50');
+    dropZone.classList.add('border-slate-300', 'bg-[#F7FAFC]');
     hideClientAlert();
   }
 
   function setIdentifyButtonState(enabled, preserveHelpText) {
     if (enabled) {
       identifyBtn.disabled = false;
-      identifyBtn.className = 'inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-bold rounded-xl transition duration-150 border bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200 cursor-pointer shadow-sm active:scale-95 min-h-[40px] max-w-full';
+      identifyBtn.className = 'inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-bold rounded-xl transition-colors duration-150 border bg-[#0D1B3E] hover:bg-[#162A5A] text-white border-[#0D1B3E] cursor-pointer shadow-sm min-h-[40px] max-w-full';
       if (identifyHelpText && !preserveHelpText) identifyHelpText.textContent = "{% trans 'Optional AI pre-check' %}";
     } else {
       identifyBtn.disabled = true;
-      identifyBtn.className = 'inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-bold rounded-xl transition duration-150 border bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed min-h-[40px] max-w-full';
+      identifyBtn.className = 'inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-bold rounded-xl transition-colors duration-150 border bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed min-h-[40px] max-w-full';
       if (identifyHelpText && !preserveHelpText) identifyHelpText.textContent = "{% trans 'Select photos first' %}";
     }
   }
@@ -547,7 +568,7 @@
     if (formState === 'submitting') {
       submitBtn.disabled = true;
       submitBtn.setAttribute('aria-disabled', 'true');
-      submitBtn.className = 'w-full py-3.5 px-4 bg-emerald-600 text-white font-bold rounded-xl shadow-md cursor-not-allowed opacity-75 transition flex items-center justify-center gap-2 text-base sm:text-lg';
+      submitBtn.className = 'w-full py-3.5 px-4 bg-[#3FE8A3] text-[#0D1B3E] font-extrabold rounded-xl shadow-md cursor-not-allowed opacity-75 transition-colors flex items-center justify-center gap-2 text-base sm:text-lg';
       if (submitHelpText) {
         submitHelpText.textContent = '';
       }
@@ -557,10 +578,10 @@
     if (formState === 'identifying') {
       submitBtn.disabled = true;
       submitBtn.setAttribute('aria-disabled', 'true');
-      submitBtn.className = 'w-full py-3.5 px-4 bg-emerald-600 text-white font-bold rounded-xl shadow-md cursor-not-allowed opacity-60 transition flex items-center justify-center gap-2 text-base sm:text-lg';
+      submitBtn.className = 'w-full py-3.5 px-4 bg-[#3FE8A3] text-[#0D1B3E] font-extrabold rounded-xl shadow-md cursor-not-allowed opacity-60 transition-colors flex items-center justify-center gap-2 text-base sm:text-lg';
       if (submitHelpText) {
         submitHelpText.textContent = "{% trans 'Please wait for AI analysis to finish...' %}";
-        submitHelpText.className = 'text-xs sm:text-sm text-indigo-600 font-medium text-center mt-2';
+        submitHelpText.className = 'text-xs sm:text-sm text-[#0A7B79] font-medium text-center mt-2';
       }
       return;
     }
@@ -568,20 +589,20 @@
     if (hasIdentified) {
       submitBtn.disabled = false;
       submitBtn.removeAttribute('aria-disabled');
-      submitBtn.className = 'w-full py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 text-base sm:text-lg cursor-pointer';
+      submitBtn.className = 'w-full py-3.5 px-4 bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] font-extrabold rounded-xl shadow-md hover:shadow-lg transition-colors flex items-center justify-center gap-2 text-base sm:text-lg cursor-pointer';
       submitBtn.removeAttribute('title');
       if (submitHelpText) {
         submitHelpText.textContent = "{% trans 'Product identified — ready to save' %}";
-        submitHelpText.className = 'text-xs sm:text-sm text-emerald-600 font-medium text-center mt-2';
+        submitHelpText.className = 'text-xs sm:text-sm text-[#0A7B79] font-semibold text-center mt-2';
       }
     } else {
       submitBtn.disabled = true;
       submitBtn.setAttribute('aria-disabled', 'true');
-      submitBtn.className = 'w-full py-3.5 px-4 bg-slate-300 text-slate-500 font-bold rounded-xl shadow-none cursor-not-allowed opacity-60 transition flex items-center justify-center gap-2 text-base sm:text-lg';
+      submitBtn.className = 'w-full py-3.5 px-4 bg-slate-300 text-slate-500 font-bold rounded-xl shadow-none cursor-not-allowed opacity-60 transition-colors flex items-center justify-center gap-2 text-base sm:text-lg';
       submitBtn.setAttribute('title', "{% trans 'Identify product with AI first to enable saving' %}");
       if (submitHelpText) {
         submitHelpText.textContent = "{% trans 'Identify product with AI first to enable saving' %}";
-        submitHelpText.className = 'text-xs sm:text-sm text-slate-500 text-center mt-2';
+        submitHelpText.className = 'text-xs sm:text-sm text-[#4A5568] text-center mt-2';
       }
     }
   }
@@ -653,14 +674,14 @@
         div.addEventListener('dragover', function(e) {
           e.preventDefault();
           e.dataTransfer.dropEffect = 'move';
-          div.classList.add('ring-2', 'ring-emerald-500');
+          div.classList.add('ring-2', 'ring-[#12B3B0]');
         });
         div.addEventListener('dragleave', function() {
-          div.classList.remove('ring-2', 'ring-emerald-500');
+          div.classList.remove('ring-2', 'ring-[#12B3B0]');
         });
         div.addEventListener('drop', function(e) {
           e.preventDefault();
-          div.classList.remove('ring-2', 'ring-emerald-500');
+          div.classList.remove('ring-2', 'ring-[#12B3B0]');
           if (draggedFileIndex !== null && draggedFileIndex !== idx) {
             moveFile(draggedFileIndex, idx);
           }
@@ -761,7 +782,7 @@
       // Edit / Crop & Rotate Button
       const editBtn = document.createElement('button');
       editBtn.type = 'button';
-      editBtn.className = 'photo-edit-btn px-1.5 h-6 rounded bg-indigo-500/80 hover:bg-indigo-500 active:bg-indigo-600 text-white flex items-center justify-center text-xs font-bold transition disabled:opacity-20 disabled:pointer-events-none active:scale-95 cursor-pointer';
+      editBtn.className = 'photo-edit-btn px-1.5 h-6 rounded bg-[#0D1B3E] hover:bg-[#162A5A] text-white flex items-center justify-center text-xs font-bold transition-colors disabled:opacity-20 disabled:pointer-events-none cursor-pointer';
       editBtn.disabled = (formState !== 'idle');
       editBtn.setAttribute('aria-label', `{% trans "Crop or rotate photo" %} #${idx + 1}`);
       editBtn.title = `{% trans "Crop or rotate photo" %}`;
@@ -844,7 +865,7 @@
       // Disable identify button with spinner
       identifyBtn.disabled = true;
       identifyBtn.setAttribute('aria-busy', 'true');
-      identifyBtnIcon.innerHTML = `<svg class="animate-spin h-3.5 w-3.5 text-indigo-600 inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>`;
+      identifyBtnIcon.innerHTML = `<svg class="animate-spin h-3.5 w-3.5 text-[#3FE8A3] inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>`;
       identifyBtnText.textContent = "{% trans 'Analyzing photos with AI...' %}";
       if (identifyHelpText) identifyHelpText.textContent = "{% trans 'Checking brand, tags & condition...' %}";
 
@@ -870,7 +891,7 @@
       // Disable submit button with spinner
       updateSubmitButtonState();
       submitBtn.setAttribute('aria-busy', 'true');
-      submitBtnIcon.innerHTML = `<svg class="animate-spin h-5 w-5 text-white inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>`;
+      submitBtnIcon.innerHTML = `<svg class="animate-spin h-5 w-5 text-[#0D1B3E] inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>`;
       submitBtnText.textContent = "{% trans 'Saving product...' %}";
 
       // Disable identify button
@@ -1120,19 +1141,19 @@
     e.preventDefault();
     e.stopPropagation();
     if (formState !== 'idle') return;
-    dropZone.classList.add('border-emerald-500', 'bg-emerald-50/60');
+    dropZone.classList.add('border-[#12B3B0]', 'bg-[#E6F8F7]/60');
   });
 
   dropZone.addEventListener('dragleave', function(e) {
     e.preventDefault();
     e.stopPropagation();
-    dropZone.classList.remove('border-emerald-500', 'bg-emerald-50/60');
+    dropZone.classList.remove('border-[#12B3B0]', 'bg-[#E6F8F7]/60');
   });
 
   dropZone.addEventListener('drop', async function(e) {
     e.preventDefault();
     e.stopPropagation();
-    dropZone.classList.remove('border-emerald-500', 'bg-emerald-50/60');
+    dropZone.classList.remove('border-[#12B3B0]', 'bg-[#E6F8F7]/60');
     if (formState !== 'idle') return;
     const dt = e.dataTransfer;
     if (dt && dt.files && dt.files.length > 0) {
@@ -1205,8 +1226,8 @@
     formData.append('csrfmiddlewaretoken', csrfToken);
     formData.append('raw_note', rawNoteInput ? rawNoteInput.value : '');
 
-    // Slicing to first 3 files on client side for faster transmission
-    files.slice(0, 3).forEach(f => {
+    // Slicing to first maxAiPhotos files on client side per plan/org limit
+    files.slice(0, maxAiPhotos).forEach(f => {
       formData.append('images', f);
     });
 
@@ -1223,8 +1244,8 @@
 
       if (data.success) {
         // Success display
-        aiAdvisoryBanner.className = 'mb-2.5 p-3 sm:p-3.5 rounded-xl border border-indigo-200 bg-indigo-50/70 shadow-xs transition-all duration-200';
-        advisoryIcon.className = 'w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-indigo-600 text-white flex items-center justify-center text-xs sm:text-sm font-bold shrink-0 mt-0.5';
+        aiAdvisoryBanner.className = 'mb-2.5 p-3 sm:p-3.5 rounded-xl border border-[#12B3B0]/45 bg-[#E6F8F7]/65 shadow-xs transition-colors duration-200';
+        advisoryIcon.className = 'w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-[#0D1B3E] text-[#3FE8A3] flex items-center justify-center text-xs sm:text-sm font-bold shrink-0 mt-0.5';
         advisoryIcon.textContent = '✨';
 
         advisoryTitle.textContent = data.identified_title || "{% trans 'Product Identified' %}";
@@ -1356,6 +1377,18 @@
         }
 
         aiAdvisoryBanner.classList.remove('hidden');
+        if (typeof data.ai_credits_remaining === 'number') {
+          const intakePill = document.getElementById('intakeCreditCostPill');
+          if (intakePill) {
+            const costText = intakePill.textContent.split('·')[0].trim();
+            intakePill.textContent = `${costText} · ${data.ai_credits_remaining} {% trans 'left' %}`;
+          }
+          const navPill = document.getElementById('navAiCreditsPill');
+          if (navPill && navPill.textContent.includes('/')) {
+            const denom = navPill.textContent.split('/')[1].trim();
+            navPill.textContent = `⚡${data.ai_credits_remaining}/${denom}`;
+          }
+        }
         if (identifyHelpText) identifyHelpText.textContent = "{% trans 'Analysis completed!' %}";
       } else {
         // Non-blocking notice display
@@ -1421,8 +1454,8 @@
     } else {
       rawNoteInput.value = currentNote + "\n" + lastSuggestedNote;
     }
-    rawNoteInput.classList.add('ring-2', 'ring-emerald-500');
-    setTimeout(() => rawNoteInput.classList.remove('ring-2', 'ring-emerald-500'), 1200);
+    rawNoteInput.classList.add('ring-2', 'ring-[#12B3B0]');
+    setTimeout(() => rawNoteInput.classList.remove('ring-2', 'ring-[#12B3B0]'), 1200);
     applySuggestionBtnText.textContent = "{% trans 'Applied!' %}";
     setTimeout(() => {
       applySuggestionBtnText.textContent = "{% trans 'Apply suggestion to notes' %}";
@@ -1434,8 +1467,8 @@
       if (salePriceInput && currentEstimatedResale !== null) {
         salePriceInput.value = currentEstimatedResale.toFixed(2);
         salePriceInput.focus();
-        salePriceInput.classList.add('ring-2', 'ring-emerald-500');
-        setTimeout(() => salePriceInput.classList.remove('ring-2', 'ring-emerald-500'), 1200);
+        salePriceInput.classList.add('ring-2', 'ring-[#12B3B0]');
+        setTimeout(() => salePriceInput.classList.remove('ring-2', 'ring-[#12B3B0]'), 1200);
       }
     });
   }
@@ -1453,8 +1486,8 @@
       showClientAlert("{% trans 'Please identify the product with AI before saving.' %}", false);
       if (identifyBtn && !identifyBtn.disabled) {
         identifyBtn.focus();
-        identifyBtn.classList.add('ring-2', 'ring-indigo-500');
-        setTimeout(() => identifyBtn.classList.remove('ring-2', 'ring-indigo-500'), 1500);
+        identifyBtn.classList.add('ring-2', 'ring-[#12B3B0]');
+        setTimeout(() => identifyBtn.classList.remove('ring-2', 'ring-[#12B3B0]'), 1500);
       }
       return false;
     }

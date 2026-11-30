@@ -1,0 +1,82 @@
+{% extends "saas/_legal_base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Privacy Policy" %} — {{ SAAS_BRAND_NAME|default:"Rápido Pack" }}{% endblock %}
+{% block meta_description %}{% trans "RGPD privacy policy, subprocessors, data retention, and user rights for Rápido Pack." %}{% endblock %}
+
+{% block legal_content %}
+  <header class="border-b border-slate-200 pb-5">
+    <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-[#0D1B3E] tracking-tight">
+      {% trans "Privacy Policy" %}
+    </h1>
+    <p class="mt-2 text-sm text-[#4A5568]">
+      {% trans "Last updated: November 2026" %} · {{ SAAS_DOMAIN|default:"rapidopack.es" }}
+    </p>
+  </header>
+
+  <section class="space-y-2.5 text-sm sm:text-base text-[#4A5568] leading-relaxed">
+    <h2 class="font-display text-lg sm:text-xl font-bold text-[#0D1B3E]">
+      {% trans "1. Data Controller & Contact" %}
+    </h2>
+    <p>
+      {% trans "In accordance with Regulation (EU) 2016/679 (GDPR) and Spanish Organic Law 3/2018 (LOPDGDD), personal data processed on this platform is managed by:" %}
+    </p>
+    <ul class="list-disc pl-5 space-y-1 text-sm text-[#0D1B3E]">
+      <li><strong>{% trans "Controller" %}:</strong> {{ SAAS_LEGAL_ENTITY }}</li>
+      {% if SAAS_LEGAL_TAX_ID %}
+      <li><strong>{% trans "Tax ID (NIF/CIF)" %}:</strong> {{ SAAS_LEGAL_TAX_ID }}</li>
+      {% endif %}
+      <li><strong>{% trans "Address" %}:</strong> {{ SAAS_LEGAL_ADDRESS }}</li>
+      <li><strong>{% trans "Privacy & support contact" %}:</strong> <a href="mailto:{{ SAAS_SUPPORT_EMAIL }}" class="text-[#0A7B79] hover:text-[#0D1B3E] underline font-semibold">{{ SAAS_SUPPORT_EMAIL }}</a></li>
+    </ul>
+  </section>
+
+  <section class="space-y-2.5 text-sm sm:text-base text-[#4A5568] leading-relaxed">
+    <h2 class="font-display text-lg sm:text-xl font-bold text-[#0D1B3E]">
+      {% trans "2. Data We Collect & Why" %}
+    </h2>
+    <ul class="list-disc pl-5 space-y-1.5">
+      <li>{% trans "Account & workspace data: full name, email address, securely hashed password, optional workspace name, and optional monthly product volume tier used to configure your account and isolate your inventory." %}</li>
+      <li>{% trans "Inventory & AI inputs: product photos, rough notes, prices, marketplace listing links, and status logs that you upload into your private workspace to generate titles, descriptions, and stock reports." %}</li>
+      <li>{% trans "Security & service telemetry: session cookies strictly required to stay signed in, language preference cookie, Cloudflare Turnstile anti-bot verification tokens, and credit usage logs." %}</li>
+    </ul>
+  </section>
+
+  <section class="space-y-2.5 text-sm sm:text-base text-[#4A5568] leading-relaxed">
+    <h2 class="font-display text-lg sm:text-xl font-bold text-[#0D1B3E]">
+      {% trans "3. Legal Basis (GDPR Art. 6)" %}
+    </h2>
+    <p>
+      {% trans "We process your account and inventory data strictly to perform the service contract you initiate when registering (Art. 6.1.b GDPR), to protect the security and integrity of accounts against automated abuse (Art. 6.1.f GDPR), and where applicable with your consent for optional analytics cookies (Art. 6.1.a GDPR)." %}
+    </p>
+  </section>
+
+  <section class="space-y-2.5 text-sm sm:text-base text-[#4A5568] leading-relaxed">
+    <h2 class="font-display text-lg sm:text-xl font-bold text-[#0D1B3E]">
+      {% trans "4. Technical Subprocessors" %}
+    </h2>
+    <p>
+      {% trans "We never sell your personal data or share your private catalog with third parties for advertising. We rely strictly on essential infrastructure subprocessors:" %}
+    </p>
+    <ul class="list-disc pl-5 space-y-1.5">
+      <li><strong>Google Gemini Vision API:</strong> {% trans "Processes the product photos and notes you explicitly submit for AI identification and copywriting." %}</li>
+      <li><strong>Mailjet (Sinch):</strong> {% trans "Delivers transactional verification and password-reset emails." %}</li>
+      <li><strong>Cloudflare Turnstile:</strong> {% trans "Protects registration and login forms against automated bots." %}</li>
+      <li><strong>{% trans "Cloud Object Storage (Oracle Cloud / server storage)" %}:</strong> {% trans "Stores your tenant-isolated WebP product photos and encrypted backups." %}</li>
+      <li><strong>{% trans "Meta Pixel (optional, SaaS signup pages only when enabled)" %}:</strong> {% trans "Measures registration campaign conversions if active on public SaaS signup routes; never loaded inside your private catalog." %}</li>
+    </ul>
+  </section>
+
+  <section class="space-y-2.5 text-sm sm:text-base text-[#4A5568] leading-relaxed">
+    <h2 class="font-display text-lg sm:text-xl font-bold text-[#0D1B3E]">
+      {% trans "5. Retention, Deletion & Your Rights" %}
+    </h2>
+    <p>
+      {% trans "Your inventory and photos remain active while you maintain your workspace. Trashed items and expired images can be purged automatically according to retention policies, and you may request complete account and media deletion at any time by writing to" %}
+      <a href="mailto:{{ SAAS_SUPPORT_EMAIL }}" class="text-[#0A7B79] hover:text-[#0D1B3E] underline font-semibold">{{ SAAS_SUPPORT_EMAIL }}</a>.
+    </p>
+    <p>
+      {% trans "You can exercise your GDPR rights of access, rectification, erasure, restriction, portability, and objection at any time via that email, and you hold the right to lodge a complaint before the Spanish Data Protection Agency (AEPD)." %}
+    </p>
+  </section>
+{% endblock %}

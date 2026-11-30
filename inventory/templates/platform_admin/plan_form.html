@@ -1,0 +1,330 @@
+{% extends "inventory/base.html" %}
+{% load i18n l10n %}
+
+{% block title %}
+  {% if is_create %}{% trans "Create Plan" %}{% else %}{% trans "Edit Plan" %}: {{ plan.name }}{% endif %} — {{ SAAS_BRAND_NAME|default:"Rápido Pack" }}
+{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div class="min-w-0">
+      <a href="{% url 'inventory:platform_admin_plans' %}"
+         class="text-xs sm:text-sm font-semibold text-[#0A7B79] hover:text-[#0D1B3E] inline-flex items-center gap-1 mb-1">
+        &larr; {% trans "Back to Plan Catalog" %}
+      </a>
+      <h1 class="text-2xl sm:text-3xl font-black text-[#0D1B3E] tracking-tight break-words">
+        {% if is_create %}
+          ✨ {% trans "Create SaaS Plan" %}
+        {% else %}
+          ✏️ {% trans "Edit Plan" %}: {{ plan.name }}
+        {% endif %}
+      </h1>
+      {% if not is_create %}
+      <p class="text-xs sm:text-sm text-[#4A5568] font-mono mt-0.5 break-words">
+        code: {{ plan.code }} · {{ subscriber_count }} {% trans "workspace(s)" %}
+      </p>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if error_message %}
+  <div role="alert" class="rounded-2xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-900">
+    ⚠️ {{ error_message }}
+  </div>
+  {% endif %}
+
+  <form method="post" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-6">
+    {% csrf_token %}
+
+    <!-- Identity & Bilingual Copy -->
+    <div class="space-y-4">
+      <h2 class="text-base font-bold text-slate-900 border-b border-slate-200 pb-2">
+        1. {% trans "Plan Identity & Bilingual Copy" %}
+      </h2>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="id_code" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">
+            {% trans "Plan Code (Slug)" %}
+          </label>
+          {% if is_create %}
+          <input type="text"
+                 id="id_code"
+                 name="code"
+                 required
+                 maxlength="50"
+                 pattern="[a-z0-9_-]+"
+                 value="{{ form_values.code }}"
+                 placeholder="e.g. starter-plus"
+                 class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm font-mono bg-slate-50 focus:bg-white">
+          <p class="text-xs text-slate-600 mt-1">{% trans "Lowercase letters, numbers, hyphens or underscores. Immutable after creation." %}</p>
+          {% else %}
+          <div class="px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-200 bg-slate-100 text-sm font-mono font-bold text-slate-800 flex items-center">
+            {{ plan.code }}
+          </div>
+          {% endif %}
+        </div>
+
+        <div>
+          <label for="id_display_order" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">
+            {% trans "Display Order" %}
+          </label>
+          <input type="number"
+                 id="id_display_order"
+                 name="display_order"
+                 min="0"
+                 max="999"
+                 step="1"
+                 required
+                 value="{{ form_values.display_order|unlocalize }}"
+                 class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm font-mono tabular-nums bg-slate-50 focus:bg-white">
+          <p class="text-xs text-slate-600 mt-1">{% trans "Lower numbers appear first on the landing page and plan dropdowns." %}</p>
+        </div>
+
+        <div>
+          <label for="id_name" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">
+            {% trans "Name (English)" %}
+          </label>
+          <input type="text"
+                 id="id_name"
+                 name="name"
+                 required
+                 maxlength="100"
+                 value="{{ form_values.name }}"
+                 class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm bg-slate-50 focus:bg-white">
+        </div>
+
+        <div>
+          <label for="id_name_es" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">
+            {% trans "Name (Spanish)" %}
+          </label>
+          <input type="text"
+                 id="id_name_es"
+                 name="name_es"
+                 maxlength="100"
+                 value="{{ form_values.name_es }}"
+                 placeholder="{% trans 'Optional Spanish display title' %}"
+                 class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm bg-slate-50 focus:bg-white">
+        </div>
+
+        <div>
+          <label for="id_description" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">
+            {% trans "Description (English)" %}
+          </label>
+          <textarea id="id_description"
+                    name="description"
+                    rows="3"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm bg-slate-50 focus:bg-white">{{ form_values.description }}</textarea>
+        </div>
+
+        <div>
+          <label for="id_description_es" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">
+            {% trans "Description (Spanish)" %}
+          </label>
+          <textarea id="id_description_es"
+                    name="description_es"
+                    rows="3"
+                    placeholder="{% trans 'Optional Spanish card description' %}"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm bg-slate-50 focus:bg-white">{{ form_values.description_es }}</textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pricing & Capacity -->
+    <div class="space-y-4">
+      <h2 class="text-base font-bold text-slate-900 border-b border-slate-200 pb-2">
+        2. {% trans "Pricing, Quotas & Monthly AI Credits" %}
+      </h2>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div>
+          <label for="id_monthly_price_eur" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">
+            {% trans "Monthly Price (€)" %}
+          </label>
+          <input type="number"
+                 id="id_monthly_price_eur"
+                 name="monthly_price_eur"
+                 min="0"
+                 step="0.01"
+                 required
+                 value="{{ form_values.monthly_price_eur|unlocalize }}"
+                 class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm font-mono tabular-nums bg-slate-50 focus:bg-white">
+        </div>
+
+        <div class="sm:col-span-2">
+          <label for="id_stripe_price_id" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">
+            {% trans "Stripe Price ID (optional future billing seam)" %}
+          </label>
+          <input type="text"
+                 id="id_stripe_price_id"
+                 name="stripe_price_id"
+                 maxlength="120"
+                 value="{{ form_values.stripe_price_id }}"
+                 placeholder="price_..."
+                 class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm font-mono bg-slate-50 focus:bg-white">
+        </div>
+
+        <div>
+          <label for="id_max_active_products" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">
+            {% trans "Max Active Products" %}
+          </label>
+          <input type="number"
+                 id="id_max_active_products"
+                 name="max_active_products"
+                 min="0"
+                 step="1"
+                 required
+                 value="{{ form_values.max_active_products|unlocalize }}"
+                 class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm font-mono tabular-nums bg-slate-50 focus:bg-white">
+        </div>
+
+        <div>
+          <label for="id_monthly_ai_credits" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">
+            {% trans "Monthly AI Credits" %}
+          </label>
+          <input type="number"
+                 id="id_monthly_ai_credits"
+                 name="monthly_ai_credits"
+                 min="0"
+                 step="1"
+                 required
+                 value="{{ form_values.monthly_ai_credits|unlocalize }}"
+                 class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm font-mono tabular-nums bg-slate-50 focus:bg-white">
+        </div>
+
+        <div>
+          <label for="id_max_photos_per_product" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">
+            {% trans "Max Photos / Product" %}
+          </label>
+          <input type="number"
+                 id="id_max_photos_per_product"
+                 name="max_photos_per_product"
+                 min="1"
+                 step="1"
+                 required
+                 value="{{ form_values.max_photos_per_product|unlocalize }}"
+                 class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm font-mono tabular-nums bg-slate-50 focus:bg-white">
+        </div>
+
+        <div>
+          <label for="id_max_ai_photos_per_product" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">
+            {% trans "Max AI Photos / Product" %}
+          </label>
+          <input type="number"
+                 id="id_max_ai_photos_per_product"
+                 name="max_ai_photos_per_product"
+                 min="1"
+                 max="20"
+                 step="1"
+                 required
+                 value="{{ form_values.max_ai_photos_per_product|unlocalize }}"
+                 class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm font-mono tabular-nums bg-slate-50 focus:bg-white">
+          <p class="text-xs text-slate-600 mt-1">{% trans "Photos sent to Gemini Vision (1–20)." %}</p>
+        </div>
+
+        <div>
+          <label for="id_max_seats" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">
+            {% trans "Max Team Seats" %}
+          </label>
+          <input type="number"
+                 id="id_max_seats"
+                 name="max_seats"
+                 min="1"
+                 step="1"
+                 required
+                 value="{{ form_values.max_seats|unlocalize }}"
+                 class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm font-mono tabular-nums bg-slate-50 focus:bg-white">
+        </div>
+      </div>
+    </div>
+
+    <!-- Parameterized Credit Weights -->
+    <div class="space-y-3">
+      <h2 class="text-base font-bold text-slate-900 border-b border-slate-200 pb-2">
+        3. {% trans "Parameterized AI Credit Cost Weights" %}
+      </h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        {% for w in form_values.weight_rows %}
+        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-1.5">
+          <label for="id_weight_{{ w.key }}" class="block text-xs font-bold text-slate-800">
+            {{ w.label }}
+          </label>
+          <input type="number"
+                 id="id_weight_{{ w.key }}"
+                 name="weight_{{ w.key }}"
+                 min="0"
+                 step="1"
+                 required
+                 value="{{ w.value|unlocalize }}"
+                 class="w-full px-3 py-2 min-h-[44px] rounded-lg border border-slate-300 text-base sm:text-sm font-mono tabular-nums bg-white">
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Feature Flag Checkboxes -->
+    <div class="space-y-3">
+      <h2 class="text-base font-bold text-slate-900 border-b border-slate-200 pb-2">
+        4. {% trans "Enabled Feature Flags" %}
+      </h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {% for flag in form_values.flag_rows %}
+        <label for="id_flag_{{ flag.key }}"
+               class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100/80 cursor-pointer min-h-[44px]">
+          <input type="checkbox"
+                 id="id_flag_{{ flag.key }}"
+                 name="flag_{{ flag.key }}"
+                 value="1"
+                 {% if flag.enabled %}checked{% endif %}
+                 class="mt-1 h-4 w-4 rounded border-slate-300 text-[#0D1B3E] focus:ring-[#12B3B0] shrink-0">
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-[#0D1B3E]">{{ flag.label }}</div>
+            <div class="text-xs text-[#4A5568] mt-0.5 leading-snug">{{ flag.help }}</div>
+          </div>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Initial Rollout State (Create) or Status Note (Edit) -->
+    {% if is_create %}
+    <div class="space-y-3 pt-2 border-t border-slate-200">
+      <h2 class="text-base font-bold text-[#0D1B3E]">5. {% trans "Initial Rollout Visibility" %}</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <label for="id_is_active" class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-[#F7FAFC] min-h-[44px] cursor-pointer">
+          <input type="checkbox" id="id_is_active" name="is_active" value="1" {% if form_values.is_active %}checked{% endif %}
+                 class="h-4 w-4 rounded border-slate-300 text-[#0D1B3E] focus:ring-[#12B3B0]">
+          <span class="text-sm font-semibold text-[#0D1B3E]">{% trans "Active in System" %}</span>
+        </label>
+        <label for="id_is_public" class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-[#F7FAFC] min-h-[44px] cursor-pointer">
+          <input type="checkbox" id="id_is_public" name="is_public" value="1" {% if form_values.is_public %}checked{% endif %}
+                 class="h-4 w-4 rounded border-slate-300 text-[#0D1B3E] focus:ring-[#12B3B0]">
+          <span class="text-sm font-semibold text-[#0D1B3E]">{% trans "Show on Public Landing" %}</span>
+        </label>
+        <label for="id_is_default" class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-[#F7FAFC] min-h-[44px] cursor-pointer">
+          <input type="checkbox" id="id_is_default" name="is_default" value="1" {% if form_values.is_default %}checked{% endif %}
+                 class="h-4 w-4 rounded border-slate-300 text-[#0D1B3E] focus:ring-[#12B3B0]">
+          <span class="text-sm font-semibold text-[#0D1B3E]">{% trans "Set as Default Signup" %}</span>
+        </label>
+      </div>
+    </div>
+    {% else %}
+    <div class="rounded-xl border border-slate-200 bg-[#F7FAFC] p-3.5 text-xs sm:text-sm text-[#4A5568]">
+      {% trans "Activation, landing-page visibility, and subscriber migration controls live on the Plan Catalog overview to keep subscriber migrations atomic." %}
+    </div>
+    {% endif %}
+
+    <div class="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-slate-200">
+      <a href="{% url 'inventory:platform_admin_plans' %}"
+         class="px-4 py-2.5 min-h-[44px] rounded-xl border border-[#0D1B3E]/25 bg-white hover:bg-[#F7FAFC] text-[#0D1B3E] text-sm font-semibold inline-flex items-center">
+        {% trans "Cancel" %}
+      </a>
+      <button type="submit"
+              class="px-6 py-2.5 min-h-[44px] rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] text-sm font-extrabold shadow-xs transition-colors">
+        💾 {% if is_create %}{% trans "Create Plan" %}{% else %}{% trans "Save Plan Changes" %}{% endif %}
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

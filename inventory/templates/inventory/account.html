@@ -1,0 +1,327 @@
+{% extends "inventory/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "My Account" %} — {{ SAAS_BRAND_NAME|default:"Rápido Pack" }}{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto space-y-6">
+
+  <!-- Page Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div class="min-w-0">
+      <h1 class="text-2xl sm:text-3xl font-black text-[#0D1B3E] tracking-tight break-words">
+        {% trans "Account & Subscription" %}
+      </h1>
+      <p class="text-sm text-[#4A5568] mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+        <span class="break-all">{{ user.email|default:user.username }}</span>
+        {% if membership %}
+          <span class="text-slate-400" aria-hidden="true">|</span>
+          <span class="font-semibold text-[#0A7B79] whitespace-nowrap">{{ membership.get_role_display }}</span>
+        {% endif %}
+      </p>
+    </div>
+    <div class="shrink-0">
+      <a href="{% url 'inventory:dashboard' %}"
+         class="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-[#F7FAFC] text-[#0D1B3E] text-sm font-semibold transition-colors">
+        <span aria-hidden="true">&larr;</span> {% trans "Back to Dashboard" %}
+      </a>
+    </div>
+  </div>
+
+  <!-- Pending Email Verification Notice -->
+  {% if profile.pending_email %}
+  <div id="pendingEmailBanner"
+       role="status"
+       class="rounded-2xl border border-amber-300 bg-amber-50 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div class="min-w-0 space-y-1">
+      <div class="text-sm font-bold text-amber-950">
+        ✉️ {% trans "Email verification pending" %}
+      </div>
+      <p class="text-xs sm:text-sm text-amber-900 leading-relaxed break-all">
+        {% blocktrans with target=profile.pending_email %}We sent a confirmation link to <strong>{{ target }}</strong>. Your current email stays active until you click it.{% endblocktrans %}
+      </p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2 shrink-0">
+      <form method="post" action="{% url 'inventory:account_resend_email_change' %}">
+        {% csrf_token %}
+        <button type="submit"
+                id="resendEmailChangeBtn"
+                class="px-3.5 py-2 min-h-[44px] rounded-xl bg-amber-200 hover:bg-amber-300 text-amber-950 text-xs sm:text-sm font-bold transition-colors">
+          {% trans "Resend Link" %}
+        </button>
+      </form>
+      <form method="post" action="{% url 'inventory:account_cancel_email_change' %}">
+        {% csrf_token %}
+        <button type="submit"
+                id="cancelEmailChangeBtn"
+                class="px-3.5 py-2 min-h-[44px] rounded-xl bg-white hover:bg-slate-100 text-[#0D1B3E] border border-amber-300 text-xs sm:text-sm font-semibold transition-colors">
+          {% trans "Cancel Change" %}
+        </button>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Plan, Quota & Feature Entitlements Overview -->
+  <section id="accountPlanSummary" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-5">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+      <div class="min-w-0">
+        <div class="text-xs font-bold uppercase tracking-wider text-[#0A7B79]">
+          {% trans "Current Workspace Plan" %}
+        </div>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-[#0D1B3E] mt-0.5 break-words">
+          {% if entitlements %}
+            {{ entitlements.plan_name }}
+          {% else %}
+            {{ SAAS_BRAND_NAME|default:"Rápido Pack" }}
+          {% endif %}
+        </h2>
+        {% if organization %}
+        <p class="text-xs sm:text-sm text-[#4A5568] mt-0.5 break-words">
+          {% trans "Workspace" %}: <strong class="text-[#0D1B3E]">{{ organization.name }}</strong>
+        </p>
+        {% endif %}
+      </div>
+      {% if entitlements %}
+      <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold border shrink-0 self-start sm:self-center {% if entitlements.is_unlimited %}bg-[#0D1B3E] text-[#3FE8A3] border-[#0D1B3E]{% else %}bg-[#E6F8F7] text-[#0D1B3E] border-[#12B3B0]/40{% endif %}">
+        {{ entitlements.subscription_status|upper }}
+      </span>
+      {% endif %}
+    </div>
+
+    {% if entitlements %}
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+      <div class="rounded-xl border border-slate-200 bg-[#F7FAFC] p-3.5 min-w-0">
+        <div class="text-xs font-semibold text-[#4A5568]">{% trans "Active Products" %}</div>
+        <div class="mt-1 text-xl font-extrabold text-[#0D1B3E] tabular-nums">
+          {% if entitlements.is_unlimited or not entitlements.max_active_products %}
+            {{ entitlements.active_products_count }} / ∞
+          {% else %}
+            {{ entitlements.active_products_count }} / {{ entitlements.max_active_products }}
+          {% endif %}
+        </div>
+      </div>
+      <div class="rounded-xl border border-slate-200 bg-[#F7FAFC] p-3.5 min-w-0">
+        <div class="text-xs font-semibold text-[#4A5568]">{% trans "Monthly AI Credits" %}</div>
+        <div class="mt-1 text-xl font-extrabold text-[#0D1B3E] tabular-nums">
+          {% if entitlements.unlimited_credits %}
+            ∞
+          {% else %}
+            {{ entitlements.ai_credits_balance }} / {{ entitlements.monthly_ai_credits }}
+          {% endif %}
+        </div>
+      </div>
+      <div class="rounded-xl border border-slate-200 bg-[#F7FAFC] p-3.5 min-w-0">
+        <div class="text-xs font-semibold text-[#4A5568]">{% trans "Team Seats Limit" %}</div>
+        <div class="mt-1 text-xl font-extrabold text-[#0D1B3E] tabular-nums">
+          {% if entitlements.is_unlimited %}∞{% else %}{{ entitlements.max_seats }}{% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Enabled Capabilities Summary -->
+    <div class="space-y-2 pt-1">
+      <h3 class="text-xs font-bold uppercase tracking-wider text-[#4A5568]">
+        {% trans "Included Capabilities" %}
+      </h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs sm:text-sm">
+        {% for feat in feature_rows %}
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border {% if feat.enabled %}bg-[#E6F8F7]/70 border-[#12B3B0]/35 text-[#0D1B3E]{% else %}bg-[#F7FAFC] border-slate-200 text-[#4A5568]{% endif %} min-w-0">
+          <span class="font-medium truncate">{{ feat.label }}</span>
+          <span class="font-bold shrink-0 {% if feat.enabled %}text-[#0A7B79]{% else %}text-slate-500{% endif %}">
+            {% if feat.enabled %}✓ {% trans "On" %}{% else %}{% trans "Off" %}{% endif %}
+          </span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </section>
+
+  <!-- Account Profile & Security Forms -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+
+    <!-- Profile & Phone Form Card -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-4 min-w-0">
+      <div>
+        <h2 class="text-lg font-extrabold text-[#0D1B3E]">👤 {% trans "Profile & Contact" %}</h2>
+        <p class="text-xs sm:text-sm text-[#4A5568] mt-0.5">
+          {% trans "Keep your contact name, phone number, and workspace details up to date." %}
+        </p>
+      </div>
+
+      {% if profile_form.non_field_errors %}
+        {% for error in profile_form.non_field_errors %}
+        <div role="alert" class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm font-semibold">
+          {{ error }}
+        </div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="post" action="{% url 'inventory:account_update_profile' %}" id="accountProfileForm" class="space-y-4" novalidate>
+        {% csrf_token %}
+
+        <div>
+          <label for="{{ profile_form.full_name.id_for_label }}" class="block text-xs sm:text-sm font-semibold text-[#0D1B3E] mb-1.5">
+            {{ profile_form.full_name.label }} <span aria-hidden="true" class="text-rose-600">*</span>
+          </label>
+          {{ profile_form.full_name }}
+          {% if profile_form.full_name.errors %}
+          <p role="alert" class="mt-1 text-xs sm:text-sm font-medium text-rose-700">{{ profile_form.full_name.errors.0 }}</p>
+          {% endif %}
+        </div>
+
+        <div>
+          <label for="{{ profile_form.phone.id_for_label }}" class="block text-xs sm:text-sm font-semibold text-[#0D1B3E] mb-1.5">
+            {{ profile_form.phone.label }} <span class="font-normal text-[#4A5568]">({% trans "optional" %})</span>
+          </label>
+          {{ profile_form.phone }}
+          <p class="mt-1 text-xs text-[#4A5568]">{% trans "Optional contact phone (7–15 digits, e.g. +34 612 345 678)." %}</p>
+          {% if profile_form.phone.errors %}
+          <p id="err_account_phone" role="alert" class="mt-1 text-xs sm:text-sm font-medium text-rose-700">{{ profile_form.phone.errors.0 }}</p>
+          {% endif %}
+        </div>
+
+        {% if organization %}
+          {% if can_edit_workspace %}
+          <div>
+            <label for="{{ profile_form.workspace_name.id_for_label }}" class="block text-xs sm:text-sm font-semibold text-[#0D1B3E] mb-1.5">
+              {{ profile_form.workspace_name.label }}
+            </label>
+            {{ profile_form.workspace_name }}
+            {% if profile_form.workspace_name.errors %}
+            <p role="alert" class="mt-1 text-xs sm:text-sm font-medium text-rose-700">{{ profile_form.workspace_name.errors.0 }}</p>
+            {% endif %}
+          </div>
+          {% else %}
+          <div>
+            <div class="block text-xs sm:text-sm font-semibold text-[#0D1B3E] mb-1">{% trans "Store or Workspace Name" %}</div>
+            <div class="px-4 py-3 rounded-xl border border-slate-200 bg-[#F7FAFC] text-sm text-[#4A5568] break-words">
+              {{ organization.name }}
+            </div>
+          </div>
+          {% endif %}
+        {% endif %}
+
+        <button type="submit"
+                id="saveAccountProfileBtn"
+                class="w-full py-3 px-4 min-h-[48px] bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] font-extrabold rounded-xl shadow-xs transition-colors text-sm sm:text-base">
+          {% trans "Save Profile" %}
+        </button>
+      </form>
+    </section>
+
+    <!-- Security Stack: Change Email & Change Password -->
+    <div class="space-y-6 min-w-0">
+
+      <!-- Verified Email Change Card -->
+      <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-[#0D1B3E]">✉️ {% trans "Change Email Address" %}</h2>
+          <p class="text-xs sm:text-sm text-[#4A5568] mt-0.5 break-words">
+            {% trans "Current email:" %} <strong class="text-[#0D1B3E] break-all">{{ user.email|default:"—" }}</strong>.
+            {% trans "We send a verification link to your new address before switching." %}
+          </p>
+        </div>
+
+        {% if email_form.non_field_errors %}
+          {% for error in email_form.non_field_errors %}
+          <div role="alert" class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm font-semibold">
+            {{ error }}
+          </div>
+          {% endfor %}
+        {% endif %}
+
+        <form method="post" action="{% url 'inventory:account_request_email_change' %}" id="accountEmailForm" class="space-y-4" novalidate>
+          {% csrf_token %}
+
+          <div>
+            <label for="{{ email_form.new_email.id_for_label }}" class="block text-xs sm:text-sm font-semibold text-[#0D1B3E] mb-1.5">
+              {{ email_form.new_email.label }} <span aria-hidden="true" class="text-rose-600">*</span>
+            </label>
+            {{ email_form.new_email }}
+            {% if email_form.new_email.errors %}
+            <p role="alert" class="mt-1 text-xs sm:text-sm font-medium text-rose-700">{{ email_form.new_email.errors.0 }}</p>
+            {% endif %}
+          </div>
+
+          <div>
+            <label for="{{ email_form.current_password.id_for_label }}" class="block text-xs sm:text-sm font-semibold text-[#0D1B3E] mb-1.5">
+              {{ email_form.current_password.label }} <span aria-hidden="true" class="text-rose-600">*</span>
+            </label>
+            {{ email_form.current_password }}
+            {% if email_form.current_password.errors %}
+            <p role="alert" class="mt-1 text-xs sm:text-sm font-medium text-rose-700">{{ email_form.current_password.errors.0 }}</p>
+            {% endif %}
+          </div>
+
+          <button type="submit"
+                  id="requestEmailChangeBtn"
+                  class="w-full py-3 px-4 min-h-[48px] bg-[#0D1B3E] hover:bg-[#162A5A] text-white font-bold rounded-xl shadow-xs transition-colors text-sm sm:text-base">
+            {% trans "Send Verification to New Email" %}
+          </button>
+        </form>
+      </section>
+
+      <!-- Change Password Card -->
+      <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-[#0D1B3E]">🔐 {% trans "Change Password" %}</h2>
+          <p class="text-xs sm:text-sm text-[#4A5568] mt-0.5">
+            {% trans "Your active session stays signed in after updating your password." %}
+          </p>
+        </div>
+
+        {% if password_form.non_field_errors %}
+          {% for error in password_form.non_field_errors %}
+          <div role="alert" class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm font-semibold">
+            {{ error }}
+          </div>
+          {% endfor %}
+        {% endif %}
+
+        <form method="post" action="{% url 'inventory:account_change_password' %}" id="accountPasswordForm" class="space-y-4" novalidate>
+          {% csrf_token %}
+
+          <div>
+            <label for="{{ password_form.current_password.id_for_label }}" class="block text-xs sm:text-sm font-semibold text-[#0D1B3E] mb-1.5">
+              {{ password_form.current_password.label }} <span aria-hidden="true" class="text-rose-600">*</span>
+            </label>
+            {{ password_form.current_password }}
+            {% if password_form.current_password.errors %}
+            <p role="alert" class="mt-1 text-xs sm:text-sm font-medium text-rose-700">{{ password_form.current_password.errors.0 }}</p>
+            {% endif %}
+          </div>
+
+          <div>
+            <label for="{{ password_form.new_password1.id_for_label }}" class="block text-xs sm:text-sm font-semibold text-[#0D1B3E] mb-1.5">
+              {{ password_form.new_password1.label }} <span aria-hidden="true" class="text-rose-600">*</span>
+            </label>
+            {{ password_form.new_password1 }}
+            {% if password_form.new_password1.errors %}
+            <p role="alert" class="mt-1 text-xs sm:text-sm font-medium text-rose-700">{{ password_form.new_password1.errors.0 }}</p>
+            {% endif %}
+          </div>
+
+          <div>
+            <label for="{{ password_form.new_password2.id_for_label }}" class="block text-xs sm:text-sm font-semibold text-[#0D1B3E] mb-1.5">
+              {{ password_form.new_password2.label }} <span aria-hidden="true" class="text-rose-600">*</span>
+            </label>
+            {{ password_form.new_password2 }}
+            {% if password_form.new_password2.errors %}
+            <p role="alert" class="mt-1 text-xs sm:text-sm font-medium text-rose-700">{{ password_form.new_password2.errors.0 }}</p>
+            {% endif %}
+          </div>
+
+          <button type="submit"
+                  id="changePasswordBtn"
+                  class="w-full py-3 px-4 min-h-[48px] bg-[#0D1B3E] hover:bg-[#162A5A] text-white font-bold rounded-xl shadow-xs transition-colors text-sm sm:text-base">
+            {% trans "Update Password" %}
+          </button>
+        </form>
+      </section>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -34,6 +34,7 @@ class InventoryConfig(AppConfig):
     def ready(self):
         from django.db import connections
 
+        from . import checks  # noqa: F401
         from .services.search_service import register_sqlite_search_functions
 
         post_migrate.connect(ensure_default_role_groups, sender=self)

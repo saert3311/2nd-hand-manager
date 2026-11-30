@@ -1,7 +1,7 @@
 {% extends "inventory/base.html" %}
 {% load i18n static %}
 
-{% block title %}{% trans "Edit Provider" %} - {{ provider.name }} - 2ndHand Staging{% endblock %}
+{% block title %}{% trans "Edit Provider" %} - {{ provider.name }} — {{ SAAS_BRAND_NAME|default:"Rápido Pack" }}{% endblock %}
 
 {% block content %}
 <div class="max-w-2xl mx-auto space-y-6">
@@ -9,20 +9,20 @@
   <!-- Header with Back Link -->
   <div class="space-y-2">
     <div>
-      <a href="{% url 'inventory:pallets' %}?tab=providers" class="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-800 transition">
+      <a href="{% url 'inventory:pallets' %}?tab=providers" class="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-[#0A7B79] hover:text-[#0D1B3E] transition-colors">
         &larr; {% trans "Back to Providers" %}
       </a>
     </div>
     <div class="flex flex-wrap items-center justify-between gap-2">
-      <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight flex items-center gap-2 min-w-0 break-words">
+      <h1 class="text-2xl sm:text-3xl font-black text-[#0D1B3E] tracking-tight flex items-center gap-2 min-w-0 break-words">
         <span aria-hidden="true">{{ provider.type_icon }}</span>
         <span>{% trans "Edit Provider" %}: {{ provider.name }}</span>
       </h1>
       <div class="flex flex-wrap items-center gap-1.5">
-        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-800 border border-indigo-200">
+        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#E6F8F7] text-[#0D1B3E] border border-[#12B3B0]/40">
           📦 {{ pallets_count }} {% trans "pallets" %}
         </span>
-        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200">
+        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#F7FAFC] text-[#0D1B3E] border border-slate-200">
           🏷️ {{ products_count }} {% trans "items" %}
         </span>
       </div>
@@ -102,13 +102,13 @@
       <!-- Actions -->
       <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
         <a href="{% url 'inventory:pallets' %}?tab=providers"
-           class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold rounded-xl transition min-h-[42px] inline-flex items-center">
+           class="px-4 py-2.5 bg-[#F7FAFC] hover:bg-slate-200 text-[#0D1B3E] border border-slate-200 text-xs sm:text-sm font-bold rounded-xl transition-colors min-h-[42px] inline-flex items-center">
           {% trans "Cancel" %}
         </a>
 
         <button type="submit" id="btnSaveProvider"
                 data-loading-text="{% trans 'Saving...' %}"
-                class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-base sm:text-sm cursor-pointer min-h-[42px]">
+                class="px-5 py-2.5 bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] font-extrabold rounded-xl shadow-sm transition-colors flex items-center justify-center gap-2 text-base sm:text-sm cursor-pointer min-h-[42px]">
           <span>💾</span>
           <span>{% trans "Save Changes" %}</span>
         </button>

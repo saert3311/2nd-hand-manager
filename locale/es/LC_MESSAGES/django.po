@@ -4575,20 +4575,32 @@ msgstr "Ver solo con stock"
 msgid "1. Pickup in Alfafar"
 msgstr "1. Recogida en Alfafar"
 
-msgid "Hold 24h free via WhatsApp, test in store with power, and pay by Cash, Bizum, or Card."
-msgstr "Reserva 24h gratis por WhatsApp, pruébalo con enchufe y paga con Efectivo, Bizum o Tarjeta."
+msgid ""
+"Hold 24h free via WhatsApp, test in store with power, and pay by Cash, "
+"Bizum, or Card."
+msgstr ""
+"Reserva 24h gratis por WhatsApp, pruébalo con enchufe y paga con Efectivo, "
+"Bizum o Tarjeta."
 
 msgid "2. Protected shipping"
 msgstr "2. Envío protegido"
 
-msgid "Available on items listed on Wallapop, Vinted, or Milanuncios with escrow protection and shock-proof packaging."
-msgstr "Disponible en artículos publicados en Wallapop, Vinted o Milanuncios con pago seguro y embalaje protector."
+msgid ""
+"Available on items listed on Wallapop, Vinted, or Milanuncios with escrow "
+"protection and shock-proof packaging."
+msgstr ""
+"Disponible en artículos publicados en Wallapop, Vinted o Milanuncios con "
+"pago seguro y embalaje protector."
 
 msgid "3. Inspected & real photos"
 msgstr "3. Revisado y fotos reales"
 
-msgid "Every unit is checked in Alfafar. Need extra photos or video? Ask us directly on WhatsApp."
-msgstr "Cada unidad se revisa en Alfafar. ¿Quieres más fotos o vídeo? Pídenoslo por WhatsApp."
+msgid ""
+"Every unit is checked in Alfafar. Need extra photos or video? Ask us "
+"directly on WhatsApp."
+msgstr ""
+"Cada unidad se revisa en Alfafar. ¿Quieres más fotos o vídeo? Pídenoslo por "
+"WhatsApp."
 
 msgid "Privacy"
 msgstr "Privacidad"
@@ -4608,14 +4620,23 @@ msgstr "Control de Cookies"
 msgid "Temporarily close cookie notice"
 msgstr "Cerrar aviso de cookies temporalmente"
 
-msgid "At Rápido Pack Valencia we use essential technical cookies for secure operation and Google analytics cookies to measure visits in aggregate and improve our catalog."
-msgstr "En Rápido Pack Valencia utilizamos cookies técnicas necesarias para el funcionamiento seguro del sitio y cookies analíticas de Google para medir de forma agregada las visitas y mejorar nuestro catálogo."
+msgid ""
+"At Rápido Pack Valencia we use essential technical cookies for secure "
+"operation and Google analytics cookies to measure visits in aggregate and "
+"improve our catalog."
+msgstr ""
+"En Rápido Pack Valencia utilizamos cookies técnicas necesarias para el "
+"funcionamiento seguro del sitio y cookies analíticas de Google para medir de"
+" forma agregada las visitas y mejorar nuestro catálogo."
 
 msgid "Technical & Security Cookies"
 msgstr "Cookies Técnicas y Seguridad"
 
-msgid "Essential for navigation, Turnstile anti-spam, and saving your preferences."
-msgstr "Imprescindibles para navegación, Turnstile anti-spam y guardar tus preferencias."
+msgid ""
+"Essential for navigation, Turnstile anti-spam, and saving your preferences."
+msgstr ""
+"Imprescindibles para navegación, Turnstile anti-spam y guardar tus "
+"preferencias."
 
 msgid "Mandatory"
 msgstr "Obligatorias"
@@ -4623,7 +4644,8 @@ msgstr "Obligatorias"
 msgid "Analytics Cookies (Google)"
 msgstr "Cookies Analíticas (Google)"
 
-msgid "Anonymous aggregated measurement of web traffic and most viewed sections."
+msgid ""
+"Anonymous aggregated measurement of web traffic and most viewed sections."
 msgstr "Medición agregada anónima de tráfico web y secciones más vistas."
 
 msgid "Read Cookies Policy"
@@ -4641,14 +4663,23 @@ msgstr "Rechazar"
 msgid "Configure preferences"
 msgstr "Configurar preferencias"
 
-msgid "%(category)s at Rápido Pack Valencia (Alfafar): inspected second-hand and outlet items, free 24h WhatsApp hold, in-store testing benches, and protected shipping across Spain."
-msgstr "%(category)s en Rápido Pack Valencia (Alfafar): artículos revisados de segunda mano y outlet, reserva gratis 24h por WhatsApp, bancos de prueba con enchufe y envío protegido a toda España."
+msgid ""
+"%(category)s at Rápido Pack Valencia (Alfafar): inspected second-hand and "
+"outlet items, free 24h WhatsApp hold, in-store testing benches, and "
+"protected shipping across Spain."
+msgstr ""
+"%(category)s en Rápido Pack Valencia (Alfafar): artículos revisados de "
+"segunda mano y outlet, reserva gratis 24h por WhatsApp, bancos de prueba con"
+" enchufe y envío protegido a toda España."
 
 msgid "Catalog products"
 msgstr "Productos del catálogo"
 
-msgid "Too many failed login attempts. Please wait a few minutes and try again."
-msgstr "Demasiados intentos de inicio de sesión fallidos. Espera unos minutos e inténtalo de nuevo."
+msgid ""
+"Too many failed login attempts. Please wait a few minutes and try again."
+msgstr ""
+"Demasiados intentos de inicio de sesión fallidos. Espera unos minutos e "
+"inténtalo de nuevo."
 
 msgid "Too many AI requests. Please wait a moment and try again."
 msgstr "Demasiadas solicitudes de IA. Espera un momento e inténtalo de nuevo."
@@ -4665,11 +4696,16 @@ msgstr "Mostrar %(count)s productos por página"
 msgid "AI Web Research Data"
 msgstr "Datos de Investigación Web con IA"
 
-msgid "Structured brand/model identification, technical specifications, and web reference sources from Gemini Google Search Grounding"
-msgstr "Identificación estructurada de marca/modelo, especificaciones técnicas y fuentes web de referencia mediante Gemini Google Search Grounding"
+msgid ""
+"Structured brand/model identification, technical specifications, and web "
+"reference sources from Gemini Google Search Grounding"
+msgstr ""
+"Identificación estructurada de marca/modelo, especificaciones técnicas y "
+"fuentes web de referencia mediante Gemini Google Search Grounding"
 
 msgid "AI listing successfully generated with live web research!"
-msgstr "¡Anuncio con IA generado con éxito mediante investigación web en vivo!"
+msgstr ""
+"¡Anuncio con IA generado con éxito mediante investigación web en vivo!"
 
 msgid "Web Research (AliExpress / Web)"
 msgstr "Investigar en Web (AliExpress / Web)"
@@ -4686,8 +4722,12 @@ msgstr "Pista de búsqueda o código de modelo (opcional)"
 msgid "e.g. HY300, Magcubic, EAN or AliExpress keyword..."
 msgstr "ej. HY300, Magcubic, EAN o palabra clave de AliExpress..."
 
-msgid "Optional hint to guide Google Search toward the exact model, AliExpress listing, or spec sheet."
-msgstr "Pista opcional para orientar la búsqueda en Google hacia el modelo exacto, anuncio en AliExpress o ficha técnica."
+msgid ""
+"Optional hint to guide Google Search toward the exact model, AliExpress "
+"listing, or spec sheet."
+msgstr ""
+"Pista opcional para orientar la búsqueda en Google hacia el modelo exacto, "
+"anuncio en AliExpress o ficha técnica."
 
 msgid "Web Research Insights"
 msgstr "Hallazgos de Investigación Web"
@@ -4719,9 +4759,3015 @@ msgstr "Buscando en AliExpress, Amazon y catálogos web..."
 msgid "Drafting grounded specs, pricing & listing copy..."
 msgstr "Redactando ficha técnica, tasación y texto del anuncio..."
 
-msgid "Web search was temporarily unavailable; AI listing was generated using standard photo analysis."
-msgstr "La búsqueda web no estaba disponible temporalmente; el anuncio con IA se generó usando el análisis estándar de fotos."
+msgid ""
+"Web search was temporarily unavailable; AI listing was generated using "
+"standard photo analysis."
+msgstr ""
+"La búsqueda web no estaba disponible temporalmente; el anuncio con IA se "
+"generó usando el análisis estándar de fotos."
 
-msgid "Sampling temperature between 0.0 and 1.0 (use 0.0–0.1 for strict template consistency across runs)."
-msgstr "Temperatura de muestreo entre 0.0 y 1.0 (usa 0.0–0.1 para mantener consistencia estricta de plantilla entre ejecuciones)."
+msgid ""
+"Sampling temperature between 0.0 and 1.0 (use 0.0–0.1 for strict template "
+"consistency across runs)."
+msgstr ""
+"Temperatura de muestreo entre 0.0 y 1.0 (usa 0.0–0.1 para mantener "
+"consistencia estricta de plantilla entre ejecuciones)."
 
+msgid "%(brand)s — Confirm your email address"
+msgstr "%(brand)s — Confirma tu dirección de correo"
+
+msgid ""
+"1 credit per standard identification or copywriting draft. Upgrade or "
+"customize limits anytime."
+msgstr ""
+"1 crédito por identificación estándar o borrador de anuncio. Mejora de plan "
+"o personaliza límites en cualquier momento."
+
+msgid "A pallet with this number already exists in your workspace."
+msgstr "Ya existe un palet con este número en tu espacio de trabajo."
+
+msgid "A provider with this name already exists in your workspace."
+msgstr "Ya existe un proveedor con este nombre en tu espacio de trabajo."
+
+msgid "AI Credit Balance"
+msgstr "Saldo de Créditos IA"
+
+msgid "AI Credits"
+msgstr "Créditos IA"
+
+msgid "AI Live Web Research"
+msgstr "Investigación Web con IA en Vivo"
+
+msgid "AI Policy Analyzer is a Pro feature not enabled on your current plan."
+msgstr ""
+"El Analizador de Políticas IA es una función Pro no habilitada en tu plan "
+"actual."
+
+msgid "AI Pricing & Valuation Benchmarks"
+msgstr "Tasación y Referencias de Precio con IA"
+
+msgid "AI Pricing Estimates"
+msgstr "Estimaciones de Precio IA"
+
+msgid "AI Retail & Resale Valuation Estimates"
+msgstr "Estimaciones IA de PVP Nuevo y Reventa"
+
+msgid "AI Second-Hand Inventory & Listing SaaS"
+msgstr "SaaS de Inventario y Anuncios de Segunda Mano con IA"
+
+msgid "AI Web Research is a Pro feature not enabled on your current plan."
+msgstr ""
+"La Investigación Web con IA es una función Pro no habilitada en tu plan "
+"actual."
+
+msgid "AI product identification & bilingual copywriting"
+msgstr "Identificación IA de productos y redacción bilingüe"
+
+msgid "Account created! Check your inbox to confirm %(email)s."
+msgstr ""
+"¡Cuenta creada! Revisa tu bandeja de entrada para confirmar %(email)s."
+
+msgid "Actions"
+msgstr "Acciones"
+
+msgid "Active Catalog"
+msgstr "Catálogo Activo"
+
+msgid "Active Items"
+msgstr "Artículos Activos"
+
+msgid "Active Products"
+msgstr "Productos Activos"
+
+msgid ""
+"Active product limit reached (%(current)d / %(limit)d). Mark sold items or "
+"archive drafts to free capacity."
+msgstr ""
+"Límite de productos activos alcanzado (%(current)d / %(limit)d). Marca "
+"artículos vendidos o archiva borradores para liberar espacio."
+
+msgid "Active products"
+msgstr "Productos activos"
+
+msgid "Active products used"
+msgstr "Productos activos usados"
+
+msgid "Add Assistant or Manager Seat"
+msgstr "Añadir Asistente o Responsable"
+
+msgid "All Statuses"
+msgstr "Todos los estados"
+
+msgid "Already have an account?"
+msgstr "¿Ya tienes una cuenta?"
+
+msgid ""
+"An account with this email already exists. Try signing in or resetting your "
+"password."
+msgstr ""
+"Ya existe una cuenta con este correo. Prueba a iniciar sesión o restablecer "
+"tu contraseña."
+
+msgid "Approval status"
+msgstr "Estado de aprobación"
+
+msgid "Approve Workspace"
+msgstr "Aprobar espacio"
+
+msgid "Attach / Create Seat"
+msgstr "Vincular / Crear usuario"
+
+msgid "Attached %(email)s to %(org)s as %(role)s."
+msgstr "Se vinculó a %(email)s en %(org)s como %(role)s."
+
+msgid "Auto-generate if blank"
+msgstr "Generar automáticamente si está vacío"
+
+msgid ""
+"Automatically estimate new retail price (MSRP) and recommended second-hand "
+"resale ranges directly from product photos."
+msgstr ""
+"Estima automáticamente el precio nuevo (PVP) y el rango recomendado de "
+"reventa directamente desde las fotos del producto."
+
+msgid "Back to Platform Control Plane"
+msgstr "Volver al Panel de Control de Plataforma"
+
+msgid "Back to Sign In"
+msgstr "Volver a Iniciar Sesión"
+
+msgid "Base Free Trial Allowance"
+msgstr "Capacidad Base de Prueba Gratuita"
+
+msgid "Built for Second-Hand Shops & Resellers"
+msgstr "Diseñado para Tiendas de Segunda Mano y Vendedores"
+
+msgid "Capture"
+msgstr "Captura"
+
+msgid ""
+"Catalog second-hand inventory faster with AI photo identification, "
+"marketplace copywriting, and listing compliance checks."
+msgstr ""
+"Cataloga inventario de segunda mano más rápido con identificación por foto "
+"con IA, redacción de anuncios y revisión de políticas."
+
+msgid "Check Your Email"
+msgstr "Revisa tu Correo"
+
+msgid "Check your inbox and click the activation link to verify your account."
+msgstr ""
+"Revisa tu bandeja de entrada y haz clic en el enlace de activación para "
+"verificar tu cuenta."
+
+msgid "Choose New Password"
+msgstr "Elegir Nueva Contraseña"
+
+msgid "Choose a new password by opening this link:"
+msgstr "Elige una nueva contraseña abriendo este enlace:"
+
+msgid "ClauseGuard AI Policy Analyzer"
+msgstr "Analizador de Políticas ClauseGuard IA"
+
+msgid "ClauseGuard verification failed: %(error)s"
+msgstr "Error en la verificación ClauseGuard: %(error)s"
+
+msgid "Confirm New Password"
+msgstr "Confirmar Nueva Contraseña"
+
+msgid "Confirm workspace slug"
+msgstr "Confirmar slug del espacio"
+
+msgid "Confirm your email address"
+msgstr "Confirma tu dirección de correo"
+
+msgid "Confirmation slug did not match %(slug)s. Purge aborted."
+msgstr ""
+"El slug de confirmación no coincide con %(slug)s. Eliminación cancelada."
+
+msgid "Create Account"
+msgstr "Crear Cuenta"
+
+msgid "Create Free Account"
+msgstr "Crear Cuenta Gratuita"
+
+msgid "Create free workspace"
+msgstr "Crear espacio gratuito"
+
+msgid "Create your workspace"
+msgstr "Crea tu espacio de trabajo"
+
+msgid "Created %(role)s account %(email)s with temporary password: %(pw)s"
+msgstr "Cuenta %(role)s creada para %(email)s con contraseña temporal: %(pw)s"
+
+msgid "Created %(role)s account for %(email)s."
+msgstr "Cuenta %(role)s creada para %(email)s."
+
+msgid "Credit adjustment delta must be a whole integer."
+msgstr "El ajuste de créditos debe ser un número entero."
+
+msgid "Credits Used"
+msgstr "Créditos Usados"
+
+msgid "Django Admin"
+msgstr "Admin de Django"
+
+msgid ""
+"Draft persuasive Spanish or English listings, set prices, and organize "
+"Wallapop, Vinted, or Milanuncios links."
+msgstr ""
+"Redacta anuncios atractivos en español o inglés, fija precios y organiza "
+"enlaces de Wallapop, Vinted o Milanuncios."
+
+msgid "Effective:"
+msgstr "Vigente:"
+
+msgid "Email"
+msgstr "Correo electrónico"
+
+msgid "Email Address"
+msgstr "Dirección de Correo"
+
+msgid ""
+"Enter your account email address and we will send a password reset link."
+msgstr ""
+"Introduce el correo de tu cuenta y te enviaremos un enlace para restablecer "
+"la contraseña."
+
+msgid "Enter your new password below to regain access to your workspace."
+msgstr ""
+"Introduce tu nueva contraseña para recuperar el acceso a tu espacio de "
+"trabajo."
+
+msgid "Feature Flag Overrides"
+msgstr "Anulación de Feature Flags"
+
+msgid "Filter"
+msgstr "Filtrar"
+
+msgid "Filter by workspace, slug, or owner email..."
+msgstr "Filtrar por espacio, slug o correo del propietario..."
+
+msgid "Firewall Hits"
+msgstr "Alertas Firewall"
+
+msgid "Force Disable (OFF)"
+msgstr "Forzar Desactivar (OFF)"
+
+msgid "Force Enable (ON)"
+msgstr "Forzar Activar (ON)"
+
+msgid "Forgot password?"
+msgstr "¿Olvidaste tu contraseña?"
+
+msgid ""
+"Free Trial includes 50 active products and 100 monthly AI credits — no "
+"credit card required."
+msgstr ""
+"La Prueba Gratuita incluye 50 productos activos y 100 créditos IA al mes — "
+"sin tarjeta de crédito."
+
+msgid "Full Name"
+msgstr "Nombre Completo"
+
+msgid "Generate listings & track sync"
+msgstr "Genera anuncios y controla sincronización"
+
+msgid "Get Started"
+msgstr "Empezar"
+
+msgid "Go to Workspace"
+msgstr "Ir al Espacio de Trabajo"
+
+msgid "Got it"
+msgstr "Entendido"
+
+msgid "Grant / Deduct AI Credits (+/-)"
+msgstr "Otorgar / Descontar Créditos IA (+/-)"
+
+msgid ""
+"Ground Gemini Vision copywriting with live Google Search model specs, "
+"technical sheets, and current market prices."
+msgstr ""
+"Respalda la redacción de Gemini Vision con fichas técnicas y precios de "
+"mercado reales vía Google Search."
+
+msgid "Hello,"
+msgstr "Hola,"
+
+msgid ""
+"Hello %(name)s,\n"
+"\n"
+"Thank you for creating your %(workspace)s workspace on %(brand)s.\n"
+"Click the link below to verify your email address and activate your account:\n"
+"\n"
+"%(url)s\n"
+"\n"
+"If you did not request this account, you can safely ignore this message.\n"
+msgstr ""
+"Hola %(name)s,\n"
+"\n"
+"Gracias por crear tu espacio %(workspace)s en %(brand)s.\n"
+"Haz clic en el siguiente enlace para verificar tu correo y activar tu cuenta:\n"
+"\n"
+"%(url)s\n"
+"\n"
+"Si no solicitaste esta cuenta, puedes ignorar este mensaje.\n"
+
+msgid "Heuristic prompt-injection detections logged across AI endpoints."
+msgstr ""
+"Detecciones heurísticas de inyección de prompts registradas en los endpoints"
+" IA."
+
+msgid "Hide"
+msgstr "Ocultar"
+
+msgid ""
+"If an account exists for that email address, you will receive instructions "
+"to set a new password shortly."
+msgstr ""
+"Si existe una cuenta asociada a ese correo, recibirás instrucciones para "
+"crear una nueva contraseña en unos minutos."
+
+msgid ""
+"If an unverified account matches that email address, a new verification link"
+" has been sent."
+msgstr ""
+"Si existe una cuenta sin verificar con ese correo, hemos enviado un nuevo "
+"enlace de activación."
+
+msgid "If you did not request this change, you can ignore this email."
+msgstr "Si no solicitaste este cambio, puedes ignorar este correo."
+
+msgid "Inherit Plan"
+msgstr "Heredar del Plan"
+
+msgid ""
+"Insufficient AI credits for this action (requires %(required)d, remaining "
+"balance %(balance)d)."
+msgstr ""
+"Créditos IA insuficientes para esta acción (requiere %(required)d, saldo "
+"restante %(balance)d)."
+
+msgid "Internal"
+msgstr "Interno"
+
+msgid "Internal Notes"
+msgstr "Notas Internas"
+
+msgid "Invalid credit weight for %(action)s."
+msgstr "Peso de crédito no válido para %(action)s."
+
+msgid "Invalid numeric value for %(field)s."
+msgstr "Valor numérico no válido para %(field)s."
+
+msgid ""
+"Invite mobile intake assistants to photograph incoming stock and answer "
+"product clarifications."
+msgstr ""
+"Invita a asistentes móviles para fotografiar mercancía entrante y responder "
+"dudas de productos."
+
+msgid ""
+"Leave numeric override inputs blank to inherit defaults from the selected "
+"plan."
+msgstr ""
+"Deja en blanco las anulaciones numéricas para heredar los valores del plan "
+"seleccionado."
+
+msgid "Ledger Reason"
+msgstr "Motivo del Movimiento"
+
+msgid "Locked Pro features clicked by tenant users across workspaces."
+msgstr "Funciones Pro bloqueadas pulsadas por usuarios en los espacios."
+
+msgid "Manage"
+msgstr "Gestionar"
+
+msgid ""
+"Manage SaaS tenants, feature flags, parameterized AI credits, Pro demand "
+"radar, and prompt firewall logs."
+msgstr ""
+"Gestiona clientes SaaS, feature flags, créditos IA parametrizados, radar de "
+"demanda Pro y alertas del firewall de prompts."
+
+msgid "Max Active Products Override"
+msgstr "Anular Máx. Productos Activos"
+
+msgid "Max Photos / Product Override"
+msgstr "Anular Máx. Fotos / Producto"
+
+msgid "Max Seats Override"
+msgstr "Anular Máx. Usuarios"
+
+msgid "Member email address is required."
+msgstr "El correo electrónico del miembro es obligatorio."
+
+msgid "Minimum 8 characters. Use a unique password."
+msgstr "Mínimo 8 caracteres. Usa una contraseña única."
+
+msgid "Mobile photo intake with automatic WebP compression"
+msgstr "Captura móvil de fotos con compresión automática WebP"
+
+msgid "Monthly AI Credits Override"
+msgstr "Anular Créditos IA Mensuales"
+
+msgid "Monthly AI credits"
+msgstr "Créditos IA mensuales"
+
+msgid "Multi-Marketplace Sync Tracker"
+msgstr "Seguimiento de Sincronización Multicanal"
+
+msgid "Multi-channel sales tracking & trash recovery"
+msgstr "Seguimiento de ventas multicanal y papelera recuperable"
+
+msgid "New Password"
+msgstr "Nueva Contraseña"
+
+msgid "New here?"
+msgstr "¿Nuevo aquí?"
+
+msgid "No AI credit transactions yet."
+msgstr "Aún no hay movimientos de créditos IA."
+
+msgid "No active workspace organization is assigned to your account."
+msgstr "No tienes ningún espacio de trabajo activo asignado a tu cuenta."
+
+msgid "No locked-feature interest events recorded yet."
+msgstr "Aún no se han registrado clics en funciones Pro bloqueadas."
+
+msgid "No organizations matched your filter."
+msgstr "Ninguna organización coincide con tu filtro."
+
+msgid "No prompt firewall alerts recorded."
+msgstr "No hay alertas del firewall de prompts registradas."
+
+msgid ""
+"Note: Private beta workspaces also require administrator approval before "
+"first sign-in."
+msgstr ""
+"Nota: Los espacios en beta privada también requieren aprobación del "
+"administrador antes del primer acceso."
+
+msgid "OFF"
+msgstr "OFF"
+
+msgid "ON"
+msgstr "ON"
+
+msgid ""
+"Pallets & Providers ROI Hub is a Pro feature not enabled on your current "
+"plan."
+msgstr ""
+"El Centro de Palets y Proveedores ROI es una función Pro no habilitada en tu"
+" plan actual."
+
+msgid "Pallets & Suppliers ROI Hub"
+msgstr "Centro ROI de Palets y Proveedores"
+
+msgid "Parameterized AI Credit Cost Overrides"
+msgstr "Costes Parametrizados por Acción IA"
+
+msgid "Password (optional)"
+msgstr "Contraseña (opcional)"
+
+msgid "Password Updated"
+msgstr "Contraseña Actualizada"
+
+msgid "Password reset sent"
+msgstr "Enlace de restablecimiento enviado"
+
+msgid "Password reset — Rápido Pack"
+msgstr "Restablecer contraseña — Rápido Pack"
+
+msgid "Password updated successfully"
+msgstr "Contraseña actualizada correctamente"
+
+msgid "Pending Approval"
+msgstr "Pendiente de Aprobación"
+
+msgid "Permanently Purge Workspace"
+msgstr "Eliminar Espacio Permanentemente"
+
+msgid ""
+"Photo limit exceeded (maximum %(limit)d photos per product on your plan)."
+msgstr ""
+"Límite de fotos superado (máximo %(limit)d fotos por producto en tu plan)."
+
+msgid "Plan"
+msgstr "Plan"
+
+msgid "Plan, Feature Flags & Parameterized Limits"
+msgstr "Plan, Feature Flags y Límites Parametrizados"
+
+msgid "Platform"
+msgstr "Plataforma"
+
+msgid "Platform Control Plane"
+msgstr "Panel de Control de Plataforma"
+
+msgid "Platform administrator privileges required."
+msgstr "Se requieren privilegios de administrador de plataforma."
+
+msgid "Platform superusers cannot be attached as standard tenant seats."
+msgstr ""
+"Los superadministradores de plataforma no pueden vincularse como usuarios "
+"estándar de tienda."
+
+msgid "Pro Clicks"
+msgstr "Clics Pro"
+
+msgid "Pro Feature"
+msgstr "Función Pro"
+
+msgid "Pro Feature Demand Radar"
+msgstr "Radar de Demanda Funciones Pro"
+
+msgid "Pro access can be enabled by the workspace administrator."
+msgstr "El administrador de la plataforma puede habilitar el acceso Pro."
+
+msgid "Purge Forever"
+msgstr "Eliminar para siempre"
+
+msgid "Purge Tenant"
+msgstr "Eliminar Cliente"
+
+msgid "Purged workspace %(name)s and deleted %(files)d stored media file(s)."
+msgstr "Se eliminó el espacio %(name)s y %(files)d archivo(s) multimedia."
+
+msgid "Reactivate"
+msgstr "Reactivar"
+
+msgid "Recent AI Credit Ledger"
+msgstr "Historial Reciente de Créditos IA"
+
+msgid "Recent Prompt Firewall Alerts"
+msgstr "Alertas Recientes del Firewall IA"
+
+msgid "Recording your early-access interest..."
+msgstr "Registrando tu interés en acceso anticipado..."
+
+msgid "Remaining AI credits"
+msgstr "Créditos IA restantes"
+
+msgid "Request New Link"
+msgstr "Solicitar Nuevo Enlace"
+
+msgid "Resend Verification Email"
+msgstr "Reenviar Correo de Verificación"
+
+msgid "Reset Password"
+msgstr "Restablecer Contraseña"
+
+msgid "Reset link invalid or expired"
+msgstr "Enlace de restablecimiento inválido o caducado"
+
+msgid "Reset your password"
+msgstr "Restablece tu contraseña"
+
+msgid "Return to Sign In"
+msgstr "Volver a Iniciar Sesión"
+
+msgid ""
+"Run targeted AI policy verification across Wallapop, Vinted, Milanuncios, "
+"and eBay listing rules before publishing."
+msgstr ""
+"Ejecuta verificaciones de cumplimiento IA en Wallapop, Vinted, Milanuncios y"
+" eBay antes de publicar."
+
+msgid "SaaS navigation"
+msgstr "Navegación SaaS"
+
+msgid "Save Entitlements & Overrides"
+msgstr "Guardar Plan y Anulaciones"
+
+msgid "Save New Password"
+msgstr "Guardar Nueva Contraseña"
+
+msgid "Scale when you need Pro"
+msgstr "Escala cuando necesites Pro"
+
+msgid "Seats"
+msgstr "Usuarios"
+
+msgid "Second-Hand Staging & AI Listing Hub"
+msgstr "Plataforma de Staging y Anuncios IA"
+
+msgid "Send Reset Link"
+msgstr "Enviar Enlace de Restablecimiento"
+
+msgid "Set a new password"
+msgstr "Establece una nueva contraseña"
+
+msgid "Show"
+msgstr "Mostrar"
+
+msgid "Simple, transparent plans"
+msgstr "Planes simples y transparentes"
+
+msgid ""
+"Snap items in seconds, generate structured bilingual titles and descriptions"
+" with Gemini Vision, keep marketplace links organized, and track sales "
+"across channels in one lightweight hub."
+msgstr ""
+"Fotografía artículos en segundos, genera títulos y descripciones bilingües "
+"con Gemini Vision, organiza tus enlaces y controla tus ventas multicanal en "
+"un solo panel."
+
+msgid "Snap photos from your phone"
+msgstr "Haz fotos desde el móvil"
+
+msgid "Stage"
+msgstr "Prepara"
+
+msgid "Start Free"
+msgstr "Empezar Gratis"
+
+msgid ""
+"Start with 50 active items and 100 AI credits free. Unlock web price "
+"research, policy checks, and team seats anytime."
+msgstr ""
+"Empieza gratis con 50 artículos activos y 100 créditos IA. Desbloquea "
+"búsqueda web de precios, control de políticas y equipo cuando quieras."
+
+msgid "Start with 50 active products and 100 AI credits free."
+msgstr "Empieza gratis con 50 productos activos y 100 créditos IA."
+
+msgid "Starter"
+msgstr "Inicial"
+
+msgid "Store or Workspace Name"
+msgstr "Nombre de Tienda o Espacio"
+
+msgid "Subscription Plan"
+msgstr "Plan de Suscripción"
+
+msgid "Subscription Status"
+msgstr "Estado de Suscripción"
+
+msgid "Suspend"
+msgstr "Suspender"
+
+msgid "Suspended"
+msgstr "Suspendido"
+
+msgid "Team Assistants & Clarifications"
+msgstr "Asistentes de Equipo y Dudas"
+
+msgid "Team seats"
+msgstr "Usuarios del equipo"
+
+msgid "Tenant #1 internal store cannot be purged."
+msgstr "La tienda interna principal (#1) no puede eliminarse."
+
+msgid "Tenant #1 internal store cannot be suspended."
+msgstr "La tienda interna principal (#1) no puede suspenderse."
+
+msgid "Tenant Settings"
+msgstr "Configuración del Cliente"
+
+msgid ""
+"Thanks! We recorded your interest in this Pro feature and will notify you "
+"when beta access opens."
+msgstr ""
+"¡Gracias! Hemos registrado tu interés en esta función Pro y te avisaremos "
+"cuando se abra la beta."
+
+msgid "This capability is part of our Pro workspace plan."
+msgstr "Esta funcionalidad forma parte de nuestro plan Pro."
+
+msgid "This feature is not enabled on your current plan."
+msgstr "Esta función no está activada en tu plan actual."
+
+msgid ""
+"This password reset link is no longer valid. Please request a new reset "
+"email."
+msgstr ""
+"Este enlace para restablecer la contraseña ya no es válido. Solicita uno "
+"nuevo."
+
+msgid ""
+"This permanently deletes all products, logs, and stored photos for this "
+"workspace. Type <strong>%(slug)s</strong> below to confirm."
+msgstr ""
+"Esto elimina permanentemente todos los productos, historiales y fotos "
+"almacenadas de este espacio. Escribe <strong>%(slug)s</strong> debajo para "
+"confirmar."
+
+msgid ""
+"This verification link is invalid or has expired. Request a new verification"
+" email below."
+msgstr ""
+"Este enlace de verificación no es válido o ha caducado. Solicita un nuevo "
+"correo abajo."
+
+msgid "This workspace account is suspended or inactive."
+msgstr "Este espacio de trabajo está suspendido o inactivo."
+
+msgid "Three steps from arrival to sale"
+msgstr "Tres pasos desde la entrada hasta la venta"
+
+msgid ""
+"Too many registration attempts. Please wait a few minutes and try again."
+msgstr ""
+"Demasiados intentos de registro. Espera unos minutos e inténtalo de nuevo."
+
+msgid ""
+"Track liquidation pallets, wholesale suppliers, acquisition costs, and per-"
+"pallet profit ROI across your stock."
+msgstr ""
+"Controla palets de liquidación, proveedores, costes de compra y rentabilidad"
+" ROI por palet."
+
+msgid ""
+"Track out-of-sync price, photo, and title updates across all active "
+"marketplace listings."
+msgstr ""
+"Controla anuncios desactualizados en precio, fotos o título en todas tus "
+"plataformas."
+
+msgid "Turn quick product photos into ready-to-publish marketplace listings."
+msgstr ""
+"Convierte fotos rápidas de productos en anuncios listos para publicar."
+
+msgid "Unknown feature flag."
+msgstr "Identificador de función desconocido."
+
+msgid "Unlock Pro Capabilities"
+msgstr "Desbloquea Funciones Pro"
+
+msgid "Unsupported status action."
+msgstr "Acción de estado no soportada."
+
+msgid "Updated plan, feature flags, and AI credit settings for %(org)s."
+msgstr "Plan, feature flags y créditos IA actualizados para %(org)s."
+
+msgid ""
+"Upgrade your plan or request beta access from the workspace administrator."
+msgstr "Mejora tu plan o solicita acceso anticipado al administrador."
+
+msgid ""
+"Upload photos and field notes cleanly. AI pre-flight extracts item model, "
+"condition, and missing details."
+msgstr ""
+"Sube fotos y notas rápidas. La pre-identificación IA detecta modelo, estado "
+"y detalles clave."
+
+msgid "Used This Period"
+msgstr "Usados este Periodo"
+
+msgid "Username or Email"
+msgstr "Usuario o Correo"
+
+msgid "Verify Your Email"
+msgstr "Verifica tu Correo"
+
+msgid ""
+"We sent an activation link to <strong>%(email)s</strong>. Open the link to "
+"activate your account."
+msgstr ""
+"Hemos enviado un enlace de activación a <strong>%(email)s</strong>. Ábrelo "
+"para activar tu cuenta."
+
+msgid "Work Email"
+msgstr "Correo Profesional"
+
+msgid "Workspace %(org)s approved."
+msgstr "Espacio %(org)s aprobado."
+
+msgid "Workspace %(org)s reactivated."
+msgstr "Espacio %(org)s reactivado."
+
+msgid "Workspace %(org)s suspended."
+msgstr "Espacio %(org)s suspendido."
+
+msgid "Workspace Members & Pilot Seat Provisioning"
+msgstr "Miembros del Espacio y Altas Piloto"
+
+msgid "Workspace plan usage"
+msgstr "Uso del plan del espacio"
+
+msgid "Workspaces"
+msgstr "Espacios"
+
+msgid ""
+"You are receiving this email because you requested a password reset for your"
+" workspace account."
+msgstr ""
+"Recibes este correo porque solicitaste restablecer la contraseña de tu "
+"cuenta."
+
+msgid "You can now sign in with your new password."
+msgstr "Ya puedes iniciar sesión con tu nueva contraseña."
+
+msgid "Your account is pending administrator approval."
+msgstr "Tu cuenta está pendiente de aprobación por un administrador."
+
+msgid "Your email has been verified! You can now sign in to your workspace."
+msgstr ""
+"¡Correo verificado! Ya puedes iniciar sesión en tu espacio de trabajo."
+
+msgid ""
+"Your email is verified! Your workspace is awaiting administrator approval "
+"before sign-in."
+msgstr ""
+"¡Correo verificado! Tu espacio está pendiente de aprobación por el "
+"administrador antes de entrar."
+
+msgid "Your sign-in identifier:"
+msgstr "Tu identificador de acceso:"
+
+msgid "active"
+msgstr "activos"
+
+msgid "cr"
+msgstr "cr"
+
+msgid "credits"
+msgstr "créditos"
+
+msgid "e.g. Laura Martínez"
+msgstr "ej. Laura Martínez"
+
+msgid "e.g. Pilot beta bonus credits"
+msgstr "ej. Créditos extra piloto beta"
+
+msgid "e.g. Vintage Valencia"
+msgstr "ej. Vintage Valencia"
+
+msgid "identify + copy"
+msgstr "identificar + redacción"
+
+msgid "left"
+msgstr "restantes"
+
+msgid "live products"
+msgstr "productos activos"
+
+msgid "mo"
+msgstr "mes"
+
+msgid "month"
+msgstr "mes"
+
+msgid "orgs"
+msgstr "tiendas"
+
+msgid "Workspace"
+msgstr "Espacio"
+
+msgid "Plan Limit or Pro Feature"
+msgstr "Límite del Plan o Función Pro"
+
+msgid "AI credits exhausted"
+msgstr "Créditos IA agotados"
+
+msgid "Active product limit reached"
+msgstr "Límite de productos activos alcanzado"
+
+msgid "Pro Feature Required"
+msgstr "Función Pro Requerida"
+
+msgid "Catalog Taxonomy & Flags"
+msgstr "Taxonomía y Etiquetas del Catálogo"
+
+msgid "Leave blank to auto-generate"
+msgstr "Vacío = autogenerar"
+
+msgid "Platform administrators cannot be attached as standard tenant seats."
+msgstr ""
+"Los administradores de plataforma no pueden vincularse como usuarios "
+"estándar de tienda."
+
+msgid "This user already belongs to another active workspace."
+msgstr "Este usuario ya pertenece a otro espacio de trabajo activo."
+
+msgid "Unable to send verification email right now. Please try again shortly."
+msgstr ""
+"No se pudo enviar el correo de verificación en este momento. Inténtalo de "
+"nuevo en breve."
+
+msgid "Your workspace subscription is currently paused or canceled."
+msgstr "La suscripción de tu espacio de trabajo está pausada o cancelada."
+
+msgid ""
+"Cannot upload %(new)d photo(s). Product already has %(current)d photo(s) "
+"(maximum is %(max)d)."
+msgstr ""
+"No se pueden subir %(new)d foto(s). El producto ya tiene %(current)d foto(s)"
+" (máximo %(max)d)."
+
+msgid "Base starter plan with 50 active products and 100 monthly AI credits."
+msgstr "Plan inicial base con 50 productos activos y 100 créditos IA al mes."
+
+msgid ""
+"Pro workspace for solo resellers with AI pricing, web search, and "
+"ClauseGuard."
+msgstr ""
+"Espacio Pro para vendedores independientes con tasación IA, búsqueda web y "
+"ClauseGuard."
+
+msgid ""
+"Multi-seat shop plan adding Pallets & Suppliers ROI and Assistant accounts."
+msgstr ""
+"Plan multi-usuario para tiendas con centro ROI de palets, proveedores y "
+"asistentes."
+
+msgid "Manage Plans"
+msgstr "Gestionar planes"
+
+msgid "Inactive"
+msgstr "Inactivo"
+
+msgid "Private"
+msgstr "Privado"
+
+msgid "SaaS Plans"
+msgstr "Planes SaaS"
+
+msgid "SaaS Plan Catalog & Rollout"
+msgstr "Catálogo y despliegue de planes SaaS"
+
+msgid ""
+"Configure plan names, monthly AI credits, parameterized action costs, "
+"feature flags, and progressive landing rollout."
+msgstr ""
+"Configura nombres de planes, créditos de IA mensuales, costes por acción, "
+"banderas de funciones y despliegue en portada."
+
+msgid "Create Plan"
+msgstr "Crear plan"
+
+msgid "Total Plans"
+msgstr "Planes totales"
+
+msgid "Active in System"
+msgstr "Activos en el sistema"
+
+msgid "Public on Landing"
+msgstr "Públicos en portada"
+
+msgid "Assigned Workspaces"
+msgstr "Espacios asignados"
+
+msgid "workspace(s)"
+msgstr "espacio(s)"
+
+msgid "Disabled"
+msgstr "Deshabilitado"
+
+msgid "Private / Hidden"
+msgstr "Privado / Oculto"
+
+msgid "Default Signup"
+msgstr "Alta por defecto"
+
+msgid "Internal Unlimited"
+msgstr "Interno Ilimitado"
+
+msgid "Products"
+msgstr "Productos"
+
+msgid "Enabled Features"
+msgstr "Funciones habilitadas"
+
+msgid ""
+"Base workspace only — Pro features remain locked with upgrade telemetry."
+msgstr ""
+"Solo espacio base — las funciones Pro siguen bloqueadas con telemetría de "
+"demanda."
+
+msgid "Edit Plan"
+msgstr "Editar plan"
+
+msgid "Disable & Migrate"
+msgstr "Deshabilitar y migrar"
+
+msgid "Disable"
+msgstr "Deshabilitar"
+
+msgid "Last active plan"
+msgstr "Último plan activo"
+
+msgid "Hide from Landing"
+msgstr "Ocultar de portada"
+
+msgid "Show on Landing"
+msgstr "Mostrar en portada"
+
+msgid "Make Default"
+msgstr "Hacer predeterminado"
+
+msgid "Enable Plan"
+msgstr "Habilitar plan"
+
+msgid "Clone"
+msgstr "Clonar"
+
+msgid "Disable Plan & Migrate Workspaces"
+msgstr "Deshabilitar plan y migrar espacios"
+
+msgid ""
+"This is currently the Default Signup Plan. New registrations and this banner"
+" will automatically switch to the destination plan."
+msgstr ""
+"Este es el plan de alta predeterminado. Los nuevos registros pasarán "
+"automáticamente al plan de destino."
+
+msgid "Migrate active subscribers to"
+msgstr "Migrar suscriptores activos a"
+
+msgid ""
+"Also reset migrated workspaces' current AI credit balance to the destination"
+" plan's monthly allowance (logged in ledger)."
+msgstr ""
+"Restablecer también el saldo actual de créditos IA de los espacios migrados "
+"a la cuota mensual del plan destino (registrado en historial)."
+
+msgid "Disable & Migrate Now"
+msgstr "Deshabilitar y migrar ahora"
+
+msgid ""
+"Plan __PLAN__ currently has __COUNT__ active workspace(s). Pick an active "
+"destination plan to migrate them onto before disabling."
+msgstr ""
+"El plan __PLAN__ tiene actualmente __COUNT__ espacio(s) activo(s). Elige un "
+"plan de destino activo para migrarlos antes de deshabilitar."
+
+msgid "Back to Plan Catalog"
+msgstr "Volver al catálogo de planes"
+
+msgid "Create SaaS Plan"
+msgstr "Crear plan SaaS"
+
+msgid "Plan Identity & Bilingual Copy"
+msgstr "Identidad del plan y textos bilingües"
+
+msgid "Plan Code (Slug)"
+msgstr "Código del plan (Slug)"
+
+msgid ""
+"Lowercase letters, numbers, hyphens or underscores. Immutable after "
+"creation."
+msgstr "Minúsculas, números, guiones o guiones bajos. Inmutable tras crearlo."
+
+msgid "Display Order"
+msgstr "Orden de visualización"
+
+msgid "Lower numbers appear first on the landing page and plan dropdowns."
+msgstr "Los números más bajos aparecen primero en la portada y selectores."
+
+msgid "Name (English)"
+msgstr "Nombre (inglés)"
+
+msgid "Name (Spanish)"
+msgstr "Nombre (español)"
+
+msgid "Optional Spanish display title"
+msgstr "Título opcional en español"
+
+msgid "Description (English)"
+msgstr "Descripción (inglés)"
+
+msgid "Description (Spanish)"
+msgstr "Descripción (español)"
+
+msgid "Optional Spanish card description"
+msgstr "Descripción opcional en español"
+
+msgid "Pricing, Quotas & Monthly AI Credits"
+msgstr "Precios, límites y créditos IA mensuales"
+
+msgid "Monthly Price (€)"
+msgstr "Precio mensual (€)"
+
+msgid "Stripe Price ID (optional future billing seam)"
+msgstr "Stripe Price ID (opcional para facturación futura)"
+
+msgid "Max Active Products"
+msgstr "Máximo de productos activos"
+
+msgid "Monthly AI Credits"
+msgstr "Créditos de IA mensuales"
+
+msgid "Max Photos / Product"
+msgstr "Máx. fotos / producto"
+
+msgid "Max Team Seats"
+msgstr "Máx. puestos de equipo"
+
+msgid "Parameterized AI Credit Cost Weights"
+msgstr "Coste parametrizado en créditos de IA"
+
+msgid "Enabled Feature Flags"
+msgstr "Funciones habilitadas"
+
+msgid "Initial Rollout Visibility"
+msgstr "Visibilidad inicial de lanzamiento"
+
+msgid "Set as Default Signup"
+msgstr "Fijar como plan por defecto"
+
+msgid ""
+"Activation, landing-page visibility, and subscriber migration controls live "
+"on the Plan Catalog overview to keep subscriber migrations atomic."
+msgstr ""
+"La activación, visibilidad pública y migración de suscriptores se gestionan "
+"desde el catálogo de planes para mantener las migraciones atómicas."
+
+msgid "Save Plan Changes"
+msgstr "Guardar cambios del plan"
+
+msgid "AI Pricing Estimates"
+msgstr "Estimación de precios con IA"
+
+msgid "MSRP and resale valuation suggestions during intake and listing AI."
+msgstr "Sugerencias de PVP nuevo y valor de reventa en alta rápida y fichas."
+
+msgid "AI Web Research"
+msgstr "Investigación web con IA"
+
+msgid "Google Search grounding for model specs, retail prices, and sources."
+msgstr "Búsqueda en Google para especificaciones, PVP y fuentes verificadas."
+
+msgid "ClauseGuard AI Policy Check"
+msgstr "Verificación IA ClauseGuard"
+
+msgid ""
+"Stage 2 AI compliance verification and marketplace compatibility matrix."
+msgstr ""
+"Comprobación IA de políticas y matriz de compatibilidad entre plataformas."
+
+msgid "Pallets & Suppliers ROI"
+msgstr "ROI de palets y proveedores"
+
+msgid "Bulk pallet tracking, supplier management, and acquisition margin ROI."
+msgstr "Seguimiento de palets, proveedores y rentabilidad de adquisición."
+
+msgid "Marketplace Link Sync"
+msgstr "Sincronización de enlaces"
+
+msgid "External listing links and out-of-sync tracking across platforms."
+msgstr "Enlaces externos y control de cambios pendientes por plataforma."
+
+msgid "Team & Assistant Seats"
+msgstr "Puestos de equipo y asistentes"
+
+msgid "Invite assistant or manager collaborators to the same workspace."
+msgstr "Invita colaboradores asistentes o gestores al mismo espacio."
+
+msgid "Public Storefront"
+msgstr "Escaparate público"
+
+msgid "Internal Rápido Pack public storefront capability."
+msgstr "Capacidad de escaparate público interno de Rápido Pack."
+
+msgid "Intake Identification"
+msgstr "Identificación en alta rápida"
+
+msgid "AI Listing Copywriting"
+msgstr "Redacción de ficha con IA"
+
+msgid "ClauseGuard Verify"
+msgstr "Verificación ClauseGuard"
+
+msgid "AI Web Research Mode"
+msgstr "Modo investigación web IA"
+
+msgid "Credit cost for %(action)s must be a whole integer."
+msgstr "El coste en créditos para %(action)s debe ser un número entero."
+
+msgid "Credit cost for %(action)s cannot be negative."
+msgstr "El coste en créditos para %(action)s no puede ser negativo."
+
+msgid "Plan name (English) is required."
+msgstr "El nombre del plan (en inglés) es obligatorio."
+
+msgid "Monthly price must be a valid decimal amount."
+msgstr "El precio mensual debe ser un importe decimal válido."
+
+msgid "Monthly price cannot be negative."
+msgstr "El precio mensual no puede ser negativo."
+
+msgid "Max active products cannot be negative."
+msgstr "El máximo de productos activos no puede ser negativo."
+
+msgid "Monthly AI credits cannot be negative."
+msgstr "Los créditos mensuales de IA no pueden ser negativos."
+
+msgid "Max photos per product must be at least 1."
+msgstr "El máximo de fotos por producto debe ser al menos 1."
+
+msgid "Max team seats must be at least 1."
+msgstr "El máximo de puestos debe ser al menos 1."
+
+msgid "Display order must be a whole number between 0 and 999."
+msgstr "El orden debe ser un número entero entre 0 y 999."
+
+msgid "Display order must be between 0 and 999."
+msgstr "El orden debe estar entre 0 y 999."
+
+msgid "Plan code must be a non-empty slug of at most 50 characters."
+msgstr "El código del plan debe tener entre 1 y 50 caracteres."
+
+msgid ""
+"Plan code may only contain lowercase letters, numbers, hyphens, or "
+"underscores."
+msgstr ""
+"El código del plan solo puede contener minúsculas, números, guiones o "
+"guiones bajos."
+
+msgid "A plan with code '%(code)s' already exists."
+msgstr "Ya existe un plan con el código '%(code)s'."
+
+msgid "The internal unlimited plan cannot be disabled."
+msgstr "El plan interno ilimitado no se puede deshabilitar."
+
+msgid "Cannot disable the last remaining active plan."
+msgstr "No se puede deshabilitar el último plan activo."
+
+msgid ""
+"Select an active destination plan to migrate existing subscribers before "
+"disabling."
+msgstr ""
+"Selecciona un plan de destino activo para migrar los suscriptores antes de "
+"deshabilitar."
+
+msgid "Destination migration plan must be different from the disabled plan."
+msgstr "El plan de destino debe ser distinto del plan deshabilitado."
+
+msgid "Destination migration plan must be an active SaaS plan."
+msgstr "El plan de destino debe ser un plan SaaS activo."
+
+msgid ""
+"The internal unlimited plan cannot be shown on the public landing page."
+msgstr "El plan interno ilimitado no se puede mostrar en la portada pública."
+
+msgid "Enable the plan before publishing it on the public landing page."
+msgstr "Habilita el plan antes de publicarlo en la portada pública."
+
+msgid ""
+"The internal unlimited plan cannot be set as the default public signup plan."
+msgstr "El plan interno ilimitado no puede ser el plan público por defecto."
+
+msgid "Enable the plan before setting it as the default signup plan."
+msgstr "Habilita el plan antes de fijarlo como plan de alta por defecto."
+
+msgid "Created plan '%(name)s' (%(code)s)."
+msgstr "Plan creado: '%(name)s' (%(code)s)."
+
+msgid "Updated plan '%(name)s' (%(code)s)."
+msgstr "Plan actualizado: '%(name)s' (%(code)s)."
+
+msgid "Unsupported plan activation action."
+msgstr "Acción de activación de plan no soportada."
+
+msgid "Invalid destination migration plan selected."
+msgstr "El plan de destino seleccionado no es válido."
+
+msgid "Enabled plan '%(name)s'."
+msgstr "Plan habilitado: '%(name)s'."
+
+msgid ""
+"Disabled '%(name)s' and migrated %(count)d workspace(s) to '%(target)s'."
+msgstr ""
+"Plan '%(name)s' deshabilitado y %(count)d espacio(s) migrado(s) a "
+"'%(target)s'."
+
+msgid "Disabled plan '%(name)s'."
+msgstr "Plan deshabilitado: '%(name)s'."
+
+msgid "Promoted '%(name)s' as the new default starter plan."
+msgstr "Se promovió '%(name)s' como nuevo plan inicial por defecto."
+
+msgid "Unsupported landing visibility action."
+msgstr "Acción de visibilidad en portada no soportada."
+
+msgid "Plan '%(name)s' is now visible on the public landing page."
+msgstr "El plan '%(name)s' ahora es visible en la portada pública."
+
+msgid "Plan '%(name)s' is now hidden from the public landing page."
+msgstr "El plan '%(name)s' ahora está oculto en la portada pública."
+
+msgid "Set '%(name)s' as the default signup plan."
+msgstr "Se fijó '%(name)s' como el plan de registro por defecto."
+
+msgid "Cloned '%(source)s' into inactive draft '%(clone)s'."
+msgstr "Plan '%(source)s' clonado en el borrador inactivo '%(clone)s'."
+
+msgid "Plan Name (Spanish)"
+msgstr "Nombre del plan (español)"
+
+msgid "Description (Spanish)"
+msgstr "Descripción (español)"
+
+msgid "Show on Public Landing"
+msgstr "Mostrar en portada pública"
+
+msgid "Scale as your catalog grows"
+msgstr "Escala a medida que crece tu catálogo"
+
+msgid "Start free, zero friction"
+msgstr "Empieza gratis, sin fricción"
+
+msgid ""
+"%(name)s includes %(items)s active products and %(credits)s monthly AI "
+"credits — no credit card required."
+msgstr ""
+"%(name)s incluye %(items)s productos activos y %(credits)s créditos de IA al"
+" mes — sin tarjeta de crédito."
+
+msgid ""
+"Start with %(items)s active items and %(credits)s AI credits free. Request "
+"extra capacity, Pro tools, or team seats anytime."
+msgstr ""
+"Empieza con %(items)s productos activos y %(credits)s créditos de IA gratis."
+" Solicita más capacidad, funciones Pro o puestos cuando quieras."
+
+msgid "Credit cost for %(action)s must be between 0 and 2,147,483,647."
+msgstr ""
+"El coste en créditos para %(action)s debe estar entre 0 y 2,147,483,647."
+
+msgid "Monthly price must be between 0.00 and 999999.99."
+msgstr "El precio mensual debe estar entre 0.00 y 999999.99."
+
+msgid "Max active products must be between 0 and 2,147,483,647."
+msgstr "El máximo de productos activos debe estar entre 0 y 2,147,483,647."
+
+msgid "Monthly AI credits must be between 0 and 2,147,483,647."
+msgstr "Los créditos mensuales de IA deben estar entre 0 y 2,147,483,647."
+
+msgid "Max photos per product must be between 1 and 2,147,483,647."
+msgstr "El máximo de fotos por producto debe estar entre 1 y 2,147,483,647."
+
+msgid "Max team seats must be between 1 and 2,147,483,647."
+msgstr "El máximo de puestos debe estar entre 1 y 2,147,483,647."
+
+msgid ""
+"Control your inventory from your phone, generate real product-focused AI "
+"listings, and publish safely on Wallapop one by one without bots."
+msgstr ""
+"Controla tu inventario desde el móvil, redacta anuncios con IA enfocada al "
+"producto real y publica en Wallapop uno a uno sin bots masivos."
+
+msgid "New tool for active Wallapop sellers"
+msgstr "Nueva herramienta para vendedores activos de Wallapop"
+
+msgid ""
+"Control your inventory, write real AI listings, and publish on Wallapop "
+"without risking your account."
+msgstr ""
+"Controla tu inventario, redacta anuncios con IA de verdad y publica en "
+"Wallapop sin poner en riesgo tu cuenta."
+
+msgid ""
+"Organize every item in one mobile control panel, let our AI write titles and"
+" descriptions that actually sell, and publish one by one quickly, safely, "
+"and without mass bots."
+msgstr ""
+"Organiza todos tus artículos en un único panel de control desde tu móvil, "
+"deja que nuestra IA cree títulos y descripciones que venden por ti y publica"
+" uno a uno de forma rápida, segura y sin bots masivos."
+
+msgid "Start my free trial now"
+msgstr "Empezar mi prueba gratuita ahora"
+
+msgid "No credit card · 1-minute setup · 100%% safe for your ratings"
+msgstr ""
+"Sin tarjeta de crédito · Configuración en 1 minuto · 100 %% seguro para tus "
+"valoraciones"
+
+msgid "Mobile workspace preview tabs"
+msgstr "Pestañas de vista previa móvil"
+
+msgid "Inventory Panel"
+msgstr "Panel de Inventario"
+
+msgid "AI Listing"
+msgstr "Ficha IA"
+
+msgid "Ordered stock"
+msgstr "Stock ordenado"
+
+msgid "active"
+msgstr "activos"
+
+msgid "Wallapop"
+msgstr "Wallapop"
+
+msgid "Live"
+msgstr "En vivo"
+
+msgid "Generated from photo"
+msgstr "Generado desde foto"
+
+msgid "Bosch GSR 12V-15 Professional Cordless Drill + 2 Batteries & Case"
+msgstr "Taladro Profesional Bosch GSR 12V-15 + 2 Baterías y Maletín"
+
+msgid ""
+"Tested and working 100%%. Includes 2 lithium batteries, fast charger, and "
+"original hard case. Clean chuck, ready for immediate pickup or shipping."
+msgstr ""
+"Probado y funcionando al 100 %%. Incluye 2 baterías de litio, cargador "
+"rápido y maletín original. Listo para entrega o envío inmediato."
+
+msgid "1-by-1 safe publish"
+msgstr "Publicación 1 a 1 segura"
+
+msgid "Copy to Wallapop"
+msgstr "Copiar a Wallapop"
+
+msgid "Why active sellers are changing how they publish"
+msgstr "Por qué los vendedores activos están cambiando su forma de publicar"
+
+msgid "Your own command center (Inventory)"
+msgstr "Tu propio centro de mando (Inventario)"
+
+msgid ""
+"Stop running your sales blind. Upload your items into the app first and keep"
+" nearly 100%% of your catalog tracked, organized, and ready to manage from "
+"one mobile panel."
+msgstr ""
+"Deja de llevar tus ventas a ciegas. Carga primero tus artículos en la app y "
+"ten casi el 100 %% de tu catálogo controlado, ordenado y listo para "
+"gestionar desde un solo panel en tu móvil."
+
+msgid "AI focused on the real product"
+msgstr "IA enfocada al producto real"
+
+msgid ""
+"Forget generic filler descriptions that convince nobody. Our AI inspects "
+"your actual item and writes detailed, high-converting titles and copy "
+"without mental fatigue."
+msgstr ""
+"Olvídate de textos genéricos de relleno que no convencen a nadie. Nuestra "
+"inteligencia artificial analiza tu artículo y redacta títulos y "
+"descripciones trabajados al detalle sin desgaste mental."
+
+msgid "Real speed without blocking risk"
+msgstr "Velocidad real sin riesgo de bloqueos"
+
+msgid ""
+"Zero mass bots putting your profile and ratings at risk. Publish one by one "
+"from your panel in an assisted, agile way that keeps your Wallapop account "
+"completely safe."
+msgstr ""
+"Cero bots masivos que ponen en peligro tu perfil y tus valoraciones. "
+"Publicas uno a uno desde tu panel de forma asistida, ágil y totalmente "
+"segura para tu cuenta de Wallapop."
+
+msgid "From your phone to Wallapop"
+msgstr "De tu móvil a Wallapop"
+
+msgid "Upload your product to your panel"
+msgstr "Sube tu producto a tu panel"
+
+msgid ""
+"Add basic photos and notes and let AI instantly draft a ready-to-sell title "
+"and description."
+msgstr ""
+"Añade los datos básicos y deja que la IA redacte al instante un título y una"
+" descripción listos para vender."
+
+msgid "Keep your stock under control"
+msgstr "Mantén tu stock bajo control"
+
+msgid ""
+"Your item stays saved and organized inside your private inventory so you "
+"never lose track of what you hold."
+msgstr ""
+"Tu artículo queda guardado y organizado en tu inventario privado para que "
+"nunca pierdas el rastro de lo que tienes."
+
+msgid "Publish fast on Wallapop"
+msgstr "Publica rápido en Wallapop"
+
+msgid ""
+"Carry your finished listing over to Wallapop in one tap, publish safely, and"
+" move straight to the next item."
+msgstr ""
+"Con un toque llevas la información lista a Wallapop, publicas de forma "
+"segura y pasas al siguiente producto."
+
+msgid "This is just the beginning: grow with us"
+msgstr "Esto es solo el principio: crece con nosotros"
+
+msgid ""
+"Today you can start professionalizing your Wallapop sales with our launch "
+"release. Very soon we will activate direct Vinted connection and the ability"
+" to generate your own web store synchronized with your inventory — all "
+"managed from this same panel."
+msgstr ""
+"Hoy puedes empezar a profesionalizar tus ventas en Wallapop con nuestra "
+"versión de lanzamiento. Muy pronto activaremos la conexión directa con "
+"Vinted y la posibilidad de generar tu propia tienda web sincronizada con tu "
+"inventario, todo gestionado desde este mismo panel."
+
+msgid "Sign up today and lock in"
+msgstr "Regístrate hoy y asegúrate condiciones"
+
+msgid "special launch terms"
+msgstr "especiales de lanzamiento"
+
+msgid "when we activate new features."
+msgstr "cuando activemos las nuevas funciones."
+
+msgid "Activate your free access today"
+msgstr "Activa tu acceso gratuito hoy"
+
+msgid ""
+"Includes %(items)s active products and %(credits)s monthly AI credits — "
+"takes less than 1 minute."
+msgstr ""
+"Incluye %(items)s productos activos y %(credits)s créditos de IA al mes — en"
+" menos de 1 minuto."
+
+msgid "You are already signed in and ready to manage your inventory."
+msgstr "Ya has iniciado sesión y estás listo para gestionar tu inventario."
+
+msgid "Name"
+msgstr "Nombre"
+
+msgid "e.g. Carlos Ruiz"
+msgstr "ej. Carlos Ruiz"
+
+msgid "Email address"
+msgstr "Correo electrónico"
+
+msgid "Minimum 8 characters."
+msgstr "Mínimo 8 caracteres."
+
+msgid "How many products do you usually manage per month?"
+msgstr "¿Cuántos productos sueles gestionar al mes?"
+
+msgid "optional"
+msgstr "opcional"
+
+msgid "Create my free account"
+msgstr "Crear mi cuenta gratis"
+
+msgid "Frequently Asked Questions"
+msgstr "Preguntas Frecuentes"
+
+msgid "Is it safe for my Wallapop account?"
+msgstr "¿Es seguro para mi cuenta de Wallapop?"
+
+msgid ""
+"Completely. We do not use bots or automated mass-posting systems. You stay "
+"in full control and publish one by one in an assisted way, protecting your "
+"profile and ratings."
+msgstr ""
+"Totalmente. No utilizamos bots ni sistemas de publicación masiva "
+"automatizada. Tú mantienes el control y publicas uno a uno de forma "
+"asistida, protegiendo tu perfil y tus valoraciones."
+
+msgid "Do I need to use a computer?"
+msgstr "¿Necesito usar ordenador?"
+
+msgid ""
+"It is not mandatory, and you can use both. The entire workflow —from "
+"snapping item photos and generating AI descriptions to publishing on "
+"Wallapop— runs straight from your phone, and your catalog stays synced if "
+"you ever prefer editing on a desktop browser."
+msgstr ""
+"No es obligatorio, pero puedes usar ambos. Todo el proceso —desde "
+"fotografiar tus artículos y generar los textos con IA hasta publicar en "
+"Wallapop— funciona directamente desde tu móvil, y tu inventario queda "
+"sincronizado en cualquier navegador si prefieres gestionar o copiar anuncios"
+" desde el ordenador."
+
+msgid "How is this AI different from using ChatGPT on my own?"
+msgstr "¿En qué se diferencia esta IA de usar ChatGPT por mi cuenta?"
+
+msgid ""
+"Our AI inspects your item photos directly, writes structured resale titles "
+"and descriptions tailored for secondhand buyers, and saves everything "
+"straight into your organized inventory with prices, statuses, and links — "
+"zero prompt copy-pasting or re-explaining context on every item."
+msgstr ""
+"Nuestra IA analiza directamente las fotos de tu producto, redacta fichas "
+"estructuradas pensadas para compraventa y las guarda automáticamente en tu "
+"inventario junto a tus precios, estados y enlaces — sin subir fotos una a "
+"una, copiar prompts ni dar contexto en cada artículo."
+
+msgid "Less than 15 products/month"
+msgstr "Menos de 15 productos/mes"
+
+msgid "15 to 50 products/month"
+msgstr "Entre 15 y 50 productos/mes"
+
+msgid "More than 50 products/month"
+msgstr "Más de 50 productos/mes"
+
+msgid "Monthly Product Volume"
+msgstr "Volumen mensual de productos"
+
+msgid "Select monthly volume (optional)"
+msgstr "Selecciona tu volumen mensual (opcional)"
+
+msgid "e.g. Vintage Valencia (optional)"
+msgstr "ej. Vintage Valencia (opcional)"
+
+msgid "you@email.com"
+msgstr "tu@correo.es"
+
+msgid "Rápido Pack - Administration"
+msgstr "Rápido Pack - Administración"
+
+msgid "Rápido Pack Admin"
+msgstr "Rápido Pack Admin"
+
+msgid ""
+"Rápido Pack • Inventory & AI Staging Hub • Powered by Django & Gemini Vision"
+msgstr "Rápido Pack • Centro de Inventario e IA • Con Django y Gemini Vision"
+
+msgid "🔔 Rápido Pack Test Alert"
+msgstr "🔔 Alerta de Prueba Rápido Pack"
+
+msgid ""
+"%(name)s includes %(items)s active products and %(credits)s monthly AI "
+"credits."
+msgstr ""
+"%(name)s incluye %(items)s productos activos y %(credits)s créditos de IA al"
+" mes."
+
+msgid "1 credit = AI listing draft"
+msgstr "1 crédito = borrador de anuncio IA"
+
+msgid "1 credit = photo identification"
+msgstr "1 crédito = identificación por foto"
+
+msgid "1-tap clipboard + photos"
+msgstr "Portapapeles y fotos en 1 toque"
+
+msgid "1-tap copy + live URL & out-of-sync alerts"
+msgstr "Copia en 1 toque + URL guardada y alertas de cambio"
+
+msgid "1. Data Controller & Contact"
+msgstr "1. Responsable del Tratamiento y Contacto"
+
+msgid "1. Service Provider & Scope"
+msgstr "1. Prestador del Servicio y Ámbito"
+
+msgid "1–2 AI credits"
+msgstr "1–2 créditos IA"
+
+msgid "2 credits per complete item; unused credits reset monthly."
+msgstr ""
+"2 créditos por artículo completo; los no usados se reinician cada mes."
+
+msgid "2. Data We Collect & Why"
+msgstr "2. Datos que Recopilamos y Finalidad"
+
+msgid "2. Zero Mass Bots & Seller Responsibility"
+msgstr "2. Cero Bots Masivos y Responsabilidad del Vendedor"
+
+msgid "3. Accounts, Verification & AI Credit Quotas"
+msgstr "3. Cuentas, Verificación y Cuotas de Créditos IA"
+
+msgid "3. Legal Basis (GDPR Art. 6)"
+msgstr "3. Base Jurídica (RGPD Art. 6)"
+
+msgid "4. Ownership of Content & Acceptable Use"
+msgstr "4. Propiedad del Contenido y Uso Aceptable"
+
+msgid "4. Technical Subprocessors"
+msgstr "4. Subencargados Técnicos del Tratamiento"
+
+msgid "5. Availability, Liability & Applicable Law"
+msgstr "5. Disponibilidad, Responsabilidad y Ley Aplicable"
+
+msgid "5. Retention, Deletion & Your Rights"
+msgstr "5. Conservación, Supresión y tus Derechos"
+
+msgid "AI Output · 2 credits"
+msgstr "Salida IA · 2 créditos"
+
+msgid "AI retail & resale price suggestions"
+msgstr "Sugerencias de precio PVP y reventa con IA"
+
+msgid "AI web research on exact model codes"
+msgstr "Búsqueda web IA sobre códigos de modelo exactos"
+
+msgid ""
+"About 2 hours saved every month turning drawer finds and spare electronics "
+"into clean Wallapop listings from your phone."
+msgstr ""
+"Alrededor de 2 horas ahorradas cada mes convirtiendo artículos sueltos y "
+"electrónica guardada en anuncios limpios de Wallapop desde tu móvil."
+
+msgid ""
+"Account & workspace data: full name, email address, securely hashed "
+"password, optional workspace name, and optional monthly product volume tier "
+"used to configure your account and isolate your inventory."
+msgstr ""
+"Datos de cuenta y espacio de trabajo: nombre completo, correo electrónico, "
+"contraseña cifrada, nombre opcional de espacio y rango opcional de volumen "
+"mensual para aislar y configurar tu inventario."
+
+msgid "Active reseller · Covered by Free Trial"
+msgstr "Revendedor activo · Cubierto por la Prueba Gratis"
+
+msgid ""
+"Attempting to bypass quotas, inject adversarial prompts, or automate abusive"
+" requests may result in account suspension."
+msgstr ""
+"Intentar eludir las cuotas, inyectar instrucciones maliciosas o automatizar "
+"peticiones abusivas puede conllevar la suspensión de la cuenta."
+
+msgid "Auto-reads brands, models & visible accessories"
+msgstr "Detecta marcas, modelos y accesorios visibles"
+
+msgid "Automatic monthly reset"
+msgstr "Reinicio mensual automático"
+
+msgid "Available now"
+msgstr "Disponible hoy"
+
+msgid "Back to home"
+msgstr "Volver al inicio"
+
+msgid "Before → After AI"
+msgstr "Antes → Después IA"
+
+msgid ""
+"Built for liquidation flippers and multi-person secondhand shops scaling "
+"operations."
+msgstr ""
+"Pensado para compradores de lotes, palets y tiendas de segunda mano que "
+"escalan su operativa."
+
+msgid ""
+"Built for solo high-frequency resellers needing pricing benchmarks and "
+"marketplace safety checks."
+msgstr ""
+"Pensado para revendedores con rotación continua que necesitan referencias de"
+" precio y control anti-penalizaciones."
+
+msgid "Built-in Pro headroom (Coming Soon)"
+msgstr "Funciones Pro integradas (Próximamente)"
+
+msgid "By creating an account, you agree to our"
+msgstr "Al crear tu cuenta, aceptas nuestros"
+
+msgid "ClauseGuard policy & prohibited-term checks"
+msgstr "Comprobación ClauseGuard de términos prohibidos"
+
+msgid "Cloud Object Storage (Oracle Cloud / server storage)"
+msgstr "Almacenamiento Cloud de Objetos (Oracle Cloud / servidor)"
+
+msgid "Coming Soon"
+msgstr "Próximamente"
+
+msgid "Controller"
+msgstr "Responsable"
+
+msgid "Copy in one tap & publish safely 1-by-1"
+msgstr "Copia en un toque y publica seguro 1 a 1"
+
+msgid ""
+"Cut listing prep time by 12+ hours per month while managing liquidation "
+"pallets, suppliers, and assistants in one shared catalog."
+msgstr ""
+"Reduce más de 12 horas al mes la preparación de anuncios gestionando palets "
+"de liquidación, proveedores y asistentes desde un único catálogo compartido."
+
+msgid "Delivers transactional verification and password-reset emails."
+msgstr ""
+"Envía los correos transaccionales de verificación y recuperación de "
+"contraseña."
+
+msgid "Early access to Vinted & synced web store"
+msgstr "Acceso anticipado a Vinted y tienda web sincronizada"
+
+msgid ""
+"Everything you need to go from a pile of unorganized items to clean, "
+"trackable listings without prompt juggling."
+msgstr ""
+"Todo lo necesario para pasar de artículos desordenados a anuncios claros y "
+"controlados sin copiar prompts ni perder el hilo."
+
+msgid "Extracts brand, model & product traits during intake."
+msgstr "Extrae marca, modelo y rasgos del artículo durante la entrada."
+
+msgid "Full staging workflow today"
+msgstr "Flujo completo de preparación hoy"
+
+msgid "High-volume flipper & Shop · Grow when ready"
+msgstr "Alto volumen y Tienda · Escala cuando quieras"
+
+msgid "Higher active inventory & monthly AI credit limits"
+msgstr "Mayor límite de inventario activo y créditos IA al mes"
+
+msgid "How are monthly AI credits spent?"
+msgstr "¿Cómo se gastan los créditos de IA cada mes?"
+
+msgid "How does publishing to Wallapop work in practice?"
+msgstr "¿Cómo funciona en la práctica publicar en Wallapop?"
+
+msgid "How many items do you move per month?"
+msgstr "¿Cuántos artículos mueves al mes?"
+
+msgid ""
+"In accordance with Regulation (EU) 2016/679 (GDPR) and Spanish Organic Law "
+"3/2018 (LOPDGDD), personal data processed on this platform is managed by:"
+msgstr ""
+"De conformidad con el Reglamento (UE) 2016/679 (RGPD) y la Ley Orgánica "
+"3/2018 (LOPDGDD), los datos personales tratados en esta plataforma son "
+"gestionados por:"
+
+msgid "Included today (Free)"
+msgstr "Incluido hoy (Gratis)"
+
+msgid ""
+"Inventory & AI inputs: product photos, rough notes, prices, marketplace "
+"listing links, and status logs that you upload into your private workspace "
+"to generate titles, descriptions, and stock reports."
+msgstr ""
+"Datos de inventario e IA: fotos de productos, notas rápidas, precios, "
+"enlaces de publicación e historial de estados que subes a tu panel privado "
+"para generar fichas e informes."
+
+msgid ""
+"It is not mandatory, and you can use both. The entire workflow (from "
+"snapping item photos and generating AI descriptions to publishing on "
+"Wallapop) runs straight from your phone, and your catalog stays synced if "
+"you ever prefer editing on a desktop browser."
+msgstr ""
+"No es obligatorio, pero puedes usar ambos. Todo el proceso (desde "
+"fotografiar artículos y generar anuncios con IA hasta publicar en Wallapop) "
+"funciona desde tu móvil, y tu catálogo queda sincronizado si prefieres "
+"editar en ordenador."
+
+msgid ""
+"Keep 50 active items tracked simultaneously across Draft, Price Pending, "
+"Ready, Published, and Sold channels."
+msgstr ""
+"Controla hasta 50 artículos activos a la vez entre Borrador, Precio "
+"pendiente, Listo, Publicado y Vendido por canal."
+
+msgid "Keep your stock under real control"
+msgstr "Mantén tu stock bajo control real"
+
+msgid "Last updated: November 2026"
+msgstr "Última actualización: noviembre de 2026"
+
+msgid "Launch pricing coming soon"
+msgstr "Precio de lanzamiento próximamente"
+
+msgid "Legal information and privacy notice for Rápido Pack."
+msgstr "Información legal y política de privacidad de Rápido Pack."
+
+msgid "Legal navigation"
+msgstr "Navegación legal"
+
+msgid "Manual final post keeps your ratings safe"
+msgstr "La publicación manual final protege tus valoraciones"
+
+msgid "Marketplace link sync & out-of-sync alerts"
+msgstr "Control de enlaces externos y alertas de desfase"
+
+msgid ""
+"Measures registration campaign conversions if active on public SaaS signup "
+"routes; never loaded inside your private catalog."
+msgstr ""
+"Mide conversiones de registro solo en las rutas públicas de alta cuando está"
+" activo; nunca se carga dentro de tu catálogo privado."
+
+msgid "Meta Pixel (optional, SaaS signup pages only when enabled)"
+msgstr "Meta Pixel (opcional, solo en alta pública cuando está activo)"
+
+msgid "Mobile + PC synced"
+msgstr "Móvil + PC sincronizados"
+
+msgid "Mobile camera + WebP compression"
+msgstr "Cámara móvil + compresión WebP"
+
+msgid "Mobile inventory & AI Wallapop listings"
+msgstr "Inventario móvil y anuncios IA para Wallapop"
+
+msgid "Monthly seller volume tiers"
+msgstr "Tramos de volumen mensual de venta"
+
+msgid "Multi-seat Assistants & mobile doubt resolution"
+msgstr "Cuentas de Asistentes y resolución móvil de dudas"
+
+msgid "Next rollout: Vinted & Webstore"
+msgstr "Próximo paso: Vinted y tienda web"
+
+msgid "No credit card · 1-minute setup · 100% safe for your ratings"
+msgstr ""
+"Sin tarjeta de crédito · Configuración en 1 minuto · 100 % seguro para tus "
+"valoraciones"
+
+msgid "Notify me at launch"
+msgstr "Avisarme al lanzar"
+
+msgid "Occasional seller · Start Free"
+msgstr "Vendedor ocasional · Empieza Gratis"
+
+msgid ""
+"Open your prepared item, copy title and description in one tap, download the"
+" ready photos for Wallapop, and paste the live URL back to track sales and "
+"edits."
+msgstr ""
+"Abre tu artículo preparado, copia título y descripción en un toque, descarga"
+" las fotos listas para Wallapop y guarda el enlace publicado para controlar "
+"ventas y cambios."
+
+msgid ""
+"Our AI inspects your item photos directly, writes structured resale titles "
+"and descriptions tailored for secondhand buyers, and saves everything "
+"straight into your organized inventory with prices, statuses, and links, "
+"without copy-pasting prompts on every item."
+msgstr ""
+"Nuestra IA analiza directamente las fotos de tu producto, redacta títulos y "
+"descripciones enfocadas a compradores de segunda mano y lo guarda todo en tu"
+" inventario con precios, estados y enlaces, sin copiar prompts en cada "
+"artículo."
+
+msgid "Pallet & supplier tracking with acquisition ROI"
+msgstr "Control de palets, lotes y proveedores con ROI real"
+
+msgid "Pallets, Providers & Team seats"
+msgstr "Palets, Proveedores y Equipo"
+
+msgid ""
+"Photo intake (up to 10/item), AI identification, listing copywriting, status"
+" dashboard, and 1-tap copy."
+msgstr ""
+"Entrada con fotos (hasta 10/artículo), identificación IA, redacción de "
+"anuncios, panel de estados y copia en 1 toque."
+
+msgid ""
+"Plans apply active-product quotas and monthly AI credit allowances displayed"
+" on the site. Unused monthly credits do not accumulate unless explicitly "
+"indicated in a custom plan, and any future paid plans or pricing changes "
+"will always be presented transparently before any charge."
+msgstr ""
+"Cada plan aplica los límites de artículos activos y créditos mensuales de IA"
+" mostrados en la web. Los créditos mensuales no utilizados no se acumulan "
+"salvo acuerdo expreso, y cualquier tarifa futura se mostrará de forma "
+"transparente antes de ningún cobro."
+
+msgid "Privacy & support contact"
+msgstr "Contacto de privacidad y soporte"
+
+msgid "Pro Plan"
+msgstr "Plan Pro"
+
+msgid ""
+"Processes the product photos and notes you explicitly submit for AI "
+"identification and copywriting."
+msgstr ""
+"Procesa las fotos y notas de producto que envías expresamente para su "
+"identificación y redacción con IA."
+
+msgid "Protects registration and login forms against automated bots."
+msgstr ""
+"Protege los formularios de registro e inicio de sesión frente a bots "
+"automatizados."
+
+msgid ""
+"RGPD privacy policy, subprocessors, data retention, and user rights for "
+"Rápido Pack."
+msgstr ""
+"Política de privacidad RGPD, subencargados, conservación y derechos de "
+"usuario de Rápido Pack."
+
+msgid "Request early shop access"
+msgstr "Solicitar acceso tienda"
+
+msgid ""
+"Runs on your smartphone browser cleanly, with desktop sync waiting if you "
+"want to review in bulk."
+msgstr ""
+"Funciona directo en el navegador de tu móvil, con sincronización en "
+"ordenador cuando prefieras revisar en lote."
+
+msgid ""
+"Rápido Pack is an independent software workspace for inventory organization,"
+" AI listing drafting, and assisted manual publishing. We are not affiliated "
+"with, sponsored by, or endorsed by Wallapop S.L. or Vinted UAB."
+msgstr ""
+"Rápido Pack es un espacio de software independiente para organización de "
+"inventario, redacción con IA y publicación manual asistida. No estamos "
+"afiliados, patrocinados ni respaldados por Wallapop S.L. ni Vinted UAB."
+
+msgid ""
+"Rápido Pack never performs unattended mass posting or automated scraping "
+"against external marketplaces. You personally review, copy, upload, and "
+"publish every listing one by one inside your destination marketplace "
+"account, and you remain solely responsible for item truthfulness, pricing, "
+"legality of goods sold, and compliance with Wallapop or third-party "
+"marketplace rules."
+msgstr ""
+"Rápido Pack nunca realiza publicaciones masivas desatendidas ni extracción "
+"automatizada sobre plataformas externas. Tú revisas, copias, subes y "
+"publicas personalmente cada anuncio uno a uno desde tu propia cuenta, siendo"
+" único responsable de la veracidad, el precio, la legalidad de los bienes y "
+"el cumplimiento de las normas de Wallapop o terceros."
+
+msgid ""
+"Save 5 to 8 hours per month. Your 100 launch credits cover up to 50 complete"
+" item workflows (1 identification + 1 copywriting draft each)."
+msgstr ""
+"Ahorra entre 5 y 8 horas al mes. Tus 100 créditos iniciales cubren hasta 50 "
+"artículos completos (1 identificación + 1 redacción cada uno)."
+
+msgid "Search by title, note, date, or channel"
+msgstr "Busca por título, nota, fecha o canal de venta"
+
+msgid ""
+"Security & service telemetry: session cookies strictly required to stay "
+"signed in, language preference cookie, Cloudflare Turnstile anti-bot "
+"verification tokens, and credit usage logs."
+msgstr ""
+"Seguridad y telemetría de servicio: cookies de sesión estrictamente "
+"necesarias para mantener el acceso, preferencia de idioma, verificación "
+"anti-bot de Cloudflare Turnstile y registro de consumo de créditos."
+
+msgid ""
+"See the exact credit math for your monthly pace and explore the Pro and Team"
+" capabilities built into the platform as your volume grows."
+msgstr ""
+"Consulta los créditos reales según tu ritmo mensual y descubre las "
+"herramientas Pro y de Equipo integradas para cuando escales."
+
+msgid ""
+"Set up your private inventory panel in less than 1 minute and publish your "
+"first items right away."
+msgstr ""
+"Configura tu panel privado de inventario en menos de 1 minuto y publica tus "
+"primeros artículos hoy mismo."
+
+msgid ""
+"Shoot or upload up to 10 photos with built-in crop and rotate. Add a brief "
+"condition note and our AI inspects the actual photos to write structured "
+"titles and copy."
+msgstr ""
+"Haz o sube hasta 10 fotos con recorte y rotación integrados. Añade una nota "
+"breve de estado y la IA analiza las imágenes reales para redactar título y "
+"anuncio."
+
+msgid "Shop"
+msgstr "Tienda"
+
+msgid "Snap photos & let AI draft from the real item"
+msgstr "Haz fotos y deja que la IA redacte desde el producto real"
+
+msgid ""
+"Snap your items from your phone, let AI turn raw photos and brief notes into"
+" ready-to-sell copy, and publish one by one safely without mass bots."
+msgstr ""
+"Fotografía tus artículos desde el móvil, convierte fotos y notas breves en "
+"anuncios listos con IA y publica uno a uno de forma segura sin bots masivos."
+
+msgid ""
+"Standard photo identification costs 1 credit and full listing copywriting "
+"costs 1 credit (2 credits per complete item). Manual text edits, photo "
+"cropping, status changes, and copying text cost 0 credits. Monthly balances "
+"reset automatically on your billing cycle."
+msgstr ""
+"La identificación estándar por foto consume 1 crédito y la redacción "
+"completa de anuncio consume 1 crédito (2 créditos por artículo completo). "
+"Editar texto a mano, recortar fotos, cambiar estados o copiar texto cuesta 0"
+" créditos. El saldo se reinicia automáticamente cada mes."
+
+msgid ""
+"Start with full access to your mobile catalog and AI copywriting today, and "
+"scale smoothly when Pro and Team tiers open."
+msgstr ""
+"Empieza hoy con acceso completo a tu catálogo móvil y redacción IA, y escala"
+" sin fricciones cuando se activen los planes Pro y Equipo."
+
+msgid "Statuses: Draft · Ready · Published · Sold"
+msgstr "Estados: Borrador · Listo · Publicado · Vendido"
+
+msgid ""
+"Stop running your sales blind. Every item lives in your private workspace "
+"organized by lifecycle status so you always know what is drafted, priced, "
+"ready, or sold."
+msgstr ""
+"Deja de llevar tus ventas a ciegas. Cada artículo vive en tu panel privado "
+"ordenado por estado para saber siempre qué está en borrador, listo, "
+"publicado o vendido."
+
+msgid "Stores your tenant-isolated WebP product photos and encrypted backups."
+msgstr ""
+"Almacena tus fotos WebP aisladas por cuenta y copias de seguridad cifradas."
+
+msgid "Tax ID (NIF/CIF)"
+msgstr "NIF / CIF"
+
+msgid "Team Plan"
+msgstr "Plan Equipo"
+
+msgid "Terms of Service"
+msgstr "Términos del Servicio"
+
+msgid ""
+"Terms of service, assisted publishing scope, AI credits, and intellectual "
+"property for Rápido Pack."
+msgstr ""
+"Términos del servicio, alcance de la publicación asistida, créditos de IA y "
+"propiedad intelectual de Rápido Pack."
+
+msgid ""
+"Tested and working 100%. Includes 2 lithium batteries, fast charger, and "
+"original hard case. Clean chuck, ready for immediate pickup or shipping."
+msgstr ""
+"Probado y funcionando al 100 %. Incluye 2 baterías de litio, cargador rápido"
+" y maletín rígido original. Mandril limpio, listo para entrega o envío "
+"inmediato."
+
+msgid "These terms govern access to and use of Rápido Pack, operated by"
+msgstr "Estos términos regulan el acceso y uso de Rápido Pack, operado por"
+
+msgid ""
+"Track pallet cost vs. estimated ROI, assign supplier origins, and "
+"collaborate with Assistants via mobile clarification threads."
+msgstr ""
+"Controla el coste del palet frente al ROI estimado, asigna proveedores de "
+"origen y colabora con asistentes mediante hilos móviles de dudas."
+
+msgid ""
+"Unlock AI pricing comps, Google web research on model codes, ClauseGuard "
+"policy verification, and out-of-sync link alerts."
+msgstr ""
+"Desbloquea comparativas de precio IA, búsqueda web en códigos de modelo, "
+"verificación ClauseGuard y alertas de enlaces desfasados."
+
+msgid ""
+"We never connect bots to your profile or automate bulk posting. You prepare "
+"each item with AI, copy the title and description in one tap, upload your "
+"cropped WebP photos to Wallapop yourself, and save the public link in your "
+"dashboard to track status and sales."
+msgstr ""
+"Nunca conectamos bots a tu perfil ni automatizamos publicaciones masivas. "
+"Preparas cada artículo con IA, copias título y descripción en un toque, "
+"subes tus fotos WebP listas a Wallapop y guardas el enlace público para "
+"controlar el estado y las ventas."
+
+msgid ""
+"We never sell your personal data or share your private catalog with third "
+"parties for advertising. We rely strictly on essential infrastructure "
+"subprocessors:"
+msgstr ""
+"Nunca vendemos tus datos personales ni compartimos tu catálogo privado con "
+"terceros para publicidad. Solo trabajamos con subencargados de "
+"infraestructura esenciales:"
+
+msgid ""
+"We process your account and inventory data strictly to perform the service "
+"contract you initiate when registering (Art. 6.1.b GDPR), to protect the "
+"security and integrity of accounts against automated abuse (Art. 6.1.f "
+"GDPR), and where applicable with your consent for optional analytics cookies"
+" (Art. 6.1.a GDPR)."
+msgstr ""
+"Tratamos los datos de cuenta e inventario para ejecutar la relación de "
+"servicio iniciada al registrarte (Art. 6.1.b RGPD), proteger la seguridad de"
+" las cuentas frente a abuso automatizado (Art. 6.1.f RGPD) y, cuando proceda"
+" con tu consentimiento, para analítica opcional (Art. 6.1.a RGPD)."
+
+msgid ""
+"We strive for high availability, while AI outputs serve as assisted drafts "
+"that you must verify before publishing. These terms are governed by Spanish "
+"law, and any disputes shall be submitted to the competent courts in Spain in"
+" accordance with applicable consumer and commercial regulations."
+msgstr ""
+"Trabajamos para ofrecer alta disponibilidad, si bien las salidas de IA son "
+"borradores asistidos que debes revisar antes de publicar. Estos términos se "
+"rigen por la legislación española y cualquier controversia se someterá a los"
+" juzgados y tribunales competentes en España conforme a la normativa "
+"aplicable."
+
+msgid ""
+"We will soon activate direct Vinted workflows and your own web store synced "
+"directly with your inventory."
+msgstr ""
+"Muy pronto activaremos flujos directos para Vinted y tu propia tienda web "
+"sincronizada directamente con tu inventario."
+
+msgid "What happens to my photos and data if I stop using the service?"
+msgstr "¿Qué pasa con mis fotos y mis datos si dejo de usar el servicio?"
+
+msgid "Writes title & sales copy (manual edits cost 0 credits)."
+msgstr ""
+"Redacta título y descripción comercial (editar a mano cuesta 0 créditos)."
+
+msgid ""
+"You agree not to upload illegal content, prohibited goods, malware, or "
+"third-party data without authorization."
+msgstr ""
+"Te comprometes a no subir contenido ilícito, artículos prohibidos, software "
+"malicioso ni datos de terceros sin autorización."
+
+msgid ""
+"You can exercise your GDPR rights of access, rectification, erasure, "
+"restriction, portability, and objection at any time via that email, and you "
+"hold the right to lodge a complaint before the Spanish Data Protection "
+"Agency (AEPD)."
+msgstr ""
+"Puedes ejercer en cualquier momento tus derechos RGPD de acceso, "
+"rectificación, supresión, limitación, portabilidad y oposición en ese "
+"correo, así como reclamar ante la Agencia Española de Protección de Datos "
+"(AEPD)."
+
+msgid ""
+"You must provide a valid email address and keep your credentials "
+"confidential."
+msgstr ""
+"Debes facilitar un correo electrónico válido y custodiar la confidencialidad"
+" de tus credenciales."
+
+msgid ""
+"You retain full ownership of the photos, notes, pricing data, and catalog "
+"records you upload to your workspace. You grant us only the limited "
+"technical right to store, optimize, and process those assets via our AI and "
+"cloud subprocessors to provide the service to you."
+msgstr ""
+"Conservas la plena titularidad sobre las fotos, notas, precios y registros "
+"que subes a tu panel. Únicamente nos otorgas autorización técnica limitada "
+"para almacenarlos, optimizarlos y procesarlos mediante nuestros "
+"subencargados de IA e infraestructura para prestarte el servicio."
+
+msgid ""
+"Your inventory and photos remain active while you maintain your workspace. "
+"Trashed items and expired images can be purged automatically according to "
+"retention policies, and you may request complete account and media deletion "
+"at any time by writing to"
+msgstr ""
+"Tu inventario y fotos permanecen activos mientras mantengas tu espacio de "
+"trabajo. La papelera e imágenes eliminadas se purgan según las reglas de "
+"retención, y puedes solicitar el borrado íntegro de tu cuenta y archivos "
+"escribiendo a"
+
+msgid ""
+"Your photos and catalog belong strictly to you inside an isolated tenant "
+"workspace. We never sell your inventory data, and you can request full "
+"account and media deletion anytime under our Privacy Policy via"
+msgstr ""
+"Tus fotos y catálogo te pertenecen en exclusiva dentro de un espacio aislado"
+" por cuenta. Nunca vendemos tus datos y puedes pedir el borrado completo de "
+"cuenta y archivos según nuestra Política de Privacidad escribiendo a"
+
+msgid "Your quick input"
+msgstr "Tu entrada rápida"
+
+msgid "Zero desktop required"
+msgstr "Sin ordenador obligatorio"
+
+msgid "Zero mass bots"
+msgstr "Cero bots masivos"
+
+msgid "and"
+msgstr "y"
+
+msgid "credits / month"
+msgstr "créditos / mes"
+
+msgid "when we activate Vinted, synchronized web stores, and advanced plans."
+msgstr "cuando activemos Vinted, tienda web sincronizada y planes avanzados."
+
+msgid "Log in"
+msgstr "Entrar"
+
+msgid "Page sections"
+msgstr "Secciones de la página"
+
+msgid "Your volume"
+msgstr "Tu volumen"
+
+msgid "Plans"
+msgstr "Planes"
+
+msgid "FAQ"
+msgstr "Preguntas"
+
+msgid "%(brand)s — Confirm your new email address"
+msgstr "%(brand)s — Confirma tu nuevo correo electrónico"
+
+msgid "A new confirmation link has been sent to %(email)s."
+msgstr "Se ha enviado un nuevo enlace de confirmación a %(email)s."
+
+msgid "Account & Subscription"
+msgstr "Cuenta y suscripción"
+
+msgid "Account profile updated successfully."
+msgstr "Perfil de cuenta actualizado correctamente."
+
+msgid "An account with this email address already exists."
+msgstr "Ya existe una cuenta con este correo electrónico."
+
+msgid "Another account is already using that email address."
+msgstr "Otra cuenta ya está utilizando ese correo electrónico."
+
+msgid "At least 8 characters"
+msgstr "Al menos 8 caracteres"
+
+msgid "Cancel Change"
+msgstr "Cancelar cambio"
+
+msgid "Change Email Address"
+msgstr "Cambiar correo electrónico"
+
+msgid "Change Password"
+msgstr "Cambiar contraseña"
+
+msgid ""
+"Confirmation link sent to %(email)s. Your current email stays active until "
+"you confirm."
+msgstr ""
+"Enlace de confirmación enviado a %(email)s. Tu correo actual seguirá activo "
+"hasta que lo confirmes."
+
+msgid "Contact Phone & Verification"
+msgstr "Teléfono de contacto y verificación"
+
+msgid "Current Password"
+msgstr "Contraseña actual"
+
+msgid "Current Workspace Plan"
+msgstr "Plan actual del espacio"
+
+msgid "Current email:"
+msgstr "Correo actual:"
+
+msgid "Email confirmed as %(email)s! You can sign in now."
+msgstr "¡Correo confirmado como %(email)s! Ya puedes iniciar sesión."
+
+msgid "Email verification pending"
+msgstr "Verificación de correo pendiente"
+
+msgid "Enter a valid phone number (7-15 digits, optional + prefix)."
+msgstr ""
+"Introduce un número de teléfono válido (7-15 dígitos, prefijo + opcional)."
+
+msgid ""
+"Hello %(name)s,\n"
+"\n"
+"You requested to change your %(brand)s account email to %(new_email)s.\n"
+"Click the link below within 24 hours to confirm this change:\n"
+"\n"
+"%(url)s\n"
+"\n"
+"If you did not request this change, ignore this message and your current email will stay active.\n"
+msgstr ""
+"Hola %(name)s,\n"
+"\n"
+"Has solicitado cambiar el correo de tu cuenta en %(brand)s a %(new_email)s.\n"
+"Haz clic en el siguiente enlace en un plazo de 24 horas para confirmar el cambio:\n"
+"\n"
+"%(url)s\n"
+"\n"
+"Si no solicitaste este cambio, ignora este mensaje y tu correo actual seguirá activo.\n"
+
+msgid "Included Capabilities"
+msgstr "Funciones incluidas"
+
+msgid ""
+"Keep your contact name, phone number, and workspace details up to date."
+msgstr ""
+"Mantén actualizados tu nombre de contacto, teléfono y los datos de tu "
+"espacio."
+
+msgid "My Account"
+msgstr "Mi cuenta"
+
+msgid "New Email Address"
+msgstr "Nuevo correo electrónico"
+
+msgid "Off"
+msgstr "Inactivo"
+
+msgid "On"
+msgstr "Activo"
+
+msgid "Optional contact phone (7–15 digits, e.g. +34 612 345 678)."
+msgstr "Teléfono de contacto opcional (7–15 dígitos, p. ej. +34 612 345 678)."
+
+msgid "Pending Email Address"
+msgstr "Correo electrónico pendiente"
+
+msgid "Pending Email Requested At"
+msgstr "Solicitud de nuevo correo"
+
+msgid "Pending email change cancelled."
+msgstr "Cambio de correo pendiente cancelado."
+
+msgid "Phone"
+msgstr "Teléfono"
+
+msgid "Phone Number"
+msgstr "Número de teléfono"
+
+msgid "Phone Number (optional)"
+msgstr "Número de teléfono (opcional)"
+
+msgid "Phone number must contain between 7 and 15 digits."
+msgstr "El número de teléfono debe tener entre 7 y 15 dígitos."
+
+msgid "Please enter a different email address from your current one."
+msgstr "Introduce un correo electrónico distinto al actual."
+
+msgid "Please enter your full name."
+msgstr "Por favor, introduce tu nombre completo."
+
+msgid "Profile & Contact"
+msgstr "Perfil y contacto"
+
+msgid "Push notifications are not enabled on your current plan."
+msgstr "Las notificaciones push no están activadas en tu plan actual."
+
+msgid ""
+"Real-time browser and mobile push alerts for doubts, intake batches, and "
+"sync warnings."
+msgstr ""
+"Alertas push en tiempo real para móvil y navegador sobre dudas, lotes de "
+"entrada y avisos de sincronización."
+
+msgid "Resend Link"
+msgstr "Reenviar enlace"
+
+msgid "Save Profile"
+msgstr "Guardar perfil"
+
+msgid "Send Verification to New Email"
+msgstr "Enviar verificación al nuevo correo"
+
+msgid "Team Seats Limit"
+msgstr "Límite de plazas del equipo"
+
+msgid "The two new passwords do not match."
+msgstr "Las dos contraseñas nuevas no coinciden."
+
+msgid "There is no pending email change to resend."
+msgstr "No hay ningún cambio de correo pendiente por reenviar."
+
+msgid "This email confirmation link is invalid or has expired."
+msgstr "Este enlace de confirmación de correo no es válido o ha caducado."
+
+msgid "This email confirmation link is no longer valid."
+msgstr "Este enlace de confirmación de correo ya no es válido."
+
+msgid ""
+"Too many email change requests. Please wait a few minutes before requesting "
+"another link."
+msgstr ""
+"Demasiadas solicitudes de cambio de correo. Espera unos minutos antes de "
+"pedir otro enlace."
+
+msgid "Too many verification email requests. Please wait a few minutes."
+msgstr ""
+"Demasiadas solicitudes de correo de verificación. Espera unos minutos."
+
+msgid "Unable to send confirmation email right now. Please try again shortly."
+msgstr ""
+"No se pudo enviar el correo de confirmación en este momento. Inténtalo de "
+"nuevo en breve."
+
+msgid ""
+"Unable to send confirmation email right now. Your existing email remains "
+"unchanged."
+msgstr ""
+"No se pudo enviar el correo de confirmación en este momento. Tu correo "
+"actual no ha cambiado."
+
+msgid "Update Password"
+msgstr "Actualizar contraseña"
+
+msgid "User Profile"
+msgstr "Perfil de usuario"
+
+msgid "User Profiles"
+msgstr "Perfiles de usuario"
+
+msgid "We send a verification link to your new address before switching."
+msgstr ""
+"Enviaremos un enlace de verificación a tu nueva dirección antes de aplicar "
+"el cambio."
+
+msgid ""
+"We sent a confirmation link to <strong>%(target)s</strong>. Your current "
+"email stays active until you click it."
+msgstr ""
+"Hemos enviado un enlace de confirmación a <strong>%(target)s</strong>. Tu "
+"correo actual seguirá activo hasta que lo pulses."
+
+msgid "Web Push Notifications"
+msgstr "Notificaciones Web Push"
+
+msgid "Workspace name cannot be empty."
+msgstr "El nombre del espacio no puede estar vacío."
+
+msgid "Your account email has been updated to %(email)s."
+msgstr "El correo de tu cuenta se ha actualizado a %(email)s."
+
+msgid "Your active session stays signed in after updating your password."
+msgstr ""
+"Tu sesión activa seguirá iniciada después de actualizar la contraseña."
+
+msgid "Your current password is incorrect."
+msgstr "Tu contraseña actual no es correcta."
+
+msgid "Your password has been updated."
+msgstr "Tu contraseña se ha actualizado."
+
+msgid "e.g. +34 612 345 678"
+msgstr "ej. +34 612 345 678"
+
+msgid "new-address@shop.es"
+msgstr "nuevo-correo@tienda.es"
+
+msgid "Auto-generate temporary password instead"
+msgstr "Generar una contraseña temporal automáticamente"
+
+msgid "Confirm password"
+msgstr "Confirmar contraseña"
+
+msgid "Email address must be 150 characters or fewer."
+msgstr "El correo electrónico debe tener 150 caracteres o menos."
+
+msgid "Manage Email & Password"
+msgstr "Gestionar correo y contraseña"
+
+msgid "New password (min 8 chars)"
+msgstr "Nueva contraseña (mín. 8 caracteres)"
+
+msgid "Password must contain at least 8 characters."
+msgstr "La contraseña debe tener al menos 8 caracteres."
+
+msgid "Password reset for %(user)s. Temporary password: %(pw)s"
+msgstr "Contraseña restablecida para %(user)s. Contraseña temporal: %(pw)s"
+
+msgid "Please enter a valid email address."
+msgstr "Por favor, introduce una dirección de correo válida."
+
+msgid "Save Email"
+msgstr "Guardar correo"
+
+msgid "Set / Reset Password"
+msgstr "Definir / restablecer contraseña"
+
+msgid "Superadmin privileges are required for this action."
+msgstr "Se requieren privilegios de superadministrador para esta acción."
+
+msgid ""
+"Superuser credentials can only be changed via Django Admin or personal "
+"Account settings."
+msgstr ""
+"Las credenciales de superusuario solo pueden cambiarse desde Django Admin o "
+"los ajustes de Mi Cuenta."
+
+msgid "The new email address is identical to the current one."
+msgstr "El nuevo correo electrónico es idéntico al actual."
+
+msgid "The two passwords do not match."
+msgstr "Las dos contraseñas no coinciden."
+
+msgid ""
+"Too many password reset requests. Please wait a few minutes and try again."
+msgstr ""
+"Demasiadas solicitudes de restablecimiento de contraseña. Espera unos "
+"minutos e inténtalo de nuevo."
+
+msgid "Turnstile: Active"
+msgstr "Turnstile: Activo"
+
+msgid "Turnstile: Disabled"
+msgstr "Turnstile: Desactivado"
+
+msgid "Turnstile: Missing Keys"
+msgstr "Turnstile: Faltan claves"
+
+msgid "Updated email address to %(email)s."
+msgstr "Correo electrónico actualizado a %(email)s."
+
+msgid "Updated password for %(user)s. Active sessions have been signed out."
+msgstr ""
+"Contraseña actualizada para %(user)s. Las sesiones activas se han cerrado."
+
+msgid "Workspace member not found."
+msgstr "No se encontró el miembro en este espacio."
+
+msgid "AI Photos"
+msgstr "Fotos IA"
+
+msgid "Max AI Photos / Product"
+msgstr "Máx. fotos IA / producto"
+
+msgid "Max AI Photos / Product Override"
+msgstr "Límite fotos IA / producto (override)"
+
+msgid "Max AI Photos per Product"
+msgstr "Máximo de fotos IA por producto"
+
+msgid "Max AI Photos per Product Override"
+msgstr "Anulación de máximo de fotos IA por producto"
+
+msgid "Max AI photos per product must be between 1 and 20."
+msgstr "El máximo de fotos IA por producto debe estar entre 1 y 20."
+
+msgid "Max AI photos per product override must be between 1 and 20."
+msgstr ""
+"La anulación del máximo de fotos IA por producto debe estar entre 1 y 20."
+
+msgid "Photos sent to Gemini Vision (1–20)."
+msgstr "Fotos enviadas a Gemini Vision (1–20)."
+
+msgid "AI photo identification & structured listing copy"
+msgstr "Identificación de fotos con IA y redacción estructurada de anuncios"
+
+msgid "Mobile camera intake + WebP optimization"
+msgstr "Captura con cámara móvil + optimización automática a WebP"
+
+msgid "Live stock pipeline (Draft, Ready, Published, Sold)"
+msgstr ""
+"Control real de inventario por estados (Borrador, Listo, Publicado, Vendido)"
+
+msgid "Manual 1-tap copy & paste workflow for Marketplaces"
+msgstr "Copia y pega manual en 1 toque para Marketplaces"
+
+msgid ""
+"Control your inventory from your phone, generate real product-focused AI "
+"listings, and copy and paste manually to Marketplaces one by one without "
+"bots."
+msgstr ""
+"Controla tu inventario desde el móvil, genera anuncios reales con IA "
+"centrados en el producto y copia y pega manualmente en Marketplaces uno a "
+"uno sin bots."
+
+msgid ""
+"Control your inventory, write real AI listings, and publish manually to "
+"Marketplaces without risking your account."
+msgstr ""
+"Controla tu inventario, redacta anuncios con IA de verdad y publica "
+"manualmente en Marketplaces sin arriesgar tu cuenta."
+
+msgid ""
+"Snap your items from your phone, let AI turn raw photos and brief notes into"
+" ready-to-sell copy, and copy and paste manually one by one with zero bots."
+msgstr ""
+"Haz fotos desde el móvil, deja que la IA convierta fotos y notas breves en "
+"anuncios listos para vender, y copia y pega a mano uno a uno sin bots."
+
+msgid ""
+"No credit card · 1-minute setup · 100% manual & safe for your Marketplace "
+"ratings"
+msgstr ""
+"Sin tarjeta de crédito · Configuración en 1 minuto · 100 % manual y seguro "
+"para tus cuentas en Marketplaces"
+
+msgid "Manual paste + photos"
+msgstr "Pegado manual + fotos"
+
+msgid "Copy for Marketplaces"
+msgstr "Copiar para Marketplaces"
+
+msgid "From your phone to Marketplaces"
+msgstr "De tu móvil a Marketplaces"
+
+msgid ""
+"A lightweight, direct workflow to go from unorganized items to clean, "
+"trackable listings without prompt juggling."
+msgstr ""
+"Un flujo ligero y directo para pasar de artículos sueltos a anuncios limpios"
+" y trazables sin pelear con prompts."
+
+msgid "Manual · Zero bots"
+msgstr "Manual · Cero bots"
+
+msgid "Copy & paste manually 1-by-1 with full control"
+msgstr "Copia y pega manualmente uno a uno con control total"
+
+msgid ""
+"Open your prepared item, copy title and description in one tap, download the"
+" ready photos, paste everything yourself into Marketplaces, and save the "
+"live URL to track sales."
+msgstr ""
+"Abre tu artículo preparado, copia título y descripción en un toque, descarga"
+" las fotos listas, pégalo tú mismo en Marketplaces y guarda el enlace para "
+"seguir ventas."
+
+msgid "1-tap clipboard + live URL tracking (you post by hand)"
+msgstr "Copia en 1 toque + seguimiento por URL (tú publicas a mano)"
+
+msgid "No bots or scraping keeps your Marketplace accounts compliant"
+msgstr "Sin bots ni scraping para cumplir las normas de cada Marketplace"
+
+msgid ""
+"About 2 hours saved every month turning drawer finds and spare electronics "
+"into clean Marketplace listings from your phone."
+msgstr ""
+"Unas 2 horas ahorradas al mes convirtiendo hallazgos de casa y electrónica "
+"suelta en anuncios limpios para Marketplaces desde el móvil."
+
+msgid ""
+"Unlock AI pricing comps, custom descriptions for major marketplaces, "
+"ClauseGuard policy verification, and out-of-sync link alerts."
+msgstr ""
+"Desbloquea comparativas de precio IA, descripciones para principales "
+"marketplaces, verificación de políticas ClauseGuard y alertas de "
+"desincronización."
+
+msgid "Next rollout: More Marketplaces & Webstore"
+msgstr "Próximo paso: más Marketplaces y tienda web"
+
+msgid ""
+"Unlock AI web research on exact model codes, multi-marketplace workflows, "
+"and your own web store synced directly with your inventory."
+msgstr ""
+"Desbloquea búsqueda web IA por códigos exactos de modelo, flujos "
+"multimarketplace y tu propia tienda web sincronizada con tu inventario."
+
+msgid ""
+"when we activate custom marketplace workflows, AI web research, web stores, "
+"and advanced plans."
+msgstr ""
+"cuando activemos flujos por marketplace, búsqueda web IA, tienda web "
+"sincronizada y planes avanzados."
+
+msgid ""
+"Start with a lightweight, direct tool for your mobile catalog and AI "
+"copywriting today, and scale smoothly when Pro and Team tiers open."
+msgstr ""
+"Empieza hoy con una herramienta ligera y directa para tu catálogo móvil y "
+"redacción con IA, y escala cuando se abran los planes Pro y Equipo."
+
+msgid ""
+"Built for solo high-frequency resellers needing pricing benchmarks, tailored"
+" marketplace copy, and policy checks."
+msgstr ""
+"Pensado para revendedores independientes con alto ritmo que necesitan "
+"referencias de precio, textos por marketplace y control de políticas."
+
+msgid "Custom descriptions tailored for major marketplaces"
+msgstr "Descripciones personalizadas para los principales marketplaces"
+
+msgid "Early access to new marketplaces & synced web store"
+msgstr "Acceso anticipado a nuevos marketplaces y tienda web sincronizada"
+
+msgid "How does publishing to Marketplaces work in practice?"
+msgstr "¿Cómo funciona en la práctica publicar en Marketplaces?"
+
+msgid ""
+"We are not a bot and never connect automation scripts to your accounts. You "
+"prepare each listing with AI, copy the title and description with one tap, "
+"paste them manually into any Marketplace app or site yourself along with "
+"your ready WebP photos, and save the live URL in your dashboard to track "
+"status and sales."
+msgstr ""
+"No somos un bot ni conectamos scripts automáticos a tus cuentas. Preparas "
+"cada anuncio con IA, copias el título y la descripción con un toque, los "
+"pegas manualmente tú mismo en el Marketplace junto con tus fotos WebP y "
+"guardas la URL pública para seguir estado y ventas."
+
+msgid ""
+"It is not mandatory, and you can use both. The entire workflow (from "
+"snapping item photos and generating AI descriptions to copying and pasting "
+"manually on Marketplaces) runs straight from your phone, and your catalog "
+"stays synced if you ever prefer editing on a desktop browser."
+msgstr ""
+"No es obligatorio y puedes usar ambos. Todo el flujo —desde fotografiar "
+"artículos y generar textos con IA hasta copiar y pegar manualmente en "
+"Marketplaces— funciona directo desde el móvil y queda sincronizado si "
+"prefieres revisar desde el ordenador."
+
+msgid "Mobile inventory & AI Marketplace listings"
+msgstr "Inventario móvil y anuncios IA para Marketplaces"
+
+msgid ""
+"No credit card · 1-minute setup · 100%% manual & safe for your Marketplace "
+"ratings"
+msgstr ""
+"Sin tarjeta de crédito · Configuración en 1 minuto · 100 %% manual y seguro "
+"para tus cuentas en Marketplaces"
+
+msgid "Asking assistant doubts requires a Team plan."
+msgstr "Preguntar dudas al asistente requiere un plan de Equipo."
+
+msgid "ClauseGuard check completed: %(status)s (Risk %(score)s/100)."
+msgstr "Revisión ClauseGuard completada: %(status)s (Riesgo %(score)s/100)."
+
+msgid "Condition & Availability"
+msgstr "Estado y disponibilidad"
+
+msgid "Stage 1: Automated Policy Rule Match"
+msgstr "Fase 1: Coincidencia automática de reglas de política"
+
+msgid "Stage 1: Standard Safety Verification"
+msgstr "Fase 1: Verificación estándar de seguridad"
+
+msgid "1-tap ready listing kit for any Marketplace"
+msgstr "Kit completo listo para publicar en cualquier Marketplace con 1 toque"
+
+msgid ""
+"Prepare ready-to-sell listings with AI from your phone, keep your stock "
+"organized, and grab ready kits in one tap to publish to Marketplaces under "
+"your control."
+msgstr ""
+"Prepara anuncios listos para vender con IA desde tu móvil, mantén tu "
+"inventario ordenado y llévate kits listos en un toque para publicar en "
+"Marketplaces bajo tu control."
+
+msgid ""
+"Control your inventory, prepare real AI listings, and have every item ready "
+"for Marketplaces in seconds."
+msgstr ""
+"Controla tu inventario, prepara anuncios con IA de verdad y ten cada "
+"artículo listo para Marketplaces en segundos."
+
+msgid ""
+"Snap your items from your phone, let AI turn photos and brief notes into "
+"complete, ready-to-publish listings, and launch whenever you want under your"
+" control."
+msgstr ""
+"Fotografía tus artículos desde el móvil, deja que la IA convierta fotos y "
+"notas breves en anuncios completos listos para publicar y lánzalos cuando tú"
+" quieras."
+
+msgid ""
+"No credit card · 1-minute setup · Your account and ratings always under your"
+" control"
+msgstr ""
+"Sin tarjeta de crédito · Configuración en 1 minuto · Tu cuenta y tus "
+"valoraciones siempre bajo tu control"
+
+msgid "Ready kit + WebP photos"
+msgstr "Kit listo + fotos WebP"
+
+msgid "Listing ready · 1 tap"
+msgstr "Anuncio listo · 1 toque"
+
+msgid "Full control · 1 tap"
+msgstr "Control total · 1 toque"
+
+msgid "Everything ready to launch on any Marketplace"
+msgstr "Todo listo para lanzar en cualquier Marketplace"
+
+msgid ""
+"Open your prepared item, grab the ready title, description, and optimized "
+"WebP photos in one tap, publish straight to your Marketplace, and save the "
+"live URL to track sales."
+msgstr ""
+"Abre tu artículo preparado, llévate el título, la descripción y las fotos "
+"WebP optimizadas con un toque, publícalo directamente en tu Marketplace y "
+"guarda el enlace para seguir cada venta."
+
+msgid "1-tap listing kit + live URL & status tracking"
+msgstr "Kit listo con 1 toque + seguimiento de enlace y estado"
+
+msgid "Direct account-safe publishing whenever you choose"
+msgstr "Publicación directa y segura para tu cuenta cuando tú elijas"
+
+msgid ""
+"Photo intake (up to 10/item), AI identification, listing copywriting, status"
+" dashboard, and 1-tap ready kits."
+msgstr ""
+"Captura de fotos (hasta 10 por artículo), identificación con IA, redacción "
+"de anuncios, panel de estados y kits listos en 1 toque."
+
+msgid ""
+"Rápido Pack never connects automated bots or unattended bulk scripts to your"
+" profiles. Our platform prepares everything ready to use (SEO title, sales "
+"copy, and WebP photos) so you grab the kit in 1 tap and publish each item "
+"straight from your own account with full protection for your Marketplace "
+"ratings."
+msgstr ""
+"Rápido Pack nunca conecta bots automatizados ni scripts masivos desatendidos"
+" a tus perfiles. Nuestra plataforma prepara todo listo para usar (título "
+"SEO, descripción comercial y fotos WebP) para que te lleves el kit en 1 "
+"toque y publiques cada artículo directamente desde tu propia cuenta con "
+"total protección para tus valoraciones en Marketplaces."
+
+msgid ""
+"Standard photo identification costs 1 credit and full listing copywriting "
+"costs 1 credit (2 credits per complete item). Direct text edits, photo "
+"cropping, status updates, and exporting ready kits cost 0 credits. Monthly "
+"balances reset automatically on your billing cycle."
+msgstr ""
+"Identificar fotos estándar consume 1 crédito y redactar el anuncio completo "
+"consume 1 crédito (2 créditos por artículo completo). Las ediciones directas"
+" de texto, recorte de fotos, cambios de estado y descarga de kits listos "
+"consumen 0 créditos. Los saldos mensuales se reinician automáticamente en tu"
+" ciclo de facturación."
+
+msgid ""
+"It is not mandatory, and you can use both. The entire workflow (from "
+"snapping item photos and preparing AI listings to having everything ready to"
+" publish on Marketplaces) runs straight from your phone, and your catalog "
+"stays synced if you ever prefer editing on a desktop browser."
+msgstr ""
+"No es obligatorio y puedes usar ambos. Todo el flujo (desde fotografiar "
+"artículos y preparar anuncios con IA hasta tenerlos listos para publicar en "
+"Marketplaces) funciona directo desde tu móvil, y tu catálogo sigue "
+"sincronizado si alguna vez prefieres editar en ordenador."
+
+msgid "Writes title & sales copy (direct edits cost 0 credits)."
+msgstr ""
+"Redacta título y descripción comercial (editar directamente cuesta 0 "
+"créditos)."
+
+msgid "Enter a valid numeric Meta Pixel Tag ID (5 to 25 digits)."
+msgstr ""
+"Introduce un ID de etiqueta de Meta Pixel numérico válido (entre 5 y 25 "
+"dígitos)."
+
+msgid "Singleton Key"
+msgstr "Clave única"
+
+msgid "Meta Pixel Enabled Override"
+msgstr "Anulación de activación de Meta Pixel"
+
+msgid "Leave unset (Unknown) to inherit the .env META_PIXEL_ENABLED setting."
+msgstr ""
+"Déjalo sin definir (Desconocido) para heredar el ajuste META_PIXEL_ENABLED "
+"de .env."
+
+msgid "Meta Pixel Tag ID"
+msgstr "ID de etiqueta de Meta Pixel"
+
+msgid ""
+"Numeric Meta Pixel Tag ID (5–25 digits). Leave blank to inherit the .env "
+"META_PIXEL_ID setting."
+msgstr ""
+"ID numérico de Meta Pixel (5–25 dígitos). Déjalo vacío para heredar "
+"META_PIXEL_ID de .env."
+
+msgid "Platform Analytics Settings"
+msgstr "Ajustes de analítica de plataforma"
+
+msgid ""
+"Meta Pixel Tag ID must contain only 5 to 25 numeric digits (no spaces or "
+"scripts)."
+msgstr ""
+"El ID de etiqueta de Meta Pixel debe contener solo entre 5 y 25 dígitos "
+"numéricos (sin espacios ni código)."
+
+msgid "Meta Pixel settings reset to .env defaults."
+msgstr ""
+"Ajustes de Meta Pixel restablecidos a los valores por defecto de .env."
+
+msgid "Meta Pixel settings saved and enabled."
+msgstr "Ajustes de Meta Pixel guardados y activados."
+
+msgid "Meta Pixel tracking disabled cleanly."
+msgstr "Seguimiento de Meta Pixel desactivado correctamente."
+
+msgid "Meta Pixel: Active"
+msgstr "Meta Pixel: Activo"
+
+msgid "Meta Pixel: SaaS Only"
+msgstr "Meta Pixel: Solo SaaS"
+
+msgid "Meta Pixel: Disabled"
+msgstr "Meta Pixel: Desactivado"
+
+msgid "Meta Pixel: Not configured"
+msgstr "Meta Pixel: Sin configurar"
+
+msgid "SaaS Landing Meta Pixel"
+msgstr "Meta Pixel de la Landing SaaS"
+
+msgid ""
+"Configure the Meta Pixel Tag ID and toggle tracking on or off without "
+"restarting the server."
+msgstr ""
+"Configura el ID de etiqueta de Meta Pixel y activa o desactiva el "
+"seguimiento sin reiniciar el servidor."
+
+msgid "Source: Platform Admin"
+msgstr "Origen: Panel Plataforma"
+
+msgid "Source: .env fallback"
+msgstr "Origen: Respaldo .env"
+
+msgid "Suppressed in Storefront mode"
+msgstr "Suprimido en modo Tienda"
+
+msgid "Source: Not set"
+msgstr "Origen: Sin definir"
+
+msgid ""
+"Meta Pixel only loads when APP_MODE=saas. Values edited from SaaS mode take "
+"effect immediately there."
+msgstr ""
+"Meta Pixel solo se carga cuando APP_MODE=saas. Los valores editados aquí "
+"surten efecto inmediato en modo SaaS."
+
+msgid "Enable Meta Pixel tracking"
+msgstr "Activar seguimiento de Meta Pixel"
+
+msgid "Save Pixel"
+msgstr "Guardar Pixel"
+
+msgid "Use .env"
+msgstr "Usar .env"
+
+msgid ""
+"Meta Pixel enabled. Add a numeric Tag ID or configure META_PIXEL_ID in .env "
+"to start tracking."
+msgstr ""
+"Meta Pixel activado. Añade un ID de etiqueta numérico o configura "
+"META_PIXEL_ID en .env para iniciar el seguimiento."

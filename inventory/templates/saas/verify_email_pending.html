@@ -1,0 +1,75 @@
+{% extends "inventory/base.html" %}
+{% load i18n static %}
+
+{% block title %}{% trans "Verify Your Email" %} — {{ SAAS_BRAND_NAME|default:"Rápido Pack" }}{% endblock %}
+
+{% block extra_head %}
+{% include "saas/_meta_pixel.html" %}
+{% if TURNSTILE_ENABLED %}
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="min-h-[70vh] flex flex-col justify-center items-center py-8 px-3 sm:px-4">
+  <div class="w-full max-w-md bg-white p-5 sm:p-8 rounded-2xl shadow-sm border border-slate-200 min-w-0">
+    <div class="text-center mb-5">
+      <img src="{% static 'inventory/img/logo-full.png' %}"
+           alt="{{ SAAS_BRAND_NAME|default:'Rápido Pack' }}"
+           class="h-10 sm:h-11 w-auto mx-auto mb-4 object-contain">
+      <h1 class="text-2xl font-extrabold text-[#0D1B3E]">{% trans "Confirm your email address" %}</h1>
+      <p class="text-sm text-[#4A5568] mt-2 leading-relaxed">
+        {% if pending_email %}
+          {% blocktrans with email=pending_email %}We sent an activation link to <strong>{{ email }}</strong>. Open the link to activate your account.{% endblocktrans %}
+        {% else %}
+          {% trans "Check your inbox and click the activation link to verify your account." %}
+        {% endif %}
+      </p>
+    </div>
+
+    {% if require_admin_approval %}
+    <div class="p-3.5 mb-5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm">
+      {% trans "Note: Private beta workspaces also require administrator approval before first sign-in." %}
+    </div>
+    {% endif %}
+
+    {% if turnstile_error %}
+    <div id="verifyResendTurnstileError" role="alert" class="p-3 mb-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm font-medium">
+      {{ turnstile_error }}
+    </div>
+    {% endif %}
+
+    <form method="post" action="{% url 'inventory:verify_email_resend' %}" class="space-y-4 pt-4 border-t border-slate-200">
+      {% csrf_token %}
+      <div>
+        <label for="id_resend_email" class="block text-xs sm:text-sm font-semibold text-[#0D1B3E] mb-1.5">
+          {% trans "Didn't receive the email? Resend verification link" %}
+        </label>
+        <input type="email"
+               name="email"
+               id="id_resend_email"
+               value="{{ pending_email }}"
+               autocomplete="username"
+               spellcheck="false"
+               autocorrect="off"
+               autocapitalize="none"
+               required
+               class="w-full px-4 py-3 min-h-[48px] rounded-xl border border-slate-300 text-base sm:text-sm text-[#0D1B3E] bg-[#F7FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#12B3B0]"
+               placeholder="tu@tienda.es">
+      </div>
+      {% include "inventory/_turnstile_widget.html" with turnstile_action="verify_resend" %}
+      <button type="submit"
+              id="verifyResendSubmitBtn"
+              class="w-full py-3 px-4 min-h-[48px] rounded-xl bg-[#0D1B3E] hover:bg-[#162A5A] text-white font-semibold text-sm transition-colors">
+        {% trans "Resend Verification Email" %}
+      </button>
+    </form>
+
+    <p class="mt-5 text-center text-sm text-[#4A5568]">
+      <a href="{% url 'inventory:login' %}" class="font-semibold text-[#0A7B79] hover:text-[#0D1B3E] underline">
+        {% trans "Back to Sign In" %}
+      </a>
+    </p>
+  </div>
+</div>
+{% endblock %}

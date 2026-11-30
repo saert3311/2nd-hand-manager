@@ -515,8 +515,8 @@ class ClauseGuardStage2AITests(_ClauseGuardBaseTestCase):
         call_kwargs = mock_client.models.generate_content.call_args.kwargs
         self.assertEqual(call_kwargs["model"], "gemini-4-hydrogen")
         self.assertEqual(call_kwargs["config"].thinking_config.thinking_level, "LOW")
-        verify_prompt = call_kwargs["contents"][0]
-        self.assertIn("Do NOT output explanations or reasons", verify_prompt)
+        verify_sys = call_kwargs["config"].system_instruction
+        self.assertIn("Do NOT output explanations or reasons", verify_sys)
 
         product.refresh_from_db()
         # Custom title & description preserved untouched
