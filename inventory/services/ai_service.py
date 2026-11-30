@@ -385,9 +385,28 @@ def infer_taxonomy_heuristically(*texts: str) -> Tuple[str, str]:
     return category_slug, condition
 
 
+DEFAULT_MAX_AI_PHOTOS_PER_PRODUCT = 3
+
+
+def resolve_max_ai_photos_limit(
+    organization: Any = None,
+    explicit_limit: Optional[int] = None,
+) -> int:
+    """Resolves the per-product Gemini Vision photo cap from explicit limit, tenant plan/override, or default 3."""
+    if explicit_limit is not None:
+        return max(1, min(20, int(explicit_limit)))
+    if organization is not None:
+        from inventory.services.entitlements_service import get_limit
+
+        limit = get_limit(organization, "max_ai_photos_per_product")
+        if limit is not None:
+            return max(1, min(20, int(limit)))
+    return DEFAULT_MAX_AI_PHOTOS_PER_PRODUCT
+
+
 PREFLIGHT_ES_INSTRUCTION = (
     "Eres un asistente de tasación e inventario para una tienda de artículos de segunda mano y vintage.\n"
-    "Analiza rápidamente las fotos del producto (hasta 3 fotos) y las notas preliminares para identificar el artículo, "
+    "Analiza rápidamente las primeras fotos seleccionadas del producto y las notas preliminares para identificar el artículo, "
     "estimar su tasación de mercado y señalar qué detalles cruciales faltan para una catalogación completa.\n\n"
     "INSTRUCCIONES:\n"
     "- Idioma: Responde COMPLETAMENTE EN ESPAÑOL.\n"
@@ -403,7 +422,7 @@ PREFLIGHT_ES_INSTRUCTION = (
 
 PREFLIGHT_EN_INSTRUCTION = (
     "You are an intake and appraisal assistant for a secondhand and vintage goods shop.\n"
-    "Quickly inspect the product photos (up to 3 photos) and preliminary notes to identify the item, "
+    "Quickly inspect the first selected product photos and preliminary notes to identify the item, "
     "estimate its market valuation, and flag any crucial inspection details missing for full cataloging.\n\n"
     "INSTRUCTIONS:\n"
     "- Language: Respond COMPLETELY IN ENGLISH.\n"
@@ -667,7 +686,9 @@ def generate_product_listing(
     if not api_key.strip():
         raise AIServiceError("GEMINI_API_KEY is not configured in environment or settings.")
 
-    images = list(product.images.all())[:5]
+    effective_org = organization or getattr(product, "organization", None)
+    max_ai_photos = resolve_max_ai_photos_limit(effective_org)
+    images = list(product.images.all())[:max_ai_photos]
     if not images and not (product.raw_note and product.raw_note.strip()):
         raise AIServiceError("Cannot generate listing: Product has no photos and no field notes.")
 
@@ -706,7 +727,6 @@ def generate_product_listing(
         is_es=is_es,
     )
 
-    effective_org = organization or getattr(product, "organization", None)
     abuse_scan_inputs = [raw_trimmed, raw_hint, *clarif_raw_texts]
     record_prompt_abuse(
         texts=abuse_scan_inputs,
@@ -915,14 +935,16 @@ def identify_intake_product(
     *,
     user: Any = None,
     organization: Any = None,
+    max_ai_photos: Optional[int] = None,
 ) -> dict:
     """
     Analyzes uploaded product images during intake using Gemini Multimodal Vision API.
-    Caps image inputs to the first 3 photos for rapid mobile response and lower token usage.
+    Caps image inputs to the organization plan's `max_ai_photos_per_product` limit (default 3).
     Piggybacks visual + textual Terms & Conditions policy checks at zero extra API calls.
     Does not raise unhandled exceptions; returns { 'success': False, 'error': ... } on failure.
     """
-    valid_images = [b for b in (images_bytes or []) if b][:3]
+    resolved_max_ai_photos = resolve_max_ai_photos_limit(organization, max_ai_photos)
+    valid_images = [b for b in (images_bytes or []) if b][:resolved_max_ai_photos]
     max_note_chars = get_effective_max_note_chars()
     note_clean = (raw_note or "").strip()[:max_note_chars]
 

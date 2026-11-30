@@ -504,6 +504,7 @@
   const dismissClientAlertBtn = document.getElementById('dismissClientAlertBtn');
 
   const maxImages = {{ max_images }};
+  const maxAiPhotos = {{ max_ai_photos|default:3 }};
   const selectedLabel = "{% trans 'selected' %}";
   const identifyUrl = "{% url 'inventory:intake_identify' %}";
 
@@ -1223,8 +1224,8 @@
     formData.append('csrfmiddlewaretoken', csrfToken);
     formData.append('raw_note', rawNoteInput ? rawNoteInput.value : '');
 
-    // Slicing to first 3 files on client side for faster transmission
-    files.slice(0, 3).forEach(f => {
+    // Slicing to first maxAiPhotos files on client side per plan/org limit
+    files.slice(0, maxAiPhotos).forEach(f => {
       formData.append('images', f);
     });
 

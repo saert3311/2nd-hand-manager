@@ -290,9 +290,12 @@ def product_intake_view(request):
         .order_by("-created_at")[:5]
     )
 
+    from .services.ai_service import resolve_max_ai_photos_limit
+
     context = {
         "form": form,
         "max_images": get_limit(org, "max_photos_per_product") or MAX_IMAGES_PER_PRODUCT,
+        "max_ai_photos": resolve_max_ai_photos_limit(org),
         "recent_products": recent_products,
     }
     return render(request, "inventory/intake.html", context, status=402 if quota_exceeded else 200)
@@ -341,10 +344,13 @@ def intake_identify_view(request):
             status=402,
         )
 
+    from .services.ai_service import resolve_max_ai_photos_limit
+
     raw_note = request.POST.get("raw_note", "").strip()[:5000]
     language = get_language() or "es"
+    max_ai_photos = resolve_max_ai_photos_limit(org)
 
-    images_bytes = [f.read() for f in files[:3]]
+    images_bytes = [f.read() for f in files[:max_ai_photos]]
     try:
         result = identify_intake_product(
             images_bytes=images_bytes,
@@ -352,6 +358,7 @@ def intake_identify_view(request):
             language=language,
             user=request.user,
             organization=org,
+            max_ai_photos=max_ai_photos,
         )
     except Exception as exc:
         if cost > 0:
