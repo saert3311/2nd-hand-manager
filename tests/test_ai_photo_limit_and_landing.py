@@ -386,10 +386,12 @@ class Phase60KSaaSLandingCopyTests(TestCase):
         self.assertNotIn("vinted", html_en.lower())
         self.assertNotIn("copy and paste manually", html_en.lower())
         self.assertNotIn("manual 1-tap copy", html_en.lower())
+        self.assertNotIn("manual paste", html_en.lower())
+        self.assertNotIn("by hand", html_en.lower())
         self.assertIn("Marketplaces", html_en)
         self.assertIn("ready for Marketplaces in seconds", html_en)
         self.assertIn("1-tap ready listing kit for any Marketplace", html_en)
-        self.assertIn("never connects automated bots", html_en)
+        self.assertIn("so you grab the kit in 1 tap and publish", html_en)
         self.assertIn("AI photo identification &amp; structured listing copy", html_en)
         self.assertIn("Custom descriptions tailored for major marketplaces", html_en)
 
