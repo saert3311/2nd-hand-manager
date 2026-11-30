@@ -102,6 +102,20 @@ class MetaPixelConfigAndLandingEventsTests(TestCase):
         self.assertEqual(cfg_db["source"], "platform_admin")
         self.assertTrue(cfg_db["active"])
         self.assertEqual(cfg_db["pixel_id"], "999888777666555")
+        # Subsequent read uses warm cache (0 SQL queries)
+        with self.assertNumQueries(0):
+            self.assertEqual(resolve_meta_pixel_config()["pixel_id"], "999888777666555")
+
+        # Direct ORM save() and delete() (e.g. Django Admin) invalidate cache immediately
+        solo = PlatformAnalyticsSettings.get_solo()
+        solo.meta_pixel_id = "444333222111000"
+        solo.save()
+        self.assertEqual(resolve_meta_pixel_config()["pixel_id"], "444333222111000")
+        solo.delete()
+        self.assertEqual(resolve_meta_pixel_config()["pixel_id"], "111222333444555")
+
+        # Re-apply custom DB ID for downstream checks
+        update_meta_pixel_settings(enabled=True, raw_pixel_id="999888777666555", user=self.superuser)
 
         landing_db = self.client.get("/")
         self.assertContains(landing_db, "fbq('init', '999888777666555')")
@@ -146,8 +160,11 @@ class MetaPixelConfigAndLandingEventsTests(TestCase):
         self.assertIn(res_owner.status_code, (302, 403))
         self.assertEqual(PlatformAnalyticsSettings.objects.count(), 0)
 
-        # Superadmin can save a numeric Tag ID and toggle on
+        # GET on POST-only endpoint returns 405 for authenticated superadmin
         self.client.force_login(self.superuser)
+        self.assertEqual(self.client.get(update_url).status_code, 405)
+
+        # Superadmin can save a numeric Tag ID and toggle on
         res_bad = self.client.post(
             update_url,
             {"meta_pixel_id": "123';alert(1)//", "meta_pixel_enabled": "on"},
@@ -163,7 +180,29 @@ class MetaPixelConfigAndLandingEventsTests(TestCase):
             follow=True,
         )
         self.assertEqual(res_ok.status_code, 200)
-        self.assertContains(res_ok, "Meta Pixel: Active (555666777888999)")
+        self.assertContains(res_ok, "Meta Pixel: Active")
+        self.assertContains(res_ok, "(555666777888999)")
+
+        # Invalid POST preserves pre-existing valid Tag ID
+        res_bad_after = self.client.post(
+            update_url,
+            {"meta_pixel_id": "bad-id", "meta_pixel_enabled": "on"},
+            follow=True,
+        )
+        self.assertContains(res_bad_after, "5 to 25 numeric digits")
+        self.assertEqual(resolve_meta_pixel_config()["pixel_id"], "555666777888999")
+
+        # CompleteRegistration on /verify-email/pending/ is suppressed when DB toggle is disabled
+        update_meta_pixel_settings(enabled=False, raw_pixel_id="555666777888999", user=self.superuser)
+        session = self.client.session
+        session["pending_verify_email"] = "newlead@example.com"
+        session["fire_meta_complete_registration"] = True
+        session.save()
+        pending_off = self.client.get(reverse("inventory:verify_email_pending"))
+        self.assertEqual(pending_off.status_code, 200)
+        self.assertNotContains(pending_off, "CompleteRegistration")
+        self.assertNotContains(pending_off, "555666777888999")
+        update_meta_pixel_settings(enabled=True, raw_pixel_id="555666777888999", user=self.superuser)
 
         # Anonymous SaaS visitor now receives Meta Pixel script live without restart
         self.client.logout()

@@ -5,7 +5,7 @@
 
 {% block content %}
 <div class="space-y-6">
-  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+  <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
     <div class="min-w-0">
       <h1 class="text-2xl sm:text-3xl font-black text-[#0D1B3E] tracking-tight break-words">
         🛡️ {% trans "Platform Control Plane" %}
@@ -14,11 +14,11 @@
         {% trans "Manage SaaS tenants, feature flags, parameterized AI credits, Pro demand radar, and prompt firewall logs." %}
       </p>
     </div>
-    <div class="flex flex-wrap items-center gap-2 shrink-0">
+    <div class="flex flex-wrap items-center gap-2 min-w-0 max-w-full lg:shrink-0">
       <span id="platformMetaPixelStatusBadge"
-            class="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl border text-xs font-bold {% if meta_pixel_config.active %}bg-[#3FE8A3]/25 text-[#0D1B3E] border-[#12B3B0]/50{% elif not IS_SAAS_MODE %}bg-slate-100 text-[#4A5568] border-slate-300{% elif not meta_pixel_config.enabled %}bg-amber-50 text-amber-900 border-amber-300{% else %}bg-slate-100 text-[#4A5568] border-slate-300{% endif %}">
+            class="inline-flex flex-wrap items-center gap-1.5 max-w-full px-3 py-2 min-h-[44px] rounded-xl border text-xs font-bold {% if meta_pixel_config.active %}bg-[#3FE8A3]/25 text-[#0D1B3E] border-[#12B3B0]/50{% elif not IS_SAAS_MODE %}bg-slate-100 text-[#4A5568] border-slate-300{% elif not meta_pixel_config.enabled %}bg-amber-50 text-amber-900 border-amber-300{% else %}bg-slate-100 text-[#4A5568] border-slate-300{% endif %}">
         {% if meta_pixel_config.active %}
-          📊 {% trans "Meta Pixel: Active" %} ({{ meta_pixel_config.pixel_id }})
+          📊 {% trans "Meta Pixel: Active" %} <span class="break-all">({{ meta_pixel_config.pixel_id }})</span>
         {% elif not IS_SAAS_MODE %}
           📊 {% trans "Meta Pixel: SaaS Only" %}
         {% elif not meta_pixel_config.enabled %}
@@ -77,7 +77,7 @@
   </div>
 
   <!-- Meta Pixel Tag ID & Enable/Disable Control Card -->
-  <section id="metaPixelConfigSection" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3">
+  <section id="metaPixelConfigSection" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3 min-w-0 max-w-full">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
       <div class="min-w-0">
         <h2 class="text-base font-bold text-[#0D1B3E]">📊 {% trans "SaaS Landing Meta Pixel" %}</h2>
@@ -106,8 +106,8 @@
 
     <form method="post" action="{% url 'inventory:platform_admin_update_meta_pixel' %}" class="space-y-3">
       {% csrf_token %}
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-        <div class="md:col-span-5 min-w-0">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
+        <div class="lg:col-span-5 min-w-0">
           <label for="id_meta_pixel_id" class="block text-xs font-bold text-[#0D1B3E] mb-1">
             {% trans "Meta Pixel Tag ID" %}
           </label>
@@ -122,7 +122,7 @@
                  class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm font-mono text-[#0D1B3E] bg-[#F7FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#12B3B0]">
         </div>
 
-        <div class="md:col-span-4 min-w-0">
+        <div class="lg:col-span-4 min-w-0">
           <label for="id_meta_pixel_enabled"
                  class="flex items-center gap-2.5 px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-200 bg-[#F7FAFC] cursor-pointer select-none">
             <input type="checkbox"
@@ -137,7 +137,7 @@
           </label>
         </div>
 
-        <div class="md:col-span-3 flex flex-wrap sm:flex-nowrap items-center justify-end gap-2">
+        <div class="lg:col-span-3 min-w-0 flex flex-wrap xl:flex-nowrap items-center justify-end gap-2">
           <button type="submit"
                   id="saveMetaPixelBtn"
                   class="flex-1 sm:flex-none px-4 py-2.5 min-h-[44px] rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] text-xs sm:text-sm font-extrabold transition-colors whitespace-nowrap">
@@ -158,7 +158,7 @@
   </section>
 
   <!-- Tenant Filter Bar -->
-  <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
+  <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3 min-w-0 max-w-full">
     <form method="get" class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5" role="search">
       <input type="text"
              name="q"

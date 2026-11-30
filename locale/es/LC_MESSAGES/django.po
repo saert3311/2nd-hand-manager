@@ -7764,3 +7764,10 @@ msgstr "Guardar Pixel"
 
 msgid "Use .env"
 msgstr "Usar .env"
+
+msgid ""
+"Meta Pixel enabled. Add a numeric Tag ID or configure META_PIXEL_ID in .env "
+"to start tracking."
+msgstr ""
+"Meta Pixel activado. Añade un ID de etiqueta numérico o configura "
+"META_PIXEL_ID en .env para iniciar el seguimiento."

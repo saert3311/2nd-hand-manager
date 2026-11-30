@@ -17,11 +17,6 @@ def sanitize_meta_pixel_id(raw_value: str | None) -> str:
     return cleaned if META_PIXEL_ID_RE.fullmatch(cleaned) else ""
 
 
-def invalidate_meta_pixel_cache() -> None:
-    """Clear the cached DB snapshot of PlatformAnalyticsSettings."""
-    cache.delete(META_PIXEL_CONFIG_CACHE_KEY)
-
-
 def _get_cached_db_pixel_snapshot() -> dict:
     """Fetch singleton Meta Pixel DB overrides using short-lived cache."""
     cached = cache.get(META_PIXEL_CONFIG_CACHE_KEY)

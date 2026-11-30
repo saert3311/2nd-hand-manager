@@ -589,7 +589,14 @@ def platform_admin_update_meta_pixel_view(request):
         return redirect("inventory:platform_admin_dashboard")
 
     if updated.meta_pixel_enabled_override:
-        messages.success(request, _("Meta Pixel settings saved and enabled."))
+        effective = resolve_meta_pixel_config()
+        if effective.get("configured_pixel_id"):
+            messages.success(request, _("Meta Pixel settings saved and enabled."))
+        else:
+            messages.info(
+                request,
+                _("Meta Pixel enabled. Add a numeric Tag ID or configure META_PIXEL_ID in .env to start tracking."),
+            )
     else:
         messages.success(request, _("Meta Pixel tracking disabled cleanly."))
     return redirect("inventory:platform_admin_dashboard")
