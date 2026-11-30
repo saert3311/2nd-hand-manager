@@ -1257,3 +1257,22 @@ Execute `footer-debug-superadmin-only` per [`docs/prds/PRD-footer-debug-superadm
 1. **Context Processor Gate (`inventory/context_processors.py`):** Update `build_info(request)` to return `{"build_info": get_build_info()}` strictly when `user and user.is_authenticated and user.is_superuser`; return `{"build_info": None}` otherwise.
 2. **Template Footer Cleanup (`inventory/templates/inventory/base.html`):** Render localized `#footer-copyright` (`© <year> {{ SAAS_BRAND_NAME|default:"Rápido Pack" }}. All rights reserved.`) for all visitors/users, remove `"Inventory & AI Staging Hub • Powered by Django & Gemini Vision"`, and render `#footer-build-time`, `#footer-build-sha`, and `#footer-build-env` strictly inside `{% if user.is_authenticated and user.is_superuser and build_info %}`.
 3. **Tests & Translations:** Add ES/EN `"All rights reserved."` entry, align `tests/test_build_info.py` and `tests/test_browser_daily_workflow.py` (`manager_daily` non-superuser check), and keep `0` DB migrations and `0` `storefront/` changes.
+
+---
+
+## Sub-Phase 60K: Configurable AI Photo Limit & SaaS Landing Marketplaces Copy (`saas_feature_flags_mvp`)
+
+### Overview
+Execute the approved two-module Phase 60K capability map (`ai-photo-analysis-limit` → `saas-landing-marketplaces-copy`) per [`docs/prds/PRD-ai-photo-analysis-limit.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_feature_flags_mvp/docs/prds/PRD-ai-photo-analysis-limit.md) and [`docs/prds/PRD-saas-landing-marketplaces-copy.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_feature_flags_mvp/docs/prds/PRD-saas-landing-marketplaces-copy.md).
+
+### Architecture & Design Decisions
+1. **Schema & Data Migration (`inventory/models.py`, `inventory/migrations/0038_plan_max_ai_photos_and_copy_sync.py`):**
+   - Add `max_ai_photos_per_product` (`PositiveIntegerField(default=3)`) on `Plan` and `max_ai_photos_per_product_override` (`PositiveIntegerField(null=True, blank=True)`) on `OrganizationFeatureOverride`.
+   - Include an idempotent `RunPython` migration step updating uncustomized `free-trial` descriptions (`"Herramienta ligera y directa..."` / `"Lightweight, direct tool..."`), syncing `solo-pro` (`ai_web_search=False`, removing web search from description) and `shop-team` (`ai_web_search=True`) when matching prior default values.
+2. **Module 1 (`ai-photo-analysis-limit`):**
+   - Expose `"max_ai_photos_per_product"` in `DEFAULT_PLANS_SPEC`, `get_limit()`, and `get_entitlement_snapshot()` (`entitlements_service.py`), plus CRUD + validation (`1..20`) in `plan_service.py`.
+   - Wire `max_ai_photos_per_product` in `views_platform_plans.py`, `plan_form.html`, `plans_list.html`, `views_platform_admin.py` (with `1..20` validation), and `organization_detail.html`.
+   - Enforce the limit uniformly in `intake_view` / `intake_identify_view` (`inventory/views.py`), `intake.html` (`maxAiPhotos` client slice), `identify_intake_product`, `generate_product_listing`, and count-agnostic `PREFLIGHT_*_INSTRUCTION` prompts (`inventory/services/ai_service.py`).
+3. **Module 2 (`saas-landing-marketplaces-copy`):**
+   - Update `DEFAULT_PLANS_SPEC` (`entitlements_service.py`) and `_annotate_landing_plan` (`views_saas.py`) to expose base-feature checks (`base_feature_labels`) on starter plans so Free Trial shows concrete `✓` capabilities cleanly.
+   - Update `inventory/templates/saas/landing.html` and `inventory/templates/saas/_legal_base.html` to replace Wallapop/Vinted references with `Marketplaces`, make manual copy-paste/no-bots crystal clear, move AI Web Research from Pro to Team, reframe starter positioning as a lightweight direct tool (`herramienta ligera y directa`, removing `básico`/`base`), and add `"Custom AI descriptions tailored for major marketplaces"` preview copy to Pro. Preserve `terms.html` non-affiliation legal names and keep `storefront/` untouched.

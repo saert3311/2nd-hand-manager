@@ -4927,3 +4927,53 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 **Acceptance criteria:**
 - [x] Tier 1 fresh `code-reviewer` and Tier 2 live `browser` audit pass cleanly.
 - [ ] Step 6 Merge Readiness Packet presented for user approval before merging into `master`.
+
+---
+
+## Sub-Phase 60K: Configurable AI Photo Limit & SaaS Landing Marketplaces Copy (`saas_feature_flags_mvp`)
+
+#### Task 261: Schema Migration & Entitlements/Plan Service Support for `max_ai_photos_per_product`
+**Description:** Add `Plan.max_ai_photos_per_product` (`default=3`) and `OrganizationFeatureOverride.max_ai_photos_per_product_override` in `inventory/models.py`, update `DEFAULT_PLANS_SPEC` (`free-trial` lightweight copy, `solo-pro`/`shop-team` `ai_web_search` alignment, `max_ai_photos_per_product: 3`) + `get_limit`/`get_entitlement_snapshot` in `entitlements_service.py`, update `plan_service.py` (`1..20` validation on create/update/clone), and generate idempotent Migration `0038`.
+**Acceptance criteria:**
+- [ ] `Plan.max_ai_photos_per_product` and `OrganizationFeatureOverride.max_ai_photos_per_product_override` migrate cleanly without clobbering customized plans.
+- [ ] `get_limit(org, "max_ai_photos_per_product")` honors org overrides ahead of plan values (`1..20`).
+
+---
+
+#### Task 262: Platform Admin Plan & Organization Override Dashboard Controls
+**Description:** Wire `max_ai_photos_per_product` into `inventory/views_platform_plans.py`, `plan_form.html`, `plans_list.html`, `inventory/views_platform_admin.py`, and `organization_detail.html` (OPPO A74-safe inputs with `|unlocalize`, `min=1`, `max=20`, `text-base sm:text-sm`).
+**Acceptance criteria:**
+- [ ] Superadmins can configure `Max AI Photos / Product` when creating, editing, or cloning a plan and inspect it on `/platform-admin/plans/`.
+- [ ] Superadmins can override `max_ai_photos_per_product_override` (`1..20`) per organization in `/platform-admin/organizations/<id>/`.
+
+---
+
+#### Task 263: Enforce Parameterized AI Photo Limit Across AI Service & Intake
+**Description:** Update `identify_intake_product`, `generate_product_listing`, and `PREFLIGHT_*_INSTRUCTION` prompts in `inventory/services/ai_service.py`, plus `intake_view` / `intake_identify_view` (`inventory/views.py`) and `inventory/templates/inventory/intake.html` (`maxAiPhotos`) to enforce the plan/tenant AI photo cap uniformly.
+**Acceptance criteria:**
+- [ ] Intake preflight (`identify_intake_product` & `intake.html` JS slice) and full listing copywriting (`generate_product_listing`) respect `get_limit(org, "max_ai_photos_per_product")` (default `3`).
+- [ ] Changing plan limits to e.g. `2` or `6` visibly adjusts the number of image parts sent to Gemini Vision without altering stored photo upload caps (`max_photos_per_product`).
+
+---
+
+#### Task 264: Update SaaS Landing Copy, Anti-Bot Manual Flow & Plan Checklists
+**Description:** Update `inventory/views_saas.py` (`base_feature_labels` on starter plans), `inventory/templates/saas/landing.html`, and `inventory/templates/saas/_legal_base.html` to replace `Wallapop`/`Vinted` with `Marketplaces`, clarify manual copy-paste anti-bot mechanics, move AI web search from Pro to Team, add Free Trial base checks, reframe starter plan as a lightweight & direct tool, and add Pro custom marketplace descriptions copy (landing-only).
+**Acceptance criteria:**
+- [ ] Zero `Wallapop` / `Vinted` strings appear on `landing.html` or `_legal_base.html` in EN or ES (`terms.html` legal disclaimers preserved; `storefront/` untouched).
+- [ ] Free Trial shows base `✓` items + lightweight/direct framing; Pro shows custom marketplace descriptions without web search; Team includes AI web search.
+
+---
+
+#### Task 265: Phase 60K Translations, Regression Tests, Changelog & All 5 CLI Quality Gates
+**Description:** Add/update ES translations in `locale/es/LC_MESSAGES/django.po` and compile `.mo` via `compile_locales`, create/extend `tests/test_ai_photo_limit_and_landing.py` (and align existing plan/landing/AI tests), update `CHANGELOG.md`, mark completed tasks, and pass `ruff`, `check`, `compile_locales`, `makemigrations --check --dry-run`, and full `manage.py test`.
+**Acceptance criteria:**
+- [ ] All new UI and plan strings compile cleanly in Spanish and English with zero untranslated gaps.
+- [ ] All 5 CLI gates pass 100% with zero `storefront/` modifications.
+
+---
+
+#### Task 266: Phase 60K Post-Implementation Audit (Tier 1 & Tier 2) & Merge Readiness Packet
+**Description:** Run Tier 1 (`code-reviewer`) and Tier 2 (live `browser` audit across `1440×900`, `390×844`, `360×800`, and `320×711` covering `/`, `/platform-admin/plans/`, `/platform-admin/organizations/<id>/`, and `/intake/`), resolve any findings, clean disposable daemon/test artifacts, verify `storefront/` untouched, and present the Step 6 Merge Readiness Packet.
+**Acceptance criteria:**
+- [ ] Tier 1 fresh `code-reviewer` and Tier 2 live `browser` audit pass with zero unresolved Critical/Required findings or horizontal overflow.
+- [ ] Step 6 Merge Readiness Packet presented to user before merging into `master`.
