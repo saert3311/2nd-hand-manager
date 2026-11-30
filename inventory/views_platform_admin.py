@@ -590,7 +590,7 @@ def platform_admin_update_meta_pixel_view(request):
 
     if updated.meta_pixel_enabled_override:
         effective = resolve_meta_pixel_config()
-        if effective.get("configured_pixel_id"):
+        if effective.get("configured_pixel_id") or updated.meta_pixel_id:
             messages.success(request, _("Meta Pixel settings saved and enabled."))
         else:
             messages.info(

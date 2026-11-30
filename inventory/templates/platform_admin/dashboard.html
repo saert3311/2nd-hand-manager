@@ -147,6 +147,7 @@
           <button type="submit"
                   name="action"
                   value="reset"
+                  formnovalidate
                   id="resetMetaPixelBtn"
                   class="flex-1 sm:flex-none px-3 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-[#4A5568] text-xs font-bold transition-colors whitespace-nowrap">
             {% trans "Use .env" %}
@@ -259,9 +260,9 @@
       {% if demand_leaderboard %}
       <ul class="divide-y divide-slate-100">
         {% for row in demand_leaderboard %}
-        <li class="py-2.5 flex items-center justify-between gap-3 text-sm">
-          <span class="font-mono font-semibold text-[#0D1B3E] break-words">{{ row.feature_key }}</span>
-          <div class="flex items-center gap-2 shrink-0 text-xs font-mono tabular-nums">
+        <li class="py-2.5 flex flex-wrap items-center justify-between gap-2 text-sm min-w-0">
+          <span class="font-mono font-semibold text-[#0D1B3E] min-w-0 break-all">{{ row.feature_key }}</span>
+          <div class="flex flex-wrap items-center gap-2 shrink-0 text-xs font-mono tabular-nums">
             <span class="px-2 py-0.5 rounded bg-[#E6F8F7] text-[#0A7B79] border border-[#12B3B0]/40 font-bold">
               {{ row.clicks }} {% trans "clicks" %}
             </span>

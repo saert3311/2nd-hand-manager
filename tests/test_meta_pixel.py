@@ -164,7 +164,16 @@ class MetaPixelConfigAndLandingEventsTests(TestCase):
         self.client.force_login(self.superuser)
         self.assertEqual(self.client.get(update_url).status_code, 405)
 
-        # Superadmin can save a numeric Tag ID and toggle on
+        # Enabling without any Tag ID (neither DB nor .env) shows info prompt cleanly
+        res_empty_on = self.client.post(
+            update_url,
+            {"meta_pixel_id": "", "meta_pixel_enabled": "on"},
+            follow=True,
+        )
+        self.assertEqual(res_empty_on.status_code, 200)
+        self.assertContains(res_empty_on, "Add a numeric Tag ID")
+
+        # Invalid Tag ID is rejected and never overwrites state
         res_bad = self.client.post(
             update_url,
             {"meta_pixel_id": "123';alert(1)//", "meta_pixel_enabled": "on"},
