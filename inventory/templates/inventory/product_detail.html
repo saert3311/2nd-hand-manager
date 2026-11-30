@@ -1680,10 +1680,18 @@
             </div>
           </div>
 
-          <!-- Stage & Token Economics Bar -->
+          <!-- Stage & Compliance Telemetry Bar -->
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs bg-slate-50 border border-slate-200 rounded-xl p-2.5 sm:p-3 text-slate-700 min-w-0">
             <span id="clauseGuardStageBadge" class="font-semibold break-words">
-              {{ product.get_compliance_stage_display }}
+              {% if request.user.is_superuser %}
+                {{ product.get_compliance_stage_display }}
+              {% elif product.compliance_stage == 'stage_1_lexical' %}
+                {% trans "Stage 1: Automated Policy Rule Match" %}
+              {% elif product.compliance_stage == 'stage_1_safe' %}
+                {% trans "Stage 1: Standard Safety Verification" %}
+              {% else %}
+                {{ product.get_compliance_stage_display }}
+              {% endif %}
             </span>
             {% if request.user.is_superuser %}
             <span id="clauseGuardTokenSavings" class="font-mono tabular-nums text-emerald-800 font-bold break-words">
