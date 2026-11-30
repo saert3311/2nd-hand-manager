@@ -5024,4 +5024,4 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 **Description:** Replace `"manual"` / `"copy & paste"` landing friction across Hero, Mockup, Step 3, Credit Strip, Volume Tier 1, `BASE_STARTER_FEATURE_LABELS`, and FAQs #2/#3 with `"1-tap ready listing kit under your control"` messaging (keeping transparent non-bot assurance inside FAQ #1), update ES `.po`/`.mo` + tests + docs, and pass Tier 2 audit + all 5 CLI gates.
 **Acceptance criteria:**
 - [x] `landing.html`, `views_saas.py`, `locale/es/LC_MESSAGES/django.po` (`compile_locales`), `tests/test_ai_photo_limit_and_landing.py`, and `tests/test_saas_auth.py` updated and verified green.
-- [ ] All 5 CLI gates + Tier 1 `code-reviewer` + Tier 2 `browser` audit pass cleanly and Merge Readiness Packet is presented for approval.
+- [x] All 5 CLI gates + Tier 1 `code-reviewer` + Tier 2 `browser` audit pass cleanly and Merge Readiness Packet is presented for approval.
