@@ -377,14 +377,19 @@ class Phase60KSaaSLandingCopyTests(TestCase):
         sub.save(update_fields=["plan"])
         self.assertFalse(has_feature(pro_org, "ai_web_search"))
 
-        # 2. Landing EN checks: no Wallapop/Vinted, explicit manual copy-paste, Pro vs Team cards, Free Trial checks
+        # 2. Landing EN checks: no Wallapop/Vinted, ready-to-publish 1-tap positioning (no 'manual'/'copy and paste' framing),
+        #    Pro vs Team cards, Free Trial checks, FAQ #1 non-bot transparency
         resp_en = self.client.get("/", HTTP_ACCEPT_LANGUAGE="en")
         self.assertEqual(resp_en.status_code, 200)
         html_en = resp_en.content.decode("utf-8")
         self.assertNotIn("wallapop", html_en.lower())
         self.assertNotIn("vinted", html_en.lower())
+        self.assertNotIn("copy and paste manually", html_en.lower())
+        self.assertNotIn("manual 1-tap copy", html_en.lower())
         self.assertIn("Marketplaces", html_en)
-        self.assertIn("copy and paste manually", html_en.lower())
+        self.assertIn("ready for Marketplaces in seconds", html_en)
+        self.assertIn("1-tap ready listing kit for any Marketplace", html_en)
+        self.assertIn("never connects automated bots", html_en)
         self.assertIn("AI photo identification &amp; structured listing copy", html_en)
         self.assertIn("Custom descriptions tailored for major marketplaces", html_en)
 
@@ -396,14 +401,22 @@ class Phase60KSaaSLandingCopyTests(TestCase):
         self.assertNotIn("AI web research on exact model codes", pro_card_html)
         self.assertIn("AI web research on exact model codes", team_card_html)
 
-        # 3. Landing ES checks: Spanish positioning, zero Wallapop/Vinted, Pro vs Team alignment
+        # 3. Landing ES checks: Spanish positioning, zero Wallapop/Vinted, zero 'manual'/'a mano'/'copiar y pegar',
+        #    Pro vs Team alignment
         resp_es = self.client.get("/", HTTP_ACCEPT_LANGUAGE="es")
         self.assertEqual(resp_es.status_code, 200)
         html_es = resp_es.content.decode("utf-8")
         self.assertNotIn("wallapop", html_es.lower())
         self.assertNotIn("vinted", html_es.lower())
+        self.assertNotIn("copiar y pegar", html_es.lower())
+        self.assertNotIn("pegado manual", html_es.lower())
+        self.assertNotIn(" a mano", html_es.lower())
+        self.assertNotIn("manualmente", html_es.lower())
+        self.assertNotIn("100 % manual", html_es.lower())
         self.assertIn("Herramienta ligera y directa", html_es)
-        self.assertIn("copiar y pegar manualmente en Marketplaces", html_es)
+        self.assertIn("ten cada artículo listo para Marketplaces en segundos", html_es)
+        self.assertIn("Kit completo listo para publicar en cualquier Marketplace con 1 toque", html_es)
+        self.assertIn("nunca conecta bots automatizados", html_es)
         self.assertIn("Identificación de fotos con IA y redacción estructurada de anuncios", html_es)
         self.assertIn("Descripciones personalizadas para los principales marketplaces", html_es)
 

@@ -85,7 +85,7 @@ BASE_STARTER_FEATURE_LABELS: tuple[str, ...] = (
     _lazy("AI photo identification & structured listing copy"),
     _lazy("Mobile camera intake + WebP optimization"),
     _lazy("Live stock pipeline (Draft, Ready, Published, Sold)"),
-    _lazy("Manual 1-tap copy & paste workflow for Marketplaces"),
+    _lazy("1-tap ready listing kit for any Marketplace"),
 )
 
 

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{{ SAAS_BRAND_NAME|default:"Rápido Pack" }} — {% trans "AI Second-Hand Inventory & Listing SaaS" %}</title>
-  <meta name="description" content="{% trans 'Control your inventory from your phone, generate real product-focused AI listings, and copy and paste manually to Marketplaces one by one without bots.' %}">
+  <meta name="description" content="{% trans 'Prepare ready-to-sell listings with AI from your phone, keep your stock organized, and publish to Marketplaces in one tap under your full control.' %}">
   <meta name="theme-color" content="#0D1B3E">
   <link rel="icon" href="{% static 'inventory/icons/favicon.ico' %}" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="{% static 'inventory/icons/favicon-32x32.png' %}">
@@ -136,11 +136,11 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
         <div class="lg:col-span-7 min-w-0">
           <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#0D1B3E] leading-[1.08] break-words">
-            {% trans "Control your inventory, write real AI listings, and publish manually to Marketplaces without risking your account." %}
+            {% trans "Control your inventory, prepare real AI listings, and have every item ready for Marketplaces in seconds." %}
           </h1>
 
           <p class="mt-4 text-base sm:text-lg text-[#4A5568] leading-relaxed max-w-2xl">
-            {% trans "Snap your items from your phone, let AI turn raw photos and brief notes into ready-to-sell copy, and copy and paste manually one by one with zero bots." %}
+            {% trans "Snap your items from your phone, let AI turn photos and brief notes into complete, ready-to-publish listings, and launch whenever you want under your control." %}
           </p>
 
           <div class="mt-6 flex flex-wrap items-center gap-3">
@@ -152,7 +152,7 @@
           </div>
 
           <p class="mt-3 text-xs sm:text-sm font-semibold text-[#0D1B3E] break-words">
-            {% trans "No credit card · 1-minute setup · 100% manual & safe for your Marketplace ratings" %}
+            {% trans "No credit card · 1-minute setup · Your account and ratings always under your control" %}
           </p>
           <p class="mt-1 text-xs sm:text-sm text-[#4A5568] break-words">
             {% blocktrans with name=default_plan.display_name|default_if_none:"Free Trial" items=default_plan.max_active_products|default_if_none:50 credits=default_plan.monthly_ai_credits|default_if_none:100 %}{{ name }} includes {{ items }} active products and {{ credits }} monthly AI credits.{% endblocktrans %}
@@ -262,9 +262,9 @@
                   {% trans "Tested and working 100%. Includes 2 lithium batteries, fast charger, and original hard case. Clean chuck, ready for immediate pickup or shipping." %}
                 </p>
                 <div class="pt-1.5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100">
-                  <span class="text-xs font-semibold text-[#4A5568]">{% trans "Manual paste + photos" %}</span>
+                  <span class="text-xs font-semibold text-[#4A5568]">{% trans "Ready kit + WebP photos" %}</span>
                   <span class="px-2.5 py-1 rounded-lg bg-[#3FE8A3] text-[#0D1B3E] text-xs font-extrabold">
-                    {% trans "Copy for Marketplaces" %}
+                    {% trans "Listing ready · 1 tap" %}
                   </span>
                 </div>
               </div>
@@ -327,23 +327,23 @@
             </div>
           </article>
 
-          <!-- Step 3: Honest 1-by-1 Manual Copy & Paste Publishing -->
+          <!-- Step 3: Everything Ready to Launch with 1 Tap Under Your Control -->
           <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 flex flex-col justify-between min-w-0">
             <div>
               <div class="flex items-center justify-between gap-2 mb-4">
                 <span class="w-8 h-8 rounded-full bg-[#0D1B3E] text-[#3FE8A3] font-display font-extrabold text-sm flex items-center justify-center tabular-nums">3</span>
-                <span class="text-xs font-bold text-[#0A7B79]">{% trans "Manual · Zero bots" %}</span>
+                <span class="text-xs font-bold text-[#0A7B79]">{% trans "Full control · 1 tap" %}</span>
               </div>
               <h3 class="font-display text-lg font-bold text-[#0D1B3E]">
-                {% trans "Copy & paste manually 1-by-1 with full control" %}
+                {% trans "Everything ready to launch on any Marketplace" %}
               </h3>
               <p class="mt-2 text-sm text-[#4A5568] leading-relaxed">
-                {% trans "Open your prepared item, copy title and description in one tap, download the ready photos, paste everything yourself into Marketplaces, and save the live URL to track sales." %}
+                {% trans "Open your prepared item, grab the ready title, description, and optimized WebP photos in one tap, publish straight to your Marketplace, and save the live URL to track sales." %}
               </p>
             </div>
             <div class="mt-5 pt-4 border-t border-slate-100 text-xs text-[#4A5568] space-y-1.5">
-              <div class="font-semibold text-[#0D1B3E]">🔗 {% trans "1-tap clipboard + live URL tracking (you post by hand)" %}</div>
-              <div>✓ {% trans "No bots or scraping keeps your Marketplace accounts compliant" %}</div>
+              <div class="font-semibold text-[#0D1B3E]">🔗 {% trans "1-tap listing kit + live URL & status tracking" %}</div>
+              <div>✓ {% trans "Direct account-safe publishing whenever you choose" %}</div>
             </div>
           </article>
         </div>
@@ -413,7 +413,7 @@
               <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-slate-200 min-w-0">
                 <div class="rounded-xl bg-[#0D1B3E]/70 border border-slate-700/70 p-4">
                   <div class="font-bold text-white mb-1">📷 {% trans "Included today (Free)" %}</div>
-                  <p class="text-xs text-slate-300 leading-relaxed">{% trans "Photo intake (up to 10/item), AI identification, listing copywriting, status dashboard, and 1-tap copy." %}</p>
+                  <p class="text-xs text-slate-300 leading-relaxed">{% trans "Photo intake (up to 10/item), AI identification, listing copywriting, status dashboard, and 1-tap ready kits." %}</p>
                 </div>
                 <div class="rounded-xl bg-[#0D1B3E]/70 border border-slate-700/70 p-4">
                   <div class="font-bold text-white mb-1">📱 {% trans "Zero desktop required" %}</div>
@@ -501,7 +501,7 @@
           </div>
           <div>
             <strong class="text-[#0D1B3E]">✍️ {% trans "1 credit = AI listing draft" %}</strong>
-            <span class="block text-xs mt-0.5">{% trans "Writes title & sales copy (manual edits cost 0 credits)." %}</span>
+            <span class="block text-xs mt-0.5">{% trans "Writes title & sales copy (direct edits cost 0 credits)." %}</span>
           </div>
           <div>
             <strong class="text-[#0D1B3E]">🔄 {% trans "Automatic monthly reset" %}</strong>
@@ -797,7 +797,7 @@
               <span class="faq-chevron text-[#0A7B79] transition-transform shrink-0" aria-hidden="true">▾</span>
             </summary>
             <p class="mt-2.5 text-sm text-[#4A5568] leading-relaxed">
-              {% trans "We are not a bot and never connect automation scripts to your accounts. You prepare each listing with AI, copy the title and description with one tap, paste them manually into any Marketplace app or site yourself along with your ready WebP photos, and save the live URL in your dashboard to track status and sales." %}
+              {% trans "Rápido Pack never connects automated bots or unattended bulk scripts to your profiles. Our platform prepares everything ready to use (SEO title, sales copy, and WebP photos) so you publish each item straight from your own account with 1 tap and full protection for your Marketplace ratings." %}
             </p>
           </details>
 
@@ -807,7 +807,7 @@
               <span class="faq-chevron text-[#0A7B79] transition-transform shrink-0" aria-hidden="true">▾</span>
             </summary>
             <p class="mt-2.5 text-sm text-[#4A5568] leading-relaxed">
-              {% trans "Standard photo identification costs 1 credit and full listing copywriting costs 1 credit (2 credits per complete item). Manual text edits, photo cropping, status changes, and copying text cost 0 credits. Monthly balances reset automatically on your billing cycle." %}
+              {% trans "Standard photo identification costs 1 credit and full listing copywriting costs 1 credit (2 credits per complete item). Direct text edits, photo cropping, status updates, and exporting ready kits cost 0 credits. Monthly balances reset automatically on your billing cycle." %}
             </p>
           </details>
 
@@ -817,7 +817,7 @@
               <span class="faq-chevron text-[#0A7B79] transition-transform shrink-0" aria-hidden="true">▾</span>
             </summary>
             <p class="mt-2.5 text-sm text-[#4A5568] leading-relaxed">
-              {% trans "It is not mandatory, and you can use both. The entire workflow (from snapping item photos and generating AI descriptions to copying and pasting manually on Marketplaces) runs straight from your phone, and your catalog stays synced if you ever prefer editing on a desktop browser." %}
+              {% trans "It is not mandatory, and you can use both. The entire workflow (from snapping item photos and preparing AI listings to having everything ready to publish on Marketplaces) runs straight from your phone, and your catalog stays synced if you ever prefer editing on a desktop browser." %}
             </p>
           </details>
 
