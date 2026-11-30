@@ -3017,6 +3017,10 @@ class Plan(models.Model):
         default=10,
         verbose_name=_("Max Photos per Product"),
     )
+    max_ai_photos_per_product = models.PositiveIntegerField(
+        default=3,
+        verbose_name=_("Max AI Photos per Product"),
+    )
     max_seats = models.PositiveIntegerField(
         default=1,
         verbose_name=_("Max Team Seats"),
@@ -3180,6 +3184,11 @@ class OrganizationFeatureOverride(models.Model):
         null=True,
         blank=True,
         verbose_name=_("Max Photos per Product Override"),
+    )
+    max_ai_photos_per_product_override = models.PositiveIntegerField(
+        null=True,
+        blank=True,
+        verbose_name=_("Max AI Photos per Product Override"),
     )
     max_seats_override = models.PositiveIntegerField(
         null=True,

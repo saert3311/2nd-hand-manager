@@ -127,6 +127,7 @@ def _validate_plan_attributes(
     max_active_products: int,
     monthly_ai_credits: int,
     max_photos_per_product: int,
+    max_ai_photos_per_product: int,
     max_seats: int,
     display_order: int,
     feature_flags: dict | None,
@@ -152,18 +153,19 @@ def _validate_plan_attributes(
         raise PlanValidationError(_("Monthly price must be between 0.00 and 999999.99."))
 
     int_specs = (
-        ("max_active_products", max_active_products, 0, _("Max active products must be between 0 and 2,147,483,647.")),
-        ("monthly_ai_credits", monthly_ai_credits, 0, _("Monthly AI credits must be between 0 and 2,147,483,647.")),
-        ("max_photos_per_product", max_photos_per_product, 1, _("Max photos per product must be between 1 and 2,147,483,647.")),
-        ("max_seats", max_seats, 1, _("Max team seats must be between 1 and 2,147,483,647.")),
+        ("max_active_products", max_active_products, 0, 2_147_483_647, _("Max active products must be between 0 and 2,147,483,647.")),
+        ("monthly_ai_credits", monthly_ai_credits, 0, 2_147_483_647, _("Monthly AI credits must be between 0 and 2,147,483,647.")),
+        ("max_photos_per_product", max_photos_per_product, 1, 2_147_483_647, _("Max photos per product must be between 1 and 2,147,483,647.")),
+        ("max_ai_photos_per_product", max_ai_photos_per_product, 1, 20, _("Max AI photos per product must be between 1 and 20.")),
+        ("max_seats", max_seats, 1, 2_147_483_647, _("Max team seats must be between 1 and 2,147,483,647.")),
     )
     cleaned_ints: dict[str, int] = {}
-    for key, raw_val, minimum, err_msg in int_specs:
+    for key, raw_val, minimum, maximum, err_msg in int_specs:
         try:
             parsed = int(raw_val)
         except (TypeError, ValueError) as exc:
             raise PlanValidationError(err_msg) from exc
-        if parsed < minimum or parsed > 2_147_483_647:
+        if parsed < minimum or parsed > maximum:
             raise PlanValidationError(err_msg)
         cleaned_ints[key] = parsed
 
@@ -184,6 +186,7 @@ def _validate_plan_attributes(
         "max_active_products": cleaned_ints["max_active_products"],
         "monthly_ai_credits": cleaned_ints["monthly_ai_credits"],
         "max_photos_per_product": cleaned_ints["max_photos_per_product"],
+        "max_ai_photos_per_product": cleaned_ints["max_ai_photos_per_product"],
         "max_seats": cleaned_ints["max_seats"],
         "display_order": clean_order,
         "feature_flags": normalize_feature_flags(feature_flags),
@@ -203,6 +206,7 @@ def create_plan(
     max_active_products: int = 50,
     monthly_ai_credits: int = 100,
     max_photos_per_product: int = 10,
+    max_ai_photos_per_product: int = 3,
     max_seats: int = 1,
     display_order: int = 10,
     feature_flags: dict | None = None,
@@ -232,6 +236,7 @@ def create_plan(
         max_active_products=max_active_products,
         monthly_ai_credits=monthly_ai_credits,
         max_photos_per_product=max_photos_per_product,
+        max_ai_photos_per_product=max_ai_photos_per_product,
         max_seats=max_seats,
         display_order=display_order,
         feature_flags=feature_flags,
@@ -274,6 +279,7 @@ def update_plan(
     max_active_products: int = 50,
     monthly_ai_credits: int = 100,
     max_photos_per_product: int = 10,
+    max_ai_photos_per_product: int = 3,
     max_seats: int = 1,
     display_order: int = 10,
     feature_flags: dict | None = None,
@@ -290,6 +296,7 @@ def update_plan(
         max_active_products=max_active_products,
         monthly_ai_credits=monthly_ai_credits,
         max_photos_per_product=max_photos_per_product,
+        max_ai_photos_per_product=max_ai_photos_per_product,
         max_seats=max_seats,
         display_order=display_order,
         feature_flags=feature_flags,
@@ -469,6 +476,7 @@ def clone_plan(source_plan: Plan) -> Plan:
         max_active_products=source_plan.max_active_products,
         monthly_ai_credits=source_plan.monthly_ai_credits,
         max_photos_per_product=source_plan.max_photos_per_product,
+        max_ai_photos_per_product=source_plan.max_ai_photos_per_product,
         max_seats=source_plan.max_seats,
         display_order=min(999, int(source_plan.display_order) + 1),
         feature_flags=source_plan.feature_flags,

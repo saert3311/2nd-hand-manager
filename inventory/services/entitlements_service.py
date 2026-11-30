@@ -71,12 +71,13 @@ DEFAULT_PLANS_SPEC: tuple[dict, ...] = (
         "code": "free-trial",
         "name": "Free Trial",
         "name_es": "Prueba Gratis",
-        "description": "Base starter plan with 50 active products and 100 monthly AI credits.",
-        "description_es": "Plan inicial básico con 50 productos activos y 100 créditos de IA al mes.",
+        "description": "Lightweight, direct tool with 50 active products and 100 monthly AI credits.",
+        "description_es": "Herramienta ligera y directa con 50 productos activos y 100 créditos de IA al mes.",
         "monthly_price_eur": Decimal("0.00"),
         "max_active_products": 50,
         "monthly_ai_credits": 100,
         "max_photos_per_product": 10,
+        "max_ai_photos_per_product": 3,
         "max_seats": 1,
         "display_order": 10,
         "is_default": True,
@@ -99,12 +100,13 @@ DEFAULT_PLANS_SPEC: tuple[dict, ...] = (
         "code": "solo-pro",
         "name": "Solo Pro",
         "name_es": "Solo Pro",
-        "description": "Pro workspace for solo resellers with AI pricing, web search, and ClauseGuard.",
-        "description_es": "Espacio Pro para revendedores con precios IA, búsqueda web y ClauseGuard.",
+        "description": "Pro workspace for solo resellers with AI pricing, custom marketplace descriptions, and ClauseGuard.",
+        "description_es": "Espacio Pro para revendedores con precios IA, descripciones por marketplace y ClauseGuard.",
         "monthly_price_eur": Decimal("19.00"),
         "max_active_products": 250,
         "monthly_ai_credits": 500,
         "max_photos_per_product": 10,
+        "max_ai_photos_per_product": 3,
         "max_seats": 1,
         "display_order": 20,
         "is_default": False,
@@ -113,7 +115,7 @@ DEFAULT_PLANS_SPEC: tuple[dict, ...] = (
         "is_public": False,
         "feature_flags": {
             "ai_pricing": True,
-            "ai_web_search": True,
+            "ai_web_search": False,
             "ai_policy_analyzer": True,
             "inventory_pallets": False,
             "marketplace_sync": True,
@@ -127,12 +129,13 @@ DEFAULT_PLANS_SPEC: tuple[dict, ...] = (
         "code": "shop-team",
         "name": "Shop & Team",
         "name_es": "Tienda y Equipo",
-        "description": "Multi-seat shop plan adding Pallets & Suppliers ROI and Assistant accounts.",
-        "description_es": "Plan multi-usuario con Lotes, Proveedores ROI y cuentas de Asistente.",
+        "description": "Multi-seat shop plan adding AI web research, Pallets & Suppliers ROI, and Assistant accounts.",
+        "description_es": "Plan multi-usuario con búsqueda web IA, Lotes, Proveedores ROI y cuentas de Asistente.",
         "monthly_price_eur": Decimal("49.00"),
         "max_active_products": 1000,
         "monthly_ai_credits": 2000,
         "max_photos_per_product": 10,
+        "max_ai_photos_per_product": 3,
         "max_seats": 5,
         "display_order": 30,
         "is_default": False,
@@ -161,6 +164,7 @@ DEFAULT_PLANS_SPEC: tuple[dict, ...] = (
         "max_active_products": 0,
         "monthly_ai_credits": 999999,
         "max_photos_per_product": 10,
+        "max_ai_photos_per_product": 3,
         "max_seats": 99,
         "display_order": 99,
         "is_default": False,
@@ -328,7 +332,8 @@ def get_limit(
 ) -> int | None:
     """
     Returns effective numeric cap for `max_active_products`, `monthly_ai_credits`,
-    `max_photos_per_product`, or `max_seats`, returning None when unlimited.
+    `max_photos_per_product`, `max_ai_photos_per_product`, or `max_seats`,
+    returning None when unlimited.
     """
     if organization is None:
         return None
@@ -560,6 +565,7 @@ def get_entitlement_snapshot(organization: Organization) -> dict:
         "ai_credits_used_period": int(sub.ai_credits_used_period),
         "credit_weights": weights,
         "max_photos_per_product": get_limit(organization, "max_photos_per_product", subscription=sub, override=override) or 10,
+        "max_ai_photos_per_product": get_limit(organization, "max_ai_photos_per_product", subscription=sub, override=override) or 3,
         "max_seats": get_limit(organization, "max_seats", subscription=sub, override=override) or 1,
         "has_override": override is not None,
     }
