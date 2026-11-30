@@ -197,6 +197,7 @@ def product_intake_view(request):
     Maintains sticky pallet selection across consecutive requests via session.
     """
     org = _get_request_org(request)
+    can_use_pallets = has_feature(org, "inventory_pallets")
     quota_exceeded = False
     if request.method == "POST":
         form = ProductIntakeForm(request.POST, organization=org)
@@ -239,13 +240,14 @@ def product_intake_view(request):
                             order=idx,
                         )
 
-                # Persist sticky origin in session
-                if product.pallet_id:
-                    request.session["last_intake_origin"] = f"pallet:{product.pallet_id}"
-                elif product.provider_id:
-                    request.session["last_intake_origin"] = f"provider:{product.provider_id}"
-                else:
-                    request.session["last_intake_origin"] = "none"
+                # Persist sticky origin in session only when pallet/origin tracking is enabled
+                if can_use_pallets:
+                    if product.pallet_id:
+                        request.session["last_intake_origin"] = f"pallet:{product.pallet_id}"
+                    elif product.provider_id:
+                        request.session["last_intake_origin"] = f"provider:{product.provider_id}"
+                    else:
+                        request.session["last_intake_origin"] = "none"
 
                 messages.success(
                     request,
@@ -263,28 +265,30 @@ def product_intake_view(request):
             except Exception as exc:
                 form.add_error(None, _("Error saving product: %(error)s") % {"error": exc})
     else:
-        last_origin = request.session.get("last_intake_origin")
-        initial_pallet = None
-        initial_origin = ""
+        initial_data = {}
+        if can_use_pallets:
+            last_origin = request.session.get("last_intake_origin")
+            initial_pallet = None
+            initial_origin = ""
 
-        if isinstance(last_origin, str) and last_origin and last_origin != "none":
-            try:
-                initial_pallet, initial_provider = parse_origin_token(last_origin, organization=org)
+            if isinstance(last_origin, str) and last_origin and last_origin != "none":
+                try:
+                    initial_pallet, initial_provider = parse_origin_token(last_origin, organization=org)
+                    if initial_pallet:
+                        initial_origin = f"pallet:{initial_pallet.pk}"
+                    elif initial_provider:
+                        initial_origin = f"provider:{initial_provider.pk}"
+                except ValidationError:
+                    initial_pallet = None
+
+            if not initial_origin and last_origin != "none":
+                initial_pallet = Pallet.objects.filter(organization=org).order_by("-number").first()
                 if initial_pallet:
                     initial_origin = f"pallet:{initial_pallet.pk}"
-                elif initial_provider:
-                    initial_origin = f"provider:{initial_provider.pk}"
-            except ValidationError:
-                initial_pallet = None
 
-        if not initial_origin and last_origin != "none":
-            initial_pallet = Pallet.objects.filter(organization=org).order_by("-number").first()
+            initial_data = {"origin": initial_origin}
             if initial_pallet:
-                initial_origin = f"pallet:{initial_pallet.pk}"
-
-        initial_data = {"origin": initial_origin}
-        if initial_pallet:
-            initial_data["pallet"] = initial_pallet.pk
+                initial_data["pallet"] = initial_pallet.pk
 
         form = ProductIntakeForm(initial=initial_data, organization=org)
 
@@ -296,6 +300,7 @@ def product_intake_view(request):
 
     context = {
         "form": form,
+        "can_use_pallets": can_use_pallets,
         "max_images": get_limit(org, "max_photos_per_product") or MAX_IMAGES_PER_PRODUCT,
         "max_ai_photos": resolve_max_ai_photos_limit(org),
         "recent_products": recent_products,
@@ -406,8 +411,9 @@ def dashboard_view(request):
     platform_filter = request.GET.get("platform", "").strip().lower()
     channel_filter = request.GET.get("channel", "").strip().lower()
     sync_filter = request.GET.get("sync", "").strip().lower()
-    pallet_filter = request.GET.get("pallet", "").strip()
-    provider_filter = request.GET.get("provider", "").strip()
+    can_use_pallets = has_feature(org, "inventory_pallets")
+    pallet_filter = request.GET.get("pallet", "").strip() if can_use_pallets else ""
+    provider_filter = request.GET.get("provider", "").strip() if can_use_pallets else ""
     compliance_filter = request.GET.get("compliance", "").strip().lower()
     per_page = _resolve_dashboard_page_size(request)
 
@@ -433,36 +439,42 @@ def dashboard_view(request):
         .order_by("order", "name")
     )
 
-    available_pallets = (
-        Pallet.objects.filter(organization=org)
-        .select_related("provider")
-        .annotate(
-            products_count=Count(
-                "products",
-                filter=Q(products__is_deleted=False),
-                distinct=True,
+    if can_use_pallets:
+        available_pallets = (
+            Pallet.objects.filter(organization=org)
+            .select_related("provider")
+            .annotate(
+                products_count=Count(
+                    "products",
+                    filter=Q(products__is_deleted=False),
+                    distinct=True,
+                )
             )
+            .order_by("-number")
         )
-        .order_by("-number")
-    )
-    unassigned_products_count = Product.objects.for_organization(org).filter(
-        is_deleted=False, pallet__isnull=True
-    ).count()
+        unassigned_products_count = Product.objects.for_organization(org).filter(
+            is_deleted=False, pallet__isnull=True
+        ).count()
 
-    available_providers = (
-        Provider.objects.filter(organization=org)
-        .annotate(
-            products_count=Count(
-                "products",
-                filter=Q(products__is_deleted=False),
-                distinct=True,
+        available_providers = (
+            Provider.objects.filter(organization=org)
+            .annotate(
+                products_count=Count(
+                    "products",
+                    filter=Q(products__is_deleted=False),
+                    distinct=True,
+                )
             )
+            .order_by("name")
         )
-        .order_by("name")
-    )
-    no_provider_count = Product.objects.for_organization(org).filter(
-        is_deleted=False, provider__isnull=True
-    ).count()
+        no_provider_count = Product.objects.for_organization(org).filter(
+            is_deleted=False, provider__isnull=True
+        ).count()
+    else:
+        available_pallets = []
+        unassigned_products_count = 0
+        available_providers = []
+        no_provider_count = 0
 
     products = _apply_dashboard_scope_filters(
         Product.objects.for_organization(org)
@@ -638,6 +650,7 @@ def dashboard_view(request):
         "search_other_tabs": search_other_tabs,
         "platform_filter": platform_filter,
         "available_platforms": available_platforms,
+        "can_use_pallets": can_use_pallets,
         "pallet_filter": pallet_filter,
         "available_pallets": available_pallets,
         "unassigned_products_count": unassigned_products_count,
@@ -780,12 +793,15 @@ def product_detail_view(request, pk):
 
     max_photos = get_limit(org, "max_photos_per_product") or MAX_IMAGES_PER_PRODUCT
     available_slots = max(0, max_photos - product.images.count())
+    can_use_pallets = has_feature(org, "inventory_pallets")
+    can_use_storefront = has_feature(org, "public_storefront")
+    can_use_team = has_feature(org, "team_assistants")
     pallet_provider_map = (
         {
             str(p.pk): (str(p.provider_id) if p.provider_id else "")
             for p in Pallet.objects.filter(organization=org).only("id", "provider_id")
         }
-        if can_manage
+        if can_manage and can_use_pallets
         else {}
     )
 
@@ -795,6 +811,9 @@ def product_detail_view(request, pk):
         "product": product,
         "form": form,
         "can_manage": can_manage,
+        "can_use_pallets": can_use_pallets,
+        "can_use_storefront": can_use_storefront,
+        "can_use_team": can_use_team,
         "ai_research_data": ai_research_data,
         "has_ai_research_insights": has_ai_research_insights,
         "pallet_provider_map_json": json.dumps(pallet_provider_map),
@@ -874,6 +893,8 @@ def product_add_clarification_view(request, pk):
     Immediately updates product status to AWAITING_INFO.
     """
     org = _get_request_org(request)
+    if denied := _require_feature(request, org, "team_assistants", _("Asking assistant doubts requires a Team plan.")):
+        return denied
     if not is_manager(request.user, organization=org):
         messages.error(request, _("Manager privileges required to ask clarifications."))
         return redirect("inventory:product_detail", pk=pk)
@@ -1335,16 +1356,21 @@ def product_verify_compliance_view(request, pk):
     product.apply_compliance_result(result, commit=True, update_fields=["updated_at"])
 
     telemetry = (product.compliance_report or {}).get("telemetry") or {}
-    saved_pct = telemetry.get("tokens_saved_percent", 100.0)
-    messages.success(
-        request,
-        _("ClauseGuard check completed: %(status)s (Risk %(score)s/100 · %(saved)s%% tokens saved).")
-        % {
+    if request.user.is_superuser:
+        saved_pct = telemetry.get("tokens_saved_percent", 100.0)
+        success_msg = _(
+            "ClauseGuard check completed: %(status)s (Risk %(score)s/100 · %(saved)s%% tokens saved)."
+        ) % {
             "status": product.get_compliance_status_display(),
             "score": product.compliance_risk_score,
             "saved": saved_pct,
-        },
-    )
+        }
+    else:
+        success_msg = _("ClauseGuard check completed: %(status)s (Risk %(score)s/100).") % {
+            "status": product.get_compliance_status_display(),
+            "score": product.compliance_risk_score,
+        }
+    messages.success(request, success_msg)
     return redirect(f"{reverse('inventory:product_detail', kwargs={'pk': pk})}#clauseGuardCard")
 
 

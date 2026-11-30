@@ -280,16 +280,28 @@ class ProductIntakeForm(forms.ModelForm):
 
     def __init__(self, *args, organization=None, **kwargs):
         super().__init__(*args, **kwargs)
+        from .services.entitlements_service import has_feature
+
         self.organization = organization or get_default_organization()
-        self.fields["origin"].choices = build_intake_origin_choices(organization=self.organization)
-        self.fields["pallet"].queryset = (
-            Pallet.objects.filter(organization=self.organization)
-            .select_related("provider")
-            .order_by("-number")
-        )
+        self.can_use_pallets = has_feature(self.organization, "inventory_pallets")
+        if self.can_use_pallets:
+            self.fields["origin"].choices = build_intake_origin_choices(organization=self.organization)
+            self.fields["pallet"].queryset = (
+                Pallet.objects.filter(organization=self.organization)
+                .select_related("provider")
+                .order_by("-number")
+            )
+        else:
+            self.fields["origin"].choices = [("", "")]
+            self.fields["pallet"].queryset = Pallet.objects.none()
 
     def clean(self):
         cleaned_data = super().clean()
+        if not self.can_use_pallets:
+            cleaned_data["origin"] = ""
+            cleaned_data["pallet"] = None
+            cleaned_data["_resolved_provider"] = None
+            return cleaned_data
         if "origin" in self.data:
             raw_origin = cleaned_data.get("origin", "")
             try:
@@ -478,11 +490,15 @@ class ProductUpdateForm(forms.ModelForm):
 
     def __init__(self, *args, organization=None, **kwargs):
         super().__init__(*args, **kwargs)
+        from .services.entitlements_service import has_feature
+
         self.organization = (
             organization
             or (getattr(self.instance, "organization", None) if getattr(self.instance, "pk", None) else None)
             or get_default_organization()
         )
+        self.can_use_pallets = has_feature(self.organization, "inventory_pallets")
+        self.can_use_storefront = has_feature(self.organization, "public_storefront")
         self.fields["pallet"].queryset = (
             Pallet.objects.filter(organization=self.organization)
             .select_related("provider")
@@ -508,16 +524,23 @@ class ProductUpdateForm(forms.ModelForm):
             cleaned_data["provider"] = pallet.provider
 
         if self.instance and self.instance.pk:
+            if not self.can_use_pallets:
+                cleaned_data["pallet"] = self.instance.pallet
+                cleaned_data["provider"] = self.instance.provider
+                cleaned_data["acquisition_cost"] = self.instance.acquisition_cost
+
             has_storefront_flag = "storefront_controls_present" in self.data
-            if not has_storefront_flag:
-                if "is_public" not in self.data:
+            has_reserved_flag = has_storefront_flag or ("reserved_condition_controls_present" in self.data)
+            if not (has_storefront_flag and self.can_use_storefront):
+                if not (self.can_use_storefront and "is_public" in self.data):
                     cleaned_data["is_public"] = self.instance.is_public
-                if "is_featured" not in self.data:
+                if not (self.can_use_storefront and "is_featured" in self.data):
                     cleaned_data["is_featured"] = self.instance.is_featured
+                if not (self.can_use_storefront and "category" in self.data):
+                    cleaned_data["category"] = self.instance.category
+            if not has_reserved_flag:
                 if "is_reserved" not in self.data:
                     cleaned_data["is_reserved"] = self.instance.is_reserved
-                if "category" not in self.data:
-                    cleaned_data["category"] = self.instance.category
                 if "condition" not in self.data:
                     cleaned_data["condition"] = self.instance.condition
         if self.instance and self.instance.pk and not is_sold and status == ProductStatus.READY:
