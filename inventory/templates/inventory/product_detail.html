@@ -81,14 +81,14 @@
           €{{ product.sale_price|floatformat:2 }}
         </span>
         {% endif %}
-        {% if product.pallet %}
+        {% if can_use_pallets and product.pallet %}
         <span>&bull;</span>
         <span id="product-pallet-badge" class="product-pallet-badge text-xs sm:text-sm font-bold text-[#0D1B3E] bg-[#F7FAFC] border border-slate-300 px-2.5 py-0.5 rounded-full shadow-2xs inline-flex items-center gap-1">
           <span aria-hidden="true">📦</span>
           <span>Pallet #{{ product.pallet.number }} ({{ product.pallet.received_date|date:"Y-m-d" }})</span>
         </span>
         {% endif %}
-        {% if product.provider %}
+        {% if can_use_pallets and product.provider %}
         <span>&bull;</span>
         <span id="product-provider-badge" class="product-provider-badge text-xs sm:text-sm font-bold text-[#0A7B79] bg-[#E6F8F7] border border-[#12B3B0]/40 px-2.5 py-0.5 rounded-full shadow-2xs inline-flex items-center gap-1">
           <span aria-hidden="true">{{ product.provider.type_icon }}</span>
@@ -98,7 +98,7 @@
       </div>
 
       <div class="flex items-center gap-1.5 w-full sm:w-auto sm:gap-2">
-        {% if not IS_SAAS_MODE %}
+        {% if can_use_storefront and not IS_SAAS_MODE %}
         <!-- Public Storefront Preview Button -->
         <a href="{{ product.get_public_url }}" target="_blank" rel="noopener noreferrer"
            class="flex-1 min-w-0 sm:flex-initial inline-flex items-center justify-center gap-1 px-2.5 py-2 sm:px-3.5 sm:py-2 bg-[#0A7B79] hover:bg-[#0D1B3E] text-white text-xs sm:text-sm font-bold rounded-xl shadow-xs transition-colors text-center min-h-[38px]">
@@ -843,7 +843,7 @@
             </div>
 
             <!-- Pricing, Status & Origin Pallet Controls -->
-            <div class="pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-4 items-start">
+            <div class="pt-4 border-t border-slate-100 grid grid-cols-1 {% if can_use_pallets %}sm:grid-cols-3{% else %}sm:grid-cols-2{% endif %} gap-4 items-start">
               <div>
                 <label for="id_sale_price" class="block text-xs sm:text-sm font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                   {% trans "Sale Price (€)" %}
@@ -909,6 +909,7 @@
                 {% endif %}
               </div>
 
+              {% if can_use_pallets %}
               <div>
                 <label for="{{ form.pallet.id_for_label }}" class="block text-xs sm:text-sm font-bold text-slate-700 uppercase tracking-wider mb-1.5 flex items-center justify-between">
                   <span class="flex items-center gap-1.5">
@@ -969,9 +970,10 @@
                 </div>
                 {% endif %}
               </div>
+              {% endif %}
 
               <!-- Sold Status & Channel Attribution -->
-              <div class="sm:col-span-3 rounded-xl p-4 bg-slate-50 border border-slate-200 space-y-3">
+              <div class="{% if can_use_pallets %}sm:col-span-3{% else %}sm:col-span-2{% endif %} rounded-xl p-4 bg-slate-50 border border-slate-200 space-y-3">
                 <div class="flex items-center justify-between">
                   <div>
                     <label class="block text-xs sm:text-sm font-bold text-slate-700 uppercase tracking-wider mb-0.5">
@@ -1203,10 +1205,12 @@
               {% endif %}
             </div>
 
-            <!-- Public Storefront Taxonomy & Visibility Controls (Now accessible on both Mobile and Desktop inside Channels tab!) -->
+            <!-- Public Storefront Taxonomy & Visibility Controls (Gated by `public_storefront`; Condition & Reserved remain clean across all plans) -->
             <div id="storefrontTaxonomySection" class="pt-5 border-t border-slate-200 space-y-4">
+              <input type="hidden" name="reserved_condition_controls_present" value="1">
+              {% if can_use_storefront %}
               <input type="hidden" name="storefront_controls_present" value="1">
-              <div class="flex items-center justify-between">
+              <div class="flex items-center justify-between gap-2 min-w-0">
                 <h3 class="text-xs sm:text-sm font-bold text-teal-900 uppercase tracking-wider flex items-center gap-1.5">
                   {% if IS_SAAS_MODE %}
                   <span>🏷️</span> {% trans "Catalog Taxonomy & Flags" %}
@@ -1214,7 +1218,7 @@
                   <span>🏪</span> {% trans "Public Storefront & Taxonomy (Rápido Pack)" %}
                   {% endif %}
                 </h3>
-                <span class="text-xs font-mono text-slate-500">{{ product.public_reference }}</span>
+                <span class="text-xs font-mono text-slate-500 shrink-0">{{ product.public_reference }}</span>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1275,6 +1279,39 @@
                   <div id="metric-platform-clicks" class="font-mono tabular-nums text-base sm:text-lg font-extrabold text-blue-900">{{ product.total_marketplace_clicks }}</div>
                 </div>
               </div>
+              {% else %}
+              <div class="flex items-center justify-between gap-2 min-w-0">
+                <h3 class="text-xs sm:text-sm font-bold text-teal-900 uppercase tracking-wider flex items-center gap-1.5">
+                  <span aria-hidden="true">🏷️</span> {% trans "Condition & Availability" %}
+                </h3>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+                <div class="min-w-0">
+                  <label for="id_condition" class="block text-xs sm:text-sm font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                    {% trans "Condition State" %}
+                  </label>
+                  {{ form.condition }}
+                  {% if form.condition.errors %}
+                  <p role="alert" class="text-xs text-rose-600 font-semibold mt-1">{{ form.condition.errors.0 }}</p>
+                  {% endif %}
+                </div>
+
+                <div class="min-w-0">
+                  <label for="{{ form.is_reserved.id_for_label }}"
+                         id="reservedToggleCard"
+                         class="w-full min-h-[44px] flex items-center gap-2.5 bg-slate-50 hover:bg-slate-100/80 px-3.5 py-2.5 rounded-xl border border-slate-200 cursor-pointer select-none transition-colors">
+                    {{ form.is_reserved }}
+                    <span class="text-sm font-semibold text-slate-800">{% trans "Reserved (⏳)" %}</span>
+                  </label>
+                </div>
+              </div>
+              {% if form.is_reserved.errors %}
+              <div role="alert" class="text-xs text-rose-600 font-semibold space-y-0.5">
+                {% for error in form.is_reserved.errors %}<p>{{ error }}</p>{% endfor %}
+              </div>
+              {% endif %}
+              {% endif %}
             </div>
 
           </div>
@@ -1453,6 +1490,7 @@
             {% if not product.is_deleted %}
             <div class="pt-3 border-t border-slate-100 space-y-3">
               {% if can_manage %}
+              {% if can_use_team %}
               <!-- Manager Dual Mode Switcher -->
               <div class="flex items-center gap-1 p-1 bg-slate-100 rounded-xl" role="tablist">
                 <button type="button" id="tabBtnDirectNote" onclick="switchClarificationTab('direct')"
@@ -1466,9 +1504,14 @@
                   ❓ {% trans "Ask Assistant (Doubt)" %}
                 </button>
               </div>
+              {% else %}
+              <h4 class="text-xs sm:text-sm font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                <span aria-hidden="true">📝</span> {% trans "Add Direct Note" %}
+              </h4>
+              {% endif %}
 
               <!-- Manager Panel 1: Direct Note Form -->
-              <div id="panelDirectNote" role="tabpanel" aria-labelledby="tabBtnDirectNote" class="space-y-2.5">
+              <div id="panelDirectNote" {% if can_use_team %}role="tabpanel" aria-labelledby="tabBtnDirectNote"{% endif %} class="space-y-2.5">
                 <p class="text-xs text-slate-500">
                   {% trans "Record supplemental measurements, composition tags, or condition details discovered after intake. Instantly saved and available for AI copywriting without setting product to Awaiting Info." %}
                 </p>
@@ -1502,6 +1545,7 @@
                 </form>
               </div>
 
+              {% if can_use_team %}
               <!-- Manager Panel 2: Ask Doubt Form -->
               <div id="panelAskDoubt" role="tabpanel" aria-labelledby="tabBtnAskDoubt" class="hidden space-y-2.5">
                 <p class="text-xs text-amber-700 bg-amber-50 p-2.5 rounded-lg border border-amber-200">
@@ -1536,6 +1580,7 @@
                   </div>
                 </form>
               </div>
+              {% endif %}
 
               {% else %}
               <!-- Assistant Direct Note Form -->
@@ -1637,12 +1682,14 @@
 
           <!-- Stage & Token Economics Bar -->
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs bg-slate-50 border border-slate-200 rounded-xl p-2.5 sm:p-3 text-slate-700 min-w-0">
-            <span class="font-semibold break-words">
+            <span id="clauseGuardStageBadge" class="font-semibold break-words">
               {{ product.get_compliance_stage_display }}
             </span>
+            {% if request.user.is_superuser %}
             <span id="clauseGuardTokenSavings" class="font-mono tabular-nums text-emerald-800 font-bold break-words">
               {% blocktrans with used=compliance_telemetry.tokens_used|default:0 baseline=compliance_telemetry.naive_baseline_tokens|default:12000 saved=compliance_telemetry.tokens_saved_percent|default:100 %}Tokens: {{ used }} vs ~{{ baseline }} full T&C · Saved {{ saved }}%{% endblocktrans %}
             </span>
+            {% endif %}
           </div>
 
           <!-- Per-Platform Compatibility Matrix -->

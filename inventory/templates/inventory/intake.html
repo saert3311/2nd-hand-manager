@@ -283,7 +283,8 @@
         </div>
       </div>
 
-      <!-- Unified Product Origin Attribution (Sticky Selector) -->
+      {% if can_use_pallets %}
+      <!-- Unified Product Origin Attribution (Sticky Selector — Team / Pallets plans only) -->
       <div>
         <label for="id_origin" class="block text-xs sm:text-sm font-bold text-slate-800 uppercase tracking-wider mb-1.5 flex items-center justify-between">
           <span class="flex items-center gap-1.5">
@@ -302,6 +303,7 @@
           {% trans "Pre-selected from your last item. Choose an active pallet or a direct origin (walk-in / supplier)." %}
         </p>
       </div>
+      {% endif %}
 
       <!-- Optional Target Sale Price -->
       <div>
