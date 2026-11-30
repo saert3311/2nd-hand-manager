@@ -278,12 +278,14 @@ class ProductIntakeForm(forms.ModelForm):
             "estimated_resale_price",
         ]
 
-    def __init__(self, *args, organization=None, **kwargs):
+    def __init__(self, *args, organization=None, can_use_pallets=None, **kwargs):
         super().__init__(*args, **kwargs)
-        from .services.entitlements_service import has_feature
-
         self.organization = organization or get_default_organization()
-        self.can_use_pallets = has_feature(self.organization, "inventory_pallets")
+        if can_use_pallets is None:
+            from .services.entitlements_service import has_feature
+
+            can_use_pallets = has_feature(self.organization, "inventory_pallets")
+        self.can_use_pallets = bool(can_use_pallets)
         if self.can_use_pallets:
             self.fields["origin"].choices = build_intake_origin_choices(organization=self.organization)
             self.fields["pallet"].queryset = (
@@ -292,13 +294,12 @@ class ProductIntakeForm(forms.ModelForm):
                 .order_by("-number")
             )
         else:
-            self.fields["origin"].choices = [("", "")]
-            self.fields["pallet"].queryset = Pallet.objects.none()
+            self.fields.pop("origin", None)
+            self.fields.pop("pallet", None)
 
     def clean(self):
         cleaned_data = super().clean()
         if not self.can_use_pallets:
-            cleaned_data["origin"] = ""
             cleaned_data["pallet"] = None
             cleaned_data["_resolved_provider"] = None
             return cleaned_data
@@ -488,17 +489,29 @@ class ProductUpdateForm(forms.ModelForm):
             }),
         }
 
-    def __init__(self, *args, organization=None, **kwargs):
+    def __init__(
+        self,
+        *args,
+        organization=None,
+        can_use_pallets=None,
+        can_use_storefront=None,
+        **kwargs,
+    ):
         super().__init__(*args, **kwargs)
-        from .services.entitlements_service import has_feature
-
         self.organization = (
             organization
             or (getattr(self.instance, "organization", None) if getattr(self.instance, "pk", None) else None)
             or get_default_organization()
         )
-        self.can_use_pallets = has_feature(self.organization, "inventory_pallets")
-        self.can_use_storefront = has_feature(self.organization, "public_storefront")
+        if can_use_pallets is None or can_use_storefront is None:
+            from .services.entitlements_service import has_feature
+
+            if can_use_pallets is None:
+                can_use_pallets = has_feature(self.organization, "inventory_pallets")
+            if can_use_storefront is None:
+                can_use_storefront = has_feature(self.organization, "public_storefront")
+        self.can_use_pallets = bool(can_use_pallets)
+        self.can_use_storefront = bool(can_use_storefront)
         self.fields["pallet"].queryset = (
             Pallet.objects.filter(organization=self.organization)
             .select_related("provider")
@@ -525,24 +538,19 @@ class ProductUpdateForm(forms.ModelForm):
 
         if self.instance and self.instance.pk:
             if not self.can_use_pallets:
-                cleaned_data["pallet"] = self.instance.pallet
-                cleaned_data["provider"] = self.instance.provider
-                cleaned_data["acquisition_cost"] = self.instance.acquisition_cost
+                for field_name in ("pallet", "provider", "acquisition_cost"):
+                    cleaned_data[field_name] = getattr(self.instance, field_name)
 
             has_storefront_flag = "storefront_controls_present" in self.data
             has_reserved_flag = has_storefront_flag or ("reserved_condition_controls_present" in self.data)
             if not (has_storefront_flag and self.can_use_storefront):
-                if not (self.can_use_storefront and "is_public" in self.data):
-                    cleaned_data["is_public"] = self.instance.is_public
-                if not (self.can_use_storefront and "is_featured" in self.data):
-                    cleaned_data["is_featured"] = self.instance.is_featured
-                if not (self.can_use_storefront and "category" in self.data):
-                    cleaned_data["category"] = self.instance.category
+                for field_name in ("is_public", "is_featured", "category"):
+                    if not (self.can_use_storefront and field_name in self.data):
+                        cleaned_data[field_name] = getattr(self.instance, field_name)
             if not has_reserved_flag:
-                if "is_reserved" not in self.data:
-                    cleaned_data["is_reserved"] = self.instance.is_reserved
-                if "condition" not in self.data:
-                    cleaned_data["condition"] = self.instance.condition
+                for field_name in ("is_reserved", "condition"):
+                    if field_name not in self.data:
+                        cleaned_data[field_name] = getattr(self.instance, field_name)
         if self.instance and self.instance.pk and not is_sold and status == ProductStatus.READY:
             if self.instance.clarifications.filter(status=ClarificationStatus.PENDING).exists():
                 self.add_error(

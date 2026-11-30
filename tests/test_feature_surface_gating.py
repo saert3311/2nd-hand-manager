@@ -4,6 +4,7 @@ from io import BytesIO
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -115,50 +116,42 @@ class Phase60LFeatureSurfaceGatingTests(TestCase):
     def test_intake_and_dashboard_hide_origin_and_pallet_provider_filters_until_team_upgrade(self):
         self.client.force_login(self.solo_owner)
 
-        # 1. Free Trial hides id_origin in intake and ignores crafted origin POST
+        # 1. Free Trial hides id_origin and ignores stale/forged origin POST without hidden erroring
         intake_get = self.client.get(reverse("inventory:intake"))
         self.assertEqual(intake_get.status_code, 200)
         self.assertNotContains(intake_get, 'id="id_origin"')
 
-        # Forged origin choice cannot assign a pallet/provider when inventory_pallets=False
-        self.client.post(
+        forged_post = self.client.post(
             reverse("inventory:intake"),
             {
                 "origin": f"pallet:{self.solo_pallet.pk}",
-                "raw_note": "Forged origin attempt",
-                "sale_price": "45.00",
-                "images": [_webp_upload()],
-            },
-        )
-        self.assertEqual(Product.objects.for_organization(self.solo_org).count(), 1)
-
-        # Genuine intake POST without hidden origin field saves cleanly with pallet=None and no sticky origin
-        intake_post = self.client.post(
-            reverse("inventory:intake"),
-            {
-                "raw_note": "Solo item without origin tracking",
+                "pallet": str(self.solo_pallet.pk),
+                "raw_note": "Forged or stale origin after downgrade",
                 "sale_price": "45.00",
                 "images": [_webp_upload()],
             },
             follow=True,
         )
-        self.assertEqual(intake_post.status_code, 200)
+        self.assertEqual(forged_post.status_code, 200)
         self.assertEqual(Product.objects.for_organization(self.solo_org).count(), 2)
         created = Product.objects.for_organization(self.solo_org).order_by("-id").first()
-        self.assertEqual(created.raw_note, "Solo item without origin tracking")
+        self.assertEqual(created.raw_note, "Forged or stale origin after downgrade")
         self.assertIsNone(created.pallet)
         self.assertIsNone(created.provider)
         self.assertNotIn("last_intake_origin", self.client.session)
 
-        # 2. Free Trial dashboard hides pallet/provider filter selects and ignores query params
+        # 2. Free Trial dashboard hides pallet/provider filters, card badges, and strips stale URL params
         dash_get = self.client.get(reverse("inventory:dashboard"), {"pallet": "none", "provider": "none"})
         self.assertEqual(dash_get.status_code, 200)
         self.assertNotContains(dash_get, 'id="palletFilterForm"')
         self.assertNotContains(dash_get, 'id="providerFilterForm"')
-        # Query params should not narrow results on solo plan
+        self.assertNotContains(dash_get, "product-card-pallet-badge")
+        self.assertNotContains(dash_get, "product-card-provider-badge")
+        self.assertNotIn("pallet=", dash_get.context["query_string"])
+        self.assertNotIn("provider=", dash_get.context["per_page_base_query"])
         self.assertEqual(dash_get.context["total_count"], 2)
 
-        # 3. Upgrade tenant to Shop & Team -> intake origin & dashboard pallet/provider filters appear cleanly
+        # 3. Upgrade to Shop & Team -> sticky origin session works; then downgrade keeps session ignored cleanly
         shop_team = Plan.objects.get(code="shop-team")
         shop_team.is_active = True
         shop_team.save(update_fields=["is_active"])
@@ -167,10 +160,38 @@ class Phase60LFeatureSurfaceGatingTests(TestCase):
 
         team_intake = self.client.get(reverse("inventory:intake"))
         self.assertContains(team_intake, 'id="id_origin"')
+        self.client.post(
+            reverse("inventory:intake"),
+            {
+                "origin": f"pallet:{self.solo_pallet.pk}",
+                "raw_note": "Team item with pallet",
+                "sale_price": "55.00",
+                "images": [_webp_upload()],
+            },
+            follow=True,
+        )
+        self.assertEqual(self.client.session.get("last_intake_origin"), f"pallet:{self.solo_pallet.pk}")
 
         team_dash = self.client.get(reverse("inventory:dashboard"))
         self.assertContains(team_dash, 'id="palletFilterForm"')
         self.assertContains(team_dash, 'id="providerFilterForm"')
+        self.assertContains(team_dash, "product-card-pallet-badge")
+
+        # Downgrade back to free-trial while stale last_intake_origin remains in session
+        free_trial = Plan.objects.get(code="free-trial")
+        self.solo_sub.plan = free_trial
+        self.solo_sub.save(update_fields=["plan"])
+        downgraded_intake = self.client.get(reverse("inventory:intake"))
+        self.assertNotContains(downgraded_intake, 'id="id_origin"')
+        self.client.post(
+            reverse("inventory:intake"),
+            {"raw_note": "After downgrade save", "sale_price": "30.00", "images": [_webp_upload()]},
+            follow=True,
+        )
+        latest = Product.objects.for_organization(self.solo_org).order_by("-id").first()
+        self.assertEqual(latest.raw_note, "After downgrade save")
+        self.assertIsNone(latest.pallet)
+        self.assertIsNone(latest.provider)
 
     def test_detail_hides_origin_cost_storefront_doubt_and_preserves_hidden_data(self):
         self.client.force_login(self.solo_owner)
@@ -258,7 +279,47 @@ class Phase60LFeatureSurfaceGatingTests(TestCase):
         self.assertTrue(self.solo_product.is_featured)
         self.assertEqual(self.solo_product.pallet_id, self.solo_pallet.pk)
 
-        # 3. Backend gating on Ask Assistant Doubt vs Direct Note
+        # Forged storefront & pallet parameters when unentitled cannot wipe preserved hidden data
+        tamper_post = self.client.post(
+            detail_url,
+            {
+                "storefront_controls_present": "1",
+                "reserved_condition_controls_present": "1",
+                "is_public": "",
+                "is_featured": "",
+                "category": "",
+                "pallet": "",
+                "provider": "",
+                "acquisition_cost": "0.00",
+                "ai_title": "Canon PowerShot G7X Tamper Test",
+                "ai_description": "Tamper test",
+                "sale_price": "315.00",
+                "status": ProductStatus.READY,
+                "condition": ProductCondition.GOOD,
+            },
+        )
+        self.assertRedirects(tamper_post, detail_url)
+        self.solo_product.refresh_from_db()
+        self.assertTrue(self.solo_product.is_public)
+        self.assertTrue(self.solo_product.is_featured)
+        self.assertEqual(self.solo_product.category_id, self.category_electronics.pk)
+        self.assertEqual(self.solo_product.pallet_id, self.solo_pallet.pk)
+        self.assertEqual(self.solo_product.provider_id, self.solo_provider.pk)
+        self.assertEqual(self.solo_product.acquisition_cost, Decimal("34.50"))
+
+        # Check Stage 1 Safe also masks "(0 Tokens)" and Storefront Preview link stays hidden when can_use_storefront=False even if IS_SAAS_MODE=False
+        self.solo_product.compliance_stage = ComplianceStage.STAGE_1_SAFE
+        self.solo_product.save(update_fields=["compliance_stage"])
+        with override_settings(IS_SAAS_MODE=False):
+            safe_resp = self.client.get(detail_url)
+            self.assertNotContains(safe_resp, self.solo_product.get_public_url())
+            safe_html = safe_resp.content.decode("utf-8")
+            s_start = safe_html.index('id="clauseGuardCard"')
+            s_end = safe_html.find("Lifecycle Audit Trail", s_start)
+            safe_text = re.sub(r"<[^>]+>", " ", re.sub(r"<!--.*?-->", "", safe_html[s_start:s_end], flags=re.S))
+            self.assertNotIn("token", safe_text.lower())
+
+        # 3. Backend gating on Ask Assistant Doubt vs Direct Note + Assistant role verification
         first_cat = ClarificationCategory.choices[0][0]
         doubt_url = reverse("inventory:add_clarification", kwargs={"pk": self.solo_product.pk})
         blocked_doubt = self.client.post(doubt_url, {"category": first_cat, "question": "Check lens?"})
@@ -269,6 +330,27 @@ class Phase60LFeatureSurfaceGatingTests(TestCase):
         ok_direct = self.client.post(direct_url, {"category": first_cat, "note": "Includes charger"}, follow=True)
         self.assertEqual(ok_direct.status_code, 200)
         self.assertTrue(self.solo_product.clarifications.filter(is_direct_note=True).exists())
+
+        # Assistant role (`is_staff=False`) can add direct note & answer doubts when present, and gets rejected on manager ask-doubt
+        asst_grp, _ = Group.objects.get_or_create(name="assistants")
+        assistant = User.objects.create_user(
+            username="asst60l@example.com",
+            email="asst60l@example.com",
+            password="pw",
+            is_staff=False,
+        )
+        assistant.groups.add(asst_grp)
+        OrganizationMembership.objects.create(
+            organization=self.solo_org,
+            user=assistant,
+            role=OrganizationRole.ASSISTANT,
+        )
+        self.client.force_login(assistant)
+        asst_direct = self.client.post(direct_url, {"category": first_cat, "note": "Verified cable"}, follow=True)
+        self.assertEqual(asst_direct.status_code, 200)
+        self.assertEqual(self.solo_product.clarifications.filter(is_direct_note=True).count(), 2)
+        asst_doubt = self.client.post(doubt_url, {"category": first_cat, "question": "Not manager"})
+        self.assertIn(asst_doubt.status_code, (302, 403))
 
     @override_settings(IS_SAAS_MODE=False)
     def test_storefront_controls_and_superuser_token_visibility(self):

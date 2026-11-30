@@ -200,7 +200,7 @@ def product_intake_view(request):
     can_use_pallets = has_feature(org, "inventory_pallets")
     quota_exceeded = False
     if request.method == "POST":
-        form = ProductIntakeForm(request.POST, organization=org)
+        form = ProductIntakeForm(request.POST, organization=org, can_use_pallets=can_use_pallets)
         files = request.FILES.getlist("images")
 
         # Validate photos
@@ -290,7 +290,7 @@ def product_intake_view(request):
             if initial_pallet:
                 initial_data["pallet"] = initial_pallet.pk
 
-        form = ProductIntakeForm(initial=initial_data, organization=org)
+        form = ProductIntakeForm(initial=initial_data, organization=org, can_use_pallets=can_use_pallets)
 
     recent_products = (
         Product.objects.for_organization(org)
@@ -602,6 +602,9 @@ def dashboard_view(request):
     # Clean query string for pagination links preserving status, platform, search & page size
     extra_params = request.GET.copy()
     extra_params.pop("page", None)
+    if not can_use_pallets:
+        extra_params.pop("pallet", None)
+        extra_params.pop("provider", None)
     if per_page != PAGE_SIZE:
         extra_params["per_page"] = str(per_page)
     else:
@@ -612,6 +615,9 @@ def dashboard_view(request):
     per_page_params = request.GET.copy()
     per_page_params.pop("page", None)
     per_page_params.pop("per_page", None)
+    if not can_use_pallets:
+        per_page_params.pop("pallet", None)
+        per_page_params.pop("provider", None)
     per_page_base_query = per_page_params.urlencode()
 
     trash_metrics = get_trash_metrics(organization=org) if status_filter == "erased" else None
@@ -707,6 +713,9 @@ def product_detail_view(request, pk):
         pk=pk,
     )
     can_manage = is_manager(request.user, organization=org)
+    can_use_pallets = has_feature(org, "inventory_pallets")
+    can_use_storefront = has_feature(org, "public_storefront")
+    can_use_team = has_feature(org, "team_assistants")
 
     if product.is_deleted and not can_manage:
         messages.warning(request, _("This product has been moved to trash and is not accessible."))
@@ -717,7 +726,13 @@ def product_detail_view(request, pk):
             messages.error(request, _("Manager privileges required to edit product details."))
             return redirect("inventory:product_detail", pk=pk)
 
-        form = ProductUpdateForm(request.POST, instance=product, organization=org)
+        form = ProductUpdateForm(
+            request.POST,
+            instance=product,
+            organization=org,
+            can_use_pallets=can_use_pallets,
+            can_use_storefront=can_use_storefront,
+        )
         if form.is_valid():
             from datetime import timedelta
 
@@ -760,7 +775,12 @@ def product_detail_view(request, pk):
             messages.success(request, _("Product listing updated successfully."))
             return redirect("inventory:product_detail", pk=pk)
     else:
-        form = ProductUpdateForm(instance=product, organization=org)
+        form = ProductUpdateForm(
+            instance=product,
+            organization=org,
+            can_use_pallets=can_use_pallets,
+            can_use_storefront=can_use_storefront,
+        )
 
     active_sites = MarketplaceSite.objects.filter(is_active=True).order_by("order", "name")
     compliance_report = product.compliance_report or evaluate_stage1_local_for_product(product)["report"]
@@ -793,9 +813,6 @@ def product_detail_view(request, pk):
 
     max_photos = get_limit(org, "max_photos_per_product") or MAX_IMAGES_PER_PRODUCT
     available_slots = max(0, max_photos - product.images.count())
-    can_use_pallets = has_feature(org, "inventory_pallets")
-    can_use_storefront = has_feature(org, "public_storefront")
-    can_use_team = has_feature(org, "team_assistants")
     pallet_provider_map = (
         {
             str(p.pk): (str(p.provider_id) if p.provider_id else "")
@@ -893,8 +910,6 @@ def product_add_clarification_view(request, pk):
     Immediately updates product status to AWAITING_INFO.
     """
     org = _get_request_org(request)
-    if denied := _require_feature(request, org, "team_assistants", _("Asking assistant doubts requires a Team plan.")):
-        return denied
     if not is_manager(request.user, organization=org):
         messages.error(request, _("Manager privileges required to ask clarifications."))
         return redirect("inventory:product_detail", pk=pk)
@@ -903,6 +918,8 @@ def product_add_clarification_view(request, pk):
         return redirect("inventory:product_detail", pk=pk)
 
     product = get_object_or_404(Product.objects.for_organization(org), pk=pk)
+    if denied := _require_feature(request, org, "team_assistants", _("Asking assistant doubts requires a Team plan.")):
+        return denied
     form = ProductClarificationForm(request.POST)
     if form.is_valid():
         clarification = form.save(commit=False)

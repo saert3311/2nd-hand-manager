@@ -288,10 +288,8 @@
         </div>
       </form>
       {% endif %}
-      {% endif %}
 
       <!-- Provider Selector Form (Team / Pallets plans only) -->
-      {% if can_use_pallets %}
       {% if available_providers or no_provider_count > 0 or provider_filter %}
       <form method="get" class="w-full sm:w-60 shrink-0" id="providerFilterForm">
         {% if status_filter != 'all' %}
@@ -592,12 +590,12 @@
             ⏳ {% trans "Reserved" %}
           </span>
           {% endif %}
-          {% if product.pallet %}
+          {% if can_use_pallets and product.pallet %}
           <span class="product-card-pallet-badge text-xs font-bold px-2 py-0.5 rounded-md bg-white/95 text-[#0D1B3E] border border-slate-300 shadow-xs flex items-center gap-1 backdrop-blur-xs">
             <span aria-hidden="true">📦</span> Pallet #{{ product.pallet.number }}
           </span>
           {% endif %}
-          {% if product.provider %}
+          {% if can_use_pallets and product.provider %}
           <span class="product-card-provider-badge text-xs font-bold px-2 py-0.5 rounded-md bg-[#E6F8F7] text-[#0D1B3E] border border-[#12B3B0]/50 shadow-xs flex items-center gap-1 backdrop-blur-xs max-w-full">
             <span aria-hidden="true">{{ product.provider.type_icon }}</span>
             <span class="truncate max-w-[140px]">{{ product.provider.name }}</span>
