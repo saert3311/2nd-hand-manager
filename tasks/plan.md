@@ -1301,3 +1301,33 @@ Execute the approved two-module Phase 60L capability map (`pallets-and-team-feat
 
 ### Overview
 Apply the refined positioning agreed in [`docs/ideas/saas-ready-to-sell-positioning.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_feature_flags_mvp/docs/ideas/saas-ready-to-sell-positioning.md) (`1 + 2 + 6`) across `inventory/templates/saas/landing.html`, `inventory/views_saas.py` (`BASE_STARTER_FEATURE_LABELS`), `locale/es/LC_MESSAGES/django.po`, and regression tests with zero DB migrations and zero `storefront/` changes.
+
+
+---
+
+## Sub-Phase 60N: SaaS Meta Pixel Controls & Landing Funnel Events (`saas_feature_flags_mvp`)
+
+### Overview
+Execute the two-module Phase 60N capability map (`meta-pixel-config` → `meta-pixel-landing-events`) per [`docs/prds/PRD-saas-meta-pixel-controls-and-events.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_feature_flags_mvp/docs/prds/PRD-saas-meta-pixel-controls-and-events.md). Follows `AGENTS.md` non-destructive rules (`APP_MODE=storefront` always suppresses Meta Pixel before hitting DB; zero `storefront/` modifications).
+
+### Architecture & Design Decisions
+1. **Module 1 (`meta-pixel-config`):**
+   - **Settings & `.env` Fallback (`config/settings.py`, `.env.example`):** Add `META_PIXEL_ENABLED = os.getenv('META_PIXEL_ENABLED', 'True').lower() in ('true', '1', 't', 'yes')` alongside numeric-validated `META_PIXEL_ID`.
+   - **Database Singleton (`inventory/models.py`, Migration `0039`):** Add `PlatformAnalyticsSettings` (`singleton_key` unique default `"default"`, `meta_pixel_id` validated via `RegexValidator(r"^$|^[0-9]{5,25}$")`, `meta_pixel_enabled_override` nullable `BooleanField(null=True, blank=True, default=None)`, `updated_by`, `updated_at`), with classmethod `get_solo()`. Register in `manager_admin_site` (`inventory/admin.py`).
+   - **Cached Resolution & Cache Invalidation (`inventory/services/marketing_service.py`):**
+     - `sanitize_meta_pixel_id(raw)` strictly enforces `^[0-9]{5,25}$`.
+     - `resolve_meta_pixel_config()` immediately returns inactive state when `IS_SAAS_MODE=False` (0 SQL queries), otherwise checks Django cache (`saas:meta_pixel_config:v1`) backed by `PlatformAnalyticsSettings.objects.filter(singleton_key="default").first()` plus fallback to `settings.META_PIXEL_ID` and `settings.META_PIXEL_ENABLED`.
+     - `update_meta_pixel_settings(enabled, pixel_id, user)` & `reset_meta_pixel_settings_to_env(user)` update DB cleanly and call `invalidate_meta_pixel_cache()`. Register cache invalidation on `PlatformAnalyticsSettings` `save()`/`delete()`.
+   - **Context & Platform Control Plane UI (`inventory/context_processors.py`, `inventory/views_platform_admin.py`, `inventory/urls.py`, `platform_admin/dashboard.html`):**
+     - Inject `META_PIXEL_ID` and `META_PIXEL_ENABLED` in `saas_context()`.
+     - Add `@platform_admin_required` + `@require_POST` view `platform_admin_update_meta_pixel_view` at `/platform-admin/marketing/meta-pixel/` supporting save (`enabled` toggle + numeric `meta_pixel_id`) and reset-to-`.env` actions (`action=reset`).
+     - Render `#platformMetaPixelStatusBadge` beside `#platformTurnstileStatusBadge` and add a compact OPPO A74-safe Meta Pixel configuration card on `/platform-admin/`.
+2. **Module 2 (`meta-pixel-landing-events`):**
+   - **Snippet Guard (`inventory/templates/saas/_meta_pixel.html`):** Update guard to `{% if IS_SAAS_MODE and META_PIXEL_ENABLED and META_PIXEL_ID %}`. Preserve `PageView` + one-shot `CompleteRegistration` (with `{ status: true }`), expose `window.RP_META_PIXEL_ACTIVE = true;` or call `window.fbq` directly via a guarded helper inside `landing.html`.
+   - **Deduplicated SaaS Landing Funnel Events (`inventory/templates/saas/landing.html`):**
+     - Add `data-meta-cta="..."` attributes on signup CTAs (`#navStartFreeBtn`, `#ctaStartFree`, and Free/Pro/Team card `#registro` links).
+     - `ViewContent`: fires once per page load on `#tabMockupAi` interaction, `#volumeModeTabs` selection, or `#planes` entering viewport (`IntersectionObserver`, threshold `0.25`) — payload `{ content_name: 'saas_landing_value', content_category: source }` (no PII).
+     - `Lead`: fires once per page load on any `[data-meta-cta]` click OR first `focusin` inside `#landingRegisterForm` (or `submit` fallback if neither fired yet) — payload `{ content_name: source }` (no PII).
+     - Never fires if `typeof fbq !== 'function'`.
+3. **Localization, Tests, Audit & Release Gates:**
+   - Add Spanish translations to `locale/es/LC_MESSAGES/django.po` (`compile_locales`), create `tests/test_meta_pixel.py`, update `CHANGELOG.md` and `tasks/todo.md`, pass all 5 CLI gates (`ruff`, `check`, `compile_locales`, `makemigrations --check --dry-run`, full `manage.py test`), and pass Tier 1 (`code-reviewer`) + Tier 2 (`browser` across `1440×900`, `390×844`, `360×800`, `320×711`).

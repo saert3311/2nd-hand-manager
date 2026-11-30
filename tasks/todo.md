@@ -5025,3 +5025,45 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 **Acceptance criteria:**
 - [x] `landing.html`, `views_saas.py`, `locale/es/LC_MESSAGES/django.po` (`compile_locales`), `tests/test_ai_photo_limit_and_landing.py`, and `tests/test_saas_auth.py` updated and verified green.
 - [x] All 5 CLI gates + Tier 1 `code-reviewer` + Tier 2 `browser` audit pass cleanly and Merge Readiness Packet is presented for approval.
+
+
+---
+
+### Sub-Phase 60N Tasks: SaaS Meta Pixel Controls & Landing Funnel Events (`saas_feature_flags_mvp`)
+
+#### Task 273: Add `.env` Toggle, `PlatformAnalyticsSettings` Model, Migration `0039` & Django Admin
+**Description:** Document `META_PIXEL_ENABLED` in `.env.example`, parse `META_PIXEL_ENABLED` in `config/settings.py`, add `PlatformAnalyticsSettings` singleton model in `inventory/models.py` with numeric validator `^[0-9]{5,25}$` and cache invalidation on `save`/`delete`, generate Migration `0039`, and register `PlatformAnalyticsSettingsAdmin` in `inventory/admin.py`.
+**Acceptance criteria:**
+- [ ] `PlatformAnalyticsSettings.get_solo()` resolves reliably, validates Tag ID strictly (`5–25` digits), and invalidates cached config on save/delete.
+- [ ] Migration `0039` applies cleanly and `makemigrations --check --dry-run` reports zero pending changes.
+
+---
+
+#### Task 274: Build `marketing_service.py`, `saas_context()` Wiring & `/platform-admin/` Controls UI
+**Description:** Create `inventory/services/marketing_service.py` (`sanitize_meta_pixel_id`, `resolve_meta_pixel_config`, `update_meta_pixel_settings`, `reset_meta_pixel_settings_to_env`), inject `META_PIXEL_ID` and `META_PIXEL_ENABLED` in `inventory/context_processors.py`, mount `POST /platform-admin/marketing/meta-pixel/` (`platform_admin_update_meta_pixel_view`) in `inventory/urls.py` and `inventory/views_platform_admin.py`, and add `#platformMetaPixelStatusBadge` + Meta Pixel config card to `inventory/templates/platform_admin/dashboard.html`.
+**Acceptance criteria:**
+- [ ] Superadmin can set/edit numeric Tag ID, toggle enable/disable, or reset to `.env` fallback live in `/platform-admin/`; non-superadmins are rejected cleanly (`403`/redirect).
+- [ ] `IS_SAAS_MODE=False` suppresses Meta Pixel immediately without querying DB.
+
+---
+
+#### Task 275: Upgrade `_meta_pixel.html` & Wire Landing Funnel Events (`ViewContent`, `Lead`, `PageView`, `CompleteRegistration`)
+**Description:** Update `inventory/templates/saas/_meta_pixel.html` to check `IS_SAAS_MODE and META_PIXEL_ENABLED and META_PIXEL_ID`, preserve `PageView` and one-shot `CompleteRegistration`, add `data-meta-cta` tags on CTA links (`#navStartFreeBtn`, `#ctaStartFree`, plan card `#registro` links), and wire deduplicated zero-PII `ViewContent` (demo/volume/plans) and `Lead` (CTA click / `#landingRegisterForm` interaction) tracking in `inventory/templates/saas/landing.html`.
+**Acceptance criteria:**
+- [ ] Enabling/disabling Meta Pixel toggles all `<script>`/`<noscript>` emission immediately without restarts.
+- [ ] `PageView`, `ViewContent`, `Lead`, and one-shot `CompleteRegistration` fire accurately on SaaS routes with zero PII and zero errors when disabled or blocked.
+
+---
+
+#### Task 276: Phase 60N Translations, Comprehensive Test Suite & Changelog
+**Description:** Add Spanish translations in `locale/es/LC_MESSAGES/django.po` (`compile_locales`), create `tests/test_meta_pixel.py` covering env fallback, DB override/reset, numeric XSS rejection, storefront suppression, Platform Admin RBAC, cache invalidation, and landing/auth funnel events, update `CHANGELOG.md`, and run all 5 CLI quality gates (`ruff`, `check`, `compile_locales`, `makemigrations --check --dry-run`, full `manage.py test`).
+**Acceptance criteria:**
+- [ ] `tests/test_meta_pixel.py`, `tests/test_saas_auth.py`, and the full `manage.py test` suite pass 100% with zero `storefront/` changes.
+
+---
+
+#### Task 277: Phase 60N Post-Implementation Audit (Tier 1 & Tier 2) & Merge Readiness Packet
+**Description:** Run Tier 1 (`code-reviewer`) and Tier 2 (live `browser` audit across `1440×900`, `390×844`, `360×800`, `320×711` covering `/platform-admin/` Meta Pixel config form + `/` landing funnel `fbq` events enabled vs disabled), fix any findings, delete disposable test data and daemon, and present the Step 6 Merge Readiness Packet.
+**Acceptance criteria:**
+- [ ] Tier 1 fresh `code-reviewer` and Tier 2 live `browser` audit pass cleanly with zero unresolved issues.
+- [ ] Step 6 Merge Readiness Packet presented to user before merging into `master`.
