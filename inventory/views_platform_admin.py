@@ -264,11 +264,15 @@ def platform_admin_update_entitlements_view(request, org_id):
         "max_active_products_override",
         "monthly_ai_credits_override",
         "max_photos_per_product_override",
+        "max_ai_photos_per_product_override",
         "max_seats_override",
     ):
         ok, parsed = _parse_optional_non_negative_int(request.POST.get(field_name))
         if not ok:
             messages.error(request, _("Invalid numeric value for %(field)s.") % {"field": field_name})
+            return redirect("inventory:platform_admin_org_detail", org_id=org.pk)
+        if field_name == "max_ai_photos_per_product_override" and parsed is not None and not (1 <= parsed <= 20):
+            messages.error(request, _("Max AI photos per product override must be between 1 and 20."))
             return redirect("inventory:platform_admin_org_detail", org_id=org.pk)
         override_fields[field_name] = parsed
 

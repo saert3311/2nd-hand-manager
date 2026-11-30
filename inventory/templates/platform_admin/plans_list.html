@@ -126,7 +126,7 @@
         </div>
 
         <!-- Quotas Strip -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2">
           <div class="rounded-xl border border-slate-200 bg-[#F7FAFC] px-3 py-2 min-w-0">
             <div class="text-xs text-[#4A5568]">{% trans "Products" %}</div>
             <div class="text-sm sm:text-base font-extrabold text-[#0D1B3E] font-mono tabular-nums">
@@ -143,6 +143,12 @@
             <div class="text-xs text-[#4A5568]">{% trans "Photos" %}</div>
             <div class="text-sm sm:text-base font-extrabold text-[#0D1B3E] font-mono tabular-nums">
               {{ plan.max_photos_per_product }}
+            </div>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-[#F7FAFC] px-3 py-2 min-w-0">
+            <div class="text-xs text-[#4A5568]">{% trans "AI Photos" %}</div>
+            <div class="text-sm sm:text-base font-extrabold text-[#0A7B79] font-mono tabular-nums">
+              {{ plan.max_ai_photos_per_product }}
             </div>
           </div>
           <div class="rounded-xl border border-slate-200 bg-[#F7FAFC] px-3 py-2 min-w-0">
