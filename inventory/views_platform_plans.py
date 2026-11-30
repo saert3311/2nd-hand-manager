@@ -60,6 +60,13 @@ def _extract_plan_form_payload(post_data, *, is_create: bool, existing_plan: Pla
         raw_weights_display[action_key] = raw_val
         parsed_weights[action_key] = raw_val if raw_val != "" else default_cost
 
+    default_max_ai_photos = str(existing_plan.max_ai_photos_per_product) if existing_plan else "3"
+    raw_max_ai_photos = (
+        (post_data.get("max_ai_photos_per_product") or "").strip()
+        if "max_ai_photos_per_product" in post_data
+        else default_max_ai_photos
+    )
+
     raw_price = (post_data.get("monthly_price_eur") or "0.00").strip()
     service_kwargs: dict = {
         "name": post_data.get("name") or "",
@@ -71,7 +78,7 @@ def _extract_plan_form_payload(post_data, *, is_create: bool, existing_plan: Pla
         "max_active_products": (post_data.get("max_active_products") or "").strip(),
         "monthly_ai_credits": (post_data.get("monthly_ai_credits") or "").strip(),
         "max_photos_per_product": (post_data.get("max_photos_per_product") or "").strip(),
-        "max_ai_photos_per_product": (post_data.get("max_ai_photos_per_product") or "").strip(),
+        "max_ai_photos_per_product": raw_max_ai_photos,
         "max_seats": (post_data.get("max_seats") or "").strip(),
         "display_order": (post_data.get("display_order") or "10").strip(),
         "feature_flags": raw_flags,

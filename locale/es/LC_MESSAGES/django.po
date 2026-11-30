@@ -7350,3 +7350,196 @@ msgstr ""
 
 msgid "Workspace member not found."
 msgstr "No se encontró el miembro en este espacio."
+
+msgid "AI Photos"
+msgstr "Fotos IA"
+
+msgid "Max AI Photos / Product"
+msgstr "Máx. fotos IA / producto"
+
+msgid "Max AI Photos / Product Override"
+msgstr "Límite fotos IA / producto (override)"
+
+msgid "Max AI Photos per Product"
+msgstr "Máximo de fotos IA por producto"
+
+msgid "Max AI Photos per Product Override"
+msgstr "Anulación de máximo de fotos IA por producto"
+
+msgid "Max AI photos per product must be between 1 and 20."
+msgstr "El máximo de fotos IA por producto debe estar entre 1 y 20."
+
+msgid "Max AI photos per product override must be between 1 and 20."
+msgstr ""
+"La anulación del máximo de fotos IA por producto debe estar entre 1 y 20."
+
+msgid "Photos sent to Gemini Vision (1–20)."
+msgstr "Fotos enviadas a Gemini Vision (1–20)."
+
+msgid "AI photo identification & structured listing copy"
+msgstr "Identificación de fotos con IA y redacción estructurada de anuncios"
+
+msgid "Mobile camera intake + WebP optimization"
+msgstr "Captura con cámara móvil + optimización automática a WebP"
+
+msgid "Live stock pipeline (Draft, Ready, Published, Sold)"
+msgstr ""
+"Control real de inventario por estados (Borrador, Listo, Publicado, Vendido)"
+
+msgid "Manual 1-tap copy & paste workflow for Marketplaces"
+msgstr "Copia y pega manual en 1 toque para Marketplaces"
+
+msgid ""
+"Control your inventory from your phone, generate real product-focused AI "
+"listings, and copy and paste manually to Marketplaces one by one without "
+"bots."
+msgstr ""
+"Controla tu inventario desde el móvil, genera anuncios reales con IA "
+"centrados en el producto y copia y pega manualmente en Marketplaces uno a "
+"uno sin bots."
+
+msgid ""
+"Control your inventory, write real AI listings, and publish manually to "
+"Marketplaces without risking your account."
+msgstr ""
+"Controla tu inventario, redacta anuncios con IA de verdad y publica "
+"manualmente en Marketplaces sin arriesgar tu cuenta."
+
+msgid ""
+"Snap your items from your phone, let AI turn raw photos and brief notes into"
+" ready-to-sell copy, and copy and paste manually one by one with zero bots."
+msgstr ""
+"Haz fotos desde el móvil, deja que la IA convierta fotos y notas breves en "
+"anuncios listos para vender, y copia y pega a mano uno a uno sin bots."
+
+msgid ""
+"No credit card · 1-minute setup · 100% manual & safe for your Marketplace "
+"ratings"
+msgstr ""
+"Sin tarjeta de crédito · Configuración en 1 minuto · 100 % manual y seguro "
+"para tus cuentas en Marketplaces"
+
+msgid "Manual paste + photos"
+msgstr "Pegado manual + fotos"
+
+msgid "Copy for Marketplaces"
+msgstr "Copiar para Marketplaces"
+
+msgid "From your phone to Marketplaces"
+msgstr "De tu móvil a Marketplaces"
+
+msgid ""
+"A lightweight, direct workflow to go from unorganized items to clean, "
+"trackable listings without prompt juggling."
+msgstr ""
+"Un flujo ligero y directo para pasar de artículos sueltos a anuncios limpios"
+" y trazables sin pelear con prompts."
+
+msgid "Manual · Zero bots"
+msgstr "Manual · Cero bots"
+
+msgid "Copy & paste manually 1-by-1 with full control"
+msgstr "Copia y pega manualmente uno a uno con control total"
+
+msgid ""
+"Open your prepared item, copy title and description in one tap, download the"
+" ready photos, paste everything yourself into Marketplaces, and save the "
+"live URL to track sales."
+msgstr ""
+"Abre tu artículo preparado, copia título y descripción en un toque, descarga"
+" las fotos listas, pégalo tú mismo en Marketplaces y guarda el enlace para "
+"seguir ventas."
+
+msgid "1-tap clipboard + live URL tracking (you post by hand)"
+msgstr "Copia en 1 toque + seguimiento por URL (tú publicas a mano)"
+
+msgid "No bots or scraping keeps your Marketplace accounts compliant"
+msgstr "Sin bots ni scraping para cumplir las normas de cada Marketplace"
+
+msgid ""
+"About 2 hours saved every month turning drawer finds and spare electronics "
+"into clean Marketplace listings from your phone."
+msgstr ""
+"Unas 2 horas ahorradas al mes convirtiendo hallazgos de casa y electrónica "
+"suelta en anuncios limpios para Marketplaces desde el móvil."
+
+msgid ""
+"Unlock AI pricing comps, custom descriptions for major marketplaces, "
+"ClauseGuard policy verification, and out-of-sync link alerts."
+msgstr ""
+"Desbloquea comparativas de precio IA, descripciones para principales "
+"marketplaces, verificación de políticas ClauseGuard y alertas de "
+"desincronización."
+
+msgid "Next rollout: More Marketplaces & Webstore"
+msgstr "Próximo paso: más Marketplaces y tienda web"
+
+msgid ""
+"Unlock AI web research on exact model codes, multi-marketplace workflows, "
+"and your own web store synced directly with your inventory."
+msgstr ""
+"Desbloquea búsqueda web IA por códigos exactos de modelo, flujos "
+"multimarketplace y tu propia tienda web sincronizada con tu inventario."
+
+msgid ""
+"when we activate custom marketplace workflows, AI web research, web stores, "
+"and advanced plans."
+msgstr ""
+"cuando activemos flujos por marketplace, búsqueda web IA, tienda web "
+"sincronizada y planes avanzados."
+
+msgid ""
+"Start with a lightweight, direct tool for your mobile catalog and AI "
+"copywriting today, and scale smoothly when Pro and Team tiers open."
+msgstr ""
+"Empieza hoy con una herramienta ligera y directa para tu catálogo móvil y "
+"redacción con IA, y escala cuando se abran los planes Pro y Equipo."
+
+msgid ""
+"Built for solo high-frequency resellers needing pricing benchmarks, tailored"
+" marketplace copy, and policy checks."
+msgstr ""
+"Pensado para revendedores independientes con alto ritmo que necesitan "
+"referencias de precio, textos por marketplace y control de políticas."
+
+msgid "Custom descriptions tailored for major marketplaces"
+msgstr "Descripciones personalizadas para los principales marketplaces"
+
+msgid "Early access to new marketplaces & synced web store"
+msgstr "Acceso anticipado a nuevos marketplaces y tienda web sincronizada"
+
+msgid "How does publishing to Marketplaces work in practice?"
+msgstr "¿Cómo funciona en la práctica publicar en Marketplaces?"
+
+msgid ""
+"We are not a bot and never connect automation scripts to your accounts. You "
+"prepare each listing with AI, copy the title and description with one tap, "
+"paste them manually into any Marketplace app or site yourself along with "
+"your ready WebP photos, and save the live URL in your dashboard to track "
+"status and sales."
+msgstr ""
+"No somos un bot ni conectamos scripts automáticos a tus cuentas. Preparas "
+"cada anuncio con IA, copias el título y la descripción con un toque, los "
+"pegas manualmente tú mismo en el Marketplace junto con tus fotos WebP y "
+"guardas la URL pública para seguir estado y ventas."
+
+msgid ""
+"It is not mandatory, and you can use both. The entire workflow (from "
+"snapping item photos and generating AI descriptions to copying and pasting "
+"manually on Marketplaces) runs straight from your phone, and your catalog "
+"stays synced if you ever prefer editing on a desktop browser."
+msgstr ""
+"No es obligatorio y puedes usar ambos. Todo el flujo —desde fotografiar "
+"artículos y generar textos con IA hasta copiar y pegar manualmente en "
+"Marketplaces— funciona directo desde el móvil y queda sincronizado si "
+"prefieres revisar desde el ordenador."
+
+msgid "Mobile inventory & AI Marketplace listings"
+msgstr "Inventario móvil y anuncios IA para Marketplaces"
+
+msgid ""
+"No credit card · 1-minute setup · 100%% manual & safe for your Marketplace "
+"ratings"
+msgstr ""
+"Sin tarjeta de crédito · Configuración en 1 minuto · 100 %% manual y seguro "
+"para tus cuentas en Marketplaces"
