@@ -5016,4 +5016,12 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 **Description:** Execute Tier 1 (`code-reviewer`) and Tier 2 (live `browser` audit across `1440×900`, `390×844`, `360×800`, `320×711` covering both starter plan UI and Team/Superuser UI across `/intake/`, `/dashboard/`, and `/products/<pk>/`), fix any findings, delete disposable test data and daemon, and present the Step 6 Merge Readiness Packet.
 **Acceptance criteria:**
 - [x] Tier 1 fresh `code-reviewer` and Tier 2 live `browser` audit pass cleanly with zero unresolved issues.
-- [ ] Step 6 Merge Readiness Packet presented to user before merging into `master`.
+- [x] Step 6 Merge Readiness Packet presented to user before merging into `master`.
+
+---
+
+#### Task 272: Phase 60M Ready-to-Publish SaaS Landing Positioning, Localization, Tests & Tier 2 Audit
+**Description:** Replace `"manual"` / `"copy & paste"` landing friction across Hero, Mockup, Step 3, Credit Strip, Volume Tier 1, `BASE_STARTER_FEATURE_LABELS`, and FAQs #2/#3 with `"1-tap ready listing kit under your control"` messaging (keeping transparent non-bot assurance inside FAQ #1), update ES `.po`/`.mo` + tests + docs, and pass Tier 2 audit + all 5 CLI gates.
+**Acceptance criteria:**
+- [x] `landing.html`, `views_saas.py`, `locale/es/LC_MESSAGES/django.po` (`compile_locales`), `tests/test_ai_photo_limit_and_landing.py`, and `tests/test_saas_auth.py` updated and verified green.
+- [ ] All 5 CLI gates + Tier 1 `code-reviewer` + Tier 2 `browser` audit pass cleanly and Merge Readiness Packet is presented for approval.

@@ -1293,3 +1293,11 @@ Execute the approved two-module Phase 60L capability map (`pallets-and-team-feat
 2. **Module 2 (`channels-storefront-and-token-visibility`):**
    - **Channels Storefront Gating (`inventory/views.py`, `inventory/forms.py`, `product_detail.html`):** Expose `can_use_storefront = has_feature(org, "public_storefront")`. Hide Storefront Preview link, Storefront Category (`category`), Visible in Storefront (`is_public`), Featured (`is_featured`), `public_reference`, and Views/WhatsApp/Platform Clicks counters when `False`. Render **Condition State** + **Reserved (⏳)** side-by-side (`sm:grid-cols-2`) with `<input type="hidden" name="reserved_condition_controls_present" value="1">`, and preserve `category`/`is_public`/`is_featured` inside `ProductUpdateForm.clean()`.
    - **Superuser-Only Token Telemetry (`inventory/views.py`, `product_detail.html`):** Gate `#clauseGuardTokenSavings` in `product_detail.html` and the `"· %(saved)s%% tokens saved"` portion of `verify_compliance_view`'s flash message strictly behind `request.user.is_superuser`.
+
+
+---
+
+## Sub-Phase 60M: SaaS Landing "Ready-to-Publish Under Your Control" Positioning (`saas_feature_flags_mvp`)
+
+### Overview
+Apply the refined positioning agreed in [`docs/ideas/saas-ready-to-sell-positioning.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_feature_flags_mvp/docs/ideas/saas-ready-to-sell-positioning.md) (`1 + 2 + 6`) across `inventory/templates/saas/landing.html`, `inventory/views_saas.py` (`BASE_STARTER_FEATURE_LABELS`), `locale/es/LC_MESSAGES/django.po`, and regression tests with zero DB migrations and zero `storefront/` changes.

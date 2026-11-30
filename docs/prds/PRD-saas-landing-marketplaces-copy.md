@@ -56,3 +56,8 @@ The public SaaS landing page (`inventory/templates/saas/landing.html`), shared S
    - Team Plan preview card includes `"AI web research on exact model codes"` and removes `"Vinted"`.
 4. **DB Alignment**: `DEFAULT_PLANS_SPEC` and migration align `free-trial` description (lightweight/direct) and move `ai_web_search` (`False` on `solo-pro`, `True` on `shop-team`) safely without overwriting custom admin edits.
 5. **Responsive & i18n Quality Gates**: Compiled `.mo` translations (`manage.py compile_locales`), `manage.py test`, `manage.py check`, and `ruff check .` pass 100%; live `browser` audit passes across Desktop, `390×844`, `360×800`, and `320×711` with zero horizontal overflow.
+
+---
+
+## 4. Phase 60M Addendum: Ready-to-Publish Positioning Refinement
+- Per [`docs/ideas/saas-ready-to-sell-positioning.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_feature_flags_mvp/docs/ideas/saas-ready-to-sell-positioning.md), primary conversion surfaces (Hero, Mockup, Step 3, Credit Strip, Volume Tier 1, Free Trial base checklist, and FAQs #2/#3) were evolved from explicit `"manual"` / `"copy & paste"` terminology to **benefit-led "ready-to-publish 1-tap listing kit under your full control"** positioning, while concentrating transparent non-bot assurances in **FAQ #1** and legal `/terms/`.

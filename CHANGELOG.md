@@ -20,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - **Multi-Tenant SaaS MVP, Feature Flags, Parameterized AI Credits & Prompt Firewall (Phase 60)**:
+  - **SaaS Landing "Ready-to-Publish Under Your Control" Positioning Refinement (Phase 60M — `inventory/templates/saas/landing.html`, `inventory/views_saas.py`, `locale/es/LC_MESSAGES/django.po`)**:
+    - Refined SaaS landing conversion copy (Hero, Smartphone Mockup, Step 3 workflow card, Credit Strip, Volume Tier 1, `BASE_STARTER_FEATURE_LABELS`, and FAQs #2/#3) from defensive `"manual"` / `"copy & paste"` framing to benefit-led **"1-tap ready-to-publish listing kit under your full control"** messaging while concentrating non-bot transparency cleanly in **FAQ #1** (`tests/test_ai_photo_limit_and_landing.py`, `tests/test_saas_auth.py`).
   - **Plan Feature Surface Gating & Superuser-Only Token Metrics (Phase 60L — `inventory/forms.py`, `inventory/views.py`, `intake.html`, `dashboard.html`, `product_detail.html`)**:
     - Gated Intake `Product Origin` attribution (`id_origin` and sticky session `last_intake_origin`), Dashboard `#palletFilterForm`/`#providerFilterForm` filters, and Product Detail header pills + `Origin Pallet`/`Origin Provider`/`Acquisition Cost (€)` strictly behind `inventory_pallets`, preserving prior DB values inside `ProductUpdateForm.clean()` for seamless tier upgrades/downgrades.
     - Gated Product Detail storefront preview button, `category`, `is_public`, `is_featured`, `public_reference`, and Views/WhatsApp/Platform Clicks analytics behind `public_storefront` while keeping `Condition State` and `Reserved (⏳)` cleanly aligned and independently toggleable (`reserved_condition_controls_present`).
