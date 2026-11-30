@@ -5,8 +5,9 @@ from datetime import timedelta
 from decimal import Decimal
 
 from django.conf import settings
+from django.core.cache import cache
 from django.core.exceptions import ValidationError
-from django.core.validators import MaxValueValidator, MinValueValidator, URLValidator
+from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator, URLValidator
 from django.db import models, transaction
 from django.db.models.signals import post_delete, post_save
 from django.dispatch import receiver
@@ -3378,5 +3379,71 @@ def get_or_create_user_profile(user) -> UserProfile:
     return profile
 
 
+META_PIXEL_CONFIG_CACHE_KEY = "saas:meta_pixel_config:v1"
+META_PIXEL_ID_VALIDATOR = RegexValidator(
+    regex=r"^[0-9]{5,25}$",
+    message=_("Enter a valid numeric Meta Pixel Tag ID (5 to 25 digits)."),
+)
 
 
+class PlatformAnalyticsSettings(models.Model):
+    """Singleton platform-level SaaS analytics configuration overriding .env defaults."""
+
+    singleton_key = models.CharField(
+        max_length=20,
+        unique=True,
+        default="default",
+        editable=False,
+        verbose_name=_("Singleton Key"),
+    )
+    meta_pixel_enabled_override = models.BooleanField(
+        null=True,
+        blank=True,
+        default=None,
+        verbose_name=_("Meta Pixel Enabled Override"),
+        help_text=_("Leave unset (Unknown) to inherit the .env META_PIXEL_ENABLED setting."),
+    )
+    meta_pixel_id = models.CharField(
+        max_length=25,
+        blank=True,
+        default="",
+        validators=[META_PIXEL_ID_VALIDATOR],
+        verbose_name=_("Meta Pixel Tag ID"),
+        help_text=_("Numeric Meta Pixel Tag ID (5–25 digits). Leave blank to inherit the .env META_PIXEL_ID setting."),
+    )
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="analytics_settings_updates",
+        verbose_name=_("Updated By"),
+    )
+    updated_at = models.DateTimeField(auto_now=True, verbose_name=_("Updated At"))
+
+    class Meta:
+        verbose_name = _("Platform Analytics Settings")
+        verbose_name_plural = _("Platform Analytics Settings")
+
+    def __str__(self):
+        return f"PlatformAnalyticsSettings({self.meta_pixel_id or 'env-fallback'})"
+
+    def clean(self):
+        super().clean()
+        self.meta_pixel_id = (self.meta_pixel_id or "").strip()
+
+    def save(self, *args, **kwargs):
+        self.meta_pixel_id = (self.meta_pixel_id or "").strip()
+        super().save(*args, **kwargs)
+        cache.delete(META_PIXEL_CONFIG_CACHE_KEY)
+
+    def delete(self, *args, **kwargs):
+        result = super().delete(*args, **kwargs)
+        cache.delete(META_PIXEL_CONFIG_CACHE_KEY)
+        return result
+
+    @classmethod
+    def get_solo(cls) -> "PlatformAnalyticsSettings":
+        """Fetch or create the singleton PlatformAnalyticsSettings record."""
+        settings_obj, _created = cls.objects.get_or_create(singleton_key="default")
+        return settings_obj

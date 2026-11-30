@@ -56,6 +56,7 @@ from .views_platform_admin import (
     platform_admin_set_member_password_view,
     platform_admin_update_entitlements_view,
     platform_admin_update_member_email_view,
+    platform_admin_update_meta_pixel_view,
 )
 from .views_platform_plans import (
     platform_admin_plan_clone_view,
@@ -135,6 +136,11 @@ urlpatterns = [
         name="account_confirm_email_change",
     ),
     path("platform-admin/", platform_admin_dashboard_view, name="platform_admin_dashboard"),
+    path(
+        "platform-admin/marketing/meta-pixel/",
+        platform_admin_update_meta_pixel_view,
+        name="platform_admin_update_meta_pixel",
+    ),
     path(
         "platform-admin/organizations/<int:org_id>/",
         platform_admin_org_detail_view,

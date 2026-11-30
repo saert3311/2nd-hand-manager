@@ -378,6 +378,7 @@ if IS_SAAS_MODE:
 else:
     GTM_CONTAINER_ID = os.getenv('GTM_CONTAINER_ID', 'GTM-PGBXBVXJ').strip()
 
+META_PIXEL_ENABLED = os.getenv('META_PIXEL_ENABLED', 'True').lower() in ('true', '1', 't', 'yes')
 _raw_meta_pixel_id = os.getenv('META_PIXEL_ID', '').strip()
 META_PIXEL_ID = _raw_meta_pixel_id if re.fullmatch(r'[0-9]{5,25}', _raw_meta_pixel_id) else ''
 

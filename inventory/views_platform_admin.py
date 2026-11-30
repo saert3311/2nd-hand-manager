@@ -38,6 +38,11 @@ from .services.entitlements_service import (
     get_or_create_subscription,
     grant_credits,
 )
+from .services.marketing_service import (
+    reset_meta_pixel_settings_to_env,
+    resolve_meta_pixel_config,
+    update_meta_pixel_settings,
+)
 from .services.turnstile_service import get_turnstile_config_status
 from .services.user_credentials_service import (
     CredentialUpdateError,
@@ -141,6 +146,7 @@ def platform_admin_dashboard_view(request):
             "status_filter": status_filter,
             "search_query": search_query,
             "turnstile_status": get_turnstile_config_status(),
+            "meta_pixel_config": resolve_meta_pixel_config(),
         },
     )
 
@@ -557,3 +563,34 @@ def platform_admin_org_purge_view(request, org_id):
         % {"name": org_name, "files": image_count},
     )
     return redirect("inventory:platform_admin_dashboard")
+
+
+@platform_admin_required
+@require_POST
+def platform_admin_update_meta_pixel_view(request):
+    """Update or reset SaaS Meta Pixel Tag ID and enabled state from Platform Control Plane."""
+    action = (request.POST.get("action") or "save").strip().lower()
+    if action == "reset":
+        reset_meta_pixel_settings_to_env(user=request.user)
+        messages.success(request, _("Meta Pixel settings reset to .env defaults."))
+        return redirect("inventory:platform_admin_dashboard")
+
+    enabled = request.POST.get("meta_pixel_enabled") in ("on", "true", "1", "yes")
+    raw_pixel_id = request.POST.get("meta_pixel_id", "")
+    try:
+        updated = update_meta_pixel_settings(
+            enabled=enabled,
+            raw_pixel_id=raw_pixel_id,
+            user=request.user,
+        )
+    except ValidationError as exc:
+        error_msg = exc.messages[0] if getattr(exc, "messages", None) else str(exc)
+        messages.error(request, error_msg)
+        return redirect("inventory:platform_admin_dashboard")
+
+    if updated.meta_pixel_enabled_override:
+        messages.success(request, _("Meta Pixel settings saved and enabled."))
+    else:
+        messages.success(request, _("Meta Pixel tracking disabled cleanly."))
+    return redirect("inventory:platform_admin_dashboard")
+

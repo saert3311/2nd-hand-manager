@@ -1,5 +1,3 @@
-import re
-
 from django.conf import settings
 
 from inventory.middleware import resolve_user_organization
@@ -66,11 +64,12 @@ def saas_context(request):
     Global context processor exposing tenant workspace metadata, platform admin flag,
     and SaaS runtime mode toggles without altering `notifications()` return contract.
     """
+    from .services.marketing_service import resolve_meta_pixel_config
+
     user = getattr(request, "user", None)
     org, _membership, snapshot = _resolve_request_org_and_entitlements(request)
     is_saas_mode = bool(getattr(settings, "IS_SAAS_MODE", False))
-    raw_pixel = str(getattr(settings, "META_PIXEL_ID", "") or "").strip()
-    meta_pixel_id = raw_pixel if (is_saas_mode and re.fullmatch(r"[0-9]{5,25}", raw_pixel)) else ""
+    meta_pixel_cfg = resolve_meta_pixel_config()
     return {
         "is_platform_admin": is_platform_admin(user),
         "current_organization": org,
@@ -82,7 +81,8 @@ def saas_context(request):
         "SAAS_LEGAL_ENTITY": getattr(settings, "SAAS_LEGAL_ENTITY", "Rápido Pack"),
         "SAAS_LEGAL_TAX_ID": getattr(settings, "SAAS_LEGAL_TAX_ID", ""),
         "SAAS_LEGAL_ADDRESS": getattr(settings, "SAAS_LEGAL_ADDRESS", "España"),
-        "META_PIXEL_ID": meta_pixel_id,
+        "META_PIXEL_ID": meta_pixel_cfg["pixel_id"],
+        "META_PIXEL_ENABLED": meta_pixel_cfg["enabled"],
     }
 
 

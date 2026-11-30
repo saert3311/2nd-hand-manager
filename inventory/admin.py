@@ -30,6 +30,7 @@ from .models import (
     OrganizationMembership,
     Pallet,
     Plan,
+    PlatformAnalyticsSettings,
     PolicyClause,
     PolicySeverity,
     Product,
@@ -1782,3 +1783,19 @@ class FeatureDemandEventAdmin(ReadOnlySuperuserAdminMixin, admin.ModelAdmin):
     search_fields = ("organization__name", "feature_key", "user__username")
     readonly_fields = ("organization", "user", "feature_key", "source_view", "created_at")
     ordering = ("-created_at", "-id")
+
+
+@admin.register(PlatformAnalyticsSettings, site=admin_site)
+class PlatformAnalyticsSettingsAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
+    list_display = ("singleton_key", "meta_pixel_enabled_override", "meta_pixel_id", "updated_by", "updated_at")
+    readonly_fields = ("singleton_key", "updated_by", "updated_at")
+
+    def has_add_permission(self, request):
+        if not super().has_add_permission(request):
+            return False
+        return not PlatformAnalyticsSettings.objects.exists()
+
+    def save_model(self, request, obj, form, change):
+        obj.updated_by = request.user
+        super().save_model(request, obj, form, change)
+
