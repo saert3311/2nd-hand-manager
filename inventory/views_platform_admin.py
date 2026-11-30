@@ -241,15 +241,11 @@ def platform_admin_update_entitlements_view(request, org_id):
     subscription = get_or_create_subscription(org)
 
     plan_id = request.POST.get("plan_id")
+    selected_plan = None
     if plan_id:
-        plan = Plan.objects.filter(pk=plan_id, is_active=True).first()
-        if plan is not None and plan.pk != subscription.plan_id:
-            subscription.plan = plan
+        selected_plan = Plan.objects.filter(pk=plan_id, is_active=True).first()
 
     new_status = (request.POST.get("subscription_status") or "").strip()
-    if new_status in dict(SubscriptionStatus.choices):
-        subscription.status = new_status
-    subscription.save()
 
     new_flags_override: dict[str, bool] = {}
     for flag_key in CANONICAL_FEATURE_FLAGS:
@@ -285,22 +281,31 @@ def platform_admin_update_entitlements_view(request, org_id):
         if parsed is not None:
             new_weights_override[action_key] = parsed
 
-    override, _created = OrganizationFeatureOverride.objects.get_or_create(organization=org)
-    override.feature_flags_override = new_flags_override
-    for fname, fval in override_fields.items():
-        setattr(override, fname, fval)
-    override.credit_weights_override = new_weights_override
-    override.notes = (request.POST.get("notes") or "")[:2000]
-    override.updated_by = request.user
-    override.save()
-
     raw_delta = (request.POST.get("credit_grant_delta") or "").strip()
+    delta = 0
     if raw_delta:
         try:
             delta = int(raw_delta)
         except ValueError:
             messages.error(request, _("Credit adjustment delta must be a whole integer."))
             return redirect("inventory:platform_admin_org_detail", org_id=org.pk)
+
+    with transaction.atomic():
+        if selected_plan is not None and selected_plan.pk != subscription.plan_id:
+            subscription.plan = selected_plan
+        if new_status in dict(SubscriptionStatus.choices):
+            subscription.status = new_status
+        subscription.save()
+
+        override, _created = OrganizationFeatureOverride.objects.get_or_create(organization=org)
+        override.feature_flags_override = new_flags_override
+        for fname, fval in override_fields.items():
+            setattr(override, fname, fval)
+        override.credit_weights_override = new_weights_override
+        override.notes = (request.POST.get("notes") or "")[:2000]
+        override.updated_by = request.user
+        override.save()
+
         if delta != 0:
             reason = (request.POST.get("credit_grant_reason") or "superadmin_adjustment").strip()[:200]
             grant_credits(org, delta, action_key="admin_grant", user=request.user, reason=reason)

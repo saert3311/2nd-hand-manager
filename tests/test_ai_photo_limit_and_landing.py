@@ -20,7 +20,6 @@ from inventory.services.ai_service import (
     PREFLIGHT_EN_INSTRUCTION,
     PREFLIGHT_ES_INSTRUCTION,
     generate_product_listing,
-    identify_intake_product,
 )
 from inventory.services.entitlements_service import (
     get_entitlement_snapshot,
@@ -152,6 +151,25 @@ class Phase60KAIPhotoLimitTests(TestCase):
         self.assertEqual(bad_override.status_code, 200)
         self.assertEqual(get_limit(self.tenant_org, "max_ai_photos_per_product"), 5)
 
+        # Reject "0" override atomically without persisting simultaneous subscription status/plan changes
+        shop_team = Plan.objects.get(code="shop-team")
+        shop_team.is_active = True
+        shop_team.save(update_fields=["is_active"])
+        zero_override = self.client.post(
+            override_url,
+            {
+                "plan_id": str(shop_team.pk),
+                "subscription_status": "active",
+                "max_ai_photos_per_product_override": "0",
+            },
+            follow=True,
+        )
+        self.assertEqual(zero_override.status_code, 200)
+        sub_after_zero = get_or_create_subscription(self.tenant_org)
+        self.assertEqual(sub_after_zero.plan_id, free_trial.pk)
+        self.assertEqual(sub_after_zero.status, "trialing")
+        self.assertEqual(get_limit(self.tenant_org, "max_ai_photos_per_product"), 5)
+
         ok_override = self.client.post(
             override_url,
             {
@@ -162,6 +180,55 @@ class Phase60KAIPhotoLimitTests(TestCase):
         )
         self.assertEqual(ok_override.status_code, 200)
         self.assertEqual(get_limit(self.tenant_org, "max_ai_photos_per_product"), 2)
+
+        # Clearing override reverts cleanly back to plan limit
+        clear_override = self.client.post(
+            override_url,
+            {
+                "subscription_status": "trialing",
+                "max_ai_photos_per_product_override": "",
+            },
+            follow=True,
+        )
+        self.assertEqual(clear_override.status_code, 200)
+        self.assertEqual(get_limit(self.tenant_org, "max_ai_photos_per_product"), 5)
+
+        # HTTP validation rejects invalid plan max_ai_photos_per_product values ("0", "21", "abc")
+        for bad_val in ("0", "21", "abc"):
+            bad_edit = self.client.post(
+                edit_url,
+                {
+                    "name": free_trial.name,
+                    "monthly_price_eur": "0.00",
+                    "max_active_products": "50",
+                    "monthly_ai_credits": "100",
+                    "max_photos_per_product": "10",
+                    "max_ai_photos_per_product": bad_val,
+                    "max_seats": "1",
+                    "display_order": "10",
+                },
+            )
+            self.assertEqual(bad_edit.status_code, 200)
+            free_trial.refresh_from_db()
+            self.assertEqual(free_trial.max_ai_photos_per_product, 5)
+
+        create_url = reverse("inventory:platform_admin_plan_create")
+        bad_create = self.client.post(
+            create_url,
+            {
+                "code": "bad-ai-create",
+                "name": "Bad AI Create",
+                "monthly_price_eur": "0.00",
+                "max_active_products": "50",
+                "monthly_ai_credits": "100",
+                "max_photos_per_product": "10",
+                "max_ai_photos_per_product": "21",
+                "max_seats": "1",
+                "display_order": "10",
+            },
+        )
+        self.assertEqual(bad_create.status_code, 200)
+        self.assertFalse(Plan.objects.filter(code="bad-ai-create").exists())
 
     @override_settings(GEMINI_API_KEY="test-fake-key")
     @patch("inventory.services.ai_service.genai.Client")
@@ -236,19 +303,56 @@ class Phase60KAIPhotoLimitTests(TestCase):
         sent_listing_contents = mock_client.models.generate_content.call_args.kwargs["contents"]
         self.assertEqual(len(sent_listing_contents) - 1, 2)
 
-        # Increase plan cap to 6 -> both intake identify and listing copywriting analyze all 6 photos
+        # Increase plan cap to 6 -> both HTTP POST /intake/identify/ and listing copywriting analyze all 6 photos
         plan.max_ai_photos_per_product = 6
         plan.save(update_fields=["max_ai_photos_per_product"])
 
         mock_client.models.generate_content.reset_mock()
         mock_client.models.generate_content.return_value = identify_resp_obj
-        identify_intake_product([img_bytes] * 7, "sony", "en", organization=self.tenant_org)
+        uploads_6 = [
+            SimpleUploadedFile(f"p6_{idx}.webp", img_bytes, content_type="image/webp")
+            for idx in range(7)
+        ]
+        http_id_6 = self.client.post(
+            reverse("inventory:intake_identify"),
+            {"raw_note": "sony", "images": uploads_6},
+        )
+        self.assertEqual(http_id_6.status_code, 200)
+        self.assertTrue(http_id_6.json()["success"])
         self.assertEqual(len(mock_client.models.generate_content.call_args.kwargs["contents"]) - 1, 6)
 
         mock_client.models.generate_content.reset_mock()
         mock_client.models.generate_content.return_value = listing_resp_obj
         generate_product_listing(product, language="es", organization=self.tenant_org)
         self.assertEqual(len(mock_client.models.generate_content.call_args.kwargs["contents"]) - 1, 6)
+
+        # Org override (= 1) supersedes plan cap (= 6) across /intake/, POST /intake/identify/, and generate_product_listing
+        from inventory.models import OrganizationFeatureOverride
+
+        OrganizationFeatureOverride.objects.update_or_create(
+            organization=self.tenant_org,
+            defaults={"max_ai_photos_per_product_override": 1},
+        )
+        intake_overridden = self.client.get(reverse("inventory:intake"))
+        self.assertContains(intake_overridden, "const maxAiPhotos = 1;")
+
+        mock_client.models.generate_content.reset_mock()
+        mock_client.models.generate_content.return_value = identify_resp_obj
+        uploads_ov = [
+            SimpleUploadedFile(f"pov_{idx}.webp", img_bytes, content_type="image/webp")
+            for idx in range(4)
+        ]
+        http_id_ov = self.client.post(
+            reverse("inventory:intake_identify"),
+            {"raw_note": "sony", "images": uploads_ov},
+        )
+        self.assertEqual(http_id_ov.status_code, 200)
+        self.assertEqual(len(mock_client.models.generate_content.call_args.kwargs["contents"]) - 1, 1)
+
+        mock_client.models.generate_content.reset_mock()
+        mock_client.models.generate_content.return_value = listing_resp_obj
+        generate_product_listing(product, language="es", organization=self.tenant_org)
+        self.assertEqual(len(mock_client.models.generate_content.call_args.kwargs["contents"]) - 1, 1)
 
 
 class Phase60KSaaSLandingCopyTests(TestCase):
@@ -311,3 +415,13 @@ class Phase60KSaaSLandingCopyTests(TestCase):
         terms_es = self.client.get(reverse("saas_terms"), HTTP_ACCEPT_LANGUAGE="es")
         self.assertEqual(terms_es.status_code, 200)
         self.assertContains(terms_es, "Wallapop S.L.")
+
+        # 5. Multi-plan landing: publishing solo-pro renders base_feature_labels ONLY on free-trial starter card
+        solo_pro.is_active = True
+        solo_pro.is_public = True
+        solo_pro.save(update_fields=["is_active", "is_public"])
+        multi_en = self.client.get("/", HTTP_ACCEPT_LANGUAGE="en")
+        self.assertEqual(multi_en.status_code, 200)
+        annotated = {p.code: p for p in multi_en.context["plans"]}
+        self.assertTrue(annotated["free-trial"].base_feature_labels)
+        self.assertEqual(annotated["solo-pro"].base_feature_labels, [])
