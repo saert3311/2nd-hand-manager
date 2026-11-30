@@ -15,6 +15,18 @@
       </p>
     </div>
     <div class="flex flex-wrap items-center gap-2 shrink-0">
+      <span id="platformMetaPixelStatusBadge"
+            class="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl border text-xs font-bold {% if meta_pixel_config.active %}bg-[#3FE8A3]/25 text-[#0D1B3E] border-[#12B3B0]/50{% elif not IS_SAAS_MODE %}bg-slate-100 text-[#4A5568] border-slate-300{% elif not meta_pixel_config.enabled %}bg-amber-50 text-amber-900 border-amber-300{% else %}bg-slate-100 text-[#4A5568] border-slate-300{% endif %}">
+        {% if meta_pixel_config.active %}
+          📊 {% trans "Meta Pixel: Active" %} ({{ meta_pixel_config.pixel_id }})
+        {% elif not IS_SAAS_MODE %}
+          📊 {% trans "Meta Pixel: SaaS Only" %}
+        {% elif not meta_pixel_config.enabled %}
+          ⏸️ {% trans "Meta Pixel: Disabled" %}
+        {% else %}
+          📊 {% trans "Meta Pixel: Not configured" %}
+        {% endif %}
+      </span>
       <span id="platformTurnstileStatusBadge"
             class="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl border text-xs font-bold {% if turnstile_status.status == 'active' %}bg-[#E6F8F7] text-[#0D1B3E] border-[#12B3B0]/50{% elif turnstile_status.status == 'misconfigured' %}bg-amber-50 text-amber-900 border-amber-300{% else %}bg-slate-100 text-[#4A5568] border-slate-300{% endif %}">
         {% if turnstile_status.status == 'active' %}
@@ -63,6 +75,87 @@
       <div class="text-2xl font-black text-rose-700 font-mono tabular-nums mt-1">{{ kpis.abuse_events }}</div>
     </div>
   </div>
+
+  <!-- Meta Pixel Tag ID & Enable/Disable Control Card -->
+  <section id="metaPixelConfigSection" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div class="min-w-0">
+        <h2 class="text-base font-bold text-[#0D1B3E]">📊 {% trans "SaaS Landing Meta Pixel" %}</h2>
+        <p class="text-xs text-[#4A5568]">
+          {% trans "Configure the Meta Pixel Tag ID and toggle tracking on or off without restarting the server." %}
+        </p>
+      </div>
+      <span class="self-start sm:self-auto px-2.5 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-[#F7FAFC] text-[#4A5568] shrink-0">
+        {% if meta_pixel_config.source == 'platform_admin' %}
+          {% trans "Source: Platform Admin" %}
+        {% elif meta_pixel_config.source == 'env' %}
+          {% trans "Source: .env fallback" %}
+        {% elif meta_pixel_config.source == 'storefront_disabled' %}
+          {% trans "Suppressed in Storefront mode" %}
+        {% else %}
+          {% trans "Source: Not set" %}
+        {% endif %}
+      </span>
+    </div>
+
+    {% if not IS_SAAS_MODE %}
+    <div class="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-900 font-medium">
+      {% trans "Meta Pixel only loads when APP_MODE=saas. Values edited from SaaS mode take effect immediately there." %}
+    </div>
+    {% endif %}
+
+    <form method="post" action="{% url 'inventory:platform_admin_update_meta_pixel' %}" class="space-y-3">
+      {% csrf_token %}
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+        <div class="md:col-span-5 min-w-0">
+          <label for="id_meta_pixel_id" class="block text-xs font-bold text-[#0D1B3E] mb-1">
+            {% trans "Meta Pixel Tag ID" %}
+          </label>
+          <input type="text"
+                 id="id_meta_pixel_id"
+                 name="meta_pixel_id"
+                 inputmode="numeric"
+                 pattern="[0-9]{5,25}"
+                 maxlength="25"
+                 value="{{ meta_pixel_config.db_pixel_id|default:'' }}"
+                 placeholder="{% if meta_pixel_config.env_pixel_id %}{{ meta_pixel_config.env_pixel_id }} (.env){% else %}123456789012345{% endif %}"
+                 class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm font-mono text-[#0D1B3E] bg-[#F7FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#12B3B0]">
+        </div>
+
+        <div class="md:col-span-4 min-w-0">
+          <label for="id_meta_pixel_enabled"
+                 class="flex items-center gap-2.5 px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-200 bg-[#F7FAFC] cursor-pointer select-none">
+            <input type="checkbox"
+                   id="id_meta_pixel_enabled"
+                   name="meta_pixel_enabled"
+                   value="on"
+                   {% if meta_pixel_config.enabled %}checked{% endif %}
+                   class="w-4 h-4 rounded border-slate-300 text-[#0A7B79] focus:ring-[#12B3B0] shrink-0">
+            <span class="text-xs sm:text-sm font-bold text-[#0D1B3E] break-words">
+              {% trans "Enable Meta Pixel tracking" %}
+            </span>
+          </label>
+        </div>
+
+        <div class="md:col-span-3 flex flex-wrap sm:flex-nowrap items-center justify-end gap-2">
+          <button type="submit"
+                  id="saveMetaPixelBtn"
+                  class="flex-1 sm:flex-none px-4 py-2.5 min-h-[44px] rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] text-xs sm:text-sm font-extrabold transition-colors whitespace-nowrap">
+            {% trans "Save Pixel" %}
+          </button>
+          {% if meta_pixel_config.source == 'platform_admin' %}
+          <button type="submit"
+                  name="action"
+                  value="reset"
+                  id="resetMetaPixelBtn"
+                  class="flex-1 sm:flex-none px-3 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-[#4A5568] text-xs font-bold transition-colors whitespace-nowrap">
+            {% trans "Use .env" %}
+          </button>
+          {% endif %}
+        </div>
+      </div>
+    </form>
+  </section>
 
   <!-- Tenant Filter Bar -->
   <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">

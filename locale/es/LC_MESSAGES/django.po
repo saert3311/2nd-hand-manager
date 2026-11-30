@@ -7668,3 +7668,99 @@ msgid "Writes title & sales copy (direct edits cost 0 credits)."
 msgstr ""
 "Redacta título y descripción comercial (editar directamente cuesta 0 "
 "créditos)."
+
+msgid "Enter a valid numeric Meta Pixel Tag ID (5 to 25 digits)."
+msgstr ""
+"Introduce un ID de etiqueta de Meta Pixel numérico válido (entre 5 y 25 "
+"dígitos)."
+
+msgid "Singleton Key"
+msgstr "Clave única"
+
+msgid "Meta Pixel Enabled Override"
+msgstr "Anulación de activación de Meta Pixel"
+
+msgid "Leave unset (Unknown) to inherit the .env META_PIXEL_ENABLED setting."
+msgstr ""
+"Déjalo sin definir (Desconocido) para heredar el ajuste META_PIXEL_ENABLED "
+"de .env."
+
+msgid "Meta Pixel Tag ID"
+msgstr "ID de etiqueta de Meta Pixel"
+
+msgid ""
+"Numeric Meta Pixel Tag ID (5–25 digits). Leave blank to inherit the .env "
+"META_PIXEL_ID setting."
+msgstr ""
+"ID numérico de Meta Pixel (5–25 dígitos). Déjalo vacío para heredar "
+"META_PIXEL_ID de .env."
+
+msgid "Platform Analytics Settings"
+msgstr "Ajustes de analítica de plataforma"
+
+msgid ""
+"Meta Pixel Tag ID must contain only 5 to 25 numeric digits (no spaces or "
+"scripts)."
+msgstr ""
+"El ID de etiqueta de Meta Pixel debe contener solo entre 5 y 25 dígitos "
+"numéricos (sin espacios ni código)."
+
+msgid "Meta Pixel settings reset to .env defaults."
+msgstr ""
+"Ajustes de Meta Pixel restablecidos a los valores por defecto de .env."
+
+msgid "Meta Pixel settings saved and enabled."
+msgstr "Ajustes de Meta Pixel guardados y activados."
+
+msgid "Meta Pixel tracking disabled cleanly."
+msgstr "Seguimiento de Meta Pixel desactivado correctamente."
+
+msgid "Meta Pixel: Active"
+msgstr "Meta Pixel: Activo"
+
+msgid "Meta Pixel: SaaS Only"
+msgstr "Meta Pixel: Solo SaaS"
+
+msgid "Meta Pixel: Disabled"
+msgstr "Meta Pixel: Desactivado"
+
+msgid "Meta Pixel: Not configured"
+msgstr "Meta Pixel: Sin configurar"
+
+msgid "SaaS Landing Meta Pixel"
+msgstr "Meta Pixel de la Landing SaaS"
+
+msgid ""
+"Configure the Meta Pixel Tag ID and toggle tracking on or off without "
+"restarting the server."
+msgstr ""
+"Configura el ID de etiqueta de Meta Pixel y activa o desactiva el "
+"seguimiento sin reiniciar el servidor."
+
+msgid "Source: Platform Admin"
+msgstr "Origen: Panel Plataforma"
+
+msgid "Source: .env fallback"
+msgstr "Origen: Respaldo .env"
+
+msgid "Suppressed in Storefront mode"
+msgstr "Suprimido en modo Tienda"
+
+msgid "Source: Not set"
+msgstr "Origen: Sin definir"
+
+msgid ""
+"Meta Pixel only loads when APP_MODE=saas. Values edited from SaaS mode take "
+"effect immediately there."
+msgstr ""
+"Meta Pixel solo se carga cuando APP_MODE=saas. Los valores editados aquí "
+"surten efecto inmediato en modo SaaS."
+
+msgid "Enable Meta Pixel tracking"
+msgstr "Activar seguimiento de Meta Pixel"
+
+msgid "Save Pixel"
+msgstr "Guardar Pixel"
+
+msgid "Use .env"
+msgstr "Usar .env"

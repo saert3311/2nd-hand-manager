@@ -121,6 +121,8 @@
             <span class="hidden sm:inline">{% trans "Sign In" %}</span>
           </a>
           <a href="#registro"
+             id="navStartFreeBtn"
+             data-meta-cta="header_start_free"
              class="px-2.5 sm:px-4 py-2 rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] font-extrabold text-xs sm:text-sm shadow-sm transition-colors min-h-[40px] sm:min-h-[42px] inline-flex items-center whitespace-nowrap">
             {% trans "Start Free" %}
           </a>
@@ -146,6 +148,7 @@
           <div class="mt-6 flex flex-wrap items-center gap-3">
             <a href="#registro"
                id="ctaStartFree"
+               data-meta-cta="hero_start_free"
                class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] font-extrabold text-base shadow-sm transition-colors min-h-[48px] inline-flex items-center justify-center text-center">
               {% trans "Start my free trial now" %}
             </a>
@@ -561,6 +564,7 @@
             </div>
             <div class="mt-5">
               <a href="#registro"
+                 data-meta-cta="plan_{{ plan.code }}"
                  class="w-full py-2.5 px-4 rounded-xl text-center font-extrabold text-sm transition-colors min-h-[44px] inline-flex items-center justify-center {% if plan.is_default %}bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E]{% else %}border border-[#0D1B3E]/25 hover:bg-[#F7FAFC] text-[#0D1B3E]{% endif %}">
                 {% if public_plan_count == 1 %}{% trans "Start Free" %}{% else %}{% trans "Get Started" %}{% endif %}
               </a>
@@ -591,6 +595,7 @@
             </div>
             <div class="mt-5">
               <a href="#registro"
+                 data-meta-cta="plan_pro_notify"
                  class="w-full py-2.5 px-4 rounded-xl text-center font-bold text-sm border border-[#0D1B3E]/25 hover:bg-[#F7FAFC] text-[#0D1B3E] transition-colors min-h-[44px] inline-flex items-center justify-center">
                 {% trans "Notify me at launch" %}
               </a>
@@ -620,6 +625,7 @@
             </div>
             <div class="mt-5">
               <a href="#registro"
+                 data-meta-cta="plan_team_early_access"
                  class="w-full py-2.5 px-4 rounded-xl text-center font-bold text-sm border border-[#0D1B3E]/25 hover:bg-[#F7FAFC] text-[#0D1B3E] transition-colors min-h-[44px] inline-flex items-center justify-center">
                 {% trans "Request early shop access" %}
               </a>
@@ -865,13 +871,61 @@
         <a href="{% url 'saas_privacy' %}" class="text-slate-200 hover:text-[#3FE8A3] underline font-medium">{% trans "Privacy Policy" %}</a>
         <a href="{% url 'saas_terms' %}" class="text-slate-200 hover:text-[#3FE8A3] underline font-medium">{% trans "Terms of Service" %}</a>
         <a href="{% url 'inventory:login' %}" class="text-white hover:text-[#3FE8A3] underline font-semibold">{% trans "Sign In" %}</a>
-        <a href="#registro" class="text-[#3FE8A3] hover:text-white underline font-semibold">{% trans "Create Account" %}</a>
+        <a href="#registro" data-meta-cta="footer_create_account" class="text-[#3FE8A3] hover:text-white underline font-semibold">{% trans "Create Account" %}</a>
       </div>
     </div>
   </footer>
 
   <script>
     (function () {
+      // 0. Guarded Meta Pixel Landing Funnel Events (non-PII, deduplicated per page load)
+      let metaViewContentSent = false;
+      let metaLeadSent = false;
+
+      function trackMetaViewContentOnce(sourceCategory) {
+        if (metaViewContentSent || typeof window.fbq !== 'function') return;
+        metaViewContentSent = true;
+        window.fbq('track', 'ViewContent', {
+          content_name: 'saas_landing_value',
+          content_category: sourceCategory || 'landing_engagement',
+        });
+      }
+
+      function trackMetaLeadOnce(ctaSource) {
+        if (metaLeadSent || typeof window.fbq !== 'function') return;
+        metaLeadSent = true;
+        window.fbq('track', 'Lead', {
+          content_name: ctaSource || 'landing_signup_intent',
+        });
+      }
+
+      document.querySelectorAll('[data-meta-cta]').forEach(function (ctaEl) {
+        ctaEl.addEventListener('click', function () {
+          trackMetaLeadOnce(ctaEl.getAttribute('data-meta-cta') || 'cta_click');
+        });
+      });
+
+      const landingRegisterForm = document.getElementById('landingRegisterForm');
+      if (landingRegisterForm) {
+        landingRegisterForm.addEventListener('focusin', function () {
+          trackMetaLeadOnce('inline_register_form_start');
+        }, { once: true });
+        landingRegisterForm.addEventListener('submit', function () {
+          trackMetaLeadOnce('inline_register_submit');
+        });
+      }
+
+      const plansSection = document.getElementById('planes');
+      if (plansSection && typeof window.IntersectionObserver === 'function') {
+        const plansObserver = new window.IntersectionObserver(function (entries) {
+          if (entries.some(function (entry) { return entry.isIntersecting; })) {
+            trackMetaViewContentOnce('plans_section_view');
+            plansObserver.disconnect();
+          }
+        }, { threshold: 0.25 });
+        plansObserver.observe(plansSection);
+      }
+
       // 1. Interactive Phone Mockup Tabs
       const invTab = document.getElementById('tabMockupInventory');
       const aiTab = document.getElementById('tabMockupAi');
@@ -892,6 +946,9 @@
         });
         invPanel.classList.toggle('hidden', !showInv);
         aiPanel.classList.toggle('hidden', showInv);
+        if (!showInv) {
+          trackMetaViewContentOnce('ai_demo_tab');
+        }
       }
 
       function bindTablistArrows(tabsList, onSelect) {
@@ -935,6 +992,7 @@
           });
           entry.panel.classList.toggle('hidden', !selected);
         });
+        trackMetaViewContentOnce('volume_tier_' + activeKey);
       }
       volTabs.forEach(function (entry) {
         if (entry.tab) {
