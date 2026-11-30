@@ -7543,3 +7543,18 @@ msgid ""
 msgstr ""
 "Sin tarjeta de crédito · Configuración en 1 minuto · 100 %% manual y seguro "
 "para tus cuentas en Marketplaces"
+
+msgid "Asking assistant doubts requires a Team plan."
+msgstr "Preguntar dudas al asistente requiere un plan de Equipo."
+
+msgid "ClauseGuard check completed: %(status)s (Risk %(score)s/100)."
+msgstr "Revisión ClauseGuard completada: %(status)s (Riesgo %(score)s/100)."
+
+msgid "Condition & Availability"
+msgstr "Estado y disponibilidad"
+
+msgid "Stage 1: Automated Policy Rule Match"
+msgstr "Fase 1: Coincidencia automática de reglas de política"
+
+msgid "Stage 1: Standard Safety Verification"
+msgstr "Fase 1: Verificación estándar de seguridad"
