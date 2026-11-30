@@ -4977,3 +4977,43 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 **Acceptance criteria:**
 - [x] Tier 1 fresh `code-reviewer` and Tier 2 live `browser` audit pass with zero unresolved Critical/Required findings or horizontal overflow.
 - [ ] Step 6 Merge Readiness Packet presented to user before merging into `master`.
+
+---
+
+## Sub-Phase 60L: Plan Feature Surface Gating & Superuser-Only Token Metrics (`saas_feature_flags_mvp`)
+
+#### Task 267: Gate Intake Origin, Dashboard Pallets/Providers & Detail Origin/Cost Losslessly (`inventory/forms.py`, `inventory/views.py`)
+**Description:** Add plan checks for `inventory_pallets` across `ProductIntakeForm`, `ProductUpdateForm`, `product_intake_view`, `dashboard_view`, and `product_detail_view`, skipping sticky origin and pallet/provider queries while preserving existing `pallet`, `provider`, and `acquisition_cost` fields on downgrade/upgrade.
+**Acceptance criteria:**
+- [ ] Non-pallet plans omit origin assignment on intake and ignore pallet/provider dashboard filters without breaking future upgrades.
+- [ ] Saving edits in `ProductUpdateForm` on a non-pallet plan preserves any prior stored `pallet`, `provider`, and `acquisition_cost` values.
+
+---
+
+#### Task 268: Gate Storefront Controls (`public_storefront`), Ask Doubt (`team_assistants`) & Token Toast (`is_superuser`) in Backend
+**Description:** Separate `reserved_condition_controls_present` from `storefront_controls_present` in `ProductUpdateForm.clean()`, enforce `team_assistants` in `product_add_clarification_view`, expose `can_use_storefront` / `can_use_team` in `product_detail_view`, and restrict `"tokens saved"` flash telemetry in `verify_compliance_view` to `request.user.is_superuser`.
+**Acceptance criteria:**
+- [ ] Checking/unchecking `is_reserved` persists cleanly on non-storefront plans while preserving `category`, `is_public`, and `is_featured`.
+- [ ] `POST /products/<pk>/clarifications/add/` is blocked when `team_assistants=False` while `add-direct/` stays enabled; non-superusers see no token savings toast.
+
+---
+
+#### Task 269: Update Intake, Dashboard & Product Detail Templates (`intake.html`, `dashboard.html`, `product_detail.html`)
+**Description:** Hide `id_origin` (`can_use_pallets`) in `intake.html`; hide `#palletFilterForm`/`#providerFilterForm` in `dashboard.html`; hide `#product-pallet-badge`, `#product-provider-badge`, `Origin Pallet`/`Provider`/`Acquisition Cost` (`can_use_pallets`), storefront preview + category/visible/featured + views/clicks counters (`can_use_storefront`) while polishing Condition + Reserved alignment, Ask Assistant tab/form (`can_use_team`), and `#clauseGuardTokenSavings` (`request.user.is_superuser`) in `product_detail.html`.
+**Acceptance criteria:**
+- [ ] All 5 UI adjustments render cleanly across Desktop (`1440×900`) and OPPO A74 (`360×800` & `320×711`) with zero horizontal overflow or dead grid gaps.
+
+---
+
+#### Task 270: Phase 60L Translations, Regression Suite, Changelog & All 5 CLI Gates
+**Description:** Add new ES translations in `locale/es/LC_MESSAGES/django.po` and run `compile_locales`, create `tests/test_feature_surface_gating.py` covering all 5 capabilities + preservation/superuser rules + upgrade flows, update `CHANGELOG.md`, mark completed tasks, and pass all 5 CLI quality gates (`ruff`, `check`, `compile_locales`, `makemigrations --check --dry-run`, full `manage.py test`).
+**Acceptance criteria:**
+- [ ] ES/EN translations compile cleanly and all automated tests pass 100% with zero `storefront/` diffs.
+
+---
+
+#### Task 271: Phase 60L Post-Implementation Audit (Tier 1 & Tier 2) & Merge Readiness Packet
+**Description:** Execute Tier 1 (`code-reviewer`) and Tier 2 (live `browser` audit across `1440×900`, `390×844`, `360×800`, `320×711` covering both starter plan UI and Team/Superuser UI across `/intake/`, `/dashboard/`, and `/products/<pk>/`), fix any findings, delete disposable test data and daemon, and present the Step 6 Merge Readiness Packet.
+**Acceptance criteria:**
+- [ ] Tier 1 fresh `code-reviewer` and Tier 2 live `browser` audit pass cleanly with zero unresolved issues.
+- [ ] Step 6 Merge Readiness Packet presented to user before merging into `master`.
