@@ -338,10 +338,11 @@ jobs:
 
           # 2. Verify Internal Staff Portal & Staging Hub
           RESPONSE_STAFF=$(curl -sS -L http://127.0.0.1:8000/panel/)
-          if echo "$RESPONSE_STAFF" | grep -iq "2ndHand"; then
-            echo "PASS: Internal staging hub branding (2ndHand) verified in staff portal response."
+          if echo "$RESPONSE_STAFF" | grep -iq "Rápido Pack" && \
+             echo "$RESPONSE_STAFF" | grep -q "loginSubmitBtn"; then
+            echo "PASS: Internal staging hub branding (Rápido Pack) and login form verified in staff portal response."
           else
-            echo "ERROR: Expected staging hub content missing from /panel/ response."
+            echo "ERROR: Expected staging hub branding or login form missing from /panel/ response."
             echo "$RESPONSE_STAFF" | head -n 30
             docker logs staging-smoke-test | tail -n 50
             exit 1
@@ -354,12 +355,14 @@ jobs:
             exit 1
           fi
 
-          # Verify that compilation build timestamp is present in staging footer
-          if echo "$RESPONSE_STAFF" | grep -iq "footer-build-time"; then
-            echo "PASS: Build compilation timestamp verified in staging footer response."
+          # Verify clean copyright footer renders and build debug metadata stays hidden from unauthenticated users (Phase 60J)
+          if echo "$RESPONSE_STAFF" | grep -iq "footer-copyright" && \
+             ! echo "$RESPONSE_STAFF" | grep -iqE "footer-build-(time|sha|env)"; then
+            echo "PASS: Clean copyright footer verified and build debug metadata hidden on unauthenticated /panel/."
           else
-            echo "ERROR: Build compilation timestamp missing from staging footer response."
+            echo "ERROR: Footer copyright missing or superadmin-only build metadata exposed on unauthenticated /panel/."
             echo "$RESPONSE_STAFF" | tail -n 30
+            docker logs staging-smoke-test | tail -n 50
             exit 1
           fi
 
