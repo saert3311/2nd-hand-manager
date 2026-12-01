@@ -1331,3 +1331,26 @@ Execute the two-module Phase 60N capability map (`meta-pixel-config` → `meta-p
      - Never fires if `typeof fbq !== 'function'`.
 3. **Localization, Tests, Audit & Release Gates:**
    - Add Spanish translations to `locale/es/LC_MESSAGES/django.po` (`compile_locales`), create `tests/test_meta_pixel.py`, update `CHANGELOG.md` and `tasks/todo.md`, pass all 5 CLI gates (`ruff`, `check`, `compile_locales`, `makemigrations --check --dry-run`, full `manage.py test`), and pass Tier 1 (`code-reviewer`) + Tier 2 (`browser` across `1440×900`, `390×844`, `360×800`, `320×711`).
+
+
+---
+
+## Sub-Phase 60O: SaaS Landing UX Refinements, Plan Comparison Matrix & Multi-Page Mobile Overflow Audit (`saas_landing_page_updates`)
+
+### Overview
+Execute Phase 60O per [`docs/prds/PRD-saas-landing-updates.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_landing_page_updates/docs/prds/PRD-saas-landing-updates.md) with zero DB migrations and zero `storefront/` modifications.
+
+### Architecture & Design Decisions
+1. **Unified Plan Enabled vs. Disabled Feature Checklists (`inventory/views_saas.py`, `inventory/templates/saas/landing.html`):**
+   - Define `PREVIEW_PRO_ENABLED_FLAGS` (`{"ai_pricing", "ai_policy_analyzer", "marketplace_sync", "push_notifications"}`) and `PREVIEW_TEAM_ENABLED_FLAGS` (all 7 non-internal `FEATURE_FLAG_META` keys excluding `public_storefront`), plus `_build_plan_feature_rows()`.
+   - Attach `plan.feature_rows` (ordered `BASE_STARTER_FEATURE_LABELS` + non-internal `FEATURE_FLAG_META` rows with `key`, `label`, `enabled`) to every dynamic plan in `_annotate_landing_plan()` (preserving `enabled_feature_labels` and `base_feature_labels` for backward compatibility) and attach `preview_pro_feature_rows` / `preview_team_feature_rows` in `_build_landing_context()`.
+   - Render the identical checklist structure across dynamic DB plan cards and launch-phase Pro/Team preview cards with `✓` enabled vs. `✕` disabled (WCAG AA `>= 4.5:1` muted `#4A5568`) and `sr-only` localized `"Included:"` / `"Not included:"` labels.
+2. **Hero Mockup, Anti-Bot Copy & Mobile Volume Visibility (`inventory/templates/saas/landing.html`):**
+   - Simplify `#heroPhoneMockup` to show **Before → After AI** directly (removing `#tabMockupInventory`, `#tabMockupAi`, `#mockupPanelInventory`, and dead mockup tab-switching JS).
+   - Update Hero `<h1>`, Hero trust micro-copy, and Step 3 cues in-place to highlight zero-bot, block-safe publishing without adding text volume.
+   - Add `hidden md:block` to `<section id="volumeGrowthSection">` so it is hidden below `768px`.
+3. **Multi-Page Mobile Overflow Audit (`390×844`, `360×800`, `320×711`, EN & ES):**
+   - Add automated Playwright sweep (`tests/test_mobile_overflow_audit.py`) across all public SaaS/auth routes (`/`, `/register/`, `/login/`, `/verify-email/pending/`, `/password-reset/`, `/privacy/`, `/terms/`) and core authenticated workspace routes (`/dashboard/`, `/intake/`, `/products/<pk>/`, `/pallets/`, `/account/`, `/platform-admin/`, `/platform-admin/plans/`) checking `document.documentElement.scrollWidth <= document.documentElement.clientWidth`.
+   - Fix every overflowing element in affected templates and verify 100% pass across all 3 mobile viewports in EN & ES.
+4. **Localization, Tests, Changelog & Tier 2 Audit:**
+   - Update `locale/es/LC_MESSAGES/django.po` (`compile_locales`), update/extend `tests/test_saas_auth.py` and `tests/test_mobile_overflow_audit.py`, update `CHANGELOG.md`, run all CLI gates (`ruff`, `check`, `compile_locales`, `makemigrations --check --dry-run`, full `manage.py test`), and execute `.agents/skills/post-impl-audit/SKILL.md` Tier 2 (`code-reviewer` + live `browser` across `1440×900`, `390×844`, `360×800`, `320×711`).
