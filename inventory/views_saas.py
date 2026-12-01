@@ -38,7 +38,11 @@ from .models import (
     UserProfile,
 )
 from .permissions import require_active_organization
-from .services.entitlements_service import get_default_plan, get_or_create_subscription
+from .services.entitlements_service import (
+    compute_ai_listing_metrics,
+    get_default_plan,
+    get_or_create_subscription,
+)
 from .services.origin_service import ensure_walkin_provider
 from .services.plan_service import FEATURE_FLAG_META
 
@@ -128,6 +132,12 @@ def _annotate_landing_plan(plan: Plan, active_lang: str) -> Plan:
         else []
     )
     plan.feature_rows = _build_plan_feature_rows(flags)
+    metrics = compute_ai_listing_metrics(
+        plan.monthly_ai_credits,
+        plan.monthly_ai_credits,
+        plan.credit_weights,
+    )
+    plan.estimated_monthly_ai_listings = metrics["estimated_monthly_ai_listings"]
     return plan
 
 
