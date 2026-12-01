@@ -97,12 +97,19 @@ class SubscriberAccountDashboardTests(TestCase):
             self.assertContains(resp_en, 'id="accountProfileForm"')
             self.assertContains(resp_en, 'id="accountEmailForm"')
             self.assertContains(resp_en, 'id="accountPasswordForm"')
+            self.assertContains(resp_en, 'id="accountAiCapacityCard"')
+            self.assertContains(resp_en, "Monthly AI Capacity")
+            self.assertContains(resp_en, "100%")
+            self.assertContains(resp_en, "~50")
+            self.assertContains(resp_en, "Deep AI Web Search")
             # Storefront feature stays hidden in SaaS mode
             self.assertNotContains(resp_en, "Public Storefront")
 
             resp_es = self.client.get(reverse("inventory:account_dashboard"), HTTP_ACCEPT_LANGUAGE="es")
             self.assertEqual(resp_es.status_code, 200)
             self.assertContains(resp_es, "Cuenta y suscripción")
+            self.assertContains(resp_es, "Capacidad de IA mensual")
+            self.assertContains(resp_es, "anuncios con IA")
             self.assertContains(resp_es, "Guardar perfil")
 
         self.assertTrue(UserProfile.objects.filter(user=self.owner).exists())

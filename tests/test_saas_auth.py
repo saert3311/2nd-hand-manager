@@ -522,10 +522,12 @@ class SaaSLandingRevampAndLegalTests(TestCase):
         self.assertEqual(resp_es.status_code, 200)
         html_es = resp_es.content.decode("utf-8")
 
-        # Duplicate Benefits removed; Before->After, 3-step tour, unified volume switcher & credit explainer present
+        # Duplicate Benefits removed; Before->After, 3-step tour, unified volume switcher & AI listings copy present
         self.assertNotContains(resp_es, "Por qué los vendedores activos están cambiando su forma de publicar")
         self.assertContains(resp_es, "Antes → Después IA")
-        self.assertContains(resp_es, "Salida IA · 2 créditos")
+        self.assertContains(resp_es, "Anuncio IA listo")
+        self.assertContains(resp_es, "Anuncios con IA / mes")
+        self.assertNotContains(resp_es, "1 crédito = identificación")
         self.assertContains(resp_es, "bosch 12v funciona bien 2 bat + cargador")
         self.assertContains(resp_es, 'id="volumeGrowthSection"')
         self.assertContains(resp_es, 'id="volTabMid"')
@@ -699,8 +701,16 @@ class SaaSLandingRevampAndLegalTests(TestCase):
             )
             self.assertContains(multi_resp, "Included:")
             self.assertContains(multi_resp, "Not included:")
+            self.assertContains(multi_resp, "AI listings / month")
+            self.assertContains(multi_resp, "~250")
+            self.assertNotContains(multi_resp, "1 credit = photo identification")
         finally:
             set_plan_public(pro_plan, public=False)
             set_plan_active(pro_plan, active=False)
+
+        reg_en = self.client.get(reverse("inventory:register"), HTTP_ACCEPT_LANGUAGE="en")
+        self.assertContains(reg_en, "up to ~50 AI listings/month free")
+        reg_es = self.client.get(reverse("inventory:register"), HTTP_ACCEPT_LANGUAGE="es")
+        self.assertContains(reg_es, "hasta ~50 anuncios con IA/mes")
 
 

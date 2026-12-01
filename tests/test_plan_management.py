@@ -532,6 +532,6 @@ class PlanManagementTests(TestCase):
 
         landing_zero = self.client.get("/", HTTP_ACCEPT_LANGUAGE="en")
         self.assertEqual(landing_zero.status_code, 200)
-        self.assertContains(landing_zero, "Zero Sandbox includes 0 active products and 0 monthly AI credits")
+        self.assertContains(landing_zero, "Zero Sandbox includes 0 active products and up to ~0 AI listings/month.")
         self.assertNotContains(landing_zero, "Simple, transparent plans")
         self.assertNotContains(landing_zero, "Start free, zero friction")

@@ -7794,3 +7794,115 @@ msgstr "Incluido:"
 
 msgid "Not included:"
 msgstr "No incluido:"
+
+
+msgid ""
+"You have reached your monthly AI listings capacity. Manual editing and "
+"inventory tracking stay unlimited until your allowance resets."
+msgstr ""
+"Has alcanzado tu capacidad mensual de anuncios con IA. La edición manual y "
+"el control de inventario siguen siendo ilimitados hasta que se reinicie tu "
+"cupo."
+
+#, python-format
+msgid ""
+"%(name)s includes %(items)s active products and up to ~%(listings)s AI "
+"listings/month."
+msgstr ""
+"%(name)s incluye %(items)s productos activos y hasta ~%(listings)s anuncios "
+"con IA/mes."
+
+msgid "AI Listing Ready"
+msgstr "Anuncio IA listo"
+
+msgid "Instant AI"
+msgstr "IA al instante"
+
+msgid ""
+"See the plan capacity that matches your monthly pace and explore the Pro and "
+"Team capabilities built into the platform as your volume grows."
+msgstr ""
+"Consulta la capacidad de plan que encaja con tu ritmo mensual y explora las "
+"funciones Pro y Equipo integradas a medida que crece tu volumen."
+
+msgid "Up to ~15 AI listings / month"
+msgstr "Hasta ~15 anuncios con IA / mes"
+
+msgid "Up to ~50 AI listings / month"
+msgstr "Hasta ~50 anuncios con IA / mes"
+
+msgid ""
+"Save 5 to 8 hours per month. Your free launch allowance covers up to ~50 "
+"complete AI listings (photo identification + sales copy)."
+msgstr ""
+"Ahorra de 5 a 8 horas al mes. Tu cupo gratuito de lanzamiento cubre hasta "
+"~50 anuncios completos con IA (identificación de fotos + redacción de venta)."
+
+msgid "50–1,000+ AI listings / month"
+msgstr "50–1.000+ anuncios con IA / mes"
+
+msgid "AI listings / month"
+msgstr "Anuncios con IA / mes"
+
+msgid "How much AI is included each month?"
+msgstr "¿Cuánta IA incluye cada mes?"
+
+msgid ""
+"Every plan includes a generous monthly AI allowance measured in complete "
+"listings (photo identification plus sales copy). Direct text edits, photo "
+"cropping, status updates, and exporting ready kits are always unlimited, and "
+"extra regenerations or deep web research draw from your same monthly "
+"allowance, which resets automatically every cycle."
+msgstr ""
+"Cada plan incluye un cupo mensual amplio medido en anuncios completos "
+"(identificación de fotos más redacción de venta). Editar textos directamente, "
+"recortar fotos, cambiar estados y exportar kits listos es siempre ilimitado, "
+"y las regeneraciones extra o la búsqueda web profunda consumen de ese mismo "
+"cupo mensual, que se reinicia automáticamente cada ciclo."
+
+msgid "Start with 50 active products and up to ~50 AI listings/month free."
+msgstr "Empieza gratis con 50 productos activos y hasta ~50 anuncios con IA/mes."
+
+msgid "Low monthly AI capacity"
+msgstr "Capacidad de IA mensual baja"
+
+msgid "AI"
+msgstr "IA"
+
+msgid "Monthly AI capacity reached"
+msgstr "Capacidad de IA mensual alcanzada"
+
+msgid "AI 0%"
+msgstr "IA 0%"
+
+msgid "Monthly AI capacity remaining"
+msgstr "Capacidad de IA mensual restante"
+
+msgid "Monthly AI Capacity"
+msgstr "Capacidad de IA mensual"
+
+msgid "AI listings"
+msgstr "anuncios con IA"
+
+msgid "Resets"
+msgstr "Se reinicia el"
+
+msgid ""
+"Based on 1 photo scan and 1 listing draft per item. Extra regenerations, "
+"ClauseGuard checks, and Deep AI Web Search draw from the same monthly "
+"capacity."
+msgstr ""
+"Calculado con 1 escaneo de fotos y 1 borrador de anuncio por artículo. Las "
+"regeneraciones extra, revisiones de ClauseGuard y la búsqueda web de IA "
+"profunda consumen de esta misma capacidad mensual."
+
+msgid "Deep AI"
+msgstr "IA profunda"
+
+msgid "Manual editing, photos, and inventory tracking stay 100% unlimited."
+msgstr ""
+"La edición manual, las fotos y el control de inventario siguen siendo 100 % "
+"ilimitados."
+
+msgid "View Plan & Capacity"
+msgstr "Ver plan y capacidad"
