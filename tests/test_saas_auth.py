@@ -624,7 +624,12 @@ class SaaSLandingRevampAndLegalTests(TestCase):
     def test_phase_60o_plan_feature_rows_before_after_mockup_antibot_and_mobile_volume_hide(self):
         from inventory.models import Plan
         from inventory.services.plan_service import FEATURE_FLAG_META, set_plan_active, set_plan_public
-        from inventory.views_saas import BASE_STARTER_FEATURE_LABELS
+        from inventory.views_saas import (
+            BASE_STARTER_FEATURE_LABELS,
+            LANDING_FEATURE_ORDER,
+            _build_capacity_rows,
+            _build_plan_feature_rows,
+        )
 
         expected_keys = (
             ["limit_products", "limit_ai_listings"]
@@ -648,6 +653,24 @@ class SaaSLandingRevampAndLegalTests(TestCase):
             else:
                 self.assertEqual(starts, [])
 
+        # Unit boundary checks for _build_capacity_rows and _build_plan_feature_rows
+        zero_cap_rows = _build_capacity_rows(active_products=0, ai_listings=0)
+        self.assertEqual(str(zero_cap_rows[1]["label"]), "0 AI listings / month")
+        disabled_seats_rows = _build_plan_feature_rows(
+            {"team_assistants": False}, capacity_rows=zero_cap_rows, max_seats=5
+        )
+        self.assertEqual(
+            next(r["label"] for r in disabled_seats_rows if r["key"] == "team_assistants"),
+            "Team & Assistant Seats",
+        )
+        single_seat_rows = _build_plan_feature_rows(
+            {"team_assistants": True}, capacity_rows=zero_cap_rows, max_seats=1
+        )
+        self.assertEqual(
+            next(r["label"] for r in single_seat_rows if r["key"] == "team_assistants"),
+            "Team & Assistant Seats",
+        )
+
         # 1. Launch mode (1 public plan + Pro & Team preview cards): uniform 13-row checklists, Before->After only, anti-bot, hidden md:block
         resp_en = self.client.get("/", HTTP_ACCEPT_LANGUAGE="en")
         self.assertEqual(resp_en.status_code, 200)
@@ -656,6 +679,11 @@ class SaaSLandingRevampAndLegalTests(TestCase):
         assert_uniform_rows(plans[0].feature_rows)
         assert_uniform_rows(resp_en.context["preview_pro_feature_rows"])
         assert_uniform_rows(resp_en.context["preview_team_feature_rows"])
+        # Exact LANDING_FEATURE_ORDER sequence preserved when all flags are enabled
+        self.assertEqual(
+            [r["key"] for r in resp_en.context["preview_team_feature_rows"][6:]],
+            list(LANDING_FEATURE_ORDER),
+        )
         self.assertEqual(plans[0].feature_rows[0]["label"], "50 active products")
         self.assertEqual(plans[0].feature_rows[1]["label"], "Up to ~50 AI listings / month")
 

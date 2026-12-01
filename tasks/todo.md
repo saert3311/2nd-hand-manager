@@ -5180,4 +5180,4 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 #### Task 293: Tier 2 Audit on Uniform Plan Cards & Refresh Local Dev Server
 **Description:** Restart local dev daemon with latest code, run `code-reviewer` + live `browser` subagent across `1440×900`, `390×844`, `360×800`, and `320×711` verifying equal card alignment and zero overflow, and present updated Merge Readiness Packet.
 **Acceptance criteria:**
-- [ ] Tier 2 audit passes with zero unresolved `Critical`/`Required`/`Must fix` findings.
+- [x] Tier 2 audit passes with zero unresolved `Critical`/`Required`/`Must fix` findings.

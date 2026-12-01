@@ -110,6 +110,16 @@ LANDING_FEATURE_ORDER: tuple[str, ...] = (
 _FEATURE_FLAG_META_BY_KEY: dict[str, dict[str, str]] = {
     meta["key"]: meta for meta in FEATURE_FLAG_META
 }
+_QUALITATIVE_CAPACITY_LABELS: dict[str, tuple[object, object]] = {
+    "pro": (
+        _lazy("Higher active product capacity"),
+        _lazy("Higher monthly AI listings"),
+    ),
+    "team": (
+        _lazy("High-volume shop catalog capacity"),
+        _lazy("High-volume monthly AI listings"),
+    ),
+}
 
 
 def _build_capacity_rows(
@@ -119,68 +129,30 @@ def _build_capacity_rows(
     qualitative_tier: str | None = None,
 ) -> list[dict[str, object]]:
     """Builds the top 2 bold capacity bullets for landing plan cards."""
-    if qualitative_tier == "pro":
-        return [
-            {
-                "key": "limit_products",
-                "label": _lazy("Higher active product capacity"),
-                "enabled": True,
-                "is_limit": True,
-                "starts_unavailable_group": False,
-            },
-            {
-                "key": "limit_ai_listings",
-                "label": _lazy("Higher monthly AI listings"),
-                "enabled": True,
-                "is_limit": True,
-                "starts_unavailable_group": False,
-            },
-        ]
-    if qualitative_tier == "team":
-        return [
-            {
-                "key": "limit_products",
-                "label": _lazy("High-volume shop catalog capacity"),
-                "enabled": True,
-                "is_limit": True,
-                "starts_unavailable_group": False,
-            },
-            {
-                "key": "limit_ai_listings",
-                "label": _lazy("High-volume monthly AI listings"),
-                "enabled": True,
-                "is_limit": True,
-                "starts_unavailable_group": False,
-            },
-        ]
-
-    products_label = (
-        _("Unlimited active products")
-        if active_products is None
-        else _("%(count)s active products") % {"count": active_products}
-    )
-    if ai_listings is None:
-        listings_label = _("Unlimited monthly AI listings")
-    elif ai_listings > 0:
-        listings_label = _("Up to ~%(count)s AI listings / month") % {"count": ai_listings}
+    if qualitative_tier in _QUALITATIVE_CAPACITY_LABELS:
+        products_label, listings_label = _QUALITATIVE_CAPACITY_LABELS[qualitative_tier]
     else:
-        listings_label = _("0 AI listings / month")
+        products_label = (
+            _("Unlimited active products")
+            if active_products is None
+            else _("%(count)s active products") % {"count": active_products}
+        )
+        if ai_listings is None:
+            listings_label = _("Unlimited monthly AI listings")
+        elif ai_listings > 0:
+            listings_label = _("Up to ~%(count)s AI listings / month") % {"count": ai_listings}
+        else:
+            listings_label = _("0 AI listings / month")
 
     return [
         {
-            "key": "limit_products",
-            "label": products_label,
+            "key": key,
+            "label": label,
             "enabled": True,
             "is_limit": True,
             "starts_unavailable_group": False,
-        },
-        {
-            "key": "limit_ai_listings",
-            "label": listings_label,
-            "enabled": True,
-            "is_limit": True,
-            "starts_unavailable_group": False,
-        },
+        }
+        for key, label in (("limit_products", products_label), ("limit_ai_listings", listings_label))
     ]
 
 
@@ -236,20 +208,10 @@ def _build_plan_feature_rows(
 
 
 def _annotate_landing_plan(plan: Plan, active_lang: str) -> Plan:
-    """Attaches localized display text, starter base checks, enabled flag labels, and unified feature_rows."""
+    """Attaches localized display text, estimated AI listings, and unified feature_rows."""
     flags = plan.feature_flags or {}
     plan.display_name = plan.get_localized_name(active_lang)
     plan.display_description = plan.get_localized_description(active_lang)
-    plan.enabled_feature_labels = [
-        meta["label"]
-        for meta in FEATURE_FLAG_META
-        if meta["key"] != "public_storefront" and flags.get(meta["key"])
-    ]
-    plan.base_feature_labels = (
-        list(BASE_STARTER_FEATURE_LABELS)
-        if (plan.is_default or not plan.enabled_feature_labels)
-        else []
-    )
     metrics = compute_ai_listing_metrics(
         plan.monthly_ai_credits,
         plan.monthly_ai_credits,

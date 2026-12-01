@@ -433,12 +433,14 @@ class Phase60KSaaSLandingCopyTests(TestCase):
         self.assertEqual(terms_es.status_code, 200)
         self.assertContains(terms_es, "Wallapop S.L.")
 
-        # 5. Multi-plan landing: publishing solo-pro renders base_feature_labels ONLY on free-trial starter card
+        # 5. Multi-plan landing: publishing solo-pro renders feature_rows with free-trial ai_pricing=False and solo-pro ai_pricing=True
         solo_pro.is_active = True
         solo_pro.is_public = True
         solo_pro.save(update_fields=["is_active", "is_public"])
         multi_en = self.client.get("/", HTTP_ACCEPT_LANGUAGE="en")
         self.assertEqual(multi_en.status_code, 200)
-        annotated = {p.code: p for p in multi_en.context["plans"]}
-        self.assertTrue(annotated["free-trial"].base_feature_labels)
-        self.assertEqual(annotated["solo-pro"].base_feature_labels, [])
+        annotated = {p.code: {r["key"]: r["enabled"] for r in p.feature_rows} for p in multi_en.context["plans"]}
+        self.assertFalse(annotated["free-trial"]["ai_pricing"])
+        self.assertTrue(annotated["free-trial"]["starter_0"])
+        self.assertTrue(annotated["solo-pro"]["ai_pricing"])
+        self.assertFalse(annotated["solo-pro"]["ai_web_search"])
