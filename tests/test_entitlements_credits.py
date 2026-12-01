@@ -311,6 +311,12 @@ class EntitlementsAndCreditsTests(TestCase):
         )
         self.assertEqual(compute_ai_listing_metrics(1, 500)["ai_capacity_percent"], 1)
         self.assertEqual(compute_ai_listing_metrics(1, 500)["ai_capacity_level"], "low")
+        self.assertEqual(compute_ai_listing_metrics(1, 100)["estimated_remaining_ai_listings"], 0)
+        self.assertEqual(compute_ai_listing_metrics(1, 100)["ai_capacity_percent"], 1)
+        self.assertEqual(compute_ai_listing_metrics(150, 100)["ai_capacity_percent"], 100)
+        self.assertEqual(compute_ai_listing_metrics(150, 100)["ai_capacity_level"], "healthy")
+        self.assertEqual(compute_ai_listing_metrics(50, 0)["ai_capacity_percent"], 0)
+        self.assertEqual(compute_ai_listing_metrics(50, 0)["ai_capacity_level"], "exhausted")
         self.assertEqual(compute_ai_listing_metrics(20, 100)["ai_capacity_level"], "low")
         self.assertEqual(compute_ai_listing_metrics(21, 100)["ai_capacity_level"], "healthy")
         self.assertEqual(compute_ai_listing_metrics(0, 100)["ai_capacity_level"], "exhausted")
@@ -379,3 +385,33 @@ class EntitlementsAndCreditsTests(TestCase):
             status_code=402,
         )
         self.assertContains(denied_resp, "View Plan & Capacity", status_code=402)
+
+    def test_migration_0040_updates_legacy_free_trial_copy_idempotently_and_preserves_custom(self):
+        import importlib
+
+        from django.apps import apps
+
+        mig_0040 = importlib.import_module("inventory.migrations.0040_update_plan_ai_listings_copy")
+        free_trial = Plan.objects.get(code="free-trial")
+        free_trial.description = "Lightweight, direct tool with 50 active products and 100 monthly AI credits."
+        free_trial.description_es = "Herramienta ligera y directa con 50 productos activos y 100 créditos de IA al mes."
+        free_trial.save(update_fields=["description", "description_es"])
+
+        # Run twice -> updates once, idempotent on second run
+        mig_0040.update_free_trial_ai_listings_copy(apps, None)
+        free_trial.refresh_from_db()
+        self.assertIn("up to ~50 AI listings per month", free_trial.description)
+        self.assertIn("hasta ~50 anuncios con IA al mes", free_trial.description_es)
+
+        mig_0040.update_free_trial_ai_listings_copy(apps, None)
+        free_trial.refresh_from_db()
+        self.assertIn("up to ~50 AI listings per month", free_trial.description)
+
+        # Custom admin descriptions are preserved untouched
+        free_trial.description = "Custom operator description"
+        free_trial.description_es = "Descripción personalizada"
+        free_trial.save(update_fields=["description", "description_es"])
+        mig_0040.update_free_trial_ai_listings_copy(apps, None)
+        free_trial.refresh_from_db()
+        self.assertEqual(free_trial.description, "Custom operator description")
+        self.assertEqual(free_trial.description_es, "Descripción personalizada")

@@ -112,6 +112,25 @@ class SubscriberAccountDashboardTests(TestCase):
             self.assertContains(resp_es, "anuncios con IA")
             self.assertContains(resp_es, "Guardar perfil")
 
+            # Exhausted state + reset date rendering
+            from datetime import timedelta
+
+            from django.utils import timezone
+
+            sub = get_or_create_subscription(self.org)
+            sub.ai_credits_balance = 0
+            sub.current_period_end = timezone.now() + timedelta(days=14)
+            sub.save(update_fields=["ai_credits_balance", "current_period_end"])
+            try:
+                exhausted_en = self.client.get(reverse("inventory:account_dashboard"), HTTP_ACCEPT_LANGUAGE="en")
+                self.assertContains(exhausted_en, "0%")
+                self.assertContains(exhausted_en, "0 / ~50")
+                self.assertContains(exhausted_en, "Resets")
+            finally:
+                sub.ai_credits_balance = 100
+                sub.current_period_end = None
+                sub.save(update_fields=["ai_credits_balance", "current_period_end"])
+
         self.assertTrue(UserProfile.objects.filter(user=self.owner).exists())
 
     def test_profile_and_phone_update_and_owner_only_workspace_rename(self):

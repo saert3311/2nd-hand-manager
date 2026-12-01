@@ -305,15 +305,25 @@ class MobileOverflowAuditTests(StaticLiveServerTestCase):
             ) as (_context, page):
                 login_in_browser(page, self.live_server_url, "mobile_owner@example.com")
                 self._assert_routes_no_overflow(page, owner_routes, lang_code)
-                # Also verify product_detail tabs & mobile menu drawer at 320x711
-                goto_authenticated(page, f"{self.live_server_url}{reverse('inventory:dashboard')}")
-                page.set_viewport_size({"width": 320, "height": 711})
-                menu_btn = page.locator("#mobile-menu-button")
-                if menu_btn.count() > 0 and menu_btn.is_visible():
-                    menu_btn.click()
+                # Also verify product_detail tabs, low-capacity alert & mobile menu drawer at 320x711
+                sub = get_or_create_subscription(self.org)
+                sub.ai_credits_balance = 15
+                sub.save(update_fields=["ai_credits_balance"])
+                try:
+                    goto_authenticated(page, f"{self.live_server_url}{reverse('inventory:dashboard')}")
+                    page.set_viewport_size({"width": 320, "height": 711})
                     page.wait_for_timeout(50)
-                    res = page.evaluate(_OVERFLOW_INSPECT_JS)
-                    self.assertTrue(res["ok"], f"[{lang_code}] dashboard #mobile-menu open @ 320x711 overflow: {res}")
+                    low_res = page.evaluate(_OVERFLOW_INSPECT_JS)
+                    self.assertTrue(low_res["ok"], f"[{lang_code}] dashboard low capacity @ 320x711 overflow: {low_res}")
+                    menu_btn = page.locator("#mobile-menu-button")
+                    if menu_btn.count() > 0 and menu_btn.is_visible():
+                        menu_btn.click()
+                        page.wait_for_timeout(50)
+                        res = page.evaluate(_OVERFLOW_INSPECT_JS)
+                        self.assertTrue(res["ok"], f"[{lang_code}] dashboard #mobile-menu open @ 320x711 overflow: {res}")
+                finally:
+                    sub.ai_credits_balance = 100
+                    sub.save(update_fields=["ai_credits_balance"])
 
                 goto_authenticated(page, f"{self.live_server_url}{reverse('inventory:product_detail', kwargs={'pk': self.product.pk})}")
                 page.set_viewport_size({"width": 320, "height": 711})
