@@ -1354,3 +1354,23 @@ Execute Phase 60O per [`docs/prds/PRD-saas-landing-updates.md`](file:///C:/Users
    - Fix every overflowing element in affected templates and verify 100% pass across all 3 mobile viewports in EN & ES.
 4. **Localization, Tests, Changelog & Tier 2 Audit:**
    - Update `locale/es/LC_MESSAGES/django.po` (`compile_locales`), update/extend `tests/test_saas_auth.py` and `tests/test_mobile_overflow_audit.py`, update `CHANGELOG.md`, run all CLI gates (`ruff`, `check`, `compile_locales`, `makemigrations --check --dry-run`, full `manage.py test`), and execute `.agents/skills/post-impl-audit/SKILL.md` Tier 2 (`code-reviewer` + live `browser` across `1440×900`, `390×844`, `360×800`, `320×711`).
+
+
+---
+
+## Sub-Phase 60P: Simplified AI Listings UX & Subtle Visual Fuel Gauge (`saas_landing_page_updates`)
+
+### Overview
+Implement [`docs/prds/PRD-simplify-ai-credits.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_landing_page_updates/docs/prds/PRD-simplify-ai-credits.md) on `saas_landing_page_updates` with zero backend metering changes, zero `/platform-admin/` credit control changes, and zero `storefront/` changes.
+
+### Architecture & Design Decisions
+1. **Derived Display Metrics & Data Migration (`entitlements_service.py`, Migration `0040`, `views_saas.py`):**
+   - `compute_ai_listing_metrics()` derives `standard_listing_cost`, `estimated_monthly_ai_listings`, `estimated_remaining_ai_listings`, `ai_capacity_percent`, and `ai_capacity_level` (`healthy`, `low`, `exhausted`, `unlimited`).
+   - `get_entitlement_snapshot()` merges these keys + `current_period_end` without changing existing credit balance/weight keys.
+   - `DEFAULT_PLANS_SPEC["free-trial"]` + idempotent Migration `0040` replace `"100 monthly AI credits"` / `"100 créditos de IA al mes"` with `"up to ~50 AI listings per month"` / `"hasta ~50 anuncios con IA al mes"`.
+2. **Landing & Signup (`landing.html`, `register.html`):**
+   - Remove the 3-column *Credit Math* strip; replace `"credits"`/`"cr"` across Hero, `#heroPhoneMockup`, Step 1, `#volumeGrowthSection`, Plan `<dl>`, FAQ #2, and `register.html` with `AI listings / month` / `anuncios con IA / mes`.
+3. **Calm Workspace Fuel Gauge (`base.html`, `dashboard.html`, `intake.html`, `account.html`, `product_detail.html`, `entitlement_denied.html`):**
+   - Hide `#navAiCapacityAlert` in sticky navbar above `20%` remaining; surface amber/rose warning pill at `low`/`exhausted`.
+   - Remove `#intakeCreditCostPill` and its JS ticker from `intake.html`.
+   - Render `#dashboardAiGauge` (`%` visual bar) on `/dashboard/`, `#accountAiCapacityCard` (`%`, `~listings`, bar, reset date, Fair Use note) on `/account/`, `Deep AI` cue on Web Research in `product_detail.html`, and unlimited-manual-editing reassurance on `entitlement_denied.html`.

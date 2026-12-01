@@ -5112,3 +5112,55 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 **Description:** Run Tier 2 post-implementation audit (fresh `code-reviewer` subagent with parent-prepared diff bundle + live `browser` subagent verification across `1440×900`, `390×844`, `360×800`, `320×711`), fix any blocking findings, clean up daemon/test state, and present the Step 6 Merge Readiness Packet before requesting merge approval.
 **Acceptance criteria:**
 - [x] Fresh `code-reviewer` and live `browser` audits pass cleanly with zero unresolved `Critical`/`Required`/`Must fix` items.
+
+
+---
+
+## Sub-Phase 60P: Simplified AI Listings UX & Subtle Visual Fuel Gauge (`saas_landing_page_updates`)
+
+#### Task 284: Derived AI Listings Metrics, Snapshot Wiring & Idempotent Plan Copy Migration (`0040`)
+**Description:** Add `compute_ai_listing_metrics()`, update `get_entitlement_snapshot()`, `InsufficientCreditsError`, and `DEFAULT_PLANS_SPEC["free-trial"]` in `inventory/services/entitlements_service.py`, create `inventory/migrations/0040_update_plan_ai_listings_copy.py`, and attach `estimated_monthly_ai_listings` in `inventory/views_saas.py`.
+**Acceptance criteria:**
+- [ ] Metrics compute accurately for healthy, `<= 20%` low, `0%` exhausted, zero-cap, unlimited (`None`), and custom weights; Migration `0040` runs cleanly and idempotently.
+
+---
+
+#### Task 285: Replace Landing & Signup Credit Math with `AI listings / month`
+**Description:** Remove the 3-column Credit Math strip and replace `"credits"`/`"cr"` copy across `inventory/templates/saas/landing.html` (Hero micro-copy, `#heroPhoneMockup`, Step 1, `#volumeGrowthSection`, Plan `<dl>`, FAQ #2) and `inventory/templates/saas/register.html` with dynamic `AI listings / month` / `anuncios con IA / mes`.
+**Acceptance criteria:**
+- [ ] Zero customer-facing `"credits"` / `"créditos"` copy or Credit Math strip on landing/signup; dynamic `estimated_monthly_ai_listings` values update when plan credits change.
+
+---
+
+#### Task 286: Workspace Visual Fuel Gauge, Quiet Navbar Alert & Calm Exhausted Copy
+**Description:** Update `base.html` (hide `#navAiCapacityAlert` when `healthy`, show amber/rose at `low`/`exhausted`; mobile drawer `%` pill), `dashboard.html` (`#dashboardAiGauge` `%` bar), `intake.html` (remove `#intakeCreditCostPill` + dead JS), `account.html` (`#accountAiCapacityCard` `%`, `~listings`, reset date, Fair Use note), `product_detail.html` (`Deep AI` cue), and `entitlement_denied.html` (capacity-reached + unlimited manual editing copy).
+**Acceptance criteria:**
+- [ ] Healthy navbar shows no AI credit ticker; `/dashboard/` shows `#dashboardAiGauge` `%` bar; `/intake/` has no per-click cost pill; `/account/` shows `%`, `~listings`, and Fair Use note.
+
+---
+
+#### Task 287: Bilingual Spanish Translations (`locale/es/LC_MESSAGES/django.po`) & `compile_locales`
+**Description:** Add Spanish `msgstr` translations using `anuncios con IA`, `Capacidad de IA mensual`, and `IA profunda` for all new/updated strings and compile `.mo` catalogs.
+**Acceptance criteria:**
+- [ ] `manage.py compile_locales` succeeds cleanly and Spanish pages render all updated copy.
+
+---
+
+#### Task 288: Unit, View & Mobile Overflow Regression Tests
+**Description:** Update `tests/test_plan_management.py` and `tests/test_saas_auth.py` and extend `tests/test_entitlements_credits.py`, `tests/test_saas_auth.py`, and `tests/test_subscriber_account.py` covering `compute_ai_listing_metrics`, landing/register, quiet navbar alert, `#dashboardAiGauge`, `#intakeCreditCostPill` removal, `#accountAiCapacityCard`, `Deep AI`, `entitlement_denied.html`, `/platform-admin/` preservation, and `test_mobile_overflow_audit.py`.
+**Acceptance criteria:**
+- [ ] All unit, view, and Playwright mobile overflow tests pass across `390×844`, `360×800`, and `320×711` in EN & ES.
+
+---
+
+#### Task 289: Changelog & Full CLI Quality Gates
+**Description:** Document Phase 60P in `CHANGELOG.md` and run `ruff check .`, `manage.py check`, `manage.py compile_locales`, `manage.py makemigrations --check --dry-run`, and full `manage.py test`.
+**Acceptance criteria:**
+- [ ] All 5 CLI quality gates pass 100% with zero `storefront/` modifications.
+
+---
+
+#### Task 290: Phase 60P Post-Implementation Audit (Tier 2) & Unified Merge Readiness Packet
+**Description:** Run fresh `code-reviewer` + live `browser` subagent (`1440×900`, `390×844`, `360×800`, `320×711` across `/`, `/dashboard/`, `/intake/`, `/account/`), fix any blocking findings, clean up daemon & `_audit_tmp_*` records, and present the unified Merge Readiness Packet before requesting merge approval.
+**Acceptance criteria:**
+- [ ] Tier 2 audit passes with zero unresolved `Critical`/`Required`/`Must fix` findings.
