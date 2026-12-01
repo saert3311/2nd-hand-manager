@@ -98,22 +98,141 @@ PREVIEW_PRO_ENABLED_FLAGS: frozenset[str] = frozenset(
 PREVIEW_TEAM_ENABLED_FLAGS: frozenset[str] = frozenset(
     meta["key"] for meta in FEATURE_FLAG_META if meta["key"] != "public_storefront"
 )
+LANDING_FEATURE_ORDER: tuple[str, ...] = (
+    "ai_pricing",
+    "ai_policy_analyzer",
+    "marketplace_sync",
+    "push_notifications",
+    "ai_web_search",
+    "inventory_pallets",
+    "team_assistants",
+)
+_FEATURE_FLAG_META_BY_KEY: dict[str, dict[str, str]] = {
+    meta["key"]: meta for meta in FEATURE_FLAG_META
+}
 
 
-def _build_plan_feature_rows(enabled_flags: dict[str, bool] | frozenset[str]) -> list[dict[str, object]]:
-    """Builds the unified ordered starter + feature-flag checklist rows for landing plan cards."""
-    rows: list[dict[str, object]] = [
-        {"key": f"starter_{idx}", "label": label, "enabled": True}
-        for idx, label in enumerate(BASE_STARTER_FEATURE_LABELS)
+def _build_capacity_rows(
+    *,
+    active_products: int | None = None,
+    ai_listings: int | None = None,
+    qualitative_tier: str | None = None,
+) -> list[dict[str, object]]:
+    """Builds the top 2 bold capacity bullets for landing plan cards."""
+    if qualitative_tier == "pro":
+        return [
+            {
+                "key": "limit_products",
+                "label": _lazy("Higher active product capacity"),
+                "enabled": True,
+                "is_limit": True,
+                "starts_unavailable_group": False,
+            },
+            {
+                "key": "limit_ai_listings",
+                "label": _lazy("Higher monthly AI listings"),
+                "enabled": True,
+                "is_limit": True,
+                "starts_unavailable_group": False,
+            },
+        ]
+    if qualitative_tier == "team":
+        return [
+            {
+                "key": "limit_products",
+                "label": _lazy("High-volume shop catalog capacity"),
+                "enabled": True,
+                "is_limit": True,
+                "starts_unavailable_group": False,
+            },
+            {
+                "key": "limit_ai_listings",
+                "label": _lazy("High-volume monthly AI listings"),
+                "enabled": True,
+                "is_limit": True,
+                "starts_unavailable_group": False,
+            },
+        ]
+
+    products_label = (
+        _("Unlimited active products")
+        if active_products is None
+        else _("%(count)s active products") % {"count": active_products}
+    )
+    if ai_listings is None:
+        listings_label = _("Unlimited monthly AI listings")
+    elif ai_listings > 0:
+        listings_label = _("Up to ~%(count)s AI listings / month") % {"count": ai_listings}
+    else:
+        listings_label = _("0 AI listings / month")
+
+    return [
+        {
+            "key": "limit_products",
+            "label": products_label,
+            "enabled": True,
+            "is_limit": True,
+            "starts_unavailable_group": False,
+        },
+        {
+            "key": "limit_ai_listings",
+            "label": listings_label,
+            "enabled": True,
+            "is_limit": True,
+            "starts_unavailable_group": False,
+        },
     ]
+
+
+def _build_plan_feature_rows(
+    enabled_flags: dict[str, bool] | frozenset[str],
+    *,
+    capacity_rows: list[dict[str, object]],
+    max_seats: int | None = None,
+) -> list[dict[str, object]]:
+    """Builds uniform landing rows: capacity limits -> starter -> enabled flags -> disabled flags at bottom."""
+    enabled_rows: list[dict[str, object]] = list(capacity_rows)
+    enabled_rows.extend(
+        {
+            "key": f"starter_{idx}",
+            "label": label,
+            "enabled": True,
+            "is_limit": False,
+            "starts_unavailable_group": False,
+        }
+        for idx, label in enumerate(BASE_STARTER_FEATURE_LABELS)
+    )
+    disabled_rows: list[dict[str, object]] = []
     is_mapping = isinstance(enabled_flags, dict)
-    for meta in FEATURE_FLAG_META:
-        key = meta["key"]
-        if key == "public_storefront":
+
+    ordered_keys = list(LANDING_FEATURE_ORDER) + [
+        meta["key"]
+        for meta in FEATURE_FLAG_META
+        if meta["key"] != "public_storefront" and meta["key"] not in LANDING_FEATURE_ORDER
+    ]
+    for key in ordered_keys:
+        meta = _FEATURE_FLAG_META_BY_KEY.get(key)
+        if not meta or key == "public_storefront":
             continue
         is_enabled = bool(enabled_flags.get(key)) if is_mapping else (key in enabled_flags)
-        rows.append({"key": key, "label": meta["label"], "enabled": is_enabled})
-    return rows
+        label = meta["label"]
+        if key == "team_assistants" and is_enabled and max_seats and max_seats > 1:
+            label = _("Team & Assistant Seats (up to %(seats)s seats)") % {"seats": max_seats}
+        row = {
+            "key": key,
+            "label": label,
+            "enabled": is_enabled,
+            "is_limit": False,
+            "starts_unavailable_group": False,
+        }
+        if is_enabled:
+            enabled_rows.append(row)
+        else:
+            disabled_rows.append(row)
+
+    if disabled_rows:
+        disabled_rows[0]["starts_unavailable_group"] = True
+    return enabled_rows + disabled_rows
 
 
 def _annotate_landing_plan(plan: Plan, active_lang: str) -> Plan:
@@ -131,13 +250,21 @@ def _annotate_landing_plan(plan: Plan, active_lang: str) -> Plan:
         if (plan.is_default or not plan.enabled_feature_labels)
         else []
     )
-    plan.feature_rows = _build_plan_feature_rows(flags)
     metrics = compute_ai_listing_metrics(
         plan.monthly_ai_credits,
         plan.monthly_ai_credits,
         plan.credit_weights,
     )
     plan.estimated_monthly_ai_listings = metrics["estimated_monthly_ai_listings"]
+    capacity_rows = _build_capacity_rows(
+        active_products=plan.max_active_products,
+        ai_listings=plan.estimated_monthly_ai_listings,
+    )
+    plan.feature_rows = _build_plan_feature_rows(
+        flags,
+        capacity_rows=capacity_rows,
+        max_seats=plan.max_seats,
+    )
     return plan
 
 
@@ -155,8 +282,14 @@ def _build_landing_context(request, registration_form=None, *, scroll_to_registe
         "plans": public_plans,
         "default_plan": default_plan,
         "public_plan_count": len(public_plans),
-        "preview_pro_feature_rows": _build_plan_feature_rows(PREVIEW_PRO_ENABLED_FLAGS),
-        "preview_team_feature_rows": _build_plan_feature_rows(PREVIEW_TEAM_ENABLED_FLAGS),
+        "preview_pro_feature_rows": _build_plan_feature_rows(
+            PREVIEW_PRO_ENABLED_FLAGS,
+            capacity_rows=_build_capacity_rows(qualitative_tier="pro"),
+        ),
+        "preview_team_feature_rows": _build_plan_feature_rows(
+            PREVIEW_TEAM_ENABLED_FLAGS,
+            capacity_rows=_build_capacity_rows(qualitative_tier="team"),
+        ),
         "registration_form": registration_form or SaaSRegistrationForm(request=request),
         "scroll_to_register": scroll_to_register,
     }
