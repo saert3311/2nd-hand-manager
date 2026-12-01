@@ -1374,3 +1374,8 @@ Implement [`docs/prds/PRD-simplify-ai-credits.md`](file:///C:/Users/Jose/.gemini
    - Hide `#navAiCapacityAlert` in sticky navbar above `20%` remaining; surface amber/rose warning pill at `low`/`exhausted`.
    - Remove `#intakeCreditCostPill` and its JS ticker from `intake.html`.
    - Render `#dashboardAiGauge` (`%` visual bar) on `/dashboard/`, `#accountAiCapacityCard` (`%`, `~listings`, bar, reset date, Fair Use note) on `/account/`, `Deep AI` cue on Web Research in `product_detail.html`, and unlimited-manual-editing reassurance on `entitlement_denied.html`.
+
+---
+
+### Uniform Landing Plan Cards Refinement (`uniform-plan-cards`)
+- Fold `active products` and `AI listings / month` into 2 bold capacity bullets at the top of `feature_rows` (qualitative copy on Coming Soon Pro/Team previews), remove the DB-only `<dl>` table from `landing.html`, align price (`min-h-[40px]`) and desktop description (`md:min-h-[60px]`) slots across all 3 cards, order feature flags canonically (`LANDING_FEATURE_ORDER`), and partition enabled (`✓`) rows above a dashed hairline divider (`starts_unavailable_group`) with all unavailable (`✕`) rows grouped at the bottom.
