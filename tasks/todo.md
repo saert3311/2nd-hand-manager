@@ -5170,12 +5170,12 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 #### Task 291: Backend Capacity Bullets & Bottom-Grouped Unavailable `feature_rows` (`inventory/views_saas.py`)
 **Description:** Add `LANDING_FEATURE_ORDER` and `_build_capacity_rows()`, update `_build_plan_feature_rows()` to partition enabled (`✓`) rows above disabled (`✕`) rows with `starts_unavailable_group`, and show `(up to N seats)` when `max_seats > 1`.
 **Acceptance criteria:**
-- [ ] All cards expose 13 uniformly ordered rows (`is_limit` capacity rows -> starter -> enabled flags -> disabled flags at bottom).
+- [x] All cards expose 13 uniformly ordered rows (`is_limit` capacity rows -> starter -> enabled flags -> disabled flags at bottom).
 
 #### Task 292: Uniform Plan Card Templates, Spanish Translations & Regression Tests
 **Description:** Remove `<dl>` from `landing.html`, align price/description heights across all 3 cards, render `is_limit` bolding and dashed divider in `_plan_feature_list.html`, compile Spanish translations, update `tests/test_saas_auth.py` and `CHANGELOG.md`, and pass all 5 CLI quality gates.
 **Acceptance criteria:**
-- [ ] All 5 CLI quality gates and 100% of `manage.py test` pass.
+- [x] All 5 CLI quality gates and 100% of `manage.py test` pass.
 
 #### Task 293: Tier 2 Audit on Uniform Plan Cards & Refresh Local Dev Server
 **Description:** Restart local dev daemon with latest code, run `code-reviewer` + live `browser` subagent across `1440×900`, `390×844`, `360×800`, and `320×711` verifying equal card alignment and zero overflow, and present updated Merge Readiness Packet.

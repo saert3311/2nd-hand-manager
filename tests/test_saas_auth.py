@@ -526,7 +526,8 @@ class SaaSLandingRevampAndLegalTests(TestCase):
         self.assertNotContains(resp_es, "Por qué los vendedores activos están cambiando su forma de publicar")
         self.assertContains(resp_es, "Antes → Después IA")
         self.assertContains(resp_es, "Anuncio IA listo")
-        self.assertContains(resp_es, "Anuncios con IA / mes")
+        self.assertContains(resp_es, "50 productos activos")
+        self.assertContains(resp_es, "Hasta ~50 anuncios con IA / mes")
         self.assertNotContains(resp_es, "1 crédito = identificación")
         self.assertContains(resp_es, "bosch 12v funciona bien 2 bat + cargador")
         self.assertContains(resp_es, 'id="volumeGrowthSection"')
@@ -622,21 +623,41 @@ class SaaSLandingRevampAndLegalTests(TestCase):
     )
     def test_phase_60o_plan_feature_rows_before_after_mockup_antibot_and_mobile_volume_hide(self):
         from inventory.models import Plan
-        from inventory.services.plan_service import FEATURE_FLAG_META, set_plan_public
+        from inventory.services.plan_service import FEATURE_FLAG_META, set_plan_active, set_plan_public
         from inventory.views_saas import BASE_STARTER_FEATURE_LABELS
 
-        expected_keys = [f"starter_{idx}" for idx in range(len(BASE_STARTER_FEATURE_LABELS))] + [
-            meta["key"] for meta in FEATURE_FLAG_META if meta["key"] != "public_storefront"
-        ]
+        expected_keys = (
+            ["limit_products", "limit_ai_listings"]
+            + [f"starter_{idx}" for idx in range(len(BASE_STARTER_FEATURE_LABELS))]
+            + [meta["key"] for meta in FEATURE_FLAG_META if meta["key"] != "public_storefront"]
+        )
+        expected_key_set = set(expected_keys)
 
-        # 1. Launch mode (1 public plan + Pro & Team preview cards): unified feature_rows, Before->After only, anti-bot, hidden md:block
+        def assert_uniform_rows(rows):
+            self.assertEqual(len(rows), len(expected_keys))
+            self.assertEqual({r["key"] for r in rows}, expected_key_set)
+            self.assertEqual([r["key"] for r in rows[:2]], ["limit_products", "limit_ai_listings"])
+            self.assertTrue(all(r["is_limit"] for r in rows[:2]))
+            self.assertFalse(any(r["is_limit"] for r in rows[2:]))
+            # Enabled rows strictly precede disabled rows
+            enabled_flags = [r["enabled"] for r in rows]
+            self.assertEqual(enabled_flags, sorted(enabled_flags, reverse=True))
+            starts = [idx for idx, r in enumerate(rows) if r["starts_unavailable_group"]]
+            if False in enabled_flags:
+                self.assertEqual(starts, [enabled_flags.index(False)])
+            else:
+                self.assertEqual(starts, [])
+
+        # 1. Launch mode (1 public plan + Pro & Team preview cards): uniform 13-row checklists, Before->After only, anti-bot, hidden md:block
         resp_en = self.client.get("/", HTTP_ACCEPT_LANGUAGE="en")
         self.assertEqual(resp_en.status_code, 200)
         plans = resp_en.context["plans"]
         self.assertEqual(len(plans), 1)
-        self.assertEqual([r["key"] for r in plans[0].feature_rows], expected_keys)
-        self.assertEqual([r["key"] for r in resp_en.context["preview_pro_feature_rows"]], expected_keys)
-        self.assertEqual([r["key"] for r in resp_en.context["preview_team_feature_rows"]], expected_keys)
+        assert_uniform_rows(plans[0].feature_rows)
+        assert_uniform_rows(resp_en.context["preview_pro_feature_rows"])
+        assert_uniform_rows(resp_en.context["preview_team_feature_rows"])
+        self.assertEqual(plans[0].feature_rows[0]["label"], "50 active products")
+        self.assertEqual(plans[0].feature_rows[1]["label"], "Up to ~50 AI listings / month")
 
         pro_map = {r["key"]: r["enabled"] for r in resp_en.context["preview_pro_feature_rows"]}
         self.assertTrue(pro_map["ai_pricing"])
@@ -650,6 +671,8 @@ class SaaSLandingRevampAndLegalTests(TestCase):
 
         self.assertContains(resp_en, "Included:")
         self.assertContains(resp_en, "Not included:")
+        self.assertContains(resp_en, "Higher active product capacity")
+        self.assertContains(resp_en, "High-volume shop catalog capacity")
         self.assertContains(resp_en, "Before → After AI")
         self.assertNotContains(resp_en, "tabMockupInventory")
         self.assertNotContains(resp_en, "mockupPanelInventory")
@@ -666,21 +689,23 @@ class SaaSLandingRevampAndLegalTests(TestCase):
         self.assertEqual(resp_es.status_code, 200)
         self.assertContains(resp_es, "Incluido:")
         self.assertContains(resp_es, "No incluido:")
+        self.assertContains(resp_es, "Mayor capacidad de productos activos")
         self.assertContains(resp_es, "Anti-bots · 1 toque")
         self.assertContains(resp_es, "Sin bots automáticos: publica seguro sin riesgo de bloqueos")
 
-        # 2. Multi-plan mode (public_plan_count >= 2): DB plans render dynamic enabled & disabled rows
-        from inventory.services.plan_service import set_plan_active
-
+        # 2. Multi-plan mode (public_plan_count >= 2): DB plans render capacity bullets, seat counts, & bottom-grouped unavailable items
         pro_plan = Plan.objects.get(code="solo-pro")
+        team_plan = Plan.objects.get(code="shop-team")
         set_plan_active(pro_plan, active=True)
         set_plan_public(pro_plan, public=True)
+        set_plan_active(team_plan, active=True)
+        set_plan_public(team_plan, public=True)
         try:
             multi_resp = self.client.get("/", HTTP_ACCEPT_LANGUAGE="en")
             self.assertEqual(multi_resp.status_code, 200)
-            self.assertEqual(multi_resp.context["public_plan_count"], 2)
+            self.assertEqual(multi_resp.context["public_plan_count"], 3)
             for db_plan in multi_resp.context["plans"]:
-                self.assertEqual([r["key"] for r in db_plan.feature_rows], expected_keys)
+                assert_uniform_rows(db_plan.feature_rows)
             pro_db_plan = next(p for p in multi_resp.context["plans"] if p.code == "solo-pro")
             pro_db_map = {r["key"]: r["enabled"] for r in pro_db_plan.feature_rows}
             self.assertTrue(pro_db_map["ai_pricing"])
@@ -699,12 +724,34 @@ class SaaSLandingRevampAndLegalTests(TestCase):
                 pro_section,
                 r"Not included:</span>\s*<span[^>]*>AI Web Research</span>",
             )
-            self.assertContains(multi_resp, "Included:")
-            self.assertContains(multi_resp, "Not included:")
-            self.assertContains(multi_resp, "AI listings / month")
-            self.assertContains(multi_resp, "~250")
+            self.assertContains(multi_resp, "250 active products")
+            self.assertContains(multi_resp, "Up to ~250 AI listings / month")
+            self.assertContains(multi_resp, "Team &amp; Assistant Seats (up to 5 seats)")
             self.assertNotContains(multi_resp, "1 credit = photo identification")
+
+            multi_es = self.client.get("/", HTTP_ACCEPT_LANGUAGE="es")
+            self.assertContains(multi_es, "Equipo y asistentes (hasta 5 usuarios)")
+
+            # Out-of-order flag on custom DB plan still sorts enabled above disabled
+            orig_flags = dict(pro_plan.feature_flags)
+            pro_plan.feature_flags = {
+                **orig_flags,
+                "ai_pricing": False,
+                "inventory_pallets": True,
+            }
+            pro_plan.save(update_fields=["feature_flags"])
+            try:
+                custom_resp = self.client.get("/", HTTP_ACCEPT_LANGUAGE="en")
+                custom_pro = next(p for p in custom_resp.context["plans"] if p.code == "solo-pro")
+                assert_uniform_rows(custom_pro.feature_rows)
+                keys_order = [r["key"] for r in custom_pro.feature_rows]
+                self.assertLess(keys_order.index("inventory_pallets"), keys_order.index("ai_pricing"))
+            finally:
+                pro_plan.feature_flags = orig_flags
+                pro_plan.save(update_fields=["feature_flags"])
         finally:
+            set_plan_public(team_plan, public=False)
+            set_plan_active(team_plan, active=False)
             set_plan_public(pro_plan, public=False)
             set_plan_active(pro_plan, active=False)
 

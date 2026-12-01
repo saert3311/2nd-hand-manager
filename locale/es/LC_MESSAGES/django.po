@@ -7906,3 +7906,36 @@ msgstr ""
 
 msgid "View Plan & Capacity"
 msgstr "Ver plan y capacidad"
+
+msgid "Higher active product capacity"
+msgstr "Mayor capacidad de productos activos"
+
+msgid "Higher monthly AI listings"
+msgstr "Más anuncios con IA al mes"
+
+msgid "High-volume shop catalog capacity"
+msgstr "Catálogo de alto volumen para tienda"
+
+msgid "High-volume monthly AI listings"
+msgstr "Anuncios con IA de alto volumen al mes"
+
+#, python-format
+msgid "%(count)s active products"
+msgstr "%(count)s productos activos"
+
+msgid "Unlimited active products"
+msgstr "Productos activos ilimitados"
+
+#, python-format
+msgid "Up to ~%(count)s AI listings / month"
+msgstr "Hasta ~%(count)s anuncios con IA / mes"
+
+msgid "Unlimited monthly AI listings"
+msgstr "Anuncios con IA ilimitados al mes"
+
+msgid "0 AI listings / month"
+msgstr "0 anuncios con IA / mes"
+
+#, python-format
+msgid "Team & Assistant Seats (up to %(seats)s seats)"
+msgstr "Equipo y asistentes (hasta %(seats)s usuarios)"
