@@ -7771,3 +7771,26 @@ msgid ""
 msgstr ""
 "Meta Pixel activado. Añade un ID de etiqueta numérico o configura "
 "META_PIXEL_ID en .env para iniciar el seguimiento."
+
+
+msgid ""
+"Control your inventory, create real AI listings, and sell on Marketplaces "
+"without bots or account blocks."
+msgstr ""
+"Controla tu inventario, crea anuncios con IA de verdad y vende en "
+"Marketplaces sin bots ni bloqueos."
+
+msgid "No credit card · 1-minute setup · Zero bots, zero risk of account blocks"
+msgstr "Sin tarjeta · Listo en 1 minuto · Cero bots, cero riesgo de bloqueos"
+
+msgid "Anti-bot · 1 tap"
+msgstr "Anti-bots · 1 toque"
+
+msgid "No automated bots: publish safely without risking blocks"
+msgstr "Sin bots automáticos: publica seguro sin riesgo de bloqueos"
+
+msgid "Included:"
+msgstr "Incluido:"
+
+msgid "Not included:"
+msgstr "No incluido:"

@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **SaaS Landing UX Refinements, Plan Comparison Matrix & Multi-Page Mobile Overflow Audit (Phase 60O — `inventory/views_saas.py`, `inventory/templates/saas/landing.html`, `inventory/templates/saas/_plan_feature_list.html`, `inventory/templates/saas/verify_email_pending.html`, `locale/es/LC_MESSAGES/django.po`, `tests/test_saas_auth.py`, `tests/test_mobile_overflow_audit.py`)**:
+  - **Unified Enabled vs. Disabled Plan Checklists (`_build_plan_feature_rows`, `_plan_feature_list.html`):** Rendered identical ordered starter + non-internal feature-flag checklists (`✓` included vs. `✕` dimmed not included with `sr-only` accessibility labels and WCAG AA contrast) across both dynamic DB plans (`plans`) and launch-phase `Pro Plan` / `Team Plan` preview cards (`preview_pro_feature_rows`, `preview_team_feature_rows`).
+  - **Hero Before → After AI Showcase & Mobile Volume Visibility (`saas/landing.html`):** Simplified `#heroPhoneMockup` to render **Before → After AI** directly (removing `#tabMockupInventory`, `#mockupPanelInventory`, and dead mockup tab JS), and hid `#volumeGrowthSection` on mobile viewports (`< 768px`) via `hidden md:block`.
+  - **Concise Anti-Bot / Anti-Blocking Copy:** Updated Hero `<h1>`, Hero trust micro-copy, and Step 3 cues in-place across EN & ES to emphasize zero-bot, block-safe publishing without adding text volume.
+  - **Multi-Page Mobile Overflow Remediation:** Added Playwright sweep (`tests/test_mobile_overflow_audit.py`) across 19 public SaaS/auth and authenticated workspace routes at `390×844`, `360×800` (OPPO A74), and `320×711` in EN & ES, and hardened email wrapping (`[&_strong]:break-all`) in `verify_email_pending.html`.
+
 ### Fixed
 - **Test Suite & CI/CD Hardening (Review Remediation)**:
   - **Stateless Asset Middleware & Tablet Navbar (`inventory/middleware.py`, `inventory/templates/inventory/base.html`)**: Expanded `CurrentUserMiddleware` stateless bypass to `/static/`, `/media/`, and `/favicon.ico` alongside `/sw.js` and `/manifest.json` (eliminating `sqlite3.InterfaceError` DB session contention on concurrent browser image loads), and raised the desktop navbar breakpoint from `md:` (`768px`) to `lg:` (`1024px`) to fix a genuine `768×1024` horizontal overflow.

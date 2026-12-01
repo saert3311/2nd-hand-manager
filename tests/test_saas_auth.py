@@ -266,14 +266,17 @@ class SaaSAuthAndRoutingTests(TestCase):
         # 1. Spanish landing funnel renders all directive sections & PageView pixel (no CompleteRegistration yet)
         landing_es = self.client.get("/", HTTP_ACCEPT_LANGUAGE="es")
         self.assertEqual(landing_es.status_code, 200)
-        self.assertContains(landing_es, "Controla tu inventario, prepara anuncios con IA de verdad")
+        self.assertContains(
+            landing_es,
+            "Controla tu inventario, crea anuncios con IA de verdad y vende en Marketplaces sin bots ni bloqueos.",
+        )
         self.assertContains(landing_es, "De tu móvil a Marketplaces")
         self.assertNotContains(landing_es, "en 3 pasos sin pensar")
         self.assertContains(landing_es, "especiales de lanzamiento")
         self.assertContains(landing_es, "Activa tu acceso gratuito hoy")
         self.assertContains(landing_es, "Crear mi cuenta gratis")
         self.assertContains(landing_es, "No es obligatorio y puedes usar ambos")
-        self.assertContains(landing_es, "Sin tarjeta de crédito · Configuración en 1 minuto · Tu cuenta y tus valoraciones siempre bajo tu control")
+        self.assertContains(landing_es, "Sin tarjeta · Listo en 1 minuto · Cero bots, cero riesgo de bloqueos")
         self.assertContains(landing_es, "Deja de llevar tus ventas a ciegas")
         self.assertContains(landing_es, "Probado y funcionando al 100 %")
         self.assertContains(landing_es, "fbq('init', '123456789012345')")
@@ -609,4 +612,77 @@ class SaaSLandingRevampAndLegalTests(TestCase):
     def test_legal_pages_return_404_in_storefront_mode(self):
         self.assertEqual(self.client.get("/privacy/").status_code, 404)
         self.assertEqual(self.client.get("/terms/").status_code, 404)
+
+    @override_settings(
+        ROOT_URLCONF="config.urls_saas",
+        IS_SAAS_MODE=True,
+        APP_MODE="saas",
+    )
+    def test_phase_60o_plan_feature_rows_before_after_mockup_antibot_and_mobile_volume_hide(self):
+        from inventory.models import Plan
+        from inventory.services.plan_service import FEATURE_FLAG_META, set_plan_public
+        from inventory.views_saas import BASE_STARTER_FEATURE_LABELS
+
+        expected_keys = [f"starter_{idx}" for idx in range(len(BASE_STARTER_FEATURE_LABELS))] + [
+            meta["key"] for meta in FEATURE_FLAG_META if meta["key"] != "public_storefront"
+        ]
+
+        # 1. Launch mode (1 public plan + Pro & Team preview cards): unified feature_rows, Before->After only, anti-bot, hidden md:block
+        resp_en = self.client.get("/", HTTP_ACCEPT_LANGUAGE="en")
+        self.assertEqual(resp_en.status_code, 200)
+        plans = resp_en.context["plans"]
+        self.assertEqual(len(plans), 1)
+        self.assertEqual([r["key"] for r in plans[0].feature_rows], expected_keys)
+        self.assertEqual([r["key"] for r in resp_en.context["preview_pro_feature_rows"]], expected_keys)
+        self.assertEqual([r["key"] for r in resp_en.context["preview_team_feature_rows"]], expected_keys)
+
+        pro_map = {r["key"]: r["enabled"] for r in resp_en.context["preview_pro_feature_rows"]}
+        self.assertTrue(pro_map["ai_pricing"])
+        self.assertTrue(pro_map["ai_policy_analyzer"])
+        self.assertTrue(pro_map["marketplace_sync"])
+        self.assertTrue(pro_map["push_notifications"])
+        self.assertFalse(pro_map["ai_web_search"])
+        self.assertFalse(pro_map["inventory_pallets"])
+        self.assertFalse(pro_map["team_assistants"])
+        self.assertTrue(all(r["enabled"] for r in resp_en.context["preview_team_feature_rows"]))
+
+        self.assertContains(resp_en, "Included:")
+        self.assertContains(resp_en, "Not included:")
+        self.assertContains(resp_en, "Before → After AI")
+        self.assertNotContains(resp_en, "tabMockupInventory")
+        self.assertNotContains(resp_en, "mockupPanelInventory")
+        self.assertContains(resp_en, 'id="volumeGrowthSection" class="hidden md:block')
+        self.assertContains(
+            resp_en,
+            "Control your inventory, create real AI listings, and sell on Marketplaces without bots or account blocks.",
+        )
+        self.assertContains(resp_en, "No credit card · 1-minute setup · Zero bots, zero risk of account blocks")
+        self.assertContains(resp_en, "Anti-bot · 1 tap")
+        self.assertContains(resp_en, "No automated bots: publish safely without risking blocks")
+
+        resp_es = self.client.get("/", HTTP_ACCEPT_LANGUAGE="es")
+        self.assertEqual(resp_es.status_code, 200)
+        self.assertContains(resp_es, "Incluido:")
+        self.assertContains(resp_es, "No incluido:")
+        self.assertContains(resp_es, "Anti-bots · 1 toque")
+        self.assertContains(resp_es, "Sin bots automáticos: publica seguro sin riesgo de bloqueos")
+
+        # 2. Multi-plan mode (public_plan_count >= 2): DB plans render dynamic enabled & disabled rows
+        from inventory.services.plan_service import set_plan_active
+
+        pro_plan = Plan.objects.get(code="solo-pro")
+        set_plan_active(pro_plan, active=True)
+        set_plan_public(pro_plan, public=True)
+        try:
+            multi_resp = self.client.get("/", HTTP_ACCEPT_LANGUAGE="en")
+            self.assertEqual(multi_resp.status_code, 200)
+            self.assertEqual(multi_resp.context["public_plan_count"], 2)
+            for db_plan in multi_resp.context["plans"]:
+                self.assertEqual([r["key"] for r in db_plan.feature_rows], expected_keys)
+            self.assertContains(multi_resp, "Included:")
+            self.assertContains(multi_resp, "Not included:")
+        finally:
+            set_plan_public(pro_plan, public=False)
+            set_plan_active(pro_plan, active=False)
+
 

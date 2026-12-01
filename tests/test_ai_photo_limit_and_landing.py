@@ -389,19 +389,21 @@ class Phase60KSaaSLandingCopyTests(TestCase):
         self.assertNotIn("manual paste", html_en.lower())
         self.assertNotIn("by hand", html_en.lower())
         self.assertIn("Marketplaces", html_en)
-        self.assertIn("ready for Marketplaces in seconds", html_en)
+        self.assertIn("sell on Marketplaces without bots or account blocks", html_en)
         self.assertIn("1-tap ready listing kit for any Marketplace", html_en)
         self.assertIn("so you grab the kit in 1 tap and publish", html_en)
         self.assertIn("AI photo identification &amp; structured listing copy", html_en)
-        self.assertIn("Custom descriptions tailored for major marketplaces", html_en)
+        self.assertIn("tailored marketplace copy, and policy checks", html_en)
 
-        # Ensure Web Research moved from Pro card to Team card
+        # Ensure Web Research is disabled (Not included) on Pro card and enabled (Included) on Team card
         pro_card_start = html_en.index("Pro Plan")
         team_card_start = html_en.index("Team Plan")
         pro_card_html = html_en[pro_card_start:team_card_start]
         team_card_html = html_en[team_card_start:]
-        self.assertNotIn("AI web research on exact model codes", pro_card_html)
-        self.assertIn("AI web research on exact model codes", team_card_html)
+        self.assertIn("Not included:", pro_card_html)
+        self.assertIn("AI Web Research", pro_card_html)
+        self.assertIn("Included:", team_card_html)
+        self.assertIn("AI Web Research", team_card_html)
 
         # 3. Landing ES checks: Spanish positioning, zero Wallapop/Vinted, zero 'manual'/'a mano'/'copiar y pegar',
         #    Pro vs Team alignment
@@ -416,11 +418,11 @@ class Phase60KSaaSLandingCopyTests(TestCase):
         self.assertNotIn("manualmente", html_es.lower())
         self.assertNotIn("100 % manual", html_es.lower())
         self.assertIn("Herramienta ligera y directa", html_es)
-        self.assertIn("ten cada artículo listo para Marketplaces en segundos", html_es)
+        self.assertIn("vende en Marketplaces sin bots ni bloqueos", html_es)
         self.assertIn("Kit completo listo para publicar en cualquier Marketplace con 1 toque", html_es)
         self.assertIn("nunca conecta bots automatizados", html_es)
         self.assertIn("Identificación de fotos con IA y redacción estructurada de anuncios", html_es)
-        self.assertIn("Descripciones personalizadas para los principales marketplaces", html_es)
+        self.assertIn("referencias de precio, textos por marketplace y control de políticas", html_es)
 
         # 4. Shared legal footer hides Wallapop tagline; /terms/ retains legal non-affiliation disclaimer
         privacy_es = self.client.get(reverse("saas_privacy"), HTTP_ACCEPT_LANGUAGE="es")

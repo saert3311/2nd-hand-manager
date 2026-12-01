@@ -5076,35 +5076,35 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 #### Task 278: Build Unified `feature_rows` Plan Matrix Context (`inventory/views_saas.py`)
 **Description:** Add `PREVIEW_PRO_ENABLED_FLAGS`, `PREVIEW_TEAM_ENABLED_FLAGS`, and `_build_plan_feature_rows()` in `inventory/views_saas.py`, attach `plan.feature_rows` in `_annotate_landing_plan()` (preserving existing attributes), and expose `preview_pro_feature_rows` and `preview_team_feature_rows` in `_build_landing_context()`.
 **Acceptance criteria:**
-- [ ] Every DB plan (`plans`) and both launch preview cards (`preview_pro_feature_rows`, `preview_team_feature_rows`) share the exact same ordered feature keys (`BASE_STARTER_FEATURE_LABELS` + all 7 non-internal `FEATURE_FLAG_META` keys) with accurate boolean `enabled` flags.
+- [x] Every DB plan (`plans`) and both launch preview cards (`preview_pro_feature_rows`, `preview_team_feature_rows`) share the exact same ordered feature keys (`BASE_STARTER_FEATURE_LABELS` + all 7 non-internal `FEATURE_FLAG_META` keys) with accurate boolean `enabled` flags.
 
 ---
 
 #### Task 279: Update `saas/landing.html` (Plan Checklists, Before → After Hero Mockup, Anti-Bot Copy, Mobile Volume Hide)
 **Description:** Update `inventory/templates/saas/landing.html` to render `✓` / `✕` `feature_rows` across all plan cards with `sr-only` accessibility labels and WCAG AA contrast, simplify `#heroPhoneMockup` to Before → After AI only (removing `#tabMockupInventory`, `#mockupPanelInventory`, and dead tab JS), update Hero `<h1>`, trust line, and Step 3 cues with concise anti-bot copy, and add `hidden md:block` to `#volumeGrowthSection`.
 **Acceptance criteria:**
-- [ ] Hero `<h1>`, trust line, and Step 3 highlight anti-bot / block-safe publishing concisely; `#heroPhoneMockup` shows only Before → After AI; `#volumeGrowthSection` is hidden on `<768px`; all plan cards render unified `✓`/`✕` checklists.
+- [x] Hero `<h1>`, trust line, and Step 3 highlight anti-bot / block-safe publishing concisely; `#heroPhoneMockup` shows only Before → After AI; `#volumeGrowthSection` is hidden on `<768px`; all plan cards render unified `✓`/`✕` checklists.
 
 ---
 
 #### Task 280: Multi-Page Mobile Overflow Audit (`390×844`, `360×800`, `320×711`, EN & ES) & Remediation
 **Description:** Create `tests/test_mobile_overflow_audit.py` using Playwright (`StaticLiveServerTestCase` in `IS_SAAS_MODE=True`) to sweep all public SaaS/auth pages (`/`, `/register/`, `/login/`, `/verify-email/pending/`, `/password-reset/`, `/privacy/`, `/terms/`) and core authenticated workspace pages (`/dashboard/`, `/intake/`, `/products/<pk>/`, `/pallets/`, `/account/`, `/platform-admin/`, `/platform-admin/plans/`) at `390×844`, `360×800`, and `320×711` in EN & ES, and fix any overflowing elements found in templates.
 **Acceptance criteria:**
-- [ ] `document.documentElement.scrollWidth <= document.documentElement.clientWidth` passes on 100% of audited routes across `390×844`, `360×800`, and `320×711` in both EN and ES with zero `storefront/` edits.
+- [x] `document.documentElement.scrollWidth <= document.documentElement.clientWidth` passes on 100% of audited routes across `390×844`, `360×800`, and `320×711` in both EN and ES with zero `storefront/` edits.
 
 ---
 
 #### Task 281: Bilingual Spanish Translations (`locale/es/LC_MESSAGES/django.po`) & `compile_locales`
 **Description:** Add Spanish `msgstr` translations for all updated anti-bot strings and `"Included:"` / `"Not included:"` accessibility labels in `locale/es/LC_MESSAGES/django.po` and compile `django.mo`.
 **Acceptance criteria:**
-- [ ] `manage.py compile_locales` succeeds with zero errors and Spanish responses render all updated strings cleanly.
+- [x] `manage.py compile_locales` succeeds with zero errors and Spanish responses render all updated strings cleanly.
 
 ---
 
 #### Task 282: Automated Unit/View Tests, Changelog & CLI Quality Gates
 **Description:** Update/extend `tests/test_saas_auth.py` to cover `feature_rows`, multi-plan dynamic `✓`/`✕` rendering, Before → After mockup without inventory tab, `hidden md:block` on `#volumeGrowthSection`, and EN/ES anti-bot copy; update `CHANGELOG.md`; and run `ruff check .`, `manage.py check`, `manage.py compile_locales`, `manage.py makemigrations --check --dry-run`, and `manage.py test`.
 **Acceptance criteria:**
-- [ ] All 5 CLI quality gates and 100% of `manage.py test` pass cleanly.
+- [x] All 5 CLI quality gates and 100% of `manage.py test` pass cleanly.
 
 ---
 
