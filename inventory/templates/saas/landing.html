@@ -138,7 +138,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
         <div class="lg:col-span-7 min-w-0">
           <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#0D1B3E] leading-[1.08] break-words">
-            {% trans "Control your inventory, prepare real AI listings, and have every item ready for Marketplaces in seconds." %}
+            {% trans "Control your inventory, create real AI listings, and sell on Marketplaces without bots or account blocks." %}
           </h1>
 
           <p class="mt-4 text-base sm:text-lg text-[#4A5568] leading-relaxed max-w-2xl">
@@ -155,113 +155,59 @@
           </div>
 
           <p class="mt-3 text-xs sm:text-sm font-semibold text-[#0D1B3E] break-words">
-            {% trans "No credit card · 1-minute setup · Your account and ratings always under your control" %}
+            {% trans "No credit card · 1-minute setup · Zero bots, zero risk of account blocks" %}
           </p>
           <p class="mt-1 text-xs sm:text-sm text-[#4A5568] break-words">
             {% blocktrans with name=default_plan.display_name|default_if_none:"Free Trial" items=default_plan.max_active_products|default_if_none:50 credits=default_plan.monthly_ai_credits|default_if_none:100 %}{{ name }} includes {{ items }} active products and {{ credits }} monthly AI credits.{% endblocktrans %}
           </p>
         </div>
 
-        <!-- Interactive HTML/CSS Before -> After Smartphone Mockup -->
+        <!-- Before -> After AI Smartphone Mockup -->
         <div class="lg:col-span-5 min-w-0">
           <div id="heroPhoneMockup"
                class="max-w-[360px] w-full mx-auto rounded-[2rem] border-[6px] border-[#0D1B3E] bg-white shadow-xl overflow-hidden">
             <!-- Phone Top Chrome -->
-            <div class="bg-[#0D1B3E] text-white px-4 py-2.5 flex items-center justify-between text-xs">
-              <span class="font-bold tracking-tight flex items-center gap-2">
+            <div class="bg-[#0D1B3E] text-white px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
+              <span class="font-bold tracking-tight flex items-center gap-2 min-w-0">
                 <span class="w-5 h-5 rounded-md bg-white inline-flex items-center justify-center shrink-0">
                   <img src="{% static 'inventory/img/logo-mark.png' %}" alt="" aria-hidden="true" class="w-4 h-4 object-contain">
                 </span>
-                <span>{{ SAAS_BRAND_NAME|default:"Rápido Pack" }}</span>
+                <span class="truncate">{{ SAAS_BRAND_NAME|default:"Rápido Pack" }}</span>
               </span>
-              <span class="font-bold text-[#3FE8A3] tabular-nums">
+              <span class="font-bold text-[#3FE8A3] tabular-nums shrink-0">
                 ⚡ {{ default_plan.monthly_ai_credits|default_if_none:100 }} cr
               </span>
             </div>
 
-            <!-- Interactive Screen Tabs -->
-            <div role="tablist"
-                 aria-label="{% trans 'Mobile workspace preview tabs' %}"
-                 class="grid grid-cols-2 border-b border-slate-200 bg-[#F7FAFC] p-1 gap-1">
-              <button type="button"
-                      id="tabMockupInventory"
-                      role="tab"
-                      aria-selected="true"
-                      aria-controls="mockupPanelInventory"
-                      class="py-2 px-2 rounded-xl text-xs font-bold bg-white text-[#0D1B3E] shadow-sm border border-slate-200 transition-colors min-h-[44px]">
-                📋 {% trans "Inventory Panel" %}
-              </button>
-              <button type="button"
-                      id="tabMockupAi"
-                      role="tab"
-                      aria-selected="false"
-                      aria-controls="mockupPanelAi"
-                      class="py-2 px-2 rounded-xl text-xs font-bold text-[#4A5568] hover:text-[#0D1B3E] transition-colors min-h-[44px]">
-                ✨ {% trans "Before → After AI" %}
-              </button>
+            <!-- Before -> After Header Strip -->
+            <div class="bg-[#F7FAFC] border-b border-slate-200 px-3.5 py-2 flex items-center justify-between gap-2 text-xs font-bold text-[#0D1B3E]">
+              <span>✨ {% trans "Before → After AI" %}</span>
+              <span class="text-[#0A7B79] font-semibold shrink-0">{% trans "Anti-bot · 1 tap" %}</span>
             </div>
 
-            <!-- Screen 1: Organized Inventory Panel -->
-            <div id="mockupPanelInventory"
-                 role="tabpanel"
-                 aria-labelledby="tabMockupInventory"
-                 class="p-3.5 space-y-2.5 bg-[#F7FAFC]">
-              <div class="flex items-center justify-between text-xs text-[#4A5568] px-1">
-                <span class="font-bold text-[#0D1B3E]">{% trans "Ordered stock" %}</span>
-                <span class="font-semibold text-[#0A7B79] tabular-nums">12 {% trans "active" %}</span>
-              </div>
-
-              <div class="rounded-xl bg-white border border-slate-200 p-2.5 flex items-center justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="text-xs font-bold text-[#0D1B3E] truncate">Bosch GSR 12V Taladro</div>
-                  <div class="text-xs text-[#4A5568] mt-0.5 tabular-nums">65 € · <span class="text-[#0A7B79] font-semibold">{% trans "Ready" %}</span></div>
-                </div>
-                <span class="text-xs font-bold text-[#0A7B79] shrink-0">✓ IA</span>
-              </div>
-
-              <div class="rounded-xl bg-white border border-slate-200 p-2.5 flex items-center justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="text-xs font-bold text-[#0D1B3E] truncate">Sony WH-1000XM4 Negro</div>
-                  <div class="text-xs text-[#4A5568] mt-0.5 tabular-nums">145 € · <span class="text-sky-700 font-semibold">{% trans "Marketplaces" %}</span></div>
-                </div>
-                <span class="text-xs font-bold text-sky-800 shrink-0">{% trans "Live" %}</span>
-              </div>
-
-              <div class="rounded-xl bg-white border border-slate-200 p-2.5 flex items-center justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="text-xs font-bold text-[#0D1B3E] truncate">Cafetera De'Longhi Dedica</div>
-                  <div class="text-xs text-[#4A5568] mt-0.5 tabular-nums">89 € · <span class="text-amber-800 font-semibold">{% trans "Draft" %}</span></div>
-                </div>
-                <span class="text-xs font-bold text-[#0D1B3E] shrink-0">1 cr</span>
-              </div>
-            </div>
-
-            <!-- Screen 2: Real Before -> After Input/Output Card -->
-            <div id="mockupPanelAi"
-                 role="tabpanel"
-                 aria-labelledby="tabMockupAi"
-                 class="hidden p-3.5 space-y-2.5 bg-[#F7FAFC]">
-              <!-- Raw Seller Input -->
+            <!-- Real Before -> After Input/Output Showcase -->
+            <div id="mockupPanelAi" class="p-3.5 space-y-2.5 bg-[#F7FAFC]">
+              <!-- Raw Seller Input (Before) -->
               <div class="rounded-xl bg-white border border-slate-200 p-2.5">
-                <div class="flex items-center justify-between text-xs font-bold text-[#4A5568] mb-1">
+                <div class="flex items-center justify-between gap-2 text-xs font-bold text-[#4A5568] mb-1">
                   <span>📷 {% trans "Your quick input" %}</span>
-                  <span class="text-[#0A7B79]">3 WebP</span>
+                  <span class="text-[#0A7B79] shrink-0">3 WebP</span>
                 </div>
-                <p class="text-xs text-[#0D1B3E] font-medium bg-[#F7FAFC] rounded-lg px-2.5 py-1.5 border border-slate-200">
+                <p class="text-xs text-[#0D1B3E] font-medium bg-[#F7FAFC] rounded-lg px-2.5 py-1.5 border border-slate-200 break-words">
                   "bosch 12v funciona bien 2 bat + cargador"
                 </p>
               </div>
 
-              <!-- Structured AI Output -->
+              <!-- Structured AI Output (After) -->
               <div class="rounded-xl bg-white border border-[#12B3B0]/50 p-3 space-y-2">
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-xs font-bold text-[#0A7B79]">✨ {% trans "AI Output · 2 credits" %}</span>
-                  <span class="text-xs font-extrabold text-[#0D1B3E] tabular-nums">65 €</span>
+                  <span class="text-xs font-extrabold text-[#0D1B3E] tabular-nums shrink-0">65 €</span>
                 </div>
-                <div class="text-xs sm:text-sm font-extrabold text-[#0D1B3E] leading-snug">
+                <div class="text-xs sm:text-sm font-extrabold text-[#0D1B3E] leading-snug break-words">
                   {% trans "Bosch GSR 12V-15 Professional Cordless Drill + 2 Batteries & Case" %}
                 </div>
-                <p class="text-xs text-[#4A5568] leading-relaxed">
+                <p class="text-xs text-[#4A5568] leading-relaxed break-words">
                   {% trans "Tested and working 100%. Includes 2 lithium batteries, fast charger, and original hard case. Clean chuck, ready for immediate pickup or shipping." %}
                 </p>
                 <div class="pt-1.5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100">
@@ -335,7 +281,7 @@
             <div>
               <div class="flex items-center justify-between gap-2 mb-4">
                 <span class="w-8 h-8 rounded-full bg-[#0D1B3E] text-[#3FE8A3] font-display font-extrabold text-sm flex items-center justify-center tabular-nums">3</span>
-                <span class="text-xs font-bold text-[#0A7B79]">{% trans "Full control · 1 tap" %}</span>
+                <span class="text-xs font-bold text-[#0A7B79]">{% trans "Anti-bot · 1 tap" %}</span>
               </div>
               <h3 class="font-display text-lg font-bold text-[#0D1B3E]">
                 {% trans "Everything ready to launch on any Marketplace" %}
@@ -346,15 +292,15 @@
             </div>
             <div class="mt-5 pt-4 border-t border-slate-100 text-xs text-[#4A5568] space-y-1.5">
               <div class="font-semibold text-[#0D1B3E]">🔗 {% trans "1-tap listing kit + live URL & status tracking" %}</div>
-              <div>✓ {% trans "Direct account-safe publishing whenever you choose" %}</div>
+              <div>✓ {% trans "No automated bots: publish safely without risking blocks" %}</div>
             </div>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- 3. Dark Navy Unified Volume & Capability Growth Switcher -->
-    <section id="volumeGrowthSection" class="scroll-mt-20 bg-[#0D1B3E] text-white py-12 sm:py-16">
+    <!-- 3. Dark Navy Unified Volume & Capability Growth Switcher (Hidden on mobile < 768px) -->
+    <section id="volumeGrowthSection" class="hidden md:block scroll-mt-20 bg-[#0D1B3E] text-white py-12 sm:py-16">
       <div class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8">
         <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
           <div class="max-w-2xl min-w-0">
@@ -545,21 +491,8 @@
                   <dd class="font-bold text-[#0D1B3E] tabular-nums">{{ plan.max_seats }}</dd>
                 </div>
               </dl>
-              {% if plan.base_feature_labels or plan.enabled_feature_labels %}
-              <ul class="mt-4 pt-3 border-t border-slate-200 space-y-1.5 text-xs sm:text-sm text-[#4A5568]">
-                {% for base_label in plan.base_feature_labels %}
-                <li class="flex items-start gap-2">
-                  <span class="text-[#12B3B0] font-bold shrink-0" aria-hidden="true">✓</span>
-                  <span>{{ base_label }}</span>
-                </li>
-                {% endfor %}
-                {% for feat_label in plan.enabled_feature_labels %}
-                <li class="flex items-start gap-2">
-                  <span class="text-[#12B3B0] font-bold shrink-0" aria-hidden="true">✓</span>
-                  <span>{{ feat_label }}</span>
-                </li>
-                {% endfor %}
-              </ul>
+              {% if plan.feature_rows %}
+              {% include "saas/_plan_feature_list.html" with feature_rows=plan.feature_rows %}
               {% endif %}
             </div>
             <div class="mt-5">
@@ -586,12 +519,7 @@
               <p class="mt-2 text-sm text-[#4A5568] leading-relaxed">
                 {% trans "Built for solo high-frequency resellers needing pricing benchmarks, tailored marketplace copy, and policy checks." %}
               </p>
-              <ul class="mt-4 pt-4 border-t border-slate-200 space-y-2 text-xs sm:text-sm text-[#4A5568]">
-                <li class="flex items-start gap-2"><span class="text-[#12B3B0] font-bold shrink-0" aria-hidden="true">✓</span><span>{% trans "Higher active inventory & monthly AI credit limits" %}</span></li>
-                <li class="flex items-start gap-2"><span class="text-[#12B3B0] font-bold shrink-0" aria-hidden="true">✓</span><span>{% trans "Custom descriptions tailored for major marketplaces" %}</span></li>
-                <li class="flex items-start gap-2"><span class="text-[#12B3B0] font-bold shrink-0" aria-hidden="true">✓</span><span>{% trans "AI retail & resale price suggestions" %}</span></li>
-                <li class="flex items-start gap-2"><span class="text-[#12B3B0] font-bold shrink-0" aria-hidden="true">✓</span><span>{% trans "ClauseGuard policy & prohibited-term checks" %}</span></li>
-              </ul>
+              {% include "saas/_plan_feature_list.html" with feature_rows=preview_pro_feature_rows %}
             </div>
             <div class="mt-5">
               <a href="#registro"
@@ -615,13 +543,7 @@
               <p class="mt-2 text-sm text-[#4A5568] leading-relaxed">
                 {% trans "Built for liquidation flippers and multi-person secondhand shops scaling operations." %}
               </p>
-              <ul class="mt-4 pt-4 border-t border-slate-200 space-y-2 text-xs sm:text-sm text-[#4A5568]">
-                <li class="flex items-start gap-2"><span class="text-[#12B3B0] font-bold shrink-0" aria-hidden="true">✓</span><span>{% trans "AI web research on exact model codes" %}</span></li>
-                <li class="flex items-start gap-2"><span class="text-[#12B3B0] font-bold shrink-0" aria-hidden="true">✓</span><span>{% trans "Pallet & supplier tracking with acquisition ROI" %}</span></li>
-                <li class="flex items-start gap-2"><span class="text-[#12B3B0] font-bold shrink-0" aria-hidden="true">✓</span><span>{% trans "Multi-seat Assistants & mobile doubt resolution" %}</span></li>
-                <li class="flex items-start gap-2"><span class="text-[#12B3B0] font-bold shrink-0" aria-hidden="true">✓</span><span>{% trans "Marketplace link sync & out-of-sync alerts" %}</span></li>
-                <li class="flex items-start gap-2"><span class="text-[#12B3B0] font-bold shrink-0" aria-hidden="true">✓</span><span>{% trans "Early access to new marketplaces & synced web store" %}</span></li>
-              </ul>
+              {% include "saas/_plan_feature_list.html" with feature_rows=preview_team_feature_rows %}
             </div>
             <div class="mt-5">
               <a href="#registro"
@@ -926,31 +848,7 @@
         plansObserver.observe(plansSection);
       }
 
-      // 1. Interactive Phone Mockup Tabs
-      const invTab = document.getElementById('tabMockupInventory');
-      const aiTab = document.getElementById('tabMockupAi');
-      const invPanel = document.getElementById('mockupPanelInventory');
-      const aiPanel = document.getElementById('mockupPanelAi');
-
-      function selectMockupTab(active) {
-        if (!invTab || !aiTab || !invPanel || !aiPanel) return;
-        const showInv = active === 'inventory';
-        const activeClasses = ['bg-white', 'text-[#0D1B3E]', 'shadow-sm', 'border', 'border-slate-200'];
-        [
-          [invTab, showInv],
-          [aiTab, !showInv],
-        ].forEach(function ([tabEl, isSelected]) {
-          tabEl.setAttribute('aria-selected', isSelected ? 'true' : 'false');
-          activeClasses.forEach(function (cls) { tabEl.classList.toggle(cls, isSelected); });
-          tabEl.classList.toggle('text-[#4A5568]', !isSelected);
-        });
-        invPanel.classList.toggle('hidden', !showInv);
-        aiPanel.classList.toggle('hidden', showInv);
-        if (!showInv) {
-          trackMetaViewContentOnce('ai_demo_tab');
-        }
-      }
-
+      // 1. Accessible Tablist Arrow Navigation Helper
       function bindTablistArrows(tabsList, onSelect) {
         tabsList.forEach(function (entry, idx) {
           if (!entry.tab) return;
@@ -965,12 +863,6 @@
             }
           });
         });
-      }
-
-      if (invTab && aiTab) {
-        invTab.addEventListener('click', function () { selectMockupTab('inventory'); });
-        aiTab.addEventListener('click', function () { selectMockupTab('ai'); });
-        bindTablistArrows([{ key: 'inventory', tab: invTab }, { key: 'ai', tab: aiTab }], selectMockupTab);
       }
 
       // 2. Unified Volume & Capability Switcher
