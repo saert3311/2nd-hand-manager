@@ -158,7 +158,7 @@
             {% trans "No credit card · 1-minute setup · Zero bots, zero risk of account blocks" %}
           </p>
           <p class="mt-1 text-xs sm:text-sm text-[#4A5568] break-words">
-            {% blocktrans with name=default_plan.display_name|default_if_none:"Free Trial" items=default_plan.max_active_products|default_if_none:50 credits=default_plan.monthly_ai_credits|default_if_none:100 %}{{ name }} includes {{ items }} active products and {{ credits }} monthly AI credits.{% endblocktrans %}
+            {% blocktrans with name=default_plan.display_name|default_if_none:"Free Trial" items=default_plan.max_active_products|default_if_none:50 listings=default_plan.estimated_monthly_ai_listings|default_if_none:50 %}{{ name }} includes {{ items }} active products and up to ~{{ listings }} AI listings/month.{% endblocktrans %}
           </p>
         </div>
 
@@ -175,7 +175,7 @@
                 <span class="truncate">{{ SAAS_BRAND_NAME|default:"Rápido Pack" }}</span>
               </span>
               <span class="font-bold text-[#3FE8A3] tabular-nums shrink-0">
-                ⚡ {{ default_plan.monthly_ai_credits|default_if_none:100 }} cr
+                ✨ ~{{ default_plan.estimated_monthly_ai_listings|default_if_none:50 }} / {% trans "mo" %}
               </span>
             </div>
 
@@ -201,7 +201,7 @@
               <!-- Structured AI Output (After) -->
               <div class="rounded-xl bg-white border border-[#12B3B0]/50 p-3 space-y-2">
                 <div class="flex items-center justify-between gap-2">
-                  <span class="text-xs font-bold text-[#0A7B79]">✨ {% trans "AI Output · 2 credits" %}</span>
+                  <span class="text-xs font-bold text-[#0A7B79]">✨ {% trans "AI Listing Ready" %}</span>
                   <span class="text-xs font-extrabold text-[#0D1B3E] tabular-nums shrink-0">65 €</span>
                 </div>
                 <div class="text-xs sm:text-sm font-extrabold text-[#0D1B3E] leading-snug break-words">
@@ -241,7 +241,7 @@
             <div>
               <div class="flex items-center justify-between gap-2 mb-4">
                 <span class="w-8 h-8 rounded-full bg-[#0D1B3E] text-[#3FE8A3] font-display font-extrabold text-sm flex items-center justify-center tabular-nums">1</span>
-                <span class="text-xs font-bold text-[#0A7B79]">{% trans "1–2 AI credits" %}</span>
+                <span class="text-xs font-bold text-[#0A7B79]">{% trans "Instant AI" %}</span>
               </div>
               <h3 class="font-display text-lg font-bold text-[#0D1B3E]">
                 {% trans "Snap photos & let AI draft from the real item" %}
@@ -308,7 +308,7 @@
               {% trans "How many items do you move per month?" %}
             </h2>
             <p class="mt-2 text-sm sm:text-base text-slate-300 leading-relaxed">
-              {% trans "See the exact credit math for your monthly pace and explore the Pro and Team capabilities built into the platform as your volume grows." %}
+              {% trans "See the plan capacity that matches your monthly pace and explore the Pro and Team capabilities built into the platform as your volume grows." %}
             </p>
           </div>
 
@@ -354,7 +354,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
               <div class="lg:col-span-5 space-y-2 min-w-0">
                 <div class="text-xs font-bold uppercase tracking-wider text-[#3FE8A3]">{% trans "Occasional seller · Start Free" %}</div>
-                <div class="font-display text-2xl sm:text-3xl font-extrabold text-white tabular-nums">~20–30 {% trans "credits / month" %}</div>
+                <div class="font-display text-2xl sm:text-3xl font-extrabold text-white tabular-nums">{% trans "Up to ~15 AI listings / month" %}</div>
                 <p class="text-sm text-slate-300 leading-relaxed">
                   {% trans "About 2 hours saved every month turning drawer finds and spare electronics into clean Marketplace listings from your phone." %}
                 </p>
@@ -377,9 +377,9 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
               <div class="lg:col-span-5 space-y-2 min-w-0">
                 <div class="text-xs font-bold uppercase tracking-wider text-[#3FE8A3]">{% trans "Active reseller · Covered by Free Trial" %}</div>
-                <div class="font-display text-2xl sm:text-3xl font-extrabold text-white tabular-nums">~60–100 {% trans "credits / month" %}</div>
+                <div class="font-display text-2xl sm:text-3xl font-extrabold text-white tabular-nums">{% trans "Up to ~50 AI listings / month" %}</div>
                 <p class="text-sm text-slate-300 leading-relaxed">
-                  {% trans "Save 5 to 8 hours per month. Your 100 launch credits cover up to 50 complete item workflows (1 identification + 1 copywriting draft each)." %}
+                  {% trans "Save 5 to 8 hours per month. Your free launch allowance covers up to ~50 complete AI listings (photo identification + sales copy)." %}
                 </p>
               </div>
               <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-slate-200 min-w-0">
@@ -400,7 +400,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
               <div class="lg:col-span-5 space-y-2 min-w-0">
                 <div class="text-xs font-bold uppercase tracking-wider text-[#3FE8A3]">{% trans "High-volume flipper & Shop · Grow when ready" %}</div>
-                <div class="font-display text-2xl sm:text-3xl font-extrabold text-white tabular-nums">100–400+ {% trans "credits / month" %}</div>
+                <div class="font-display text-2xl sm:text-3xl font-extrabold text-white tabular-nums">{% trans "50–1,000+ AI listings / month" %}</div>
                 <p class="text-sm text-slate-300 leading-relaxed">
                   {% trans "Cut listing prep time by 12+ hours per month while managing liquidation pallets, suppliers, and assistants in one shared catalog." %}
                 </p>
@@ -442,22 +442,6 @@
           </div>
         </div>
 
-        <!-- Credit Math Clarity Strip -->
-        <div class="mb-7 rounded-2xl bg-white border border-slate-200 px-4 py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm text-[#4A5568]">
-          <div>
-            <strong class="text-[#0D1B3E]">⚡ {% trans "1 credit = photo identification" %}</strong>
-            <span class="block text-xs mt-0.5">{% trans "Extracts brand, model & product traits during intake." %}</span>
-          </div>
-          <div>
-            <strong class="text-[#0D1B3E]">✍️ {% trans "1 credit = AI listing draft" %}</strong>
-            <span class="block text-xs mt-0.5">{% trans "Writes title & sales copy (direct edits cost 0 credits)." %}</span>
-          </div>
-          <div>
-            <strong class="text-[#0D1B3E]">🔄 {% trans "Automatic monthly reset" %}</strong>
-            <span class="block text-xs mt-0.5">{% trans "2 credits per complete item; unused credits reset monthly." %}</span>
-          </div>
-        </div>
-
         <!-- Plans Grid (Merges active DB plans with launch-phase Coming Soon preview cards when 1 plan is published) -->
         <div class="{% if public_plan_count == 2 %}max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6{% else %}grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6{% endif %}">
           {% for plan in plans %}
@@ -483,8 +467,8 @@
                   <dd class="font-bold text-[#0D1B3E] tabular-nums">{{ plan.max_active_products }}</dd>
                 </div>
                 <div class="flex justify-between gap-2">
-                  <dt class="text-[#4A5568]">{% trans "Monthly AI credits" %}</dt>
-                  <dd class="font-bold text-[#0D1B3E] tabular-nums">{{ plan.monthly_ai_credits }}</dd>
+                  <dt class="text-[#4A5568]">{% trans "AI listings / month" %}</dt>
+                  <dd class="font-bold text-[#0D1B3E] tabular-nums">{% if plan.estimated_monthly_ai_listings is None %}∞{% elif plan.estimated_monthly_ai_listings %}~{{ plan.estimated_monthly_ai_listings }}{% else %}0{% endif %}</dd>
                 </div>
                 <div class="flex justify-between gap-2">
                   <dt class="text-[#4A5568]">{% trans "Team seats" %}</dt>
@@ -731,11 +715,11 @@
 
           <details class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
             <summary class="flex items-center justify-between gap-3 cursor-pointer font-display font-bold text-base sm:text-lg text-[#0D1B3E] min-h-[44px]">
-              <span>{% trans "How are monthly AI credits spent?" %}</span>
+              <span>{% trans "How much AI is included each month?" %}</span>
               <span class="faq-chevron text-[#0A7B79] transition-transform shrink-0" aria-hidden="true">▾</span>
             </summary>
             <p class="mt-2.5 text-sm text-[#4A5568] leading-relaxed">
-              {% trans "Standard photo identification costs 1 credit and full listing copywriting costs 1 credit (2 credits per complete item). Direct text edits, photo cropping, status updates, and exporting ready kits cost 0 credits. Monthly balances reset automatically on your billing cycle." %}
+              {% trans "Every plan includes a generous monthly AI allowance measured in complete listings (photo identification plus sales copy). Direct text edits, photo cropping, status updates, and exporting ready kits are always unlimited, and extra regenerations or deep web research draw from your same monthly allowance, which resets automatically every cycle." %}
             </p>
           </details>
 
