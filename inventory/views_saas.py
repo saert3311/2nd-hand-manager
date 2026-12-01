@@ -88,9 +88,32 @@ BASE_STARTER_FEATURE_LABELS: tuple[str, ...] = (
     _lazy("1-tap ready listing kit for any Marketplace"),
 )
 
+PREVIEW_PRO_ENABLED_FLAGS: frozenset[str] = frozenset(
+    {"ai_pricing", "ai_policy_analyzer", "marketplace_sync", "push_notifications"}
+)
+PREVIEW_TEAM_ENABLED_FLAGS: frozenset[str] = frozenset(
+    meta["key"] for meta in FEATURE_FLAG_META if meta["key"] != "public_storefront"
+)
+
+
+def _build_plan_feature_rows(enabled_flags: dict[str, bool] | frozenset[str]) -> list[dict[str, object]]:
+    """Builds the unified ordered starter + feature-flag checklist rows for landing plan cards."""
+    rows: list[dict[str, object]] = [
+        {"key": f"starter_{idx}", "label": label, "enabled": True}
+        for idx, label in enumerate(BASE_STARTER_FEATURE_LABELS)
+    ]
+    is_mapping = isinstance(enabled_flags, dict)
+    for meta in FEATURE_FLAG_META:
+        key = meta["key"]
+        if key == "public_storefront":
+            continue
+        is_enabled = bool(enabled_flags.get(key)) if is_mapping else (key in enabled_flags)
+        rows.append({"key": key, "label": meta["label"], "enabled": is_enabled})
+    return rows
+
 
 def _annotate_landing_plan(plan: Plan, active_lang: str) -> Plan:
-    """Attaches localized display text, starter base checks, and enabled flag labels for `saas/landing.html`."""
+    """Attaches localized display text, starter base checks, enabled flag labels, and unified feature_rows."""
     flags = plan.feature_flags or {}
     plan.display_name = plan.get_localized_name(active_lang)
     plan.display_description = plan.get_localized_description(active_lang)
@@ -104,6 +127,7 @@ def _annotate_landing_plan(plan: Plan, active_lang: str) -> Plan:
         if (plan.is_default or not plan.enabled_feature_labels)
         else []
     )
+    plan.feature_rows = _build_plan_feature_rows(flags)
     return plan
 
 
@@ -121,6 +145,8 @@ def _build_landing_context(request, registration_form=None, *, scroll_to_registe
         "plans": public_plans,
         "default_plan": default_plan,
         "public_plan_count": len(public_plans),
+        "preview_pro_feature_rows": _build_plan_feature_rows(PREVIEW_PRO_ENABLED_FLAGS),
+        "preview_team_feature_rows": _build_plan_feature_rows(PREVIEW_TEAM_ENABLED_FLAGS),
         "registration_form": registration_form or SaaSRegistrationForm(request=request),
         "scroll_to_register": scroll_to_register,
     }
