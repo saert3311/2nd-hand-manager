@@ -31,9 +31,23 @@
         </span>
         {% endif %}
         {% if not org_entitlements.unlimited_credits %}
-        <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#E6F8F7] border border-[#12B3B0]/40 text-xs font-bold text-[#0D1B3E] font-mono tabular-nums">
-          <span aria-hidden="true">⚡</span> {{ org_entitlements.ai_credits_balance }} / {{ org_entitlements.monthly_ai_credits }} {% trans "credits" %}
-        </span>
+        <a id="dashboardAiGauge"
+           href="{% url 'inventory:account_dashboard' %}"
+           title="{% trans 'Monthly AI capacity remaining' %}"
+           class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl border text-xs font-bold tabular-nums transition-colors {% if org_entitlements.ai_capacity_level == 'exhausted' %}bg-rose-50 border-rose-300 text-rose-900 hover:bg-rose-100{% elif org_entitlements.ai_capacity_level == 'low' %}bg-amber-50 border-amber-300 text-amber-950 hover:bg-amber-100{% else %}bg-white border-slate-300 text-[#0D1B3E] hover:bg-[#F7FAFC]{% endif %}">
+          <span aria-hidden="true">✨</span>
+          <span>{% trans "AI" %}</span>
+          <span class="w-14 sm:w-16 h-2 rounded-full bg-slate-200 overflow-hidden inline-flex"
+                role="progressbar"
+                aria-valuenow="{{ org_entitlements.ai_capacity_percent }}"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-label="{% trans 'Monthly AI capacity remaining' %}">
+            <span class="h-full rounded-full {% if org_entitlements.ai_capacity_level == 'exhausted' %}bg-rose-500{% elif org_entitlements.ai_capacity_level == 'low' %}bg-amber-500{% else %}bg-[#12B3B0]{% endif %}"
+                  style="width: {{ org_entitlements.ai_capacity_percent }}%;"></span>
+          </span>
+          <span>{{ org_entitlements.ai_capacity_percent }}%</span>
+        </a>
         {% endif %}
       </div>
       {% endif %}

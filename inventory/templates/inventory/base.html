@@ -214,12 +214,20 @@
             {% endif %}
             {% if org_entitlements and not org_entitlements.is_unlimited %}
             <div class="flex items-center gap-1.5 shrink-0" aria-label="{% trans 'Workspace plan usage' %}">
-              {% if not org_entitlements.unlimited_credits %}
-              <span id="navAiCreditsPill"
-                    class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-bold font-mono tabular-nums bg-[#E6F8F7] text-[#0D1B3E] border border-[#12B3B0]/40 whitespace-nowrap"
-                    title="{% trans 'Remaining AI credits' %}">
-                <span aria-hidden="true">⚡</span>{{ org_entitlements.ai_credits_balance }}/{{ org_entitlements.monthly_ai_credits }}
-              </span>
+              {% if not org_entitlements.unlimited_credits and org_entitlements.ai_capacity_level == 'low' %}
+              <a id="navAiCapacityAlert"
+                 href="{% url 'inventory:account_dashboard' %}"
+                 class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-bold tabular-nums bg-amber-100 text-amber-950 border border-amber-300 hover:bg-amber-200 transition-colors whitespace-nowrap"
+                 title="{% trans 'Low monthly AI capacity' %}">
+                <span aria-hidden="true">⚠️</span> {% trans "AI" %} {{ org_entitlements.ai_capacity_percent }}%
+              </a>
+              {% elif not org_entitlements.unlimited_credits and org_entitlements.ai_capacity_level == 'exhausted' %}
+              <a id="navAiCapacityAlert"
+                 href="{% url 'inventory:account_dashboard' %}"
+                 class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-bold tabular-nums bg-rose-100 text-rose-900 border border-rose-300 hover:bg-rose-200 transition-colors whitespace-nowrap"
+                 title="{% trans 'Monthly AI capacity reached' %}">
+                <span aria-hidden="true">⚠️</span> {% trans "AI 0%" %}
+              </a>
               {% endif %}
               {% if org_entitlements.max_active_products %}
               <span id="navProductQuotaPill"
@@ -358,9 +366,22 @@
         {% if org_entitlements and not org_entitlements.is_unlimited %}
         <div class="flex items-center gap-1.5 flex-wrap">
           {% if not org_entitlements.unlimited_credits %}
-          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-bold font-mono tabular-nums bg-[#E6F8F7] text-[#0D1B3E] border border-[#12B3B0]/40">
-            ⚡ {{ org_entitlements.ai_credits_balance }}/{{ org_entitlements.monthly_ai_credits }}
-          </span>
+          <a id="mobileDrawerAiGauge"
+             href="{% url 'inventory:account_dashboard' %}"
+             class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-xs font-bold tabular-nums border {% if org_entitlements.ai_capacity_level == 'exhausted' %}bg-rose-50 text-rose-900 border-rose-300{% elif org_entitlements.ai_capacity_level == 'low' %}bg-amber-50 text-amber-950 border-amber-300{% else %}bg-[#E6F8F7] text-[#0D1B3E] border-[#12B3B0]/40{% endif %}">
+            <span aria-hidden="true">✨</span>
+            <span>{% trans "AI" %}</span>
+            <span class="w-10 h-1.5 rounded-full bg-slate-200 overflow-hidden inline-flex"
+                  role="progressbar"
+                  aria-valuenow="{{ org_entitlements.ai_capacity_percent }}"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-label="{% trans 'Monthly AI capacity remaining' %}">
+              <span class="h-full rounded-full {% if org_entitlements.ai_capacity_level == 'exhausted' %}bg-rose-500{% elif org_entitlements.ai_capacity_level == 'low' %}bg-amber-500{% else %}bg-[#12B3B0]{% endif %}"
+                    style="width: {{ org_entitlements.ai_capacity_percent }}%;"></span>
+            </span>
+            <span>{{ org_entitlements.ai_capacity_percent }}%</span>
+          </a>
           {% endif %}
           {% if org_entitlements.max_active_products %}
           <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-bold font-mono tabular-nums bg-[#F7FAFC] text-[#0D1B3E] border border-slate-200">

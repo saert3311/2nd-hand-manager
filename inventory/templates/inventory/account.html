@@ -101,15 +101,37 @@
           {% endif %}
         </div>
       </div>
-      <div class="rounded-xl border border-slate-200 bg-[#F7FAFC] p-3.5 min-w-0">
-        <div class="text-xs font-semibold text-[#4A5568]">{% trans "Monthly AI Credits" %}</div>
-        <div class="mt-1 text-xl font-extrabold text-[#0D1B3E] tabular-nums">
-          {% if entitlements.unlimited_credits %}
-            ∞
-          {% else %}
-            {{ entitlements.ai_credits_balance }} / {{ entitlements.monthly_ai_credits }}
+      <div id="accountAiCapacityCard" class="rounded-xl border border-slate-200 bg-[#F7FAFC] p-3.5 min-w-0 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xs font-semibold text-[#4A5568]">{% trans "Monthly AI Capacity" %}</div>
+          {% if not entitlements.unlimited_credits %}
+          <span class="text-xs font-extrabold tabular-nums {% if entitlements.ai_capacity_level == 'exhausted' %}text-rose-700{% elif entitlements.ai_capacity_level == 'low' %}text-amber-800{% else %}text-[#0A7B79]{% endif %}">
+            {{ entitlements.ai_capacity_percent }}%
+          </span>
           {% endif %}
         </div>
+        {% if entitlements.unlimited_credits %}
+        <div class="text-xl font-extrabold text-[#0D1B3E] tabular-nums">∞</div>
+        {% else %}
+        <div class="text-base sm:text-lg font-extrabold text-[#0D1B3E] tabular-nums break-words">
+          {% if entitlements.estimated_remaining_ai_listings %}~{{ entitlements.estimated_remaining_ai_listings }}{% else %}0{% endif %} / {% if entitlements.estimated_monthly_ai_listings %}~{{ entitlements.estimated_monthly_ai_listings }}{% else %}0{% endif %}
+          <span class="text-xs font-semibold text-[#4A5568]">{% trans "AI listings" %}</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden"
+             role="progressbar"
+             aria-valuenow="{{ entitlements.ai_capacity_percent }}"
+             aria-valuemin="0"
+             aria-valuemax="100"
+             aria-label="{% trans 'Monthly AI capacity remaining' %}">
+          <div class="h-full rounded-full {% if entitlements.ai_capacity_level == 'exhausted' %}bg-rose-500{% elif entitlements.ai_capacity_level == 'low' %}bg-amber-500{% else %}bg-[#12B3B0]{% endif %}"
+               style="width: {{ entitlements.ai_capacity_percent }}%;"></div>
+        </div>
+        {% if entitlements.current_period_end %}
+        <div class="text-xs text-[#4A5568]">
+          {% trans "Resets" %} {{ entitlements.current_period_end|date:"SHORT_DATE_FORMAT" }}
+        </div>
+        {% endif %}
+        {% endif %}
       </div>
       <div class="rounded-xl border border-slate-200 bg-[#F7FAFC] p-3.5 min-w-0">
         <div class="text-xs font-semibold text-[#4A5568]">{% trans "Team Seats Limit" %}</div>
@@ -118,6 +140,12 @@
         </div>
       </div>
     </div>
+
+    {% if not entitlements.unlimited_credits %}
+    <p class="text-xs text-[#4A5568] leading-relaxed">
+      {% trans "Based on 1 photo scan and 1 listing draft per item. Extra regenerations, ClauseGuard checks, and Deep AI Web Search draw from the same monthly capacity." %}
+    </p>
+    {% endif %}
 
     <!-- Enabled Capabilities Summary -->
     <div class="space-y-2 pt-1">

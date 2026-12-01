@@ -160,11 +160,6 @@
           <span id="identifyBtnIcon" class="shrink-0">🔍</span>
           <span id="identifyBtnText" class="min-w-0 break-words text-left">{% trans "Identify product" %}</span>
         </button>
-        {% if org_entitlements and not org_entitlements.unlimited_credits %}
-        <span id="intakeCreditCostPill" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 font-mono tabular-nums">
-          ⚡ {{ org_entitlements.credit_weights.intake_identify }} {% trans "cr" %} · {{ org_entitlements.ai_credits_balance }} {% trans "left" %}
-        </span>
-        {% endif %}
       </div>
 
       <!-- Non-Blocking AI Pre-flight Progress & Skeleton Placeholder -->
@@ -1377,18 +1372,6 @@
         }
 
         aiAdvisoryBanner.classList.remove('hidden');
-        if (typeof data.ai_credits_remaining === 'number') {
-          const intakePill = document.getElementById('intakeCreditCostPill');
-          if (intakePill) {
-            const costText = intakePill.textContent.split('·')[0].trim();
-            intakePill.textContent = `${costText} · ${data.ai_credits_remaining} {% trans 'left' %}`;
-          }
-          const navPill = document.getElementById('navAiCreditsPill');
-          if (navPill && navPill.textContent.includes('/')) {
-            const denom = navPill.textContent.split('/')[1].trim();
-            navPill.textContent = `⚡${data.ai_credits_remaining}/${denom}`;
-          }
-        }
         if (identifyHelpText) identifyHelpText.textContent = "{% trans 'Analysis completed!' %}";
       } else {
         // Non-blocking notice display

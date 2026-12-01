@@ -11,7 +11,7 @@
     </div>
     <h1 class="text-xl sm:text-2xl font-extrabold text-[#0D1B3E]">
       {% if denied_code == "insufficient_credits" %}
-        {% trans "AI credits exhausted" %}
+        {% trans "Monthly AI capacity reached" %}
       {% elif denied_code == "quota_exceeded" %}
         {% trans "Active product limit reached" %}
       {% else %}
@@ -21,15 +21,27 @@
     <div role="alert" class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-sm font-medium leading-relaxed break-words">
       {{ denied_message }}
     </div>
+    {% if denied_code == "insufficient_credits" %}
+    <p class="text-xs sm:text-sm text-[#4A5568]">
+      {% trans "Manual editing, photos, and inventory tracking stay 100% unlimited." %}
+    </p>
+    {% endif %}
     <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
       <a href="{% url 'inventory:dashboard' %}"
          class="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] font-extrabold text-sm inline-flex items-center justify-center transition-colors">
         &larr; {% trans "Back to Dashboard" %}
       </a>
+      {% if denied_code == "insufficient_credits" %}
+      <a href="{% url 'inventory:account_dashboard' %}"
+         class="px-5 py-2.5 min-h-[44px] rounded-xl border border-[#0D1B3E]/25 bg-white hover:bg-[#F7FAFC] text-[#0D1B3E] font-semibold text-sm inline-flex items-center justify-center transition-colors">
+        {% trans "View Plan & Capacity" %}
+      </a>
+      {% else %}
       <a href="{% url 'inventory:intake' %}"
          class="px-5 py-2.5 min-h-[44px] rounded-xl border border-[#0D1B3E]/25 bg-white hover:bg-[#F7FAFC] text-[#0D1B3E] font-semibold text-sm inline-flex items-center justify-center transition-colors">
         {% trans "New Intake" %}
       </a>
+      {% endif %}
     </div>
   </div>
 </div>
