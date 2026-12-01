@@ -102,6 +102,7 @@ _OVERFLOW_INSPECT_JS = """() => {
     IS_SAAS_MODE=True,
     APP_MODE="saas",
     TURNSTILE_ENABLED=False,
+    EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
 )
 class MobileOverflowAuditTests(StaticLiveServerTestCase):
     """Verify zero horizontal overflow across SaaS, auth, and workspace routes on narrow mobile."""
@@ -259,6 +260,17 @@ class MobileOverflowAuditTests(StaticLiveServerTestCase):
                     page.locator("#volumeGrowthSection").is_visible(),
                     f"[{lang_code}] #volumeGrowthSection should be visible on desktop 1440x900",
                 )
+                # Exercise long-email branch on /verify-email/pending/ at 320x711
+                page.goto(f"{self.live_server_url}{reverse('inventory:register')}", wait_until="domcontentloaded")
+                page.locator("#id_full_name").fill("Mobile Audit Tester")
+                page.locator("#id_email").fill(f"very.long.email.address.mobile.audit.{lang_code}@subdomain.company-example.es")
+                page.locator("#id_password").fill("Str0ng!Password99")
+                page.locator("#registerSubmitBtn").click()
+                page.wait_for_url("**/verify-email/pending/**", wait_until="domcontentloaded", timeout=10000)
+                page.set_viewport_size({"width": 320, "height": 711})
+                page.wait_for_timeout(50)
+                pending_res = page.evaluate(_OVERFLOW_INSPECT_JS)
+                self.assertTrue(pending_res["ok"], f"[{lang_code}] verify_email_pending (long email) @ 320x711 overflow: {pending_res}")
 
     def test_authenticated_workspace_pages_mobile_overflow(self):
         from inventory.models import Plan

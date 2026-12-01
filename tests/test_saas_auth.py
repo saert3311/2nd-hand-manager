@@ -679,6 +679,24 @@ class SaaSLandingRevampAndLegalTests(TestCase):
             self.assertEqual(multi_resp.context["public_plan_count"], 2)
             for db_plan in multi_resp.context["plans"]:
                 self.assertEqual([r["key"] for r in db_plan.feature_rows], expected_keys)
+            pro_db_plan = next(p for p in multi_resp.context["plans"] if p.code == "solo-pro")
+            pro_db_map = {r["key"]: r["enabled"] for r in pro_db_plan.feature_rows}
+            self.assertTrue(pro_db_map["ai_pricing"])
+            self.assertTrue(pro_db_map["ai_policy_analyzer"])
+            self.assertTrue(pro_db_map["marketplace_sync"])
+            self.assertFalse(pro_db_map["ai_web_search"])
+            self.assertFalse(pro_db_map["inventory_pallets"])
+            self.assertFalse(pro_db_map["team_assistants"])
+            multi_html = multi_resp.content.decode("utf-8")
+            pro_section = multi_html[multi_html.index(pro_db_plan.display_name) :]
+            self.assertRegex(
+                pro_section,
+                r"Included:</span>\s*<span[^>]*>AI Pricing Estimates</span>",
+            )
+            self.assertRegex(
+                pro_section,
+                r"Not included:</span>\s*<span[^>]*>AI Web Research</span>",
+            )
             self.assertContains(multi_resp, "Included:")
             self.assertContains(multi_resp, "Not included:")
         finally:

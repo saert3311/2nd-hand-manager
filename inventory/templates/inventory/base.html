@@ -543,16 +543,16 @@
     {% for message in messages %}
     <div role="{% if message.tags == 'error' %}alert{% else %}status{% endif %}"
          aria-live="polite"
-         class="flash-message p-3.5 mb-2 rounded-lg text-sm font-medium flex items-center justify-between shadow-sm
+         class="flash-message p-3.5 mb-2 rounded-lg text-sm font-medium flex items-center justify-between gap-2 shadow-sm
       {% if message.tags == 'error' %} bg-rose-50 text-rose-800 border border-rose-200
       {% elif message.tags == 'success' %} bg-[#E6F8F7] text-[#0D1B3E] border border-[#12B3B0]/50
       {% elif message.tags == 'warning' %} bg-amber-50 text-amber-800 border border-amber-200
       {% else %} bg-sky-50 text-sky-800 border border-sky-200 {% endif %}">
-      <span>{{ message }}</span>
+      <span class="min-w-0 flex-1 break-words [overflow-wrap:anywhere]">{{ message }}</span>
       <button type="button"
               onclick="this.parentElement.remove()"
               aria-label="{% trans 'Dismiss notification' %}"
-              class="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-md text-[#4A5568] hover:text-[#0D1B3E] ml-3 text-lg leading-none transition-colors">&times;</button>
+              class="min-w-[36px] min-h-[36px] shrink-0 inline-flex items-center justify-center rounded-md text-[#4A5568] hover:text-[#0D1B3E] text-lg leading-none transition-colors">&times;</button>
     </div>
     {% endfor %}
   </div>
