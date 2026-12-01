@@ -266,14 +266,17 @@ class SaaSAuthAndRoutingTests(TestCase):
         # 1. Spanish landing funnel renders all directive sections & PageView pixel (no CompleteRegistration yet)
         landing_es = self.client.get("/", HTTP_ACCEPT_LANGUAGE="es")
         self.assertEqual(landing_es.status_code, 200)
-        self.assertContains(landing_es, "Controla tu inventario, prepara anuncios con IA de verdad")
+        self.assertContains(
+            landing_es,
+            "Controla tu inventario, crea anuncios con IA de verdad y vende en Marketplaces sin bots ni bloqueos.",
+        )
         self.assertContains(landing_es, "De tu móvil a Marketplaces")
         self.assertNotContains(landing_es, "en 3 pasos sin pensar")
         self.assertContains(landing_es, "especiales de lanzamiento")
         self.assertContains(landing_es, "Activa tu acceso gratuito hoy")
         self.assertContains(landing_es, "Crear mi cuenta gratis")
         self.assertContains(landing_es, "No es obligatorio y puedes usar ambos")
-        self.assertContains(landing_es, "Sin tarjeta de crédito · Configuración en 1 minuto · Tu cuenta y tus valoraciones siempre bajo tu control")
+        self.assertContains(landing_es, "Sin tarjeta · Listo en 1 minuto · Cero bots, cero riesgo de bloqueos")
         self.assertContains(landing_es, "Deja de llevar tus ventas a ciegas")
         self.assertContains(landing_es, "Probado y funcionando al 100 %")
         self.assertContains(landing_es, "fbq('init', '123456789012345')")
@@ -519,10 +522,13 @@ class SaaSLandingRevampAndLegalTests(TestCase):
         self.assertEqual(resp_es.status_code, 200)
         html_es = resp_es.content.decode("utf-8")
 
-        # Duplicate Benefits removed; Before->After, 3-step tour, unified volume switcher & credit explainer present
+        # Duplicate Benefits removed; Before->After, 3-step tour, unified volume switcher & AI listings copy present
         self.assertNotContains(resp_es, "Por qué los vendedores activos están cambiando su forma de publicar")
         self.assertContains(resp_es, "Antes → Después IA")
-        self.assertContains(resp_es, "Salida IA · 2 créditos")
+        self.assertContains(resp_es, "Anuncio IA listo")
+        self.assertContains(resp_es, "50 productos activos")
+        self.assertContains(resp_es, "Hasta ~50 anuncios con IA / mes")
+        self.assertNotContains(resp_es, "1 crédito = identificación")
         self.assertContains(resp_es, "bosch 12v funciona bien 2 bat + cargador")
         self.assertContains(resp_es, 'id="volumeGrowthSection"')
         self.assertContains(resp_es, 'id="volTabMid"')
@@ -609,4 +615,177 @@ class SaaSLandingRevampAndLegalTests(TestCase):
     def test_legal_pages_return_404_in_storefront_mode(self):
         self.assertEqual(self.client.get("/privacy/").status_code, 404)
         self.assertEqual(self.client.get("/terms/").status_code, 404)
+
+    @override_settings(
+        ROOT_URLCONF="config.urls_saas",
+        IS_SAAS_MODE=True,
+        APP_MODE="saas",
+    )
+    def test_phase_60o_plan_feature_rows_before_after_mockup_antibot_and_mobile_volume_hide(self):
+        from inventory.models import Plan
+        from inventory.services.plan_service import FEATURE_FLAG_META, set_plan_active, set_plan_public
+        from inventory.views_saas import (
+            BASE_STARTER_FEATURE_LABELS,
+            LANDING_FEATURE_ORDER,
+            _build_capacity_rows,
+            _build_plan_feature_rows,
+        )
+
+        expected_keys = (
+            ["limit_products", "limit_ai_listings"]
+            + [f"starter_{idx}" for idx in range(len(BASE_STARTER_FEATURE_LABELS))]
+            + [meta["key"] for meta in FEATURE_FLAG_META if meta["key"] != "public_storefront"]
+        )
+        expected_key_set = set(expected_keys)
+
+        def assert_uniform_rows(rows):
+            self.assertEqual(len(rows), len(expected_keys))
+            self.assertEqual({r["key"] for r in rows}, expected_key_set)
+            self.assertEqual([r["key"] for r in rows[:2]], ["limit_products", "limit_ai_listings"])
+            self.assertTrue(all(r["is_limit"] for r in rows[:2]))
+            self.assertFalse(any(r["is_limit"] for r in rows[2:]))
+            # Enabled rows strictly precede disabled rows
+            enabled_flags = [r["enabled"] for r in rows]
+            self.assertEqual(enabled_flags, sorted(enabled_flags, reverse=True))
+            starts = [idx for idx, r in enumerate(rows) if r["starts_unavailable_group"]]
+            if False in enabled_flags:
+                self.assertEqual(starts, [enabled_flags.index(False)])
+            else:
+                self.assertEqual(starts, [])
+
+        # Unit boundary checks for _build_capacity_rows and _build_plan_feature_rows
+        zero_cap_rows = _build_capacity_rows(active_products=0, ai_listings=0)
+        self.assertEqual(str(zero_cap_rows[1]["label"]), "0 AI listings / month")
+        disabled_seats_rows = _build_plan_feature_rows(
+            {"team_assistants": False}, capacity_rows=zero_cap_rows, max_seats=5
+        )
+        self.assertEqual(
+            next(r["label"] for r in disabled_seats_rows if r["key"] == "team_assistants"),
+            "Team & Assistant Seats",
+        )
+        single_seat_rows = _build_plan_feature_rows(
+            {"team_assistants": True}, capacity_rows=zero_cap_rows, max_seats=1
+        )
+        self.assertEqual(
+            next(r["label"] for r in single_seat_rows if r["key"] == "team_assistants"),
+            "Team & Assistant Seats",
+        )
+
+        # 1. Launch mode (1 public plan + Pro & Team preview cards): uniform 13-row checklists, Before->After only, anti-bot, hidden md:block
+        resp_en = self.client.get("/", HTTP_ACCEPT_LANGUAGE="en")
+        self.assertEqual(resp_en.status_code, 200)
+        plans = resp_en.context["plans"]
+        self.assertEqual(len(plans), 1)
+        assert_uniform_rows(plans[0].feature_rows)
+        assert_uniform_rows(resp_en.context["preview_pro_feature_rows"])
+        assert_uniform_rows(resp_en.context["preview_team_feature_rows"])
+        # Exact LANDING_FEATURE_ORDER sequence preserved when all flags are enabled
+        self.assertEqual(
+            [r["key"] for r in resp_en.context["preview_team_feature_rows"][6:]],
+            list(LANDING_FEATURE_ORDER),
+        )
+        self.assertEqual(plans[0].feature_rows[0]["label"], "50 active products")
+        self.assertEqual(plans[0].feature_rows[1]["label"], "Up to ~50 AI listings / month")
+
+        pro_map = {r["key"]: r["enabled"] for r in resp_en.context["preview_pro_feature_rows"]}
+        self.assertTrue(pro_map["ai_pricing"])
+        self.assertTrue(pro_map["ai_policy_analyzer"])
+        self.assertTrue(pro_map["marketplace_sync"])
+        self.assertTrue(pro_map["push_notifications"])
+        self.assertFalse(pro_map["ai_web_search"])
+        self.assertFalse(pro_map["inventory_pallets"])
+        self.assertFalse(pro_map["team_assistants"])
+        self.assertTrue(all(r["enabled"] for r in resp_en.context["preview_team_feature_rows"]))
+
+        self.assertContains(resp_en, "Included:")
+        self.assertContains(resp_en, "Not included:")
+        self.assertContains(resp_en, "Higher active product capacity")
+        self.assertContains(resp_en, "High-volume shop catalog capacity")
+        self.assertContains(resp_en, "Before → After AI")
+        self.assertNotContains(resp_en, "tabMockupInventory")
+        self.assertNotContains(resp_en, "mockupPanelInventory")
+        self.assertContains(resp_en, 'id="volumeGrowthSection" class="hidden md:block')
+        self.assertContains(
+            resp_en,
+            "Control your inventory, create real AI listings, and sell on Marketplaces without bots or account blocks.",
+        )
+        self.assertContains(resp_en, "No credit card · 1-minute setup · Zero bots, zero risk of account blocks")
+        self.assertContains(resp_en, "Anti-bot · 1 tap")
+        self.assertContains(resp_en, "No automated bots: publish safely without risking blocks")
+
+        resp_es = self.client.get("/", HTTP_ACCEPT_LANGUAGE="es")
+        self.assertEqual(resp_es.status_code, 200)
+        self.assertContains(resp_es, "Incluido:")
+        self.assertContains(resp_es, "No incluido:")
+        self.assertContains(resp_es, "Mayor capacidad de productos activos")
+        self.assertContains(resp_es, "Anti-bots · 1 toque")
+        self.assertContains(resp_es, "Sin bots automáticos: publica seguro sin riesgo de bloqueos")
+
+        # 2. Multi-plan mode (public_plan_count >= 2): DB plans render capacity bullets, seat counts, & bottom-grouped unavailable items
+        pro_plan = Plan.objects.get(code="solo-pro")
+        team_plan = Plan.objects.get(code="shop-team")
+        set_plan_active(pro_plan, active=True)
+        set_plan_public(pro_plan, public=True)
+        set_plan_active(team_plan, active=True)
+        set_plan_public(team_plan, public=True)
+        try:
+            multi_resp = self.client.get("/", HTTP_ACCEPT_LANGUAGE="en")
+            self.assertEqual(multi_resp.status_code, 200)
+            self.assertEqual(multi_resp.context["public_plan_count"], 3)
+            for db_plan in multi_resp.context["plans"]:
+                assert_uniform_rows(db_plan.feature_rows)
+            pro_db_plan = next(p for p in multi_resp.context["plans"] if p.code == "solo-pro")
+            pro_db_map = {r["key"]: r["enabled"] for r in pro_db_plan.feature_rows}
+            self.assertTrue(pro_db_map["ai_pricing"])
+            self.assertTrue(pro_db_map["ai_policy_analyzer"])
+            self.assertTrue(pro_db_map["marketplace_sync"])
+            self.assertFalse(pro_db_map["ai_web_search"])
+            self.assertFalse(pro_db_map["inventory_pallets"])
+            self.assertFalse(pro_db_map["team_assistants"])
+            multi_html = multi_resp.content.decode("utf-8")
+            pro_section = multi_html[multi_html.index(pro_db_plan.display_name) :]
+            self.assertRegex(
+                pro_section,
+                r"Included:</span>\s*<span[^>]*>AI Pricing Estimates</span>",
+            )
+            self.assertRegex(
+                pro_section,
+                r"Not included:</span>\s*<span[^>]*>AI Web Research</span>",
+            )
+            self.assertContains(multi_resp, "250 active products")
+            self.assertContains(multi_resp, "Up to ~250 AI listings / month")
+            self.assertContains(multi_resp, "Team &amp; Assistant Seats (up to 5 seats)")
+            self.assertNotContains(multi_resp, "1 credit = photo identification")
+
+            multi_es = self.client.get("/", HTTP_ACCEPT_LANGUAGE="es")
+            self.assertContains(multi_es, "Equipo y asistentes (hasta 5 usuarios)")
+
+            # Out-of-order flag on custom DB plan still sorts enabled above disabled
+            orig_flags = dict(pro_plan.feature_flags)
+            pro_plan.feature_flags = {
+                **orig_flags,
+                "ai_pricing": False,
+                "inventory_pallets": True,
+            }
+            pro_plan.save(update_fields=["feature_flags"])
+            try:
+                custom_resp = self.client.get("/", HTTP_ACCEPT_LANGUAGE="en")
+                custom_pro = next(p for p in custom_resp.context["plans"] if p.code == "solo-pro")
+                assert_uniform_rows(custom_pro.feature_rows)
+                keys_order = [r["key"] for r in custom_pro.feature_rows]
+                self.assertLess(keys_order.index("inventory_pallets"), keys_order.index("ai_pricing"))
+            finally:
+                pro_plan.feature_flags = orig_flags
+                pro_plan.save(update_fields=["feature_flags"])
+        finally:
+            set_plan_public(team_plan, public=False)
+            set_plan_active(team_plan, active=False)
+            set_plan_public(pro_plan, public=False)
+            set_plan_active(pro_plan, active=False)
+
+        reg_en = self.client.get(reverse("inventory:register"), HTTP_ACCEPT_LANGUAGE="en")
+        self.assertContains(reg_en, "up to ~50 AI listings/month free")
+        reg_es = self.client.get(reverse("inventory:register"), HTTP_ACCEPT_LANGUAGE="es")
+        self.assertContains(reg_es, "hasta ~50 anuncios con IA/mes")
+
 

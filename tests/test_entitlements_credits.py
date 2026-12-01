@@ -294,3 +294,124 @@ class EntitlementsAndCreditsTests(TestCase):
         self.assertFalse(has_feature(self.org_trial, "ai_pricing"))
         with self.assertRaises(InsufficientCreditsError):
             consume_credits(self.org_trial, "intake_identify", user=self.owner_trial)
+
+    def test_phase_60p_ai_listing_metrics_fuel_gauge_and_quiet_navbar(self):
+        from inventory.services.entitlements_service import compute_ai_listing_metrics
+
+        # 1. Pure metric helper edge cases
+        self.assertEqual(
+            compute_ai_listing_metrics(100, 100),
+            {
+                "standard_listing_cost": 2,
+                "estimated_monthly_ai_listings": 50,
+                "estimated_remaining_ai_listings": 50,
+                "ai_capacity_percent": 100,
+                "ai_capacity_level": "healthy",
+            },
+        )
+        self.assertEqual(compute_ai_listing_metrics(1, 500)["ai_capacity_percent"], 1)
+        self.assertEqual(compute_ai_listing_metrics(1, 500)["ai_capacity_level"], "low")
+        self.assertEqual(compute_ai_listing_metrics(1, 100)["estimated_remaining_ai_listings"], 0)
+        self.assertEqual(compute_ai_listing_metrics(1, 100)["ai_capacity_percent"], 1)
+        self.assertEqual(compute_ai_listing_metrics(150, 100)["ai_capacity_percent"], 100)
+        self.assertEqual(compute_ai_listing_metrics(150, 100)["ai_capacity_level"], "healthy")
+        self.assertEqual(compute_ai_listing_metrics(50, 0)["ai_capacity_percent"], 0)
+        self.assertEqual(compute_ai_listing_metrics(50, 0)["ai_capacity_level"], "exhausted")
+        self.assertEqual(compute_ai_listing_metrics(20, 100)["ai_capacity_level"], "low")
+        self.assertEqual(compute_ai_listing_metrics(21, 100)["ai_capacity_level"], "healthy")
+        self.assertEqual(compute_ai_listing_metrics(0, 100)["ai_capacity_level"], "exhausted")
+        self.assertEqual(compute_ai_listing_metrics(0, 0)["ai_capacity_level"], "exhausted")
+        self.assertEqual(compute_ai_listing_metrics(None, None)["ai_capacity_level"], "unlimited")
+        custom = compute_ai_listing_metrics(120, 120, {"intake_identify": 2, "copywriting": 2})
+        self.assertEqual(custom["standard_listing_cost"], 4)
+        self.assertEqual(custom["estimated_monthly_ai_listings"], 30)
+
+        # 2. Healthy capacity (> 20%): navbar stays clean, dashboard renders % gauge, intake omits cost pill
+        from django.contrib.auth.models import Group
+
+        managers_group, _ = Group.objects.get_or_create(name="managers")
+        self.owner_trial.groups.add(managers_group)
+        trial_plan = Plan.objects.get(code="free-trial")
+        team_plan = Plan.objects.get(code="shop-team")
+
+        sub = get_or_create_subscription(self.org_trial)
+        prod = Product.objects.create(organization=self.org_trial, raw_note="Lamp")
+        self.client.force_login(self.owner_trial)
+
+        dash_healthy = self.client.get(reverse("inventory:dashboard"), HTTP_ACCEPT_LANGUAGE="en")
+        self.assertEqual(dash_healthy.status_code, 200)
+        self.assertNotContains(dash_healthy, 'id="navAiCreditsPill"')
+        self.assertNotContains(dash_healthy, 'id="navAiCapacityAlert"')
+        self.assertContains(dash_healthy, 'id="dashboardAiGauge"')
+        self.assertContains(dash_healthy, "100%")
+
+        intake_resp = self.client.get(reverse("inventory:intake"), HTTP_ACCEPT_LANGUAGE="en")
+        self.assertEqual(intake_resp.status_code, 200)
+        self.assertNotContains(intake_resp, 'id="intakeCreditCostPill"')
+
+        # Team Web Research shows non-numeric Deep AI cue
+        sub.plan = team_plan
+        sub.ai_credits_balance = 2000
+        sub.save(update_fields=["plan", "ai_credits_balance"])
+        detail_team = self.client.get(
+            reverse("inventory:product_detail", kwargs={"pk": prod.pk}),
+            HTTP_ACCEPT_LANGUAGE="en",
+        )
+        self.assertContains(detail_team, "Deep AI")
+
+        # 3. Low capacity (<= 20%): navbar surfaces amber #navAiCapacityAlert
+        sub.plan = trial_plan
+        sub.ai_credits_balance = 15
+        sub.save(update_fields=["plan", "ai_credits_balance"])
+        dash_low = self.client.get(reverse("inventory:dashboard"), HTTP_ACCEPT_LANGUAGE="en")
+        self.assertContains(dash_low, 'id="navAiCapacityAlert"')
+        self.assertContains(dash_low, "15%")
+
+        # 4. Exhausted (0%): navbar shows AI 0%, denied HTML page reassures manual editing is unlimited
+        sub.ai_credits_balance = 0
+        sub.save(update_fields=["ai_credits_balance"])
+        dash_zero = self.client.get(reverse("inventory:dashboard"), HTTP_ACCEPT_LANGUAGE="en")
+        self.assertContains(dash_zero, "AI 0%")
+
+        denied_resp = self.client.post(
+            reverse("inventory:generate_ai", kwargs={"pk": prod.pk}),
+            HTTP_ACCEPT_LANGUAGE="en",
+        )
+        self.assertEqual(denied_resp.status_code, 402)
+        self.assertContains(denied_resp, "Monthly AI capacity reached", status_code=402)
+        self.assertContains(
+            denied_resp,
+            "Manual editing, photos, and inventory tracking stay 100% unlimited.",
+            status_code=402,
+        )
+        self.assertContains(denied_resp, "View Plan & Capacity", status_code=402)
+
+    def test_migration_0040_updates_legacy_free_trial_copy_idempotently_and_preserves_custom(self):
+        import importlib
+
+        from django.apps import apps
+
+        mig_0040 = importlib.import_module("inventory.migrations.0040_update_plan_ai_listings_copy")
+        free_trial = Plan.objects.get(code="free-trial")
+        free_trial.description = "Lightweight, direct tool with 50 active products and 100 monthly AI credits."
+        free_trial.description_es = "Herramienta ligera y directa con 50 productos activos y 100 créditos de IA al mes."
+        free_trial.save(update_fields=["description", "description_es"])
+
+        # Run twice -> updates once, idempotent on second run
+        mig_0040.update_free_trial_ai_listings_copy(apps, None)
+        free_trial.refresh_from_db()
+        self.assertIn("up to ~50 AI listings per month", free_trial.description)
+        self.assertIn("hasta ~50 anuncios con IA al mes", free_trial.description_es)
+
+        mig_0040.update_free_trial_ai_listings_copy(apps, None)
+        free_trial.refresh_from_db()
+        self.assertIn("up to ~50 AI listings per month", free_trial.description)
+
+        # Custom admin descriptions are preserved untouched
+        free_trial.description = "Custom operator description"
+        free_trial.description_es = "Descripción personalizada"
+        free_trial.save(update_fields=["description", "description_es"])
+        mig_0040.update_free_trial_ai_listings_copy(apps, None)
+        free_trial.refresh_from_db()
+        self.assertEqual(free_trial.description, "Custom operator description")
+        self.assertEqual(free_trial.description_es, "Descripción personalizada")

@@ -1331,3 +1331,51 @@ Execute the two-module Phase 60N capability map (`meta-pixel-config` → `meta-p
      - Never fires if `typeof fbq !== 'function'`.
 3. **Localization, Tests, Audit & Release Gates:**
    - Add Spanish translations to `locale/es/LC_MESSAGES/django.po` (`compile_locales`), create `tests/test_meta_pixel.py`, update `CHANGELOG.md` and `tasks/todo.md`, pass all 5 CLI gates (`ruff`, `check`, `compile_locales`, `makemigrations --check --dry-run`, full `manage.py test`), and pass Tier 1 (`code-reviewer`) + Tier 2 (`browser` across `1440×900`, `390×844`, `360×800`, `320×711`).
+
+
+---
+
+## Sub-Phase 60O: SaaS Landing UX Refinements, Plan Comparison Matrix & Multi-Page Mobile Overflow Audit (`saas_landing_page_updates`)
+
+### Overview
+Execute Phase 60O per [`docs/prds/PRD-saas-landing-updates.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_landing_page_updates/docs/prds/PRD-saas-landing-updates.md) with zero DB migrations and zero `storefront/` modifications.
+
+### Architecture & Design Decisions
+1. **Unified Plan Enabled vs. Disabled Feature Checklists (`inventory/views_saas.py`, `inventory/templates/saas/landing.html`):**
+   - Define `PREVIEW_PRO_ENABLED_FLAGS` (`{"ai_pricing", "ai_policy_analyzer", "marketplace_sync", "push_notifications"}`) and `PREVIEW_TEAM_ENABLED_FLAGS` (all 7 non-internal `FEATURE_FLAG_META` keys excluding `public_storefront`), plus `_build_plan_feature_rows()`.
+   - Attach `plan.feature_rows` (ordered `BASE_STARTER_FEATURE_LABELS` + non-internal `FEATURE_FLAG_META` rows with `key`, `label`, `enabled`) to every dynamic plan in `_annotate_landing_plan()` (preserving `enabled_feature_labels` and `base_feature_labels` for backward compatibility) and attach `preview_pro_feature_rows` / `preview_team_feature_rows` in `_build_landing_context()`.
+   - Render the identical checklist structure across dynamic DB plan cards and launch-phase Pro/Team preview cards with `✓` enabled vs. `✕` disabled (WCAG AA `>= 4.5:1` muted `#4A5568`) and `sr-only` localized `"Included:"` / `"Not included:"` labels.
+2. **Hero Mockup, Anti-Bot Copy & Mobile Volume Visibility (`inventory/templates/saas/landing.html`):**
+   - Simplify `#heroPhoneMockup` to show **Before → After AI** directly (removing `#tabMockupInventory`, `#tabMockupAi`, `#mockupPanelInventory`, and dead mockup tab-switching JS).
+   - Update Hero `<h1>`, Hero trust micro-copy, and Step 3 cues in-place to highlight zero-bot, block-safe publishing without adding text volume.
+   - Add `hidden md:block` to `<section id="volumeGrowthSection">` so it is hidden below `768px`.
+3. **Multi-Page Mobile Overflow Audit (`390×844`, `360×800`, `320×711`, EN & ES):**
+   - Add automated Playwright sweep (`tests/test_mobile_overflow_audit.py`) across all public SaaS/auth routes (`/`, `/register/`, `/login/`, `/verify-email/pending/`, `/password-reset/`, `/privacy/`, `/terms/`) and core authenticated workspace routes (`/dashboard/`, `/intake/`, `/products/<pk>/`, `/pallets/`, `/account/`, `/platform-admin/`, `/platform-admin/plans/`) checking `document.documentElement.scrollWidth <= document.documentElement.clientWidth`.
+   - Fix every overflowing element in affected templates and verify 100% pass across all 3 mobile viewports in EN & ES.
+4. **Localization, Tests, Changelog & Tier 2 Audit:**
+   - Update `locale/es/LC_MESSAGES/django.po` (`compile_locales`), update/extend `tests/test_saas_auth.py` and `tests/test_mobile_overflow_audit.py`, update `CHANGELOG.md`, run all CLI gates (`ruff`, `check`, `compile_locales`, `makemigrations --check --dry-run`, full `manage.py test`), and execute `.agents/skills/post-impl-audit/SKILL.md` Tier 2 (`code-reviewer` + live `browser` across `1440×900`, `390×844`, `360×800`, `320×711`).
+
+
+---
+
+## Sub-Phase 60P: Simplified AI Listings UX & Subtle Visual Fuel Gauge (`saas_landing_page_updates`)
+
+### Overview
+Implement [`docs/prds/PRD-simplify-ai-credits.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_landing_page_updates/docs/prds/PRD-simplify-ai-credits.md) on `saas_landing_page_updates` with zero backend metering changes, zero `/platform-admin/` credit control changes, and zero `storefront/` changes.
+
+### Architecture & Design Decisions
+1. **Derived Display Metrics & Data Migration (`entitlements_service.py`, Migration `0040`, `views_saas.py`):**
+   - `compute_ai_listing_metrics()` derives `standard_listing_cost`, `estimated_monthly_ai_listings`, `estimated_remaining_ai_listings`, `ai_capacity_percent`, and `ai_capacity_level` (`healthy`, `low`, `exhausted`, `unlimited`).
+   - `get_entitlement_snapshot()` merges these keys + `current_period_end` without changing existing credit balance/weight keys.
+   - `DEFAULT_PLANS_SPEC["free-trial"]` + idempotent Migration `0040` replace `"100 monthly AI credits"` / `"100 créditos de IA al mes"` with `"up to ~50 AI listings per month"` / `"hasta ~50 anuncios con IA al mes"`.
+2. **Landing & Signup (`landing.html`, `register.html`):**
+   - Remove the 3-column *Credit Math* strip; replace `"credits"`/`"cr"` across Hero, `#heroPhoneMockup`, Step 1, `#volumeGrowthSection`, Plan `<dl>`, FAQ #2, and `register.html` with `AI listings / month` / `anuncios con IA / mes`.
+3. **Calm Workspace Fuel Gauge (`base.html`, `dashboard.html`, `intake.html`, `account.html`, `product_detail.html`, `entitlement_denied.html`):**
+   - Hide `#navAiCapacityAlert` in sticky navbar above `20%` remaining; surface amber/rose warning pill at `low`/`exhausted`.
+   - Remove `#intakeCreditCostPill` and its JS ticker from `intake.html`.
+   - Render `#dashboardAiGauge` (`%` visual bar) on `/dashboard/`, `#accountAiCapacityCard` (`%`, `~listings`, bar, reset date, Fair Use note) on `/account/`, `Deep AI` cue on Web Research in `product_detail.html`, and unlimited-manual-editing reassurance on `entitlement_denied.html`.
+
+---
+
+### Uniform Landing Plan Cards Refinement (`uniform-plan-cards`)
+- Fold `active products` and `AI listings / month` into 2 bold capacity bullets at the top of `feature_rows` (qualitative copy on Coming Soon Pro/Team previews), remove the DB-only `<dl>` table from `landing.html`, align price (`min-h-[40px]`) and desktop description (`md:min-h-[60px]`) slots across all 3 cards, order feature flags canonically (`LANDING_FEATURE_ORDER`), and partition enabled (`✓`) rows above a dashed hairline divider (`starts_unavailable_group`) with all unavailable (`✕`) rows grouped at the bottom.

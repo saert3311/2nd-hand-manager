@@ -38,7 +38,11 @@ from .models import (
     UserProfile,
 )
 from .permissions import require_active_organization
-from .services.entitlements_service import get_default_plan, get_or_create_subscription
+from .services.entitlements_service import (
+    compute_ai_listing_metrics,
+    get_default_plan,
+    get_or_create_subscription,
+)
 from .services.origin_service import ensure_walkin_provider
 from .services.plan_service import FEATURE_FLAG_META
 
@@ -88,21 +92,140 @@ BASE_STARTER_FEATURE_LABELS: tuple[str, ...] = (
     _lazy("1-tap ready listing kit for any Marketplace"),
 )
 
+PREVIEW_PRO_ENABLED_FLAGS: frozenset[str] = frozenset(
+    {"ai_pricing", "ai_policy_analyzer", "marketplace_sync", "push_notifications"}
+)
+PREVIEW_TEAM_ENABLED_FLAGS: frozenset[str] = frozenset(
+    meta["key"] for meta in FEATURE_FLAG_META if meta["key"] != "public_storefront"
+)
+LANDING_FEATURE_ORDER: tuple[str, ...] = (
+    "ai_pricing",
+    "ai_policy_analyzer",
+    "marketplace_sync",
+    "push_notifications",
+    "ai_web_search",
+    "inventory_pallets",
+    "team_assistants",
+)
+_FEATURE_FLAG_META_BY_KEY: dict[str, dict[str, str]] = {
+    meta["key"]: meta for meta in FEATURE_FLAG_META
+}
+_QUALITATIVE_CAPACITY_LABELS: dict[str, tuple[object, object]] = {
+    "pro": (
+        _lazy("Higher active product capacity"),
+        _lazy("Higher monthly AI listings"),
+    ),
+    "team": (
+        _lazy("High-volume shop catalog capacity"),
+        _lazy("High-volume monthly AI listings"),
+    ),
+}
+
+
+def _build_capacity_rows(
+    *,
+    active_products: int | None = None,
+    ai_listings: int | None = None,
+    qualitative_tier: str | None = None,
+) -> list[dict[str, object]]:
+    """Builds the top 2 bold capacity bullets for landing plan cards."""
+    if qualitative_tier in _QUALITATIVE_CAPACITY_LABELS:
+        products_label, listings_label = _QUALITATIVE_CAPACITY_LABELS[qualitative_tier]
+    else:
+        products_label = (
+            _("Unlimited active products")
+            if active_products is None
+            else _("%(count)s active products") % {"count": active_products}
+        )
+        if ai_listings is None:
+            listings_label = _("Unlimited monthly AI listings")
+        elif ai_listings > 0:
+            listings_label = _("Up to ~%(count)s AI listings / month") % {"count": ai_listings}
+        else:
+            listings_label = _("0 AI listings / month")
+
+    return [
+        {
+            "key": key,
+            "label": label,
+            "enabled": True,
+            "is_limit": True,
+            "starts_unavailable_group": False,
+        }
+        for key, label in (("limit_products", products_label), ("limit_ai_listings", listings_label))
+    ]
+
+
+def _build_plan_feature_rows(
+    enabled_flags: dict[str, bool] | frozenset[str],
+    *,
+    capacity_rows: list[dict[str, object]],
+    max_seats: int | None = None,
+) -> list[dict[str, object]]:
+    """Builds uniform landing rows: capacity limits -> starter -> enabled flags -> disabled flags at bottom."""
+    enabled_rows: list[dict[str, object]] = list(capacity_rows)
+    enabled_rows.extend(
+        {
+            "key": f"starter_{idx}",
+            "label": label,
+            "enabled": True,
+            "is_limit": False,
+            "starts_unavailable_group": False,
+        }
+        for idx, label in enumerate(BASE_STARTER_FEATURE_LABELS)
+    )
+    disabled_rows: list[dict[str, object]] = []
+    is_mapping = isinstance(enabled_flags, dict)
+
+    ordered_keys = list(LANDING_FEATURE_ORDER) + [
+        meta["key"]
+        for meta in FEATURE_FLAG_META
+        if meta["key"] != "public_storefront" and meta["key"] not in LANDING_FEATURE_ORDER
+    ]
+    for key in ordered_keys:
+        meta = _FEATURE_FLAG_META_BY_KEY.get(key)
+        if not meta or key == "public_storefront":
+            continue
+        is_enabled = bool(enabled_flags.get(key)) if is_mapping else (key in enabled_flags)
+        label = meta["label"]
+        if key == "team_assistants" and is_enabled and max_seats and max_seats > 1:
+            label = _("Team & Assistant Seats (up to %(seats)s seats)") % {"seats": max_seats}
+        row = {
+            "key": key,
+            "label": label,
+            "enabled": is_enabled,
+            "is_limit": False,
+            "starts_unavailable_group": False,
+        }
+        if is_enabled:
+            enabled_rows.append(row)
+        else:
+            disabled_rows.append(row)
+
+    if disabled_rows:
+        disabled_rows[0]["starts_unavailable_group"] = True
+    return enabled_rows + disabled_rows
+
 
 def _annotate_landing_plan(plan: Plan, active_lang: str) -> Plan:
-    """Attaches localized display text, starter base checks, and enabled flag labels for `saas/landing.html`."""
+    """Attaches localized display text, estimated AI listings, and unified feature_rows."""
     flags = plan.feature_flags or {}
     plan.display_name = plan.get_localized_name(active_lang)
     plan.display_description = plan.get_localized_description(active_lang)
-    plan.enabled_feature_labels = [
-        meta["label"]
-        for meta in FEATURE_FLAG_META
-        if meta["key"] != "public_storefront" and flags.get(meta["key"])
-    ]
-    plan.base_feature_labels = (
-        list(BASE_STARTER_FEATURE_LABELS)
-        if (plan.is_default or not plan.enabled_feature_labels)
-        else []
+    metrics = compute_ai_listing_metrics(
+        plan.monthly_ai_credits,
+        plan.monthly_ai_credits,
+        plan.credit_weights,
+    )
+    plan.estimated_monthly_ai_listings = metrics["estimated_monthly_ai_listings"]
+    capacity_rows = _build_capacity_rows(
+        active_products=plan.max_active_products,
+        ai_listings=plan.estimated_monthly_ai_listings,
+    )
+    plan.feature_rows = _build_plan_feature_rows(
+        flags,
+        capacity_rows=capacity_rows,
+        max_seats=plan.max_seats,
     )
     return plan
 
@@ -121,6 +244,14 @@ def _build_landing_context(request, registration_form=None, *, scroll_to_registe
         "plans": public_plans,
         "default_plan": default_plan,
         "public_plan_count": len(public_plans),
+        "preview_pro_feature_rows": _build_plan_feature_rows(
+            PREVIEW_PRO_ENABLED_FLAGS,
+            capacity_rows=_build_capacity_rows(qualitative_tier="pro"),
+        ),
+        "preview_team_feature_rows": _build_plan_feature_rows(
+            PREVIEW_TEAM_ENABLED_FLAGS,
+            capacity_rows=_build_capacity_rows(qualitative_tier="team"),
+        ),
         "registration_form": registration_form or SaaSRegistrationForm(request=request),
         "scroll_to_register": scroll_to_register,
     }

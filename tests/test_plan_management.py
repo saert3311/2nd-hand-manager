@@ -357,7 +357,7 @@ class PlanManagementTests(TestCase):
         free_trial.name_es = "Plan Inicial Rápido"
         free_trial.description_es = "Empieza gratis con catálogo real."
         free_trial.max_active_products = 60
-        free_trial.monthly_ai_credits = 120
+        free_trial.monthly_ai_credits = 140
         free_trial.save()
 
         resp_es = self.client.get("/", HTTP_ACCEPT_LANGUAGE="es")
@@ -365,7 +365,9 @@ class PlanManagementTests(TestCase):
         self.assertContains(resp_es, "Plan Inicial Rápido")
         self.assertContains(resp_es, "Empieza gratis con catálogo real.")
         self.assertContains(resp_es, "60")
-        self.assertContains(resp_es, "120")
+        self.assertContains(resp_es, "~70")
+        self.assertContains(resp_es, "hasta ~70 anuncios con IA/mes")
+        self.assertNotContains(resp_es, "140 créditos")
 
         # Enabling solo-pro privately keeps it off `/` while making it assignable in `/platform-admin/`
         solo_pro = Plan.objects.get(code="solo-pro")
@@ -532,6 +534,6 @@ class PlanManagementTests(TestCase):
 
         landing_zero = self.client.get("/", HTTP_ACCEPT_LANGUAGE="en")
         self.assertEqual(landing_zero.status_code, 200)
-        self.assertContains(landing_zero, "Zero Sandbox includes 0 active products and 0 monthly AI credits")
+        self.assertContains(landing_zero, "Zero Sandbox includes 0 active products and up to ~0 AI listings/month.")
         self.assertNotContains(landing_zero, "Simple, transparent plans")
         self.assertNotContains(landing_zero, "Start free, zero friction")

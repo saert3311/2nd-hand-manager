@@ -1,0 +1,346 @@
+"""
+Playwright Mobile Overflow Audit across SaaS Public, Auth, and Core Workspace Routes.
+
+Checks `document.documentElement.scrollWidth <= document.documentElement.clientWidth`
+at 390x844, 360x800 (OPPO A74), and 320x711 (OPPO A74 zoomed/low-DPI) in both ES and EN.
+"""
+
+from decimal import Decimal
+
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
+from django.contrib.staticfiles.testing import StaticLiveServerTestCase
+from django.test import override_settings
+from django.urls import reverse
+
+from inventory.models import (
+    Category,
+    ComplianceVerdict,
+    MarketplaceSite,
+    Organization,
+    OrganizationFeatureOverride,
+    OrganizationMembership,
+    OrganizationRole,
+    Pallet,
+    Product,
+    ProductCondition,
+    ProductListingLink,
+    ProductStatus,
+    Provider,
+    ProviderType,
+)
+from inventory.services.entitlements_service import get_or_create_subscription
+from tests.helpers import (
+    goto_authenticated,
+    login_in_browser,
+    open_browser_page,
+    start_shared_browser,
+)
+
+User = get_user_model()
+
+MOBILE_VIEWPORTS = (
+    ("390x844", 390, 844),
+    ("360x800", 360, 800),
+    ("320x711", 320, 711),
+)
+
+_OVERFLOW_INSPECT_JS = """() => {
+    const docEl = document.documentElement;
+    const cw = docEl.clientWidth;
+    const sw = docEl.scrollWidth;
+    const offenders = [];
+    for (const el of document.querySelectorAll('body *')) {
+        const style = window.getComputedStyle(el);
+        if (style.display === 'none' || style.visibility === 'hidden') continue;
+        if (el.classList.contains('sr-only')) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) continue;
+        const isScrollRail = (
+            style.overflowX === 'auto' || style.overflowX === 'scroll'
+            || el.closest('.overflow-x-auto') !== null
+        );
+        if (!isScrollRail && (rect.right > cw + 1 || rect.left < -1)) {
+            offenders.push({
+                kind: 'viewport_clip',
+                tag: el.tagName.toLowerCase(),
+                id: el.id || '',
+                cls: typeof el.className === 'string' ? el.className.slice(0, 100) : '',
+                left: Math.round(rect.left),
+                right: Math.round(rect.right),
+                cw: cw,
+                text: (el.innerText || '').trim().replace(/\\s+/g, ' ').slice(0, 50),
+            });
+            if (offenders.length >= 10) break;
+        }
+        const isTruncated = style.textOverflow === 'ellipsis' || el.classList.contains('truncate');
+        if (
+            style.overflowX === 'hidden'
+            && !isTruncated
+            && el.clientWidth > 0
+            && el.scrollWidth > el.clientWidth + 2
+        ) {
+            offenders.push({
+                kind: 'internal_clip',
+                tag: el.tagName.toLowerCase(),
+                id: el.id || '',
+                cls: typeof el.className === 'string' ? el.className.slice(0, 100) : '',
+                clientW: el.clientWidth,
+                scrollW: el.scrollWidth,
+                text: (el.innerText || '').trim().replace(/\\s+/g, ' ').slice(0, 50),
+            });
+            if (offenders.length >= 10) break;
+        }
+    }
+    const ok = sw <= cw && offenders.length === 0;
+    return { ok, clientWidth: cw, scrollWidth: sw, offenders };
+}"""
+
+
+@override_settings(
+    ROOT_URLCONF="config.urls_saas",
+    IS_SAAS_MODE=True,
+    APP_MODE="saas",
+    TURNSTILE_ENABLED=False,
+    EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+)
+class MobileOverflowAuditTests(StaticLiveServerTestCase):
+    """Verify zero horizontal overflow across SaaS, auth, and workspace routes on narrow mobile."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls._browser = start_shared_browser(cls)
+
+    def setUp(self):
+        manager_group, _ = Group.objects.get_or_create(name="managers")
+        self.owner = User.objects.create_user(
+            username="mobile_owner@example.com",
+            email="mobile_owner@example.com",
+            password="password123",
+            first_name="Lucia Gomez",
+            is_staff=True,
+        )
+        self.owner.groups.add(manager_group)
+        self.org = Organization.objects.create(
+            name="Tienda Movil Valencia",
+            slug="tienda-movil-valencia",
+            owner=self.owner,
+        )
+        OrganizationMembership.objects.create(
+            organization=self.org,
+            user=self.owner,
+            role=OrganizationRole.OWNER,
+            is_active=True,
+        )
+        get_or_create_subscription(self.org)
+        OrganizationFeatureOverride.objects.update_or_create(
+            organization=self.org,
+            defaults={
+                "feature_flags_override": {
+                    "ai_pricing": True,
+                    "ai_web_search": True,
+                    "ai_policy_analyzer": True,
+                    "inventory_pallets": True,
+                    "marketplace_sync": True,
+                    "team_assistants": True,
+                    "push_notifications": True,
+                }
+            },
+        )
+        self.category, _ = Category.objects.get_or_create(
+            slug="electronica-test",
+            defaults={"name": "Electronica"},
+        )
+        self.provider = Provider.objects.create(
+            organization=self.org,
+            name="Proveedor Mayorista Norte S.L.",
+            provider_type=ProviderType.WHOLESALER,
+        )
+        self.pallet = Pallet.objects.create(
+            organization=self.org,
+            number=14,
+            provider=self.provider,
+            purchase_price=Decimal("250.00"),
+        )
+        self.site, _ = MarketplaceSite.objects.get_or_create(
+            slug="wallapop",
+            defaults={"name": "Wallapop", "order": 1, "is_active": True},
+        )
+        self.product = Product.objects.create(
+            organization=self.org,
+            created_by=self.owner,
+            pallet=self.pallet,
+            provider=self.provider,
+            acquisition_cost=Decimal("24.00"),
+            category=self.category,
+            condition=ProductCondition.VERY_GOOD,
+            ai_title="Taladro Percutor Profesional Bosch GSB 13 RE con Maletin",
+            ai_description="Taladro en perfecto estado con maletin original y accesorios.",
+            raw_note="bosch gsb 13 funciona perfecto con maletin",
+            sale_price=Decimal("55.00"),
+            status=ProductStatus.PUBLISHED,
+            compliance_status=ComplianceVerdict.APPROVED,
+        )
+        ProductListingLink.objects.create(
+            product=self.product,
+            site=self.site,
+            url=f"https://es.wallapop.com/item/bosch-{self.product.pk}",
+            is_active=True,
+        )
+
+        self.superadmin = User.objects.create_superuser(
+            username="mobile_super@example.com",
+            email="mobile_super@example.com",
+            password="password123",
+            first_name="Super Admin",
+        )
+        self.superadmin.groups.add(manager_group)
+        OrganizationMembership.objects.create(
+            organization=self.org,
+            user=self.superadmin,
+            role=OrganizationRole.OWNER,
+            is_active=True,
+        )
+
+    def _assert_routes_no_overflow(self, page, routes, lang_code):
+        failures = []
+        for label, path in routes:
+            url = f"{self.live_server_url}{path}"
+            if path.startswith(("/dashboard", "/intake", "/products", "/pallets", "/account", "/platform-admin")):
+                goto_authenticated(page, url)
+            else:
+                resp = page.goto(url, wait_until="domcontentloaded")
+                self.assertIsNotNone(resp, f"No response for {path}")
+                self.assertEqual(resp.status, 200, f"GET {path} returned {resp.status}")
+
+            for vp_name, width, height in MOBILE_VIEWPORTS:
+                page.set_viewport_size({"width": width, "height": height})
+                page.wait_for_timeout(80)
+                result = page.evaluate(_OVERFLOW_INSPECT_JS)
+                if not result["ok"]:
+                    failures.append(
+                        f"[{lang_code}] {label} ({path}) @ {vp_name}: "
+                        f"scrollWidth={result['scrollWidth']} > clientWidth={result['clientWidth']} "
+                        f"offenders={result['offenders']}"
+                    )
+        self.assertEqual(failures, [], "\n".join(failures))
+
+    def test_public_saas_and_auth_pages_mobile_overflow(self):
+        public_routes = [
+            ("landing", reverse("saas_landing")),
+            ("register", reverse("inventory:register")),
+            ("login", reverse("inventory:login")),
+            ("verify_email_pending", reverse("inventory:verify_email_pending")),
+            ("password_reset", reverse("inventory:password_reset")),
+            ("password_reset_done", reverse("inventory:password_reset_done")),
+            ("privacy", reverse("saas_privacy")),
+            ("terms", reverse("saas_terms")),
+        ]
+        for lang_code, accept_header in (("es", "es-ES,es;q=0.9"), ("en", "en-US,en;q=0.9")):
+            with open_browser_page(
+                self._browser,
+                self,
+                viewport={"width": 390, "height": 844},
+                extra_http_headers={"Accept-Language": accept_header},
+                failure_name=f"mobile_overflow_public_{lang_code}",
+            ) as (_context, page):
+                self._assert_routes_no_overflow(page, public_routes, lang_code)
+                page.goto(f"{self.live_server_url}{reverse('saas_landing')}", wait_until="domcontentloaded")
+                for vp_name, width, height in MOBILE_VIEWPORTS:
+                    page.set_viewport_size({"width": width, "height": height})
+                    page.wait_for_timeout(50)
+                    self.assertFalse(
+                        page.locator("#volumeGrowthSection").is_visible(),
+                        f"[{lang_code}] #volumeGrowthSection should be hidden on mobile {vp_name}",
+                    )
+                page.set_viewport_size({"width": 1440, "height": 900})
+                page.wait_for_timeout(50)
+                self.assertTrue(
+                    page.locator("#volumeGrowthSection").is_visible(),
+                    f"[{lang_code}] #volumeGrowthSection should be visible on desktop 1440x900",
+                )
+                # Exercise long-email branch on /verify-email/pending/ at 320x711
+                page.goto(f"{self.live_server_url}{reverse('inventory:register')}", wait_until="domcontentloaded")
+                page.locator("#id_full_name").fill("Mobile Audit Tester")
+                page.locator("#id_email").fill(f"very.long.email.address.mobile.audit.{lang_code}@subdomain.company-example.es")
+                page.locator("#id_password").fill("Str0ng!Password99")
+                page.locator("#registerSubmitBtn").click()
+                page.wait_for_url("**/verify-email/pending/**", wait_until="domcontentloaded", timeout=10000)
+                page.set_viewport_size({"width": 320, "height": 711})
+                page.wait_for_timeout(50)
+                pending_res = page.evaluate(_OVERFLOW_INSPECT_JS)
+                self.assertTrue(pending_res["ok"], f"[{lang_code}] verify_email_pending (long email) @ 320x711 overflow: {pending_res}")
+
+    def test_authenticated_workspace_pages_mobile_overflow(self):
+        from inventory.models import Plan
+
+        sample_plan = Plan.objects.order_by("id").first()
+        owner_routes = [
+            ("dashboard", reverse("inventory:dashboard")),
+            ("intake", reverse("inventory:intake")),
+            ("product_detail", reverse("inventory:product_detail", kwargs={"pk": self.product.pk})),
+            ("pallets", reverse("inventory:pallets")),
+            ("pallet_edit", reverse("inventory:pallet_edit", kwargs={"pk": self.pallet.pk})),
+            ("provider_edit", reverse("inventory:provider_edit", kwargs={"pk": self.provider.pk})),
+            ("account", reverse("inventory:account_dashboard")),
+        ]
+        superadmin_routes = [
+            ("platform_admin", reverse("inventory:platform_admin_dashboard")),
+            ("platform_admin_org_detail", reverse("inventory:platform_admin_org_detail", kwargs={"org_id": self.org.pk})),
+            ("platform_admin_plans", reverse("inventory:platform_admin_plans")),
+            ("platform_admin_plan_create", reverse("inventory:platform_admin_plan_create")),
+        ]
+        if sample_plan is not None:
+            superadmin_routes.append(
+                ("platform_admin_plan_edit", reverse("inventory:platform_admin_plan_edit", kwargs={"plan_id": sample_plan.pk}))
+            )
+        for lang_code, accept_header in (("es", "es-ES,es;q=0.9"), ("en", "en-US,en;q=0.9")):
+            with open_browser_page(
+                self._browser,
+                self,
+                viewport={"width": 390, "height": 844},
+                extra_http_headers={"Accept-Language": accept_header},
+                failure_name=f"mobile_overflow_owner_{lang_code}",
+            ) as (_context, page):
+                login_in_browser(page, self.live_server_url, "mobile_owner@example.com")
+                self._assert_routes_no_overflow(page, owner_routes, lang_code)
+                # Also verify product_detail tabs, low-capacity alert & mobile menu drawer at 320x711
+                sub = get_or_create_subscription(self.org)
+                sub.ai_credits_balance = 15
+                sub.save(update_fields=["ai_credits_balance"])
+                try:
+                    goto_authenticated(page, f"{self.live_server_url}{reverse('inventory:dashboard')}")
+                    page.set_viewport_size({"width": 320, "height": 711})
+                    page.wait_for_timeout(50)
+                    low_res = page.evaluate(_OVERFLOW_INSPECT_JS)
+                    self.assertTrue(low_res["ok"], f"[{lang_code}] dashboard low capacity @ 320x711 overflow: {low_res}")
+                    menu_btn = page.locator("#mobile-menu-button")
+                    if menu_btn.count() > 0 and menu_btn.is_visible():
+                        menu_btn.click()
+                        page.wait_for_timeout(50)
+                        res = page.evaluate(_OVERFLOW_INSPECT_JS)
+                        self.assertTrue(res["ok"], f"[{lang_code}] dashboard #mobile-menu open @ 320x711 overflow: {res}")
+                finally:
+                    sub.ai_credits_balance = 100
+                    sub.save(update_fields=["ai_credits_balance"])
+
+                goto_authenticated(page, f"{self.live_server_url}{reverse('inventory:product_detail', kwargs={'pk': self.product.pk})}")
+                page.set_viewport_size({"width": 320, "height": 711})
+                for tab_id in ("#tab-btn-links", "#tab-btn-notes", "#tab-btn-compliance", "#tab-btn-history"):
+                    tab = page.locator(tab_id)
+                    if tab.count() > 0:
+                        tab.click()
+                        page.wait_for_timeout(50)
+                        res = page.evaluate(_OVERFLOW_INSPECT_JS)
+                        self.assertTrue(res["ok"], f"[{lang_code}] product_detail {tab_id} @ 320x711 overflow: {res}")
+
+            with open_browser_page(
+                self._browser,
+                self,
+                viewport={"width": 390, "height": 844},
+                extra_http_headers={"Accept-Language": accept_header},
+                failure_name=f"mobile_overflow_admin_{lang_code}",
+            ) as (_context, page):
+                login_in_browser(page, self.live_server_url, "mobile_super@example.com")
+                self._assert_routes_no_overflow(page, superadmin_routes, lang_code)

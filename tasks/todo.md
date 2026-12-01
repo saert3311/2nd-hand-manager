@@ -5067,3 +5067,117 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 **Acceptance criteria:**
 - [x] Tier 1 fresh `code-reviewer` and Tier 2 live `browser` audit pass cleanly with zero unresolved issues.
 - [x] Step 6 Merge Readiness Packet presented to user before merging into `master`.
+
+
+---
+
+## Sub-Phase 60O: SaaS Landing UX Refinements, Plan Comparison Matrix & Multi-Page Mobile Overflow Audit (`saas_landing_page_updates`)
+
+#### Task 278: Build Unified `feature_rows` Plan Matrix Context (`inventory/views_saas.py`)
+**Description:** Add `PREVIEW_PRO_ENABLED_FLAGS`, `PREVIEW_TEAM_ENABLED_FLAGS`, and `_build_plan_feature_rows()` in `inventory/views_saas.py`, attach `plan.feature_rows` in `_annotate_landing_plan()` (preserving existing attributes), and expose `preview_pro_feature_rows` and `preview_team_feature_rows` in `_build_landing_context()`.
+**Acceptance criteria:**
+- [x] Every DB plan (`plans`) and both launch preview cards (`preview_pro_feature_rows`, `preview_team_feature_rows`) share the exact same ordered feature keys (`BASE_STARTER_FEATURE_LABELS` + all 7 non-internal `FEATURE_FLAG_META` keys) with accurate boolean `enabled` flags.
+
+---
+
+#### Task 279: Update `saas/landing.html` (Plan Checklists, Before → After Hero Mockup, Anti-Bot Copy, Mobile Volume Hide)
+**Description:** Update `inventory/templates/saas/landing.html` to render `✓` / `✕` `feature_rows` across all plan cards with `sr-only` accessibility labels and WCAG AA contrast, simplify `#heroPhoneMockup` to Before → After AI only (removing `#tabMockupInventory`, `#mockupPanelInventory`, and dead tab JS), update Hero `<h1>`, trust line, and Step 3 cues with concise anti-bot copy, and add `hidden md:block` to `#volumeGrowthSection`.
+**Acceptance criteria:**
+- [x] Hero `<h1>`, trust line, and Step 3 highlight anti-bot / block-safe publishing concisely; `#heroPhoneMockup` shows only Before → After AI; `#volumeGrowthSection` is hidden on `<768px`; all plan cards render unified `✓`/`✕` checklists.
+
+---
+
+#### Task 280: Multi-Page Mobile Overflow Audit (`390×844`, `360×800`, `320×711`, EN & ES) & Remediation
+**Description:** Create `tests/test_mobile_overflow_audit.py` using Playwright (`StaticLiveServerTestCase` in `IS_SAAS_MODE=True`) to sweep all public SaaS/auth pages (`/`, `/register/`, `/login/`, `/verify-email/pending/`, `/password-reset/`, `/privacy/`, `/terms/`) and core authenticated workspace pages (`/dashboard/`, `/intake/`, `/products/<pk>/`, `/pallets/`, `/account/`, `/platform-admin/`, `/platform-admin/plans/`) at `390×844`, `360×800`, and `320×711` in EN & ES, and fix any overflowing elements found in templates.
+**Acceptance criteria:**
+- [x] `document.documentElement.scrollWidth <= document.documentElement.clientWidth` passes on 100% of audited routes across `390×844`, `360×800`, and `320×711` in both EN and ES with zero `storefront/` edits.
+
+---
+
+#### Task 281: Bilingual Spanish Translations (`locale/es/LC_MESSAGES/django.po`) & `compile_locales`
+**Description:** Add Spanish `msgstr` translations for all updated anti-bot strings and `"Included:"` / `"Not included:"` accessibility labels in `locale/es/LC_MESSAGES/django.po` and compile `django.mo`.
+**Acceptance criteria:**
+- [x] `manage.py compile_locales` succeeds with zero errors and Spanish responses render all updated strings cleanly.
+
+---
+
+#### Task 282: Automated Unit/View Tests, Changelog & CLI Quality Gates
+**Description:** Update/extend `tests/test_saas_auth.py` to cover `feature_rows`, multi-plan dynamic `✓`/`✕` rendering, Before → After mockup without inventory tab, `hidden md:block` on `#volumeGrowthSection`, and EN/ES anti-bot copy; update `CHANGELOG.md`; and run `ruff check .`, `manage.py check`, `manage.py compile_locales`, `manage.py makemigrations --check --dry-run`, and `manage.py test`.
+**Acceptance criteria:**
+- [x] All 5 CLI quality gates and 100% of `manage.py test` pass cleanly.
+
+---
+
+#### Task 283: Step 5.5 Post-Implementation Audit (Tier 2) & Merge Readiness Packet
+**Description:** Run Tier 2 post-implementation audit (fresh `code-reviewer` subagent with parent-prepared diff bundle + live `browser` subagent verification across `1440×900`, `390×844`, `360×800`, `320×711`), fix any blocking findings, clean up daemon/test state, and present the Step 6 Merge Readiness Packet before requesting merge approval.
+**Acceptance criteria:**
+- [x] Fresh `code-reviewer` and live `browser` audits pass cleanly with zero unresolved `Critical`/`Required`/`Must fix` items.
+
+
+---
+
+## Sub-Phase 60P: Simplified AI Listings UX & Subtle Visual Fuel Gauge (`saas_landing_page_updates`)
+
+#### Task 284: Derived AI Listings Metrics, Snapshot Wiring & Idempotent Plan Copy Migration (`0040`)
+**Description:** Add `compute_ai_listing_metrics()`, update `get_entitlement_snapshot()`, `InsufficientCreditsError`, and `DEFAULT_PLANS_SPEC["free-trial"]` in `inventory/services/entitlements_service.py`, create `inventory/migrations/0040_update_plan_ai_listings_copy.py`, and attach `estimated_monthly_ai_listings` in `inventory/views_saas.py`.
+**Acceptance criteria:**
+- [x] Metrics compute accurately for healthy, `<= 20%` low, `0%` exhausted, zero-cap, unlimited (`None`), and custom weights; Migration `0040` runs cleanly and idempotently.
+
+---
+
+#### Task 285: Replace Landing & Signup Credit Math with `AI listings / month`
+**Description:** Remove the 3-column Credit Math strip and replace `"credits"`/`"cr"` copy across `inventory/templates/saas/landing.html` (Hero micro-copy, `#heroPhoneMockup`, Step 1, `#volumeGrowthSection`, Plan `<dl>`, FAQ #2) and `inventory/templates/saas/register.html` with dynamic `AI listings / month` / `anuncios con IA / mes`.
+**Acceptance criteria:**
+- [x] Zero customer-facing `"credits"` / `"créditos"` copy or Credit Math strip on landing/signup; dynamic `estimated_monthly_ai_listings` values update when plan credits change.
+
+---
+
+#### Task 286: Workspace Visual Fuel Gauge, Quiet Navbar Alert & Calm Exhausted Copy
+**Description:** Update `base.html` (hide `#navAiCapacityAlert` when `healthy`, show amber/rose at `low`/`exhausted`; mobile drawer `%` pill), `dashboard.html` (`#dashboardAiGauge` `%` bar), `intake.html` (remove `#intakeCreditCostPill` + dead JS), `account.html` (`#accountAiCapacityCard` `%`, `~listings`, reset date, Fair Use note), `product_detail.html` (`Deep AI` cue), and `entitlement_denied.html` (capacity-reached + unlimited manual editing copy).
+**Acceptance criteria:**
+- [x] Healthy navbar shows no AI credit ticker; `/dashboard/` shows `#dashboardAiGauge` `%` bar; `/intake/` has no per-click cost pill; `/account/` shows `%`, `~listings`, and Fair Use note.
+
+---
+
+#### Task 287: Bilingual Spanish Translations (`locale/es/LC_MESSAGES/django.po`) & `compile_locales`
+**Description:** Add Spanish `msgstr` translations using `anuncios con IA`, `Capacidad de IA mensual`, and `IA profunda` for all new/updated strings and compile `.mo` catalogs.
+**Acceptance criteria:**
+- [x] `manage.py compile_locales` succeeds cleanly and Spanish pages render all updated copy.
+
+---
+
+#### Task 288: Unit, View & Mobile Overflow Regression Tests
+**Description:** Update `tests/test_plan_management.py` and `tests/test_saas_auth.py` and extend `tests/test_entitlements_credits.py`, `tests/test_saas_auth.py`, and `tests/test_subscriber_account.py` covering `compute_ai_listing_metrics`, landing/register, quiet navbar alert, `#dashboardAiGauge`, `#intakeCreditCostPill` removal, `#accountAiCapacityCard`, `Deep AI`, `entitlement_denied.html`, `/platform-admin/` preservation, and `test_mobile_overflow_audit.py`.
+**Acceptance criteria:**
+- [x] All unit, view, and Playwright mobile overflow tests pass across `390×844`, `360×800`, and `320×711` in EN & ES.
+
+---
+
+#### Task 289: Changelog & Full CLI Quality Gates
+**Description:** Document Phase 60P in `CHANGELOG.md` and run `ruff check .`, `manage.py check`, `manage.py compile_locales`, `manage.py makemigrations --check --dry-run`, and full `manage.py test`.
+**Acceptance criteria:**
+- [x] All 5 CLI quality gates pass 100% with zero `storefront/` modifications.
+
+---
+
+#### Task 290: Phase 60P Post-Implementation Audit (Tier 2) & Unified Merge Readiness Packet
+**Description:** Run fresh `code-reviewer` + live `browser` subagent (`1440×900`, `390×844`, `360×800`, `320×711` across `/`, `/dashboard/`, `/intake/`, `/account/`), fix any blocking findings, clean up daemon & `_audit_tmp_*` records, and present the unified Merge Readiness Packet before requesting merge approval.
+**Acceptance criteria:**
+- [x] Tier 2 audit passes with zero unresolved `Critical`/`Required`/`Must fix` findings.
+
+---
+
+#### Task 291: Backend Capacity Bullets & Bottom-Grouped Unavailable `feature_rows` (`inventory/views_saas.py`)
+**Description:** Add `LANDING_FEATURE_ORDER` and `_build_capacity_rows()`, update `_build_plan_feature_rows()` to partition enabled (`✓`) rows above disabled (`✕`) rows with `starts_unavailable_group`, and show `(up to N seats)` when `max_seats > 1`.
+**Acceptance criteria:**
+- [x] All cards expose 13 uniformly ordered rows (`is_limit` capacity rows -> starter -> enabled flags -> disabled flags at bottom).
+
+#### Task 292: Uniform Plan Card Templates, Spanish Translations & Regression Tests
+**Description:** Remove `<dl>` from `landing.html`, align price/description heights across all 3 cards, render `is_limit` bolding and dashed divider in `_plan_feature_list.html`, compile Spanish translations, update `tests/test_saas_auth.py` and `CHANGELOG.md`, and pass all 5 CLI quality gates.
+**Acceptance criteria:**
+- [x] All 5 CLI quality gates and 100% of `manage.py test` pass.
+
+#### Task 293: Tier 2 Audit on Uniform Plan Cards & Refresh Local Dev Server
+**Description:** Restart local dev daemon with latest code, run `code-reviewer` + live `browser` subagent across `1440×900`, `390×844`, `360×800`, and `320×711` verifying equal card alignment and zero overflow, and present updated Merge Readiness Packet.
+**Acceptance criteria:**
+- [x] Tier 2 audit passes with zero unresolved `Critical`/`Required`/`Must fix` findings.

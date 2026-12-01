@@ -51,7 +51,7 @@ class QuotaExceededError(EntitlementError):
 
 
 class InsufficientCreditsError(EntitlementError):
-    """Raised when an organization lacks enough AI credits for a requested action."""
+    """Raised when an organization lacks enough AI capacity for a requested action."""
 
     def __init__(self, action_key: str, required: int, balance: int, message: str | None = None):
         self.action_key = action_key
@@ -60,9 +60,8 @@ class InsufficientCreditsError(EntitlementError):
         super().__init__(
             message
             or _(
-                "Insufficient AI credits for this action (requires %(required)d, remaining balance %(balance)d)."
+                "You have reached your monthly AI listings capacity. Manual editing and inventory tracking stay unlimited until your allowance resets."
             )
-            % {"required": required, "balance": balance}
         )
 
 
@@ -71,8 +70,8 @@ DEFAULT_PLANS_SPEC: tuple[dict, ...] = (
         "code": "free-trial",
         "name": "Free Trial",
         "name_es": "Prueba Gratis",
-        "description": "Lightweight, direct tool with 50 active products and 100 monthly AI credits.",
-        "description_es": "Herramienta ligera y directa con 50 productos activos y 100 créditos de IA al mes.",
+        "description": "Lightweight, direct tool with 50 active products and up to ~50 AI listings per month.",
+        "description_es": "Herramienta ligera y directa con 50 productos activos y hasta ~50 anuncios con IA al mes.",
         "monthly_price_eur": Decimal("0.00"),
         "max_active_products": 50,
         "monthly_ai_credits": 100,
@@ -535,6 +534,41 @@ def grant_credits(
         return new_balance
 
 
+def compute_ai_listing_metrics(
+    balance: int | None,
+    monthly_credits: int | None,
+    credit_weights: dict[str, int] | None = None,
+) -> dict:
+    """Translates internal AI credit counters into customer-friendly AI listings and percentage gauge metrics."""
+    weights = credit_weights or DEFAULT_CREDIT_WEIGHTS
+    standard_cost = max(1, int(weights.get("intake_identify", 1)) + int(weights.get("copywriting", 1)))
+    if monthly_credits is None:
+        return {
+            "standard_listing_cost": standard_cost,
+            "estimated_monthly_ai_listings": None,
+            "estimated_remaining_ai_listings": None,
+            "ai_capacity_percent": None,
+            "ai_capacity_level": "unlimited",
+        }
+    monthly_int = max(0, int(monthly_credits))
+    balance_int = max(0, int(balance or 0))
+    estimated_monthly = monthly_int // standard_cost
+    estimated_remaining = balance_int // standard_cost
+    if monthly_int <= 0 or balance_int <= 0:
+        pct = 0
+        level = "exhausted"
+    else:
+        pct = max(1, min(100, round((balance_int / monthly_int) * 100)))
+        level = "low" if pct <= 20 else "healthy"
+    return {
+        "standard_listing_cost": standard_cost,
+        "estimated_monthly_ai_listings": estimated_monthly,
+        "estimated_remaining_ai_listings": estimated_remaining,
+        "ai_capacity_percent": pct,
+        "ai_capacity_level": level,
+    }
+
+
 def get_entitlement_snapshot(organization: Organization) -> dict:
     """Returns a complete template-friendly entitlement, usage, and credit snapshot in 3 queries."""
     sub = get_or_create_subscription(organization)
@@ -550,11 +584,17 @@ def get_entitlement_snapshot(organization: Organization) -> dict:
     max_products = get_limit(organization, "max_active_products", subscription=sub, override=override)
     monthly_credits = get_limit(organization, "monthly_ai_credits", subscription=sub, override=override)
     unlimited_credits = monthly_credits is None
+    listing_metrics = compute_ai_listing_metrics(
+        None if unlimited_credits else int(sub.ai_credits_balance),
+        monthly_credits,
+        weights,
+    )
 
     return {
         "plan_code": sub.plan.code,
         "plan_name": sub.plan.name,
         "subscription_status": sub.status,
+        "current_period_end": sub.current_period_end,
         "is_unlimited": is_unlimited_organization(organization, sub) and max_products is None and unlimited_credits,
         "unlimited_credits": unlimited_credits,
         "flags": flags,
@@ -568,4 +608,5 @@ def get_entitlement_snapshot(organization: Organization) -> dict:
         "max_ai_photos_per_product": get_limit(organization, "max_ai_photos_per_product", subscription=sub, override=override) or 3,
         "max_seats": get_limit(organization, "max_seats", subscription=sub, override=override) or 1,
         "has_override": override is not None,
+        **listing_metrics,
     }
