@@ -453,28 +453,17 @@
                 <span class="text-xs font-extrabold text-[#0D1B3E] bg-[#3FE8A3]/35 px-2.5 py-0.5 rounded-full shrink-0">{% trans "Available now" %}</span>
                 {% endif %}
               </div>
-              <div class="mt-3 font-display text-3xl font-extrabold text-[#0D1B3E] tabular-nums">
-                {{ plan.monthly_price_eur }} € <span class="text-sm font-medium text-[#4A5568]">/ {% trans "month" %}</span>
+              <div class="mt-3 min-h-[40px] flex items-baseline gap-1 font-display text-3xl font-extrabold text-[#0D1B3E] tabular-nums">
+                <span>{{ plan.monthly_price_eur }} €</span>
+                <span class="text-sm font-medium text-[#4A5568]">/ {% trans "month" %}</span>
               </div>
               {% if plan.display_description %}
-              <p class="mt-2 text-sm text-[#4A5568] leading-relaxed break-words">
+              <p class="mt-2 text-sm text-[#4A5568] leading-relaxed break-words md:min-h-[60px]">
                 {{ plan.display_description }}
               </p>
+              {% else %}
+              <div class="hidden md:block mt-2 md:min-h-[60px]" aria-hidden="true"></div>
               {% endif %}
-              <dl class="mt-4 pt-4 border-t border-slate-200 space-y-2 text-sm">
-                <div class="flex justify-between gap-2">
-                  <dt class="text-[#4A5568]">{% trans "Active products" %}</dt>
-                  <dd class="font-bold text-[#0D1B3E] tabular-nums">{{ plan.max_active_products }}</dd>
-                </div>
-                <div class="flex justify-between gap-2">
-                  <dt class="text-[#4A5568]">{% trans "AI listings / month" %}</dt>
-                  <dd class="font-bold text-[#0D1B3E] tabular-nums">{% if plan.estimated_monthly_ai_listings is None %}∞{% elif plan.estimated_monthly_ai_listings %}~{{ plan.estimated_monthly_ai_listings }}{% else %}0{% endif %}</dd>
-                </div>
-                <div class="flex justify-between gap-2">
-                  <dt class="text-[#4A5568]">{% trans "Team seats" %}</dt>
-                  <dd class="font-bold text-[#0D1B3E] tabular-nums">{{ plan.max_seats }}</dd>
-                </div>
-              </dl>
               {% if plan.feature_rows %}
               {% include "saas/_plan_feature_list.html" with feature_rows=plan.feature_rows %}
               {% endif %}
@@ -497,10 +486,10 @@
                 <h3 class="font-display text-xl font-bold text-[#0D1B3E]">{% trans "Pro Plan" %}</h3>
                 <span class="text-xs font-bold text-[#0A7B79] bg-[#E6F8F7] border border-[#12B3B0]/35 px-2.5 py-0.5 rounded-full shrink-0">{% trans "Coming Soon" %}</span>
               </div>
-              <div class="mt-3 text-base font-extrabold text-[#0A7B79]">
+              <div class="mt-3 min-h-[40px] flex items-baseline text-base font-extrabold text-[#0A7B79]">
                 {% trans "Launch pricing coming soon" %}
               </div>
-              <p class="mt-2 text-sm text-[#4A5568] leading-relaxed">
+              <p class="mt-2 text-sm text-[#4A5568] leading-relaxed break-words md:min-h-[60px]">
                 {% trans "Built for solo high-frequency resellers needing pricing benchmarks, tailored marketplace copy, and policy checks." %}
               </p>
               {% include "saas/_plan_feature_list.html" with feature_rows=preview_pro_feature_rows %}
@@ -521,10 +510,10 @@
                 <h3 class="font-display text-xl font-bold text-[#0D1B3E]">{% trans "Team Plan" %}</h3>
                 <span class="text-xs font-bold text-[#0A7B79] bg-[#E6F8F7] border border-[#12B3B0]/35 px-2.5 py-0.5 rounded-full shrink-0">{% trans "Coming Soon" %}</span>
               </div>
-              <div class="mt-3 text-base font-extrabold text-[#0A7B79]">
+              <div class="mt-3 min-h-[40px] flex items-baseline text-base font-extrabold text-[#0A7B79]">
                 {% trans "Launch pricing coming soon" %}
               </div>
-              <p class="mt-2 text-sm text-[#4A5568] leading-relaxed">
+              <p class="mt-2 text-sm text-[#4A5568] leading-relaxed break-words md:min-h-[60px]">
                 {% trans "Built for liquidation flippers and multi-person secondhand shops scaling operations." %}
               </p>
               {% include "saas/_plan_feature_list.html" with feature_rows=preview_team_feature_rows %}
