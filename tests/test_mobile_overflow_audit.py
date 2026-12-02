@@ -254,44 +254,45 @@ class MobileOverflowAuditTests(StaticLiveServerTestCase):
                         page.locator("#volumeGrowthSection").is_visible(),
                         f"[{lang_code}] #volumeGrowthSection should be hidden on mobile {vp_name}",
                     )
-                page.set_viewport_size({"width": 1440, "height": 900})
-                page.wait_for_timeout(50)
-                self.assertTrue(
-                    page.locator("#volumeGrowthSection").is_visible(),
-                    f"[{lang_code}] #volumeGrowthSection should be visible on desktop 1440x900",
-                )
-                self.assertTrue(
-                    page.locator("#heroPhoneMockup").is_visible(),
-                    f"[{lang_code}] #heroPhoneMockup must remain visible on desktop",
-                )
-                self.assertEqual(
-                    page.locator("#heroTabInventory").count(),
-                    0,
-                    f"[{lang_code}] Retired #heroTabInventory must not render",
-                )
-                plan_metrics = page.evaluate("""() => {
-                    const cards = Array.from(document.querySelectorAll('#planes .grid > div'));
-                    return cards.map((card) => {
-                        const rect = card.getBoundingClientRect();
-                        const ul = card.querySelector('ul')?.getBoundingClientRect();
-                        const cta = card.querySelector('a[data-meta-cta]')?.getBoundingClientRect();
-                        return {
-                            top: rect.top,
-                            height: rect.height,
-                            ulTop: ul ? ul.top : null,
-                            ctaBottom: cta ? cta.bottom : null,
-                        };
-                    });
-                }""")
-                self.assertEqual(len(plan_metrics), 3, f"[{lang_code}] Expected 3 plan cards, got {plan_metrics}")
-                for key in ("top", "height", "ulTop", "ctaBottom"):
-                    vals = [m[key] for m in plan_metrics]
-                    self.assertTrue(all(v is not None for v in vals), f"[{lang_code}] Missing {key}: {plan_metrics}")
-                    self.assertLessEqual(
-                        max(vals) - min(vals),
-                        2.0,
-                        f"[{lang_code}] Plan card {key} misaligned: {vals}",
+                for vp_label, vp_width, vp_height in (("1024x900", 1024, 900), ("1440x900", 1440, 900)):
+                    page.set_viewport_size({"width": vp_width, "height": vp_height})
+                    page.wait_for_timeout(50)
+                    self.assertTrue(
+                        page.locator("#volumeGrowthSection").is_visible(),
+                        f"[{lang_code}] #volumeGrowthSection should be visible on desktop {vp_label}",
                     )
+                    self.assertTrue(
+                        page.locator("#heroPhoneMockup").is_visible(),
+                        f"[{lang_code}] #heroPhoneMockup must remain visible on desktop {vp_label}",
+                    )
+                    self.assertEqual(
+                        page.locator("#heroTabInventory").count(),
+                        0,
+                        f"[{lang_code}] Retired #heroTabInventory must not render",
+                    )
+                    plan_metrics = page.evaluate("""() => {
+                        const cards = Array.from(document.querySelectorAll('#planes .grid > div'));
+                        return cards.map((card) => {
+                            const rect = card.getBoundingClientRect();
+                            const ul = card.querySelector('ul')?.getBoundingClientRect();
+                            const cta = card.querySelector('a[data-meta-cta]')?.getBoundingClientRect();
+                            return {
+                                top: rect.top,
+                                height: rect.height,
+                                ulTop: ul ? ul.top : null,
+                                ctaBottom: cta ? cta.bottom : null,
+                            };
+                        });
+                    }""")
+                    self.assertEqual(len(plan_metrics), 3, f"[{lang_code}] Expected 3 plan cards, got {plan_metrics}")
+                    for key in ("top", "height", "ulTop", "ctaBottom"):
+                        vals = [m[key] for m in plan_metrics]
+                        self.assertTrue(all(v is not None for v in vals), f"[{lang_code}] Missing {key} @ {vp_label}: {plan_metrics}")
+                        self.assertLessEqual(
+                            max(vals) - min(vals),
+                            2.0,
+                            f"[{lang_code}] Plan card {key} misaligned @ {vp_label}: {vals}",
+                        )
                 # Exercise long-email branch on /verify-email/pending/ at 320x711
                 page.goto(f"{self.live_server_url}{reverse('inventory:register')}", wait_until="domcontentloaded")
                 page.locator("#id_full_name").fill("Mobile Audit Tester")
@@ -378,13 +379,26 @@ class MobileOverflowAuditTests(StaticLiveServerTestCase):
 
                 goto_authenticated(page, f"{self.live_server_url}{reverse('inventory:product_detail', kwargs={'pk': self.product.pk})}")
                 page.set_viewport_size({"width": 320, "height": 711})
-                for tab_id in ("#tab-btn-links", "#tab-btn-notes", "#tab-btn-compliance", "#tab-btn-history"):
+                for tab_id in (
+                    "#tabBtnWorkspaceChannels",
+                    "#tabBtnWorkspaceNotes",
+                    "#tabBtnWorkspaceCompliance",
+                ):
                     tab = page.locator(tab_id)
-                    if tab.count() > 0:
-                        tab.click()
-                        page.wait_for_timeout(50)
-                        res = page.evaluate(_OVERFLOW_INSPECT_JS)
-                        self.assertTrue(res["ok"], f"[{lang_code}] product_detail {tab_id} @ 320x711 overflow: {res}")
+                    self.assertEqual(tab.count(), 1, f"[{lang_code}] Missing expected tab button {tab_id}")
+                    tab.click()
+                    page.wait_for_timeout(50)
+                    res = page.evaluate(_OVERFLOW_INSPECT_JS)
+                    self.assertTrue(res["ok"], f"[{lang_code}] product_detail {tab_id} @ 320x711 overflow: {res}")
+                risk_score = page.locator("#clauseGuardRiskScore")
+                self.assertTrue(risk_score.is_visible(), f"[{lang_code}] #clauseGuardRiskScore must be visible")
+                risk_box = risk_score.bounding_box()
+                self.assertIsNotNone(risk_box)
+                self.assertLessEqual(
+                    risk_box["x"] + risk_box["width"],
+                    320.5,
+                    f"[{lang_code}] #clauseGuardRiskScore clipped past 320px: {risk_box}",
+                )
 
             with open_browser_page(
                 self._browser,

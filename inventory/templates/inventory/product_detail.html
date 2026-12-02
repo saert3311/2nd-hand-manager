@@ -216,7 +216,7 @@
       </div>
     </div>
     {% if can_manage %}
-    <div class="flex flex-wrap items-center gap-2 shrink-0">
+    <div class="flex flex-wrap items-center gap-2 min-w-0 max-w-full sm:shrink-0">
       <form method="post" action="{% url 'inventory:product_restore' product.pk %}" class="shrink-0">
         {% csrf_token %}
         <button type="submit" id="btnRestoreProductBanner"
@@ -1664,7 +1664,7 @@
               </div>
             </div>
 
-            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <div class="flex flex-wrap items-center gap-1.5 min-w-0 max-w-full sm:shrink-0">
               <span id="clauseGuardVerdictBadge" class="text-xs font-bold px-2.5 py-1 rounded-full uppercase tracking-wider
                 {% if product.compliance_status == 'rejected' %}bg-rose-100 text-rose-900 border border-rose-300
                 {% elif product.compliance_status == 'manual_review' %}bg-amber-100 text-amber-950 border border-amber-300
@@ -1884,7 +1884,7 @@
             {% endif %}
           </div>
 
-          <div class="flex flex-wrap items-center gap-2 text-slate-500 shrink-0 font-mono">
+          <div class="flex flex-wrap items-center gap-2 text-slate-500 min-w-0 max-w-full sm:shrink-0 font-mono">
             {% if log.changed_by %}
             <span class="font-sans font-semibold text-slate-700">{{ log.changed_by.username }}</span>
             <span class="font-sans px-1.5 py-0.5 rounded text-xs font-semibold {% if log.changed_by.is_staff or log.changed_by.is_superuser %}bg-indigo-50 text-indigo-800{% else %}bg-slate-100 text-slate-700{% endif %}">

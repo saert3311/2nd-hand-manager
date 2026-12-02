@@ -445,30 +445,30 @@
         <!-- Plans Grid (Merges active DB plans with launch-phase Coming Soon preview cards when 1 plan is published) -->
         <div class="{% if public_plan_count == 2 %}max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6{% else %}grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6{% endif %}">
           {% for plan in plans %}
-          <div class="rounded-2xl border {% if plan.is_default %}border-[#12B3B0] ring-1 ring-[#12B3B0] bg-white{% else %}border-slate-200 bg-white{% endif %} p-5 sm:p-6 flex flex-col justify-between min-w-0 shadow-sm">
-            <div>
-              <div class="flex items-center justify-between gap-2">
-                <h3 class="font-display text-xl font-bold text-[#0D1B3E] break-words">{{ plan.display_name }}</h3>
-                {% if plan.is_default %}
-                <span class="text-xs font-extrabold text-[#0D1B3E] bg-[#3FE8A3]/35 px-2.5 py-0.5 rounded-full shrink-0">{% trans "Available now" %}</span>
-                {% endif %}
-              </div>
-              <div class="mt-3 min-h-[40px] flex items-baseline gap-1 font-display text-3xl font-extrabold text-[#0D1B3E] tabular-nums">
-                <span>{{ plan.monthly_price_eur }} €</span>
-                <span class="text-sm font-medium text-[#4A5568]">/ {% trans "month" %}</span>
-              </div>
-              {% if plan.display_description %}
-              <p class="mt-2 text-sm text-[#4A5568] leading-relaxed break-words md:min-h-[120px] lg:min-h-[92px]">
-                {{ plan.display_description }}
-              </p>
-              {% else %}
-              <div class="hidden md:block mt-2 md:min-h-[120px] lg:min-h-[92px]" aria-hidden="true"></div>
+          <div class="rounded-2xl border {% if plan.is_default %}border-[#12B3B0] ring-1 ring-[#12B3B0] bg-white{% else %}border-slate-200 bg-white{% endif %} p-5 sm:p-6 flex flex-col md:grid md:row-span-5 md:grid-rows-subgrid md:gap-y-0 min-w-0 shadow-sm">
+            <div class="flex items-center justify-between gap-2 self-start">
+              <h3 class="font-display text-xl font-bold text-[#0D1B3E] break-words">{{ plan.display_name }}</h3>
+              {% if plan.is_default %}
+              <span class="text-xs font-extrabold text-[#0D1B3E] bg-[#3FE8A3]/35 px-2.5 py-0.5 rounded-full shrink-0">{% trans "Available now" %}</span>
               {% endif %}
+            </div>
+            <div class="mt-3 min-h-[48px] flex items-baseline gap-1 font-display text-3xl font-extrabold text-[#0D1B3E] tabular-nums">
+              <span>{{ plan.monthly_price_eur }} €</span>
+              <span class="text-sm font-medium text-[#4A5568]">/ {% trans "month" %}</span>
+            </div>
+            {% if plan.display_description %}
+            <p class="mt-2 text-sm text-[#4A5568] leading-relaxed break-words">
+              {{ plan.display_description }}
+            </p>
+            {% else %}
+            <div class="hidden md:block mt-2" aria-hidden="true"></div>
+            {% endif %}
+            <div class="min-w-0 flex-1">
               {% if plan.feature_rows %}
               {% include "saas/_plan_feature_list.html" with feature_rows=plan.feature_rows %}
               {% endif %}
             </div>
-            <div class="mt-5">
+            <div class="mt-5 self-end">
               <a href="#registro"
                  data-meta-cta="plan_{{ plan.code }}"
                  class="w-full py-2.5 px-4 rounded-xl text-center font-extrabold text-sm transition-colors min-h-[44px] inline-flex items-center justify-center {% if plan.is_default %}bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E]{% else %}border border-[#0D1B3E]/25 hover:bg-[#F7FAFC] text-[#0D1B3E]{% endif %}">
@@ -480,21 +480,21 @@
 
           {% if public_plan_count == 1 %}
           <!-- Growth Tier Preview 1: Pro (No EUR prices anchored at launch) -->
-          <div class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 flex flex-col justify-between min-w-0">
-            <div>
-              <div class="flex items-center justify-between gap-2">
-                <h3 class="font-display text-xl font-bold text-[#0D1B3E]">{% trans "Pro Plan" %}</h3>
-                <span class="text-xs font-bold text-[#0A7B79] bg-[#E6F8F7] border border-[#12B3B0]/35 px-2.5 py-0.5 rounded-full shrink-0">{% trans "Coming Soon" %}</span>
-              </div>
-              <div class="mt-3 min-h-[40px] flex items-baseline text-base font-extrabold text-[#0A7B79]">
-                {% trans "Launch pricing coming soon" %}
-              </div>
-              <p class="mt-2 text-sm text-[#4A5568] leading-relaxed break-words md:min-h-[120px] lg:min-h-[92px]">
-                {% trans "Built for solo high-frequency resellers needing pricing benchmarks, tailored marketplace copy, and policy checks." %}
-              </p>
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 flex flex-col md:grid md:row-span-5 md:grid-rows-subgrid md:gap-y-0 min-w-0">
+            <div class="flex items-center justify-between gap-2 self-start">
+              <h3 class="font-display text-xl font-bold text-[#0D1B3E]">{% trans "Pro Plan" %}</h3>
+              <span class="text-xs font-bold text-[#0A7B79] bg-[#E6F8F7] border border-[#12B3B0]/35 px-2.5 py-0.5 rounded-full shrink-0">{% trans "Coming Soon" %}</span>
+            </div>
+            <div class="mt-3 min-h-[48px] flex items-center text-base font-extrabold text-[#0A7B79]">
+              {% trans "Launch pricing coming soon" %}
+            </div>
+            <p class="mt-2 text-sm text-[#4A5568] leading-relaxed break-words">
+              {% trans "Built for solo high-frequency resellers needing pricing benchmarks, tailored marketplace copy, and policy checks." %}
+            </p>
+            <div class="min-w-0 flex-1">
               {% include "saas/_plan_feature_list.html" with feature_rows=preview_pro_feature_rows %}
             </div>
-            <div class="mt-5">
+            <div class="mt-5 self-end">
               <a href="#registro"
                  data-meta-cta="plan_pro_notify"
                  class="w-full py-2.5 px-4 rounded-xl text-center font-bold text-sm border border-[#0D1B3E]/25 hover:bg-[#F7FAFC] text-[#0D1B3E] transition-colors min-h-[44px] inline-flex items-center justify-center">
@@ -504,21 +504,21 @@
           </div>
 
           <!-- Growth Tier Preview 2: Team / Shop (No EUR prices anchored at launch) -->
-          <div class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 flex flex-col justify-between min-w-0">
-            <div>
-              <div class="flex items-center justify-between gap-2">
-                <h3 class="font-display text-xl font-bold text-[#0D1B3E]">{% trans "Team Plan" %}</h3>
-                <span class="text-xs font-bold text-[#0A7B79] bg-[#E6F8F7] border border-[#12B3B0]/35 px-2.5 py-0.5 rounded-full shrink-0">{% trans "Coming Soon" %}</span>
-              </div>
-              <div class="mt-3 min-h-[40px] flex items-baseline text-base font-extrabold text-[#0A7B79]">
-                {% trans "Launch pricing coming soon" %}
-              </div>
-              <p class="mt-2 text-sm text-[#4A5568] leading-relaxed break-words md:min-h-[120px] lg:min-h-[92px]">
-                {% trans "Built for liquidation flippers and multi-person secondhand shops scaling operations." %}
-              </p>
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 flex flex-col md:grid md:row-span-5 md:grid-rows-subgrid md:gap-y-0 min-w-0">
+            <div class="flex items-center justify-between gap-2 self-start">
+              <h3 class="font-display text-xl font-bold text-[#0D1B3E]">{% trans "Team Plan" %}</h3>
+              <span class="text-xs font-bold text-[#0A7B79] bg-[#E6F8F7] border border-[#12B3B0]/35 px-2.5 py-0.5 rounded-full shrink-0">{% trans "Coming Soon" %}</span>
+            </div>
+            <div class="mt-3 min-h-[48px] flex items-center text-base font-extrabold text-[#0A7B79]">
+              {% trans "Launch pricing coming soon" %}
+            </div>
+            <p class="mt-2 text-sm text-[#4A5568] leading-relaxed break-words">
+              {% trans "Built for liquidation flippers and multi-person secondhand shops scaling operations." %}
+            </p>
+            <div class="min-w-0 flex-1">
               {% include "saas/_plan_feature_list.html" with feature_rows=preview_team_feature_rows %}
             </div>
-            <div class="mt-5">
+            <div class="mt-5 self-end">
               <a href="#registro"
                  data-meta-cta="plan_team_early_access"
                  class="w-full py-2.5 px-4 rounded-xl text-center font-bold text-sm border border-[#0D1B3E]/25 hover:bg-[#F7FAFC] text-[#0D1B3E] transition-colors min-h-[44px] inline-flex items-center justify-center">
