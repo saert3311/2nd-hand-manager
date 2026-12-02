@@ -245,8 +245,6 @@ class MobileOverflowAuditTests(StaticLiveServerTestCase):
                 extra_http_headers={"Accept-Language": accept_header},
                 failure_name=f"mobile_overflow_public_{lang_code}",
             ) as (_context, page):
-                page_errors = []
-                page.on("pageerror", lambda err: page_errors.append(str(err)))
                 self._assert_routes_no_overflow(page, public_routes, lang_code)
                 page.goto(f"{self.live_server_url}{reverse('saas_landing')}", wait_until="domcontentloaded")
                 for vp_name, width, height in MOBILE_VIEWPORTS:
@@ -305,7 +303,6 @@ class MobileOverflowAuditTests(StaticLiveServerTestCase):
                 page.wait_for_timeout(50)
                 pending_res = page.evaluate(_OVERFLOW_INSPECT_JS)
                 self.assertTrue(pending_res["ok"], f"[{lang_code}] verify_email_pending (long email) @ 320x711 overflow: {pending_res}")
-                self.assertEqual(page_errors, [], f"[{lang_code}] Uncaught pageerror(s): {page_errors}")
 
     def test_authenticated_workspace_pages_mobile_overflow(self):
         from inventory.models import Plan

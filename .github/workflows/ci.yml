@@ -162,25 +162,41 @@ jobs:
           python manage.py seed_saas_plans
           python manage.py seed_saas_plans
 
-      - name: Gate 3b-2 - PostgreSQL 16 Core DB, Search, Isolation & SaaS Test Suite
+      - name: Gate 3b-2a - PostgreSQL 16 Core DB, Search, Security & Storefront Suite
         env:
           DATABASE_URL: postgres://ci_user:ci_postgres_test_password@127.0.0.1:5432/secondhand_ci
           SECRET_KEY: ci-test-secret-key-12345
           DEBUG: 'False'
+          APP_MODE: storefront
           GEMINI_API_KEY: ci-test-mock-gemini-key
         run: |
           python -W error::DeprecationWarning manage.py test \
             tests.test_product_search \
+            tests.test_security \
             tests.test_tenant_isolation \
+            tests.test_feature_surface_gating \
+            tests.test_build_info \
+            tests.test_deployment_safety
+
+      - name: Gate 3b-2b - PostgreSQL 16 SaaS Runtime Integration Suite
+        env:
+          DATABASE_URL: postgres://ci_user:ci_postgres_test_password@127.0.0.1:5432/secondhand_ci
+          SECRET_KEY: ci-test-secret-key-12345
+          DEBUG: 'False'
+          APP_MODE: saas
+          GEMINI_API_KEY: ci-test-mock-gemini-key
+        run: |
+          python -W error::DeprecationWarning manage.py test \
+            tests.test_saas_auth \
             tests.test_entitlements_credits \
             tests.test_plan_management \
-            tests.test_saas_auth \
             tests.test_meta_pixel \
             tests.test_subscriber_account \
-            tests.test_feature_surface_gating \
             tests.test_ai_photo_limit_and_landing \
             tests.test_platform_admin \
-            tests.test_security \
+            tests.test_turnstile \
+            tests.test_superadmin_credentials \
+            tests.test_plan_notifications \
             tests.test_deployment_safety
 
   docker-build-and-smoke-test:
@@ -571,6 +587,14 @@ jobs:
               exit 1
             fi
           done
+
+      - name: Dump Smoke Test Container Logs on Failure
+        if: failure()
+        run: |
+          echo "==> staging-smoke-test logs:"
+          docker logs --tail 80 staging-smoke-test || true
+          echo "==> saas-smoke-test logs:"
+          docker logs --tail 80 saas-smoke-test || true
 
       - name: Cleanup Smoke Test Container
         if: always()

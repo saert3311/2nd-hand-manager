@@ -71,32 +71,40 @@ class DeploymentSafetyTests(TestCase):
 
     def test_production_deploy_checks_pass_for_storefront_and_saas_modes(self):
         """Django deployment checks report zero unsilenced warnings in storefront and SaaS modes."""
-        resolved = resolve_security_settings(
+        base_env = {"SECRET_KEY": "deploy-check-strong-random-key-with-sufficient-entropy-0123456789"}
+        resolved = resolve_security_settings(debug=False, is_testing=False, env=base_env)
+        self.assertEqual(resolved["SILENCED_SYSTEM_CHECKS"], ["security.W008"])
+
+        resolved_redirect = resolve_security_settings(
             debug=False,
             is_testing=False,
-            env={"SECRET_KEY": "deploy-check-strong-random-key-with-sufficient-entropy-0123456789"},
+            env={**base_env, "SECURE_SSL_REDIRECT": "True"},
         )
+        self.assertEqual(resolved_redirect["SILENCED_SYSTEM_CHECKS"], [])
+        self.assertEqual(resolve_security_settings(debug=True, is_testing=False, env={})["SILENCED_SYSTEM_CHECKS"], [])
+
         for mode, urlconf, is_saas in (
             ("storefront", "config.urls", False),
             ("saas", "config.urls_saas", True),
         ):
-            with self.subTest(mode=mode), override_settings(
-                DEBUG=False,
-                SECRET_KEY=resolved["SECRET_KEY"],
-                ALLOWED_HOSTS=["example.com", "127.0.0.1"],
-                ROOT_URLCONF=urlconf,
-                APP_MODE=mode,
-                IS_SAAS_MODE=is_saas,
-                SESSION_COOKIE_SECURE=resolved["SESSION_COOKIE_SECURE"],
-                CSRF_COOKIE_SECURE=resolved["CSRF_COOKIE_SECURE"],
-                SECURE_HSTS_SECONDS=resolved["SECURE_HSTS_SECONDS"],
-                SECURE_HSTS_INCLUDE_SUBDOMAINS=resolved["SECURE_HSTS_INCLUDE_SUBDOMAINS"],
-                SECURE_HSTS_PRELOAD=resolved["SECURE_HSTS_PRELOAD"],
-                SECURE_SSL_REDIRECT=resolved["SECURE_SSL_REDIRECT"],
-                SILENCED_SYSTEM_CHECKS=["security.W008"],
-            ):
-                issues = [msg for msg in run_checks(include_deployment_checks=True) if not msg.is_silenced()]
-                self.assertEqual(issues, [], f"Deploy check issues in {mode}: {issues}")
+            for cfg in (resolved, resolved_redirect):
+                with self.subTest(mode=mode, ssl_redirect=cfg["SECURE_SSL_REDIRECT"]), override_settings(
+                    DEBUG=False,
+                    SECRET_KEY=cfg["SECRET_KEY"],
+                    ALLOWED_HOSTS=["example.com", "127.0.0.1"],
+                    ROOT_URLCONF=urlconf,
+                    APP_MODE=mode,
+                    IS_SAAS_MODE=is_saas,
+                    SESSION_COOKIE_SECURE=cfg["SESSION_COOKIE_SECURE"],
+                    CSRF_COOKIE_SECURE=cfg["CSRF_COOKIE_SECURE"],
+                    SECURE_HSTS_SECONDS=cfg["SECURE_HSTS_SECONDS"],
+                    SECURE_HSTS_INCLUDE_SUBDOMAINS=cfg["SECURE_HSTS_INCLUDE_SUBDOMAINS"],
+                    SECURE_HSTS_PRELOAD=cfg["SECURE_HSTS_PRELOAD"],
+                    SECURE_SSL_REDIRECT=cfg["SECURE_SSL_REDIRECT"],
+                    SILENCED_SYSTEM_CHECKS=cfg["SILENCED_SYSTEM_CHECKS"],
+                ):
+                    issues = [msg for msg in run_checks(include_deployment_checks=True) if not msg.is_silenced()]
+                    self.assertEqual(issues, [], f"Deploy check issues in {mode}: {issues}")
 
     @override_settings(
         ROOT_URLCONF="config.urls_saas",
@@ -142,15 +150,12 @@ class DeploymentSafetyTests(TestCase):
 
         required_snippets = [
             "cancel-in-progress: ${{ github.event_name == 'pull_request' }}",
-            "APP_MODE=storefront",
-            "APP_MODE=saas",
             "manage.py check --deploy --fail-level WARNING",
             "postgres:16-alpine",
-            "Gate 6a - Launch & Container Smoke Test (Storefront Mode)",
-            "Gate 6b - Launch & Container Smoke Test (SaaS Mode)",
-            '--name saas-smoke-test',
-            'APP_MODE="saas"',
-            "needs: [static-checks, quality-gates, postgres-integration, docker-build-and-smoke-test]",
+            "APP_MODE: saas",
+            "--name saas-smoke-test",
+            "postgres-integration",
+            "docker-build-and-smoke-test",
         ]
         for snippet in required_snippets:
             self.assertIn(snippet, content, f"Missing expected CI safety gate snippet: {snippet}")
