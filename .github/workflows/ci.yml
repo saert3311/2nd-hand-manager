@@ -9,7 +9,7 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   static-checks:
@@ -41,9 +41,12 @@ jobs:
         run: |
           ruff check .
 
-      - name: Gate 2 - Django System & Security Check
+      - name: Gate 2 - Django System & Deployment Security Checks (Storefront & SaaS)
         run: |
-          python -W error::DeprecationWarning manage.py check
+          APP_MODE=storefront python -W error::DeprecationWarning manage.py check
+          APP_MODE=saas python -W error::DeprecationWarning manage.py check
+          DEBUG=False SECRET_KEY="ci-deploy-check-strong-random-key-at-least-50-chars-long-0123456789" ALLOWED_HOSTS="example.com,127.0.0.1" APP_MODE=storefront python -W error::DeprecationWarning manage.py check --deploy --fail-level WARNING
+          DEBUG=False SECRET_KEY="ci-deploy-check-strong-random-key-at-least-50-chars-long-0123456789" ALLOWED_HOSTS="example.com,127.0.0.1" APP_MODE=saas python -W error::DeprecationWarning manage.py check --deploy --fail-level WARNING
 
       - name: Gate 2b - Pending Migrations Check
         run: |
@@ -110,9 +113,95 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  postgres-integration:
+    name: PostgreSQL 16 Migrations, Seeds & Integration Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: secondhand_ci
+          POSTGRES_USER: ci_user
+          POSTGRES_PASSWORD: ci_postgres_test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.13'
+          cache: 'pip'
+          cache-dependency-path: requirements*.txt
+
+      - name: Install Dev & Test Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Gate 3b-1 - PostgreSQL 16 Migrations & Idempotent Seed Verification
+        env:
+          DATABASE_URL: postgres://ci_user:ci_postgres_test_password@127.0.0.1:5432/secondhand_ci
+          SECRET_KEY: ci-test-secret-key-12345
+          DEBUG: 'False'
+          APP_MODE: saas
+        run: |
+          python -W error::DeprecationWarning manage.py migrate --noinput
+          python manage.py setup_roles --no-demo-users
+          python manage.py seed_saas_plans
+          python manage.py seed_saas_plans
+
+      - name: Gate 3b-2a - PostgreSQL 16 Core DB, Search, Security & Storefront Suite
+        env:
+          DATABASE_URL: postgres://ci_user:ci_postgres_test_password@127.0.0.1:5432/secondhand_ci
+          SECRET_KEY: ci-test-secret-key-12345
+          DEBUG: 'False'
+          APP_MODE: storefront
+          GEMINI_API_KEY: ci-test-mock-gemini-key
+        run: |
+          python -W error::DeprecationWarning manage.py test \
+            tests.test_product_search \
+            tests.test_security \
+            tests.test_tenant_isolation \
+            tests.test_feature_surface_gating \
+            tests.test_build_info \
+            tests.test_deployment_safety
+
+      - name: Gate 3b-2b - PostgreSQL 16 SaaS Runtime Integration Suite
+        env:
+          DATABASE_URL: postgres://ci_user:ci_postgres_test_password@127.0.0.1:5432/secondhand_ci
+          SECRET_KEY: ci-test-secret-key-12345
+          DEBUG: 'False'
+          APP_MODE: saas
+          GEMINI_API_KEY: ci-test-mock-gemini-key
+        run: |
+          python -W error::DeprecationWarning manage.py test \
+            tests.test_saas_auth \
+            tests.test_entitlements_credits \
+            tests.test_plan_management \
+            tests.test_meta_pixel \
+            tests.test_subscriber_account \
+            tests.test_ai_photo_limit_and_landing \
+            tests.test_platform_admin \
+            tests.test_turnstile \
+            tests.test_superadmin_credentials \
+            tests.test_plan_notifications \
+            tests.test_deployment_safety
+
   docker-build-and-smoke-test:
     name: Docker Build & Container Smoke Test
-    needs: [static-checks, quality-gates]
+    needs: [static-checks, quality-gates, postgres-integration]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -154,7 +243,7 @@ jobs:
           fi
           echo "PASS: Container runs under non-root UID $USER_ID."
 
-      - name: Gate 6 - Launch & Container Smoke Test
+      - name: Gate 6a - Launch & Container Smoke Test (Storefront Mode)
         run: |
           # Start container in detached mode
           docker run -d \
@@ -383,14 +472,138 @@ jobs:
             exit 1
           fi
 
+      - name: Gate 6b - Launch & Container Smoke Test (SaaS Mode)
+        run: |
+          docker run -d \
+            --name saas-smoke-test \
+            -p 8001:8000 \
+            -e APP_MODE="saas" \
+            -e SECRET_KEY="smoke-test-saas-secret-key-do-not-use-in-production-0123456789" \
+            -e DEBUG="False" \
+            -e ALLOWED_HOSTS="127.0.0.1,localhost" \
+            -e META_PIXEL_ENABLED="True" \
+            -e META_PIXEL_ID="123456789012345" \
+            secondhand-staging:ci
+
+          echo "Waiting for SaaS container and migrations..."
+          READY=0
+          for i in $(seq 1 40); do
+            if curl -s -f -o /dev/null -w "%{http_code}" http://127.0.0.1:8001/ > /dev/null 2>&1; then
+              HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8001/)
+              echo "SaaS container responded with HTTP $HTTP_CODE on attempt $i"
+              READY=1
+              break
+            fi
+            sleep 1
+          done
+
+          if [ "$READY" -ne 1 ]; then
+            echo "ERROR: SaaS container failed to respond within 40 seconds."
+            echo "==> SaaS Container Logs:"
+            docker logs saas-smoke-test
+            exit 1
+          fi
+
+          RESPONSE_SAAS=$(curl -sS -L http://127.0.0.1:8001/)
+          if echo "$RESPONSE_SAAS" | grep -q 'id="planes"' && \
+             echo "$RESPONSE_SAAS" | grep -q 'id="heroPhoneMockup"' && \
+             echo "$RESPONSE_SAAS" | grep -q 'id="registro"' && \
+             echo "$RESPONSE_SAAS" | grep -q "anuncios con IA" && \
+             echo "$RESPONSE_SAAS" | grep -q "fbq('init', '123456789012345')"; then
+            echo "PASS: SaaS landing sections, AI listings copy, and Meta Pixel verified."
+          else
+            echo "ERROR: Expected SaaS landing markup or Meta Pixel missing from root response."
+            docker logs saas-smoke-test | tail -n 50
+            exit 1
+          fi
+
+          if ! echo "$RESPONSE_SAAS" | grep -qE "heroTabInventory|100 créditos de IA|GTM-PGBXBVXJ|footer-build-(time|sha|env)"; then
+            echo "PASS: Retired tabs/credit math, GTM, and superadmin footer metadata omitted from SaaS root."
+          else
+            echo "ERROR: Legacy UI/copy, GTM, or superadmin footer leaked on SaaS root response."
+            exit 1
+          fi
+
+          for isolated_path in /tienda/ /categoria/bicicletas/ /como-comprar/ /aviso-legal/; do
+            STATUS_ISOLATED=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:8001${isolated_path}")
+            if [ "$STATUS_ISOLATED" -eq 404 ]; then
+              echo "PASS: Storefront path ${isolated_path} isolated in SaaS mode (HTTP 404)."
+            else
+              echo "ERROR: Storefront path ${isolated_path} returned HTTP $STATUS_ISOLATED instead of 404 in SaaS mode."
+              exit 1
+            fi
+          done
+
+          for saas_asset in \
+            /static/inventory/icons/favicon.ico \
+            /static/inventory/icons/favicon-32x32.png \
+            /static/inventory/icons/icon-192.png \
+            /static/inventory/icons/apple-touch-icon.png; do
+            STATUS_ASSET=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:8001${saas_asset}")
+            if [ "$STATUS_ASSET" -eq 200 ]; then
+              echo "PASS: WhiteNoise served SaaS asset ${saas_asset} (HTTP 200)."
+            else
+              echo "ERROR: SaaS asset ${saas_asset} returned HTTP $STATUS_ASSET instead of 200."
+              exit 1
+            fi
+          done
+
+          HEADERS_SAAS=$(curl -sSI -H "X-Forwarded-Proto: https" http://127.0.0.1:8001/)
+          if echo "$HEADERS_SAAS" | grep -qi "^X-Frame-Options: DENY" && \
+             echo "$HEADERS_SAAS" | grep -qi "^X-Content-Type-Options: nosniff" && \
+             echo "$HEADERS_SAAS" | grep -qi "^Strict-Transport-Security:" && \
+             echo "$HEADERS_SAAS" | grep -qi "^Referrer-Policy:"; then
+            echo "PASS: Production security headers verified on Gunicorn SaaS root response."
+          else
+            echo "ERROR: Expected security headers missing on SaaS root response."
+            echo "$HEADERS_SAAS"
+            exit 1
+          fi
+
+          for public_saas in /register/ /login/ /privacy/ /terms/; do
+            STATUS_PUB=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:8001${public_saas}")
+            if [ "$STATUS_PUB" -eq 200 ]; then
+              echo "PASS: Public SaaS route ${public_saas} responded with HTTP 200."
+            else
+              echo "ERROR: Public SaaS route ${public_saas} returned HTTP $STATUS_PUB instead of 200."
+              exit 1
+            fi
+          done
+
+          RESPONSE_REGISTER=$(curl -sS -L http://127.0.0.1:8001/register/)
+          if echo "$RESPONSE_REGISTER" | grep -q "anuncios con IA"; then
+            echo "PASS: SaaS /register/ renders simplified AI listings framing."
+          else
+            echo "ERROR: SaaS /register/ missing expected AI listings framing."
+            exit 1
+          fi
+
+          for protected_saas in /dashboard/ /intake/ /account/ /platform-admin/ /platform-admin/plans/; do
+            STATUS_PROT=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:8001${protected_saas}")
+            if [ "$STATUS_PROT" -eq 302 ]; then
+              echo "PASS: Protected SaaS route ${protected_saas} requires authentication (HTTP 302)."
+            else
+              echo "ERROR: Protected SaaS route ${protected_saas} returned HTTP $STATUS_PROT instead of 302."
+              exit 1
+            fi
+          done
+
+      - name: Dump Smoke Test Container Logs on Failure
+        if: failure()
+        run: |
+          echo "==> staging-smoke-test logs:"
+          docker logs --tail 80 staging-smoke-test || true
+          echo "==> saas-smoke-test logs:"
+          docker logs --tail 80 saas-smoke-test || true
+
       - name: Cleanup Smoke Test Container
         if: always()
         run: |
-          docker rm -f staging-smoke-test || true
+          docker rm -f staging-smoke-test saas-smoke-test || true
 
   publish-image:
     name: Build & Push to GitHub Container Registry (GHCR)
-    needs: [static-checks, quality-gates, docker-build-and-smoke-test]
+    needs: [static-checks, quality-gates, postgres-integration, docker-build-and-smoke-test]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     if: (github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v')) && github.event_name == 'push'

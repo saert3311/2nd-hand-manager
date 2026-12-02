@@ -41,6 +41,7 @@ def resolve_security_settings(
             hsts_seconds = int(source.get('SECURE_HSTS_SECONDS', '31536000') or '31536000')
         except (TypeError, ValueError):
             hsts_seconds = 31536000
+        secure_ssl_redirect = source.get('SECURE_SSL_REDIRECT', 'False').lower() in ('true', '1', 'yes')
         return {
             'SECRET_KEY': secret_key,
             'SESSION_COOKIE_SECURE': source.get('SESSION_COOKIE_SECURE', 'True').lower() in ('true', '1', 'yes'),
@@ -50,7 +51,8 @@ def resolve_security_settings(
                 source.get('SECURE_HSTS_INCLUDE_SUBDOMAINS', 'True').lower() in ('true', '1', 'yes')
             ),
             'SECURE_HSTS_PRELOAD': source.get('SECURE_HSTS_PRELOAD', 'True').lower() in ('true', '1', 'yes'),
-            'SECURE_SSL_REDIRECT': source.get('SECURE_SSL_REDIRECT', 'False').lower() in ('true', '1', 'yes'),
+            'SECURE_SSL_REDIRECT': secure_ssl_redirect,
+            'SILENCED_SYSTEM_CHECKS': [] if secure_ssl_redirect else ['security.W008'],
             'SECURE_REFERRER_POLICY': 'strict-origin-when-cross-origin',
             'SECURE_CROSS_ORIGIN_OPENER_POLICY': 'same-origin',
         }
@@ -63,6 +65,7 @@ def resolve_security_settings(
         'SECURE_HSTS_INCLUDE_SUBDOMAINS': False,
         'SECURE_HSTS_PRELOAD': False,
         'SECURE_SSL_REDIRECT': False,
+        'SILENCED_SYSTEM_CHECKS': [],
         'SECURE_REFERRER_POLICY': 'strict-origin-when-cross-origin',
         'SECURE_CROSS_ORIGIN_OPENER_POLICY': 'same-origin',
     }
@@ -153,7 +156,7 @@ DATABASE_URL = os.getenv('DATABASE_URL', '').strip()
 if DATABASE_URL:
     import dj_database_url
     DATABASES = {
-        'default': dj_database_url.parse(DATABASE_URL, conn_max_age=600)
+        'default': dj_database_url.parse(DATABASE_URL, conn_max_age=600, conn_health_checks=True)
     }
 else:
     data_dir = BASE_DIR / 'data'
@@ -298,6 +301,10 @@ SECURE_HSTS_PRELOAD = _SECURITY_DEFAULTS['SECURE_HSTS_PRELOAD']
 SECURE_SSL_REDIRECT = _SECURITY_DEFAULTS['SECURE_SSL_REDIRECT']
 SECURE_REFERRER_POLICY = _SECURITY_DEFAULTS['SECURE_REFERRER_POLICY']
 SECURE_CROSS_ORIGIN_OPENER_POLICY = _SECURITY_DEFAULTS['SECURE_CROSS_ORIGIN_OPENER_POLICY']
+
+# TLS termination and HTTP->HTTPS redirects are enforced by the edge reverse proxy / Cloudflare Tunnel
+# while Docker HEALTHCHECK probes http://127.0.0.1:8000/ internally.
+SILENCED_SYSTEM_CHECKS = _SECURITY_DEFAULTS['SILENCED_SYSTEM_CHECKS']
 
 # Cache-backed Rate Limiting Defaults
 LOGIN_RATE_LIMIT_ATTEMPTS = int(os.getenv('LOGIN_RATE_LIMIT_ATTEMPTS', '10'))

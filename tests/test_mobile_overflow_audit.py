@@ -260,6 +260,38 @@ class MobileOverflowAuditTests(StaticLiveServerTestCase):
                     page.locator("#volumeGrowthSection").is_visible(),
                     f"[{lang_code}] #volumeGrowthSection should be visible on desktop 1440x900",
                 )
+                self.assertTrue(
+                    page.locator("#heroPhoneMockup").is_visible(),
+                    f"[{lang_code}] #heroPhoneMockup must remain visible on desktop",
+                )
+                self.assertEqual(
+                    page.locator("#heroTabInventory").count(),
+                    0,
+                    f"[{lang_code}] Retired #heroTabInventory must not render",
+                )
+                plan_metrics = page.evaluate("""() => {
+                    const cards = Array.from(document.querySelectorAll('#planes .grid > div'));
+                    return cards.map((card) => {
+                        const rect = card.getBoundingClientRect();
+                        const ul = card.querySelector('ul')?.getBoundingClientRect();
+                        const cta = card.querySelector('a[data-meta-cta]')?.getBoundingClientRect();
+                        return {
+                            top: rect.top,
+                            height: rect.height,
+                            ulTop: ul ? ul.top : null,
+                            ctaBottom: cta ? cta.bottom : null,
+                        };
+                    });
+                }""")
+                self.assertEqual(len(plan_metrics), 3, f"[{lang_code}] Expected 3 plan cards, got {plan_metrics}")
+                for key in ("top", "height", "ulTop", "ctaBottom"):
+                    vals = [m[key] for m in plan_metrics]
+                    self.assertTrue(all(v is not None for v in vals), f"[{lang_code}] Missing {key}: {plan_metrics}")
+                    self.assertLessEqual(
+                        max(vals) - min(vals),
+                        2.0,
+                        f"[{lang_code}] Plan card {key} misaligned: {vals}",
+                    )
                 # Exercise long-email branch on /verify-email/pending/ at 320x711
                 page.goto(f"{self.live_server_url}{reverse('inventory:register')}", wait_until="domcontentloaded")
                 page.locator("#id_full_name").fill("Mobile Audit Tester")
@@ -305,12 +337,31 @@ class MobileOverflowAuditTests(StaticLiveServerTestCase):
             ) as (_context, page):
                 login_in_browser(page, self.live_server_url, "mobile_owner@example.com")
                 self._assert_routes_no_overflow(page, owner_routes, lang_code)
+                self.assertTrue(
+                    page.locator("#accountAiCapacityCard").is_visible(),
+                    f"[{lang_code}] #accountAiCapacityCard should be visible on /account/",
+                )
+                goto_authenticated(page, f"{self.live_server_url}{reverse('inventory:dashboard')}")
+                self.assertTrue(
+                    page.locator("#dashboardAiGauge").is_visible(),
+                    f"[{lang_code}] #dashboardAiGauge should be visible on /dashboard/",
+                )
+                self.assertEqual(
+                    page.locator("#navAiCapacityAlert").count(),
+                    0,
+                    f"[{lang_code}] #navAiCapacityAlert must stay hidden above 20% capacity",
+                )
                 # Also verify product_detail tabs, low-capacity alert & mobile menu drawer at 320x711
                 sub = get_or_create_subscription(self.org)
                 sub.ai_credits_balance = 15
                 sub.save(update_fields=["ai_credits_balance"])
                 try:
                     goto_authenticated(page, f"{self.live_server_url}{reverse('inventory:dashboard')}")
+                    self.assertEqual(
+                        page.locator("#navAiCapacityAlert").count(),
+                        1,
+                        f"[{lang_code}] #navAiCapacityAlert must render when AI capacity <= 20%",
+                    )
                     page.set_viewport_size({"width": 320, "height": 711})
                     page.wait_for_timeout(50)
                     low_res = page.evaluate(_OVERFLOW_INSPECT_JS)
