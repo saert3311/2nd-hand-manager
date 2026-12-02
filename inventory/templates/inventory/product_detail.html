@@ -1886,7 +1886,7 @@
 
           <div class="flex flex-wrap items-center gap-2 text-slate-500 min-w-0 max-w-full sm:shrink-0 font-mono">
             {% if log.changed_by %}
-            <span class="font-sans font-semibold text-slate-700">{{ log.changed_by.username }}</span>
+            <span class="font-sans font-semibold text-slate-700 min-w-0 break-all">{{ log.changed_by.username }}</span>
             <span class="font-sans px-1.5 py-0.5 rounded text-xs font-semibold {% if log.changed_by.is_staff or log.changed_by.is_superuser %}bg-indigo-50 text-indigo-800{% else %}bg-slate-100 text-slate-700{% endif %}">
               {% if log.changed_by.is_staff or log.changed_by.is_superuser %}{% trans "Manager" %}{% else %}{% trans "Assistant" %}{% endif %}
             </span>

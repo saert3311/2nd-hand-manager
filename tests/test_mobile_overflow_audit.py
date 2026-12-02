@@ -26,6 +26,7 @@ from inventory.models import (
     ProductCondition,
     ProductListingLink,
     ProductStatus,
+    ProductStatusLog,
     Provider,
     ProviderType,
 )
@@ -188,6 +189,20 @@ class MobileOverflowAuditTests(StaticLiveServerTestCase):
             url=f"https://es.wallapop.com/item/bosch-{self.product.pk}",
             is_active=True,
         )
+        long_staff = User.objects.create_user(
+            username="very.long.email.address.mobile.audit.staff@subdomain.company-example.es",
+            email="very.long.email.address.mobile.audit.staff@subdomain.company-example.es",
+            password="password123",
+            is_staff=True,
+        )
+        ProductStatusLog.objects.create(
+            organization=self.org,
+            product=self.product,
+            from_status=ProductStatus.READY,
+            to_status=ProductStatus.PUBLISHED,
+            changed_by=long_staff,
+            trigger="manual_edit",
+        )
 
         self.superadmin = User.objects.create_superuser(
             username="mobile_super@example.com",
@@ -254,7 +269,16 @@ class MobileOverflowAuditTests(StaticLiveServerTestCase):
                         page.locator("#volumeGrowthSection").is_visible(),
                         f"[{lang_code}] #volumeGrowthSection should be hidden on mobile {vp_name}",
                     )
-                for vp_label, vp_width, vp_height in (("1024x900", 1024, 900), ("1440x900", 1440, 900)):
+                self.assertEqual(
+                    page.locator("#heroTabInventory").count(),
+                    0,
+                    f"[{lang_code}] Retired #heroTabInventory must not render",
+                )
+                for vp_label, vp_width, vp_height in (
+                    ("768x1024", 768, 1024),
+                    ("1024x900", 1024, 900),
+                    ("1440x900", 1440, 900),
+                ):
                     page.set_viewport_size({"width": vp_width, "height": vp_height})
                     page.wait_for_timeout(50)
                     self.assertTrue(
@@ -264,11 +288,6 @@ class MobileOverflowAuditTests(StaticLiveServerTestCase):
                     self.assertTrue(
                         page.locator("#heroPhoneMockup").is_visible(),
                         f"[{lang_code}] #heroPhoneMockup must remain visible on desktop {vp_label}",
-                    )
-                    self.assertEqual(
-                        page.locator("#heroTabInventory").count(),
-                        0,
-                        f"[{lang_code}] Retired #heroTabInventory must not render",
                     )
                     plan_metrics = page.evaluate("""() => {
                         const cards = Array.from(document.querySelectorAll('#planes .grid > div'));
@@ -398,6 +417,19 @@ class MobileOverflowAuditTests(StaticLiveServerTestCase):
                     risk_box["x"] + risk_box["width"],
                     320.5,
                     f"[{lang_code}] #clauseGuardRiskScore clipped past 320px: {risk_box}",
+                )
+                history_summary = page.locator("#status-history-card")
+                self.assertEqual(history_summary.count(), 1, f"[{lang_code}] Missing #status-history-card")
+                history_summary.click()
+                page.wait_for_timeout(50)
+                self.assertTrue(
+                    page.locator("#status-history-section").is_visible(),
+                    f"[{lang_code}] #status-history-section should be visible after expanding disclosure",
+                )
+                history_res = page.evaluate(_OVERFLOW_INSPECT_JS)
+                self.assertTrue(
+                    history_res["ok"],
+                    f"[{lang_code}] product_detail #status-history-section expanded @ 320x711 overflow: {history_res}",
                 )
 
             with open_browser_page(
