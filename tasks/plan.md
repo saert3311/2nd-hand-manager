@@ -1379,3 +1379,20 @@ Implement [`docs/prds/PRD-simplify-ai-credits.md`](file:///C:/Users/Jose/.gemini
 
 ### Uniform Landing Plan Cards Refinement (`uniform-plan-cards`)
 - Fold `active products` and `AI listings / month` into 2 bold capacity bullets at the top of `feature_rows` (qualitative copy on Coming Soon Pro/Team previews), remove the DB-only `<dl>` table from `landing.html`, align price (`min-h-[40px]`) and desktop description (`md:min-h-[60px]`) slots across all 3 cards, order feature flags canonically (`LANDING_FEATURE_ORDER`), and partition enabled (`✓`) rows above a dashed hairline divider (`starts_unavailable_group`) with all unavailable (`✕`) rows grouped at the bottom.
+
+---
+
+## Phase 60Q: SaaS Google Analytics (GA4) Admin Controls & Landing Tracking
+
+### Overview
+Implement [`docs/prds/PRD-saas-google-analytics.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_landing_page_updates/docs/prds/PRD-saas-google-analytics.md) on `feat/saas-google-analytics` with strict SaaS-only isolation (`IS_SAAS_MODE=True`), shared singleton DB persistence (`PlatformAnalyticsSettings`), `.env` fallback (`GA4_ENABLED`, `GA4_MEASUREMENT_ID`), and full acquisition funnel parity across `/platform-admin/`, `/`, `/register/`, and `/verify-email/pending/`.
+
+### Implementation Sequence
+1. **Domain Model, Migration, Settings, Service & Admin (`config/settings.py`, `.env.example`, `inventory/models.py`, Migration `0041`, `inventory/services/marketing_service.py`, `inventory/admin.py`):**
+   - Add `GA4_ENABLED` + sanitized `GA4_MEASUREMENT_ID` (`^G-[A-Z0-9]{6,20}$`), extend `PlatformAnalyticsSettings` with `ga4_enabled_override` and `ga4_measurement_id` (uppercase normalized in `clean()`/`save()`), reuse the single `META_PIXEL_CONFIG_CACHE_KEY` snapshot for `resolve_ga4_config()` (0 DB queries when `IS_SAAS_MODE=False`), add independent `update_ga4_settings()` / `reset_ga4_settings_to_env()`, and expose fields in `PlatformAnalyticsSettingsAdmin`.
+2. **Context Processor, View & Routing (`inventory/context_processors.py`, `inventory/views_platform_admin.py`, `inventory/urls.py`):**
+   - Expose `GA4_MEASUREMENT_ID` and `GA4_ENABLED` in `saas_context()`, inject `ga4_config` into `platform_admin_dashboard_view`, and mount `POST /platform-admin/marketing/google-analytics/` (`@platform_admin_required`, `@require_POST`).
+3. **Platform Admin UI, `gtag.js` Partial & Funnel Events (`platform_admin/dashboard.html`, `saas/_google_analytics.html`, `saas/landing.html`, `saas/register.html`, `saas/verify_email_pending.html`):**
+   - Add `#platformGa4StatusBadge` and `#ga4ConfigSection` mirroring `#metaPixelConfigSection`, render `_google_analytics.html` across all 3 SaaS acquisition templates (`page_view` + one-shot `sign_up`), and dispatch deduplicated zero-PII `view_item` and `generate_lead` events in `saas/landing.html`.
+4. **Translations, Tests, Changelog & Tier 2 Audit (`locale/es/LC_MESSAGES/django.po`, `tests/test_google_analytics.py`, `CHANGELOG.md`, `tasks/todo.md`):**
+   - Add comprehensive unit, permission, isolation (`assertNumQueries(0)`), and funnel tests, compile Spanish translations, pass all CLI gates, and complete Tier 2 live code + browser verification.

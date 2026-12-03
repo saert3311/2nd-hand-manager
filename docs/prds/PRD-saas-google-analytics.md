@@ -145,6 +145,6 @@ def sanitize_ga4_measurement_id(raw_value: str | None) -> str:
 - [ ] `IS_SAAS_MODE=False` (`storefront`) executes zero DB queries for GA4 config and emits zero GA4 tags, leaving `GTM-PGBXBVXJ` untouched.
 - [ ] All quality gates (`ruff`, `check`, `--deploy`, `makemigrations --check`, `compile_locales`, full `manage.py test`) and Tier 2 browser verification (`1440×900`, `390×844`, `360×800`, `320×711`) pass cleanly.
 
-### Open Questions
-1. **SaaS Page Scope:** Should GA4 load on all 3 public SaaS funnel templates matching Meta Pixel (`/` landing, `/register/`, and `/verify-email/pending/`), or strictly on `/` (`landing.html`) only?
-2. **Landing Funnel Events:** Should GA4 record only standard `page_view` tracking, or should our existing landing interactions also mirror zero-PII GA4 recommended events (`view_item` on pricing/demo/volume engagement, `generate_lead` on CTA/signup form start, and one-shot `sign_up` on registration completion)?
+### Open Questions (Resolved)
+1. **SaaS Page Scope — Confirmed:** Load GA4 (`_google_analytics.html`) across **all 3 public SaaS funnel templates** matching Meta Pixel (`/` landing, `/register/`, and `/verify-email/pending/`).
+2. **Landing Funnel Events — Confirmed:** Mirror our zero-PII landing funnel events alongside Meta Pixel: automatic `page_view`, deduplicated `view_item` (plans section / volume tier engagement), deduplicated `generate_lead` (CTA clicks / inline `#landingRegisterForm` start & submit), and one-shot `sign_up` (`{ method: 'email' }`) on `/verify-email/pending/` after successful signup.
