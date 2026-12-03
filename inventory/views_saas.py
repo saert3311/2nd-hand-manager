@@ -87,7 +87,7 @@ def _send_verification_email(request, user, organization) -> None:
 
 BASE_STARTER_FEATURE_LABELS: tuple[str, ...] = (
     _lazy("AI photo identification & structured listing copy"),
-    _lazy("Mobile camera intake + WebP optimization"),
+    _lazy("Mobile photos compressed & ready to upload"),
     _lazy("Live stock pipeline (Draft, Ready, Published, Sold)"),
     _lazy("1-tap ready listing kit for any Marketplace"),
 )

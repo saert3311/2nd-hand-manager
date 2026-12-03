@@ -7379,8 +7379,8 @@ msgstr "Fotos enviadas a Gemini Vision (1–20)."
 msgid "AI photo identification & structured listing copy"
 msgstr "Identificación de fotos con IA y redacción estructurada de anuncios"
 
-msgid "Mobile camera intake + WebP optimization"
-msgstr "Captura con cámara móvil + optimización automática a WebP"
+msgid "Mobile photos compressed & ready to upload"
+msgstr "Fotos desde el móvil ligeras y listas para subir"
 
 msgid "Live stock pipeline (Draft, Ready, Published, Sold)"
 msgstr ""

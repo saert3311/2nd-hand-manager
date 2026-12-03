@@ -393,6 +393,7 @@ class Phase60KSaaSLandingCopyTests(TestCase):
         self.assertIn("1-tap ready listing kit for any Marketplace", html_en)
         self.assertIn("so you grab the kit in 1 tap and publish", html_en)
         self.assertIn("AI photo identification &amp; structured listing copy", html_en)
+        self.assertIn("Mobile photos compressed &amp; ready to upload", html_en)
         self.assertIn("tailored marketplace copy, and policy checks", html_en)
 
         # Ensure Web Research is disabled (Not included) on Pro card and enabled (Included) on Team card
@@ -413,6 +414,8 @@ class Phase60KSaaSLandingCopyTests(TestCase):
         self.assertNotIn("wallapop", html_es.lower())
         self.assertNotIn("vinted", html_es.lower())
         self.assertNotIn("copiar y pegar", html_es.lower())
+        self.assertIn("Fotos desde el móvil ligeras y listas para subir", html_es)
+        self.assertNotIn("optimización automática a webp", html_es.lower())
         self.assertNotIn("pegado manual", html_es.lower())
         self.assertNotIn(" a mano", html_es.lower())
         self.assertNotIn("manualmente", html_es.lower())
