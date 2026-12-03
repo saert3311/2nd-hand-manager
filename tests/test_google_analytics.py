@@ -348,7 +348,7 @@ class GoogleAnalyticsConfigAndLandingEventsTests(TestCase):
 
         mgr_group, _ = Group.objects.get_or_create(name=ROLE_MANAGER)
         asst_group, _ = Group.objects.get_or_create(name=ROLE_ASSISTANT)
-        manager = User.objects.create_user(username="ga4mgr", email="ga4mgr@example.com", password="pw", is_staff=True)
+        manager = User.objects.create_user(username="ga4mgr", email="ga4mgr@example.com", password="pw")
         manager.groups.add(mgr_group)
         assistant = User.objects.create_user(username="ga4asst", email="ga4asst@example.com", password="pw")
         assistant.groups.add(asst_group)
@@ -356,7 +356,7 @@ class GoogleAnalyticsConfigAndLandingEventsTests(TestCase):
         for non_super in (manager, assistant):
             self.client.force_login(non_super)
             res = self.client.post(update_url, {"ga4_measurement_id": "G-BLOCKED123", "ga4_enabled": "on"})
-            self.assertIn(res.status_code, (302, 403))
+            self.assertEqual(res.status_code, 403)
         self.assertEqual(PlatformAnalyticsSettings.objects.count(), 0)
 
         # Shared FileBasedCache across separate worker cache instances invalidates cleanly
