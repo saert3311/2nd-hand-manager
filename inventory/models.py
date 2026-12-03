@@ -3457,6 +3457,10 @@ class PlatformAnalyticsSettings(models.Model):
         self.meta_pixel_id = (self.meta_pixel_id or "").strip()
         self.ga4_measurement_id = (self.ga4_measurement_id or "").strip().upper()
 
+    def clean_fields(self, exclude=None):
+        self._normalize_tracking_ids()
+        super().clean_fields(exclude=exclude)
+
     def clean(self):
         super().clean()
         self._normalize_tracking_ids()

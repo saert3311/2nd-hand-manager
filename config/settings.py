@@ -6,6 +6,7 @@ import os
 import re
 import secrets
 import sys
+import tempfile
 from collections.abc import Mapping
 from pathlib import Path
 
@@ -249,31 +250,42 @@ if IS_TESTING:
             },
         },
     }
-elif OCI_STORAGE_BUCKET_NAME and OCI_STORAGE_ACCESS_KEY and OCI_STORAGE_SECRET_KEY:
-    STORAGES = {
-        'default': {
-            'BACKEND': 'inventory.services.storage.OCIObjectStorage',
-            'OPTIONS': {
-                'access_key': OCI_STORAGE_ACCESS_KEY,
-                'secret_key': OCI_STORAGE_SECRET_KEY,
-                'bucket_name': OCI_STORAGE_BUCKET_NAME,
-                'endpoint_url': OCI_STORAGE_ENDPOINT_URL or None,
-                'region_name': OCI_STORAGE_REGION or None,
-            },
-        },
-        'staticfiles': {
-            'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage',
-        },
-    }
 else:
-    STORAGES = {
+    _cache_dir = Path(os.getenv('DJANGO_CACHE_DIR') or (Path(tempfile.gettempdir()) / '2ndhand_django_cache'))
+    _cache_dir.mkdir(parents=True, exist_ok=True)
+    CACHES = {
         'default': {
-            'BACKEND': 'django.core.files.storage.FileSystemStorage',
-        },
-        'staticfiles': {
-            'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage',
-        },
+            'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
+            'LOCATION': str(_cache_dir),
+            'OPTIONS': {'MAX_ENTRIES': 2000},
+        }
     }
+
+    if OCI_STORAGE_BUCKET_NAME and OCI_STORAGE_ACCESS_KEY and OCI_STORAGE_SECRET_KEY:
+        STORAGES = {
+            'default': {
+                'BACKEND': 'inventory.services.storage.OCIObjectStorage',
+                'OPTIONS': {
+                    'access_key': OCI_STORAGE_ACCESS_KEY,
+                    'secret_key': OCI_STORAGE_SECRET_KEY,
+                    'bucket_name': OCI_STORAGE_BUCKET_NAME,
+                    'endpoint_url': OCI_STORAGE_ENDPOINT_URL or None,
+                    'region_name': OCI_STORAGE_REGION or None,
+                },
+            },
+            'staticfiles': {
+                'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage',
+            },
+        }
+    else:
+        STORAGES = {
+            'default': {
+                'BACKEND': 'django.core.files.storage.FileSystemStorage',
+            },
+            'staticfiles': {
+                'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage',
+            },
+        }
 
 # Authentication redirects
 LOGIN_URL = 'inventory:login'

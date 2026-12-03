@@ -132,6 +132,17 @@ def resolve_ga4_config() -> dict:
     )
 
 
+def _save_analytics_override(*, user=None, **field_updates) -> PlatformAnalyticsSettings:
+    """Persist one or more singleton analytics override fields with optional actor tracking."""
+    settings_obj = PlatformAnalyticsSettings.get_solo()
+    for field_name, value in field_updates.items():
+        setattr(settings_obj, field_name, value)
+    if user is not None and getattr(user, "is_authenticated", False):
+        settings_obj.updated_by = user
+    settings_obj.save()
+    return settings_obj
+
+
 def update_meta_pixel_settings(
     *,
     enabled: bool,
@@ -144,14 +155,11 @@ def update_meta_pixel_settings(
         raise ValidationError(
             _("Meta Pixel Tag ID must contain only 5 to 25 numeric digits (no spaces or scripts).")
         )
-
-    settings_obj = PlatformAnalyticsSettings.get_solo()
-    settings_obj.meta_pixel_enabled_override = bool(enabled)
-    settings_obj.meta_pixel_id = cleaned_input
-    if user is not None and getattr(user, "is_authenticated", False):
-        settings_obj.updated_by = user
-    settings_obj.save()
-    return settings_obj
+    return _save_analytics_override(
+        user=user,
+        meta_pixel_enabled_override=bool(enabled),
+        meta_pixel_id=cleaned_input,
+    )
 
 
 def update_ga4_settings(
@@ -167,33 +175,18 @@ def update_ga4_settings(
         raise ValidationError(
             _("Google Analytics Measurement ID must start with 'G-' followed by 6 to 20 letters or numbers.")
         )
-
-    settings_obj = PlatformAnalyticsSettings.get_solo()
-    settings_obj.ga4_enabled_override = bool(enabled)
-    settings_obj.ga4_measurement_id = sanitized
-    if user is not None and getattr(user, "is_authenticated", False):
-        settings_obj.updated_by = user
-    settings_obj.save()
-    return settings_obj
+    return _save_analytics_override(
+        user=user,
+        ga4_enabled_override=bool(enabled),
+        ga4_measurement_id=sanitized,
+    )
 
 
 def reset_meta_pixel_settings_to_env(*, user=None) -> PlatformAnalyticsSettings:
     """Clear Meta Pixel DB overrides so Meta Pixel falls back strictly to .env configuration."""
-    settings_obj = PlatformAnalyticsSettings.get_solo()
-    settings_obj.meta_pixel_enabled_override = None
-    settings_obj.meta_pixel_id = ""
-    if user is not None and getattr(user, "is_authenticated", False):
-        settings_obj.updated_by = user
-    settings_obj.save()
-    return settings_obj
+    return _save_analytics_override(user=user, meta_pixel_enabled_override=None, meta_pixel_id="")
 
 
 def reset_ga4_settings_to_env(*, user=None) -> PlatformAnalyticsSettings:
     """Clear GA4 DB overrides so Google Analytics falls back strictly to .env configuration."""
-    settings_obj = PlatformAnalyticsSettings.get_solo()
-    settings_obj.ga4_enabled_override = None
-    settings_obj.ga4_measurement_id = ""
-    if user is not None and getattr(user, "is_authenticated", False):
-        settings_obj.updated_by = user
-    settings_obj.save()
-    return settings_obj
+    return _save_analytics_override(user=user, ga4_enabled_override=None, ga4_measurement_id="")

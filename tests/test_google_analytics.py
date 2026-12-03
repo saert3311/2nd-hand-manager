@@ -1,5 +1,9 @@
+import tempfile
+
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.core.cache import cache
+from django.core.cache.backends.filebased import FileBasedCache
 from django.core.exceptions import ValidationError
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -11,6 +15,7 @@ from inventory.models import (
     OrganizationRole,
     PlatformAnalyticsSettings,
 )
+from inventory.permissions import ROLE_ASSISTANT, ROLE_MANAGER
 from inventory.services.marketing_service import (
     reset_ga4_settings_to_env,
     reset_meta_pixel_settings_to_env,
@@ -294,6 +299,80 @@ class GoogleAnalyticsConfigAndLandingEventsTests(TestCase):
             update_ga4_settings(enabled=True, raw_measurement_id="UA-99999-1", user=self.superuser)
 
         obj = PlatformAnalyticsSettings.get_solo()
+        obj.ga4_measurement_id = "  g-abc123def9 "
+        obj.full_clean()
+        self.assertEqual(obj.ga4_measurement_id, "G-ABC123DEF9")
+
         obj.ga4_measurement_id = "bad-id"
         with self.assertRaises(ValidationError):
             obj.full_clean()
+
+    @override_settings(
+        ROOT_URLCONF="config.urls_saas",
+        IS_SAAS_MODE=True,
+        APP_MODE="saas",
+        GA4_ENABLED=False,
+        GA4_MEASUREMENT_ID="G-ENVDISABLED1",
+    )
+    def test_db_override_enables_ga4_when_env_disabled_and_sanitizes_unsanitized_reads(self):
+        # 1. DB override enabled=True overrides .env GA4_ENABLED=False
+        update_ga4_settings(enabled=True, raw_measurement_id="g-dbwinsover1", user=self.superuser)
+        cfg = resolve_ga4_config()
+        self.assertTrue(cfg["enabled"])
+        self.assertTrue(cfg["active"])
+        self.assertEqual(cfg["measurement_id"], "G-DBWINSOVER1")
+        self.assertEqual(cfg["source"], "platform_admin")
+
+        # 2. Direct DB/env injection bypassing clean()/forms is still stripped on read
+        PlatformAnalyticsSettings.objects.filter(singleton_key="default").update(
+            ga4_measurement_id="G-BAD';alert(1)//"
+        )
+        cache.delete(META_PIXEL_CONFIG_CACHE_KEY)
+        with override_settings(GA4_MEASUREMENT_ID="G-BAD<script>"):
+            sanitized_cfg = resolve_ga4_config()
+            self.assertEqual(sanitized_cfg["measurement_id"], "")
+            self.assertFalse(sanitized_cfg["active"])
+
+    @override_settings(
+        ROOT_URLCONF="config.urls_saas",
+        IS_SAAS_MODE=True,
+        APP_MODE="saas",
+        GA4_ENABLED=True,
+        GA4_MEASUREMENT_ID="",
+    )
+    def test_anonymous_manager_and_assistant_blocked_and_file_cache_shared_across_workers(self):
+        update_url = reverse("inventory:platform_admin_update_ga4")
+
+        # Anonymous POST redirects to login without creating settings row
+        self.assertEqual(self.client.post(update_url, {"ga4_measurement_id": "G-ANON123456"}).status_code, 302)
+
+        mgr_group, _ = Group.objects.get_or_create(name=ROLE_MANAGER)
+        asst_group, _ = Group.objects.get_or_create(name=ROLE_ASSISTANT)
+        manager = User.objects.create_user(username="ga4mgr", email="ga4mgr@example.com", password="pw", is_staff=True)
+        manager.groups.add(mgr_group)
+        assistant = User.objects.create_user(username="ga4asst", email="ga4asst@example.com", password="pw")
+        assistant.groups.add(asst_group)
+
+        for non_super in (manager, assistant):
+            self.client.force_login(non_super)
+            res = self.client.post(update_url, {"ga4_measurement_id": "G-BLOCKED123", "ga4_enabled": "on"})
+            self.assertIn(res.status_code, (302, 403))
+        self.assertEqual(PlatformAnalyticsSettings.objects.count(), 0)
+
+        # Shared FileBasedCache across separate worker cache instances invalidates cleanly
+        with tempfile.TemporaryDirectory() as cache_dir, override_settings(
+            CACHES={
+                "default": {
+                    "BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
+                    "LOCATION": cache_dir,
+                }
+            }
+        ):
+            worker_two_cache = FileBasedCache(cache_dir, {})
+            update_ga4_settings(enabled=True, raw_measurement_id="G-WORKER1234", user=self.superuser)
+            self.assertEqual(resolve_ga4_config()["measurement_id"], "G-WORKER1234")
+            self.assertIsNotNone(worker_two_cache.get(META_PIXEL_CONFIG_CACHE_KEY))
+
+            update_ga4_settings(enabled=False, raw_measurement_id="G-WORKER1234", user=self.superuser)
+            self.assertIsNone(worker_two_cache.get(META_PIXEL_CONFIG_CACHE_KEY))
+            self.assertFalse(resolve_ga4_config()["active"])

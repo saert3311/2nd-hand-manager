@@ -780,7 +780,7 @@
       let metaLeadSent = false;
       let ga4LeadSent = false;
 
-      function trackMetaViewContentOnce(sourceCategory) {
+      function trackLandingViewOnce(sourceCategory) {
         const categoryLabel = sourceCategory || 'landing_engagement';
         if (!metaViewContentSent && typeof window.fbq === 'function') {
           metaViewContentSent = true;
@@ -798,7 +798,7 @@
         }
       }
 
-      function trackMetaLeadOnce(ctaSource) {
+      function trackLandingLeadOnce(ctaSource) {
         const leadSource = ctaSource || 'landing_signup_intent';
         if (!metaLeadSent && typeof window.fbq === 'function') {
           metaLeadSent = true;
@@ -816,17 +816,17 @@
 
       document.querySelectorAll('[data-meta-cta]').forEach(function (ctaEl) {
         ctaEl.addEventListener('click', function () {
-          trackMetaLeadOnce(ctaEl.getAttribute('data-meta-cta') || 'cta_click');
+          trackLandingLeadOnce(ctaEl.getAttribute('data-meta-cta') || 'cta_click');
         });
       });
 
       const landingRegisterForm = document.getElementById('landingRegisterForm');
       if (landingRegisterForm) {
         landingRegisterForm.addEventListener('focusin', function () {
-          trackMetaLeadOnce('inline_register_form_start');
+          trackLandingLeadOnce('inline_register_form_start');
         }, { once: true });
         landingRegisterForm.addEventListener('submit', function () {
-          trackMetaLeadOnce('inline_register_submit');
+          trackLandingLeadOnce('inline_register_submit');
         });
       }
 
@@ -834,7 +834,7 @@
       if (plansSection && typeof window.IntersectionObserver === 'function') {
         const plansObserver = new window.IntersectionObserver(function (entries) {
           if (entries.some(function (entry) { return entry.isIntersecting; })) {
-            trackMetaViewContentOnce('plans_section_view');
+            trackLandingViewOnce('plans_section_view');
             plansObserver.disconnect();
           }
         }, { threshold: 0.25 });
@@ -877,7 +877,7 @@
           });
           entry.panel.classList.toggle('hidden', !selected);
         });
-        trackMetaViewContentOnce('volume_tier_' + activeKey);
+        trackLandingViewOnce('volume_tier_' + activeKey);
       }
       volTabs.forEach(function (entry) {
         if (entry.tab) {
