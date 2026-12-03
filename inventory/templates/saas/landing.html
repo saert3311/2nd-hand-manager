@@ -40,6 +40,7 @@
     }
   </style>
   {% include "saas/_meta_pixel.html" %}
+  {% include "saas/_google_analytics.html" %}
   {% if TURNSTILE_ENABLED %}
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   {% endif %}
@@ -773,25 +774,44 @@
 
   <script>
     (function () {
-      // 0. Guarded Meta Pixel Landing Funnel Events (non-PII, deduplicated per page load)
+      // 0. Guarded Meta Pixel & GA4 Landing Funnel Events (non-PII, deduplicated per page load)
       let metaViewContentSent = false;
+      let ga4ViewItemSent = false;
       let metaLeadSent = false;
+      let ga4LeadSent = false;
 
       function trackMetaViewContentOnce(sourceCategory) {
-        if (metaViewContentSent || typeof window.fbq !== 'function') return;
-        metaViewContentSent = true;
-        window.fbq('track', 'ViewContent', {
-          content_name: 'saas_landing_value',
-          content_category: sourceCategory || 'landing_engagement',
-        });
+        const categoryLabel = sourceCategory || 'landing_engagement';
+        if (!metaViewContentSent && typeof window.fbq === 'function') {
+          metaViewContentSent = true;
+          window.fbq('track', 'ViewContent', {
+            content_name: 'saas_landing_value',
+            content_category: categoryLabel,
+          });
+        }
+        if (!ga4ViewItemSent && typeof window.gtag === 'function') {
+          ga4ViewItemSent = true;
+          window.gtag('event', 'view_item', {
+            item_name: 'saas_landing_value',
+            item_category: categoryLabel,
+          });
+        }
       }
 
       function trackMetaLeadOnce(ctaSource) {
-        if (metaLeadSent || typeof window.fbq !== 'function') return;
-        metaLeadSent = true;
-        window.fbq('track', 'Lead', {
-          content_name: ctaSource || 'landing_signup_intent',
-        });
+        const leadSource = ctaSource || 'landing_signup_intent';
+        if (!metaLeadSent && typeof window.fbq === 'function') {
+          metaLeadSent = true;
+          window.fbq('track', 'Lead', {
+            content_name: leadSource,
+          });
+        }
+        if (!ga4LeadSent && typeof window.gtag === 'function') {
+          ga4LeadSent = true;
+          window.gtag('event', 'generate_lead', {
+            lead_source: leadSource,
+          });
+        }
       }
 
       document.querySelectorAll('[data-meta-cta]').forEach(function (ctaEl) {
