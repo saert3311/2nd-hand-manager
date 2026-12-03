@@ -27,6 +27,10 @@
     </h1>
   </div>
 
+  {% if org_entitlements and not org_entitlements.is_unlimited and org_entitlements.show_intake_quota_bar %}
+    {% include "inventory/_plan_quota_bar.html" with quota_bar_id="intakePlanQuotaBar" quota_bar_variant="banner" %}
+  {% endif %}
+
   {% if pending_clarifications_count > 0 %}
   <!-- Alert Banner: Pending Clarifications -->
   <div class="alert-pending-clarifications-banner p-4 bg-amber-50 border border-amber-200 rounded-2xl flex items-center justify-between gap-3 shadow-sm">
