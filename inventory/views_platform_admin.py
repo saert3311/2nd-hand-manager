@@ -39,8 +39,11 @@ from .services.entitlements_service import (
     grant_credits,
 )
 from .services.marketing_service import (
+    reset_ga4_settings_to_env,
     reset_meta_pixel_settings_to_env,
+    resolve_ga4_config,
     resolve_meta_pixel_config,
+    update_ga4_settings,
     update_meta_pixel_settings,
 )
 from .services.turnstile_service import get_turnstile_config_status
@@ -147,6 +150,7 @@ def platform_admin_dashboard_view(request):
             "search_query": search_query,
             "turnstile_status": get_turnstile_config_status(),
             "meta_pixel_config": resolve_meta_pixel_config(),
+            "ga4_config": resolve_ga4_config(),
         },
     )
 
@@ -565,39 +569,94 @@ def platform_admin_org_purge_view(request, org_id):
     return redirect("inventory:platform_admin_dashboard")
 
 
-@platform_admin_required
-@require_POST
-def platform_admin_update_meta_pixel_view(request):
-    """Update or reset SaaS Meta Pixel Tag ID and enabled state from Platform Control Plane."""
+def _handle_analytics_channel_post(
+    request,
+    *,
+    reset_fn,
+    update_fn,
+    resolve_fn,
+    enabled_param: str,
+    id_param: str,
+    id_kwarg: str,
+    enabled_attr: str,
+    id_attr: str,
+    configured_id_key: str,
+    msg_reset: str,
+    msg_saved_enabled: str,
+    msg_enabled_no_id: str,
+    msg_disabled: str,
+):
+    """Process POST save/reset updates for one Platform Control Plane analytics channel."""
     action = (request.POST.get("action") or "save").strip().lower()
     if action == "reset":
-        reset_meta_pixel_settings_to_env(user=request.user)
-        messages.success(request, _("Meta Pixel settings reset to .env defaults."))
+        reset_fn(user=request.user)
+        messages.success(request, msg_reset)
         return redirect("inventory:platform_admin_dashboard")
 
-    enabled = request.POST.get("meta_pixel_enabled") in ("on", "true", "1", "yes")
-    raw_pixel_id = request.POST.get("meta_pixel_id", "")
+    enabled = request.POST.get(enabled_param) in ("on", "true", "1", "yes")
+    raw_id = request.POST.get(id_param, "")
     try:
-        updated = update_meta_pixel_settings(
-            enabled=enabled,
-            raw_pixel_id=raw_pixel_id,
-            user=request.user,
-        )
+        updated = update_fn(enabled=enabled, user=request.user, **{id_kwarg: raw_id})
     except ValidationError as exc:
         error_msg = exc.messages[0] if getattr(exc, "messages", None) else str(exc)
         messages.error(request, error_msg)
         return redirect("inventory:platform_admin_dashboard")
 
-    if updated.meta_pixel_enabled_override:
-        effective = resolve_meta_pixel_config()
-        if effective.get("configured_pixel_id") or updated.meta_pixel_id:
-            messages.success(request, _("Meta Pixel settings saved and enabled."))
+    if getattr(updated, enabled_attr):
+        effective = resolve_fn()
+        if effective.get(configured_id_key) or getattr(updated, id_attr):
+            messages.success(request, msg_saved_enabled)
         else:
-            messages.info(
-                request,
-                _("Meta Pixel enabled. Add a numeric Tag ID or configure META_PIXEL_ID in .env to start tracking."),
-            )
+            messages.info(request, msg_enabled_no_id)
     else:
-        messages.success(request, _("Meta Pixel tracking disabled cleanly."))
+        messages.success(request, msg_disabled)
     return redirect("inventory:platform_admin_dashboard")
+
+
+@platform_admin_required
+@require_POST
+def platform_admin_update_meta_pixel_view(request):
+    """Update or reset SaaS Meta Pixel Tag ID and enabled state from Platform Control Plane."""
+    return _handle_analytics_channel_post(
+        request,
+        reset_fn=reset_meta_pixel_settings_to_env,
+        update_fn=update_meta_pixel_settings,
+        resolve_fn=resolve_meta_pixel_config,
+        enabled_param="meta_pixel_enabled",
+        id_param="meta_pixel_id",
+        id_kwarg="raw_pixel_id",
+        enabled_attr="meta_pixel_enabled_override",
+        id_attr="meta_pixel_id",
+        configured_id_key="configured_pixel_id",
+        msg_reset=_("Meta Pixel settings reset to .env defaults."),
+        msg_saved_enabled=_("Meta Pixel settings saved and enabled."),
+        msg_enabled_no_id=_(
+            "Meta Pixel enabled. Add a numeric Tag ID or configure META_PIXEL_ID in .env to start tracking."
+        ),
+        msg_disabled=_("Meta Pixel tracking disabled cleanly."),
+    )
+
+
+@platform_admin_required
+@require_POST
+def platform_admin_update_ga4_view(request):
+    """Update or reset SaaS Google Analytics 4 Measurement ID and enabled state from Platform Control Plane."""
+    return _handle_analytics_channel_post(
+        request,
+        reset_fn=reset_ga4_settings_to_env,
+        update_fn=update_ga4_settings,
+        resolve_fn=resolve_ga4_config,
+        enabled_param="ga4_enabled",
+        id_param="ga4_measurement_id",
+        id_kwarg="raw_measurement_id",
+        enabled_attr="ga4_enabled_override",
+        id_attr="ga4_measurement_id",
+        configured_id_key="configured_measurement_id",
+        msg_reset=_("Google Analytics settings reset to .env defaults."),
+        msg_saved_enabled=_("Google Analytics settings saved and enabled."),
+        msg_enabled_no_id=_(
+            "Google Analytics enabled. Add a Measurement ID (G-...) or configure GA4_MEASUREMENT_ID in .env to start tracking."
+        ),
+        msg_disabled=_("Google Analytics tracking disabled cleanly."),
+    )
 
