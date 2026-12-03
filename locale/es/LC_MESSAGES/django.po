@@ -8022,3 +8022,38 @@ msgstr "Activar seguimiento de Google Analytics"
 
 msgid "Save GA4"
 msgstr "Guardar GA4"
+
+msgid "View plan breakdown and capacity"
+msgstr "Ver desglose y capacidad del plan"
+
+msgid "Plan quota"
+msgstr "Cuota del plan"
+
+#, python-format
+msgid "%(pct)s%% used"
+msgstr "%(pct)s%% usada"
+
+msgid "Manage plan"
+msgstr "Ver plan"
+
+msgid "Plan quota used"
+msgstr "Cuota del plan usada"
+
+msgid "Catalog full. Mark sold items to free space."
+msgstr "Catálogo lleno. Marca artículos vendidos para liberar espacio."
+
+msgid "Monthly AI limit reached. Manual saving still works."
+msgstr "Límite mensual de IA alcanzado. Puedes seguir guardando manualmente."
+
+msgid "Plan quota reached. Manage your plan or mark sold items."
+msgstr "Cuota del plan completa. Gestiona tu plan o marca artículos vendidos."
+
+msgid "Catalog almost full."
+msgstr "Catálogo casi lleno."
+
+msgid "Monthly AI capacity almost reached."
+msgstr "Capacidad mensual de IA casi al límite."
+
+msgid "Approaching your plan limit."
+msgstr "Cerca del límite de tu plan."
+

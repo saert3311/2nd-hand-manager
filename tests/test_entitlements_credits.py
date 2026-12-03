@@ -326,7 +326,7 @@ class EntitlementsAndCreditsTests(TestCase):
         self.assertEqual(custom["standard_listing_cost"], 4)
         self.assertEqual(custom["estimated_monthly_ai_listings"], 30)
 
-        # 2. Healthy capacity (> 20%): navbar stays clean, dashboard renders % gauge, intake omits cost pill
+        # 2. Normal usage (< 67%): navbar stays clean, dashboard renders unified % used bar, intake omits quota bar
         from django.contrib.auth.models import Group
 
         managers_group, _ = Group.objects.get_or_create(name="managers")
@@ -342,12 +342,15 @@ class EntitlementsAndCreditsTests(TestCase):
         self.assertEqual(dash_healthy.status_code, 200)
         self.assertNotContains(dash_healthy, 'id="navAiCreditsPill"')
         self.assertNotContains(dash_healthy, 'id="navAiCapacityAlert"')
-        self.assertContains(dash_healthy, 'id="dashboardAiGauge"')
-        self.assertContains(dash_healthy, "100%")
+        self.assertNotContains(dash_healthy, 'id="navProductQuotaPill"')
+        self.assertNotContains(dash_healthy, 'id="mobileDrawerAiGauge"')
+        self.assertContains(dash_healthy, 'id="dashboardPlanQuotaBar"')
+        self.assertContains(dash_healthy, "2% used")
 
         intake_resp = self.client.get(reverse("inventory:intake"), HTTP_ACCEPT_LANGUAGE="en")
         self.assertEqual(intake_resp.status_code, 200)
         self.assertNotContains(intake_resp, 'id="intakeCreditCostPill"')
+        self.assertNotContains(intake_resp, 'id="intakePlanQuotaBar"')
 
         # Team Web Research shows non-numeric Deep AI cue
         sub.plan = team_plan
@@ -359,19 +362,24 @@ class EntitlementsAndCreditsTests(TestCase):
         )
         self.assertContains(detail_team, "Deep AI")
 
-        # 3. Low capacity (<= 20%): navbar surfaces amber #navAiCapacityAlert
+        # 3. Low capacity (85% used): unified dashboard + intake bars render amber hint, navbar stays clean
         sub.plan = trial_plan
         sub.ai_credits_balance = 15
         sub.save(update_fields=["plan", "ai_credits_balance"])
         dash_low = self.client.get(reverse("inventory:dashboard"), HTTP_ACCEPT_LANGUAGE="en")
-        self.assertContains(dash_low, 'id="navAiCapacityAlert"')
-        self.assertContains(dash_low, "15%")
+        self.assertNotContains(dash_low, 'id="navAiCapacityAlert"')
+        self.assertContains(dash_low, 'id="dashboardPlanQuotaBar"')
+        self.assertContains(dash_low, "85% used")
+        intake_low = self.client.get(reverse("inventory:intake"), HTTP_ACCEPT_LANGUAGE="en")
+        self.assertContains(intake_low, 'id="intakePlanQuotaBar"')
+        self.assertContains(intake_low, "85% used")
 
-        # 4. Exhausted (0%): navbar shows AI 0%, denied HTML page reassures manual editing is unlimited
+        # 4. Exhausted (100% used): unified bar states manual saving works, denied HTML page reassures manual editing
         sub.ai_credits_balance = 0
         sub.save(update_fields=["ai_credits_balance"])
         dash_zero = self.client.get(reverse("inventory:dashboard"), HTTP_ACCEPT_LANGUAGE="en")
-        self.assertContains(dash_zero, "AI 0%")
+        self.assertContains(dash_zero, "100% used")
+        self.assertContains(dash_zero, "Monthly AI limit reached. Manual saving still works.")
 
         denied_resp = self.client.post(
             reverse("inventory:generate_ai", kwargs={"pk": prod.pk}),

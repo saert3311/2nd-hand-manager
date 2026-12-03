@@ -5218,17 +5218,17 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 #### Task 299: Derived Bottleneck Metrics in `entitlements_service.py`
 **Description:** Add `PLAN_QUOTA_NOTICE_THRESHOLD = 67`, `PLAN_QUOTA_LOW_THRESHOLD = 80`, and `compute_plan_quota_metrics()` in `inventory/services/entitlements_service.py`, and integrate into `get_entitlement_snapshot()` without adding extra SQL queries or altering internal quota/credit enforcement or `/account/` metrics.
 **Acceptance criteria:**
-- [ ] `compute_plan_quota_metrics()` returns accurate `% used`, `bottleneck` (`products | ai | both | None`), `level` (`normal | notice | low | exhausted | unlimited`), and `show_intake_quota_bar` across all boundaries (`0%`, `1%`, `66%`, `67%`, `79%`, `80%`, `99%`, `100%`, surplus credits, single-axis/full unlimited).
+- [x] `compute_plan_quota_metrics()` returns accurate `% used`, `bottleneck` (`products | ai | both | None`), `level` (`normal | notice | low | exhausted | unlimited`), and `show_intake_quota_bar` across all boundaries (`0%`, `1%`, `66%`, `67%`, `79%`, `80%`, `99%`, `100%`, surplus credits, single-axis/full unlimited).
 
 #### Task 300: Shared `_plan_quota_bar.html` Partial & Template Updates (`base.html`, `dashboard.html`, `intake.html`)
 **Description:** Create `inventory/templates/inventory/_plan_quota_bar.html` (WCAG AA contrast, `role="progressbar"`, links to `/account/`, `compact` & `banner` variants, OPPO A74 `320×711` / `360×800` safe), remove duplicate quota pills (`#navProductQuotaPill`, `#navAiCapacityAlert`, `#mobileDrawerAiGauge`) from `base.html`, replace `#saasUsageStrip` with `#dashboardPlanQuotaBar` on `dashboard.html`, and render `#intakePlanQuotaBar` on `intake.html` strictly when `plan_quota_used_pct >= 67%`.
 **Acceptance criteria:**
-- [ ] Navbar/drawer shows 0 quota pills, `dashboard.html` always displays `#dashboardPlanQuotaBar`, `intake.html` hides `#intakePlanQuotaBar` below `67%` and renders it at `>= 67%`, and unlimited plans render nothing.
+- [x] Navbar/drawer shows 0 quota pills, `dashboard.html` always displays `#dashboardPlanQuotaBar`, `intake.html` hides `#intakePlanQuotaBar` below `67%` and renders it at `>= 67%`, and unlimited plans render nothing.
 
 #### Task 301: Spanish Translations, Unit/UI Tests & Changelog
 **Description:** Add ES translations and run `compile_locales`, create `tests/test_unified_plan_quota.py`, update `tests/test_entitlements_credits.py` and `tests/test_mobile_overflow_audit.py`, update `CHANGELOG.md`, and run all CLI quality gates.
 **Acceptance criteria:**
-- [ ] `ruff check .`, `manage.py check` + `check --deploy` (`storefront`/`saas`), `makemigrations --check --dry-run`, `compile_locales`, and full `manage.py test` pass 100%.
+- [x] `ruff check .`, `manage.py check` + `check --deploy` (`storefront`/`saas`), `makemigrations --check --dry-run`, `compile_locales`, and full `manage.py test` pass 100%.
 
 #### Task 302: Phase 60R Tier 2 Post-Implementation Audit & Merge Readiness Packet
 **Description:** Complete fresh `code-reviewer` + live `browser` verification across `1440×900`, `390×844`, `360×800`, and `320×711` (`/dashboard/`, `/intake/`, `/account/` in EN & ES across `<67%`, `67%`, `85%`, `100%`), fix any blocking findings, clean up temporary audit data/daemon, and present Step 6 Merge Readiness Packet.
