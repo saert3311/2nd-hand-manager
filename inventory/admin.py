@@ -1787,7 +1787,15 @@ class FeatureDemandEventAdmin(ReadOnlySuperuserAdminMixin, admin.ModelAdmin):
 
 @admin.register(PlatformAnalyticsSettings, site=admin_site)
 class PlatformAnalyticsSettingsAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
-    list_display = ("singleton_key", "meta_pixel_enabled_override", "meta_pixel_id", "updated_by", "updated_at")
+    list_display = (
+        "singleton_key",
+        "meta_pixel_enabled_override",
+        "meta_pixel_id",
+        "ga4_enabled_override",
+        "ga4_measurement_id",
+        "updated_by",
+        "updated_at",
+    )
     readonly_fields = ("singleton_key", "updated_by", "updated_at")
 
     def has_add_permission(self, request):

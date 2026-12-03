@@ -389,4 +389,8 @@ META_PIXEL_ENABLED = os.getenv('META_PIXEL_ENABLED', 'True').lower() in ('true',
 _raw_meta_pixel_id = os.getenv('META_PIXEL_ID', '').strip()
 META_PIXEL_ID = _raw_meta_pixel_id if re.fullmatch(r'[0-9]{5,25}', _raw_meta_pixel_id) else ''
 
+GA4_ENABLED = os.getenv('GA4_ENABLED', 'True').lower() in ('true', '1', 't', 'yes')
+_raw_ga4_id = os.getenv('GA4_MEASUREMENT_ID', '').strip().upper()
+GA4_MEASUREMENT_ID = _raw_ga4_id if re.fullmatch(r'G-[A-Z0-9]{6,20}', _raw_ga4_id) else ''
+
 
