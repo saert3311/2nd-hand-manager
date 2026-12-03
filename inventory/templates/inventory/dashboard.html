@@ -23,9 +23,7 @@
       <p class="text-sm sm:text-base text-[#4A5568] mt-0.5">{% trans "Track, stage, and prepare marketplace listings." %}</p>
     </div>
     <div class="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
-      {% if org_entitlements and not org_entitlements.is_unlimited and org_entitlements.plan_quota_used_pct is not None %}
-        {% include "inventory/_plan_quota_bar.html" with quota_bar_id="dashboardPlanQuotaBar" quota_bar_variant="compact" %}
-      {% endif %}
+      {% include "inventory/_plan_quota_bar.html" with quota_bar_id="dashboardPlanQuotaBar" quota_bar_variant="compact" %}
       <a href="{% url 'inventory:intake' %}"
          class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] text-sm sm:text-base font-extrabold rounded-xl shadow-sm transition-colors">
         <span>📸</span> {% trans "New Intake" %}

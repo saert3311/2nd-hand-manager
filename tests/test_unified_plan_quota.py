@@ -201,6 +201,19 @@ class UnifiedPlanQuotaTests(TestCase):
         self.assertEqual(single_products["plan_quota_bottleneck"], "products")
         self.assertEqual(single_products["plan_quota_level"], "low")
 
+        single_ai = compute_plan_quota_metrics(
+            active_products_count=12,
+            max_active_products=None,
+            ai_credits_balance=20,
+            monthly_ai_credits=100,
+        )
+        self.assertEqual(single_ai["plan_quota_used_pct"], 80)
+        self.assertIsNone(single_ai["plan_quota_products_used_pct"])
+        self.assertEqual(single_ai["plan_quota_ai_used_pct"], 80)
+        self.assertEqual(single_ai["plan_quota_bottleneck"], "ai")
+        self.assertEqual(single_ai["plan_quota_level"], "low")
+        self.assertTrue(single_ai["show_intake_quota_bar"])
+
         zero_cap = compute_plan_quota_metrics(
             active_products_count=0,
             max_active_products=50,
@@ -277,10 +290,28 @@ class UnifiedPlanQuotaTests(TestCase):
         self.assertContains(intake_exhausted_ai, 'data-quota-level="exhausted"')
         self.assertContains(intake_exhausted_ai, "Monthly AI limit reached. Manual saving still works.")
 
+        # Level: low (Products = 84%, AI = 0%) & low (both tied = 84%)
+        self.sub.ai_credits_balance = 100
+        self.sub.save(update_fields=["ai_credits_balance"])
+        for i in range(10, 42):
+            Product.objects.create(organization=self.org, raw_note=f"LowProd {i}", status=ProductStatus.DRAFT)
+        dash_low_prod = self.client.get(dash_url, HTTP_ACCEPT_LANGUAGE="en")
+        self.assertContains(dash_low_prod, 'data-quota-level="low"')
+        self.assertContains(dash_low_prod, 'data-quota-bottleneck="products"')
+        self.assertContains(dash_low_prod, "84% used")
+        self.assertContains(dash_low_prod, "Catalog almost full.")
+
+        self.sub.ai_credits_balance = 16
+        self.sub.save(update_fields=["ai_credits_balance"])
+        intake_low_both = self.client.get(intake_url, HTTP_ACCEPT_LANGUAGE="en")
+        self.assertContains(intake_low_both, 'data-quota-level="low"')
+        self.assertContains(intake_low_both, 'data-quota-bottleneck="both"')
+        self.assertContains(intake_low_both, "Approaching your plan limit.")
+
         # Level: exhausted (Products = 100%, AI recovered)
         self.sub.ai_credits_balance = 100
         self.sub.save(update_fields=["ai_credits_balance"])
-        for i in range(10, 50):
+        for i in range(42, 50):
             Product.objects.create(organization=self.org, raw_note=f"Cap {i}", status=ProductStatus.DRAFT)
         dash_exhausted_prod = self.client.get(dash_url, HTTP_ACCEPT_LANGUAGE="en")
         self.assertContains(dash_exhausted_prod, 'data-quota-bottleneck="products"')
