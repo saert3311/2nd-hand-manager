@@ -64,12 +64,13 @@ def saas_context(request):
     Global context processor exposing tenant workspace metadata, platform admin flag,
     and SaaS runtime mode toggles without altering `notifications()` return contract.
     """
-    from .services.marketing_service import resolve_meta_pixel_config
+    from .services.marketing_service import resolve_ga4_config, resolve_meta_pixel_config
 
     user = getattr(request, "user", None)
     org, _membership, snapshot = _resolve_request_org_and_entitlements(request)
     is_saas_mode = bool(getattr(settings, "IS_SAAS_MODE", False))
     meta_pixel_cfg = resolve_meta_pixel_config()
+    ga4_cfg = resolve_ga4_config()
     return {
         "is_platform_admin": is_platform_admin(user),
         "current_organization": org,
@@ -83,6 +84,8 @@ def saas_context(request):
         "SAAS_LEGAL_ADDRESS": getattr(settings, "SAAS_LEGAL_ADDRESS", "España"),
         "META_PIXEL_ID": meta_pixel_cfg["pixel_id"],
         "META_PIXEL_ENABLED": meta_pixel_cfg["enabled"],
+        "GA4_MEASUREMENT_ID": ga4_cfg["measurement_id"],
+        "GA4_ENABLED": ga4_cfg["enabled"],
     }
 
 

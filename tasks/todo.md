@@ -5181,3 +5181,32 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 **Description:** Restart local dev daemon with latest code, run `code-reviewer` + live `browser` subagent across `1440×900`, `390×844`, `360×800`, and `320×711` verifying equal card alignment and zero overflow, and present updated Merge Readiness Packet.
 **Acceptance criteria:**
 - [x] Tier 2 audit passes with zero unresolved `Critical`/`Required`/`Must fix` findings.
+
+---
+
+### Phase 60Q: SaaS Google Analytics (GA4) Admin Controls & Landing Tracking
+
+#### Task 294: GA4 Settings, Singleton Model Extension, Migration `0041`, Service Helpers & Admin
+**Description:** Document `GA4_ENABLED`/`GA4_MEASUREMENT_ID` in `.env.example`, parse them in `config/settings.py`, extend `PlatformAnalyticsSettings` (`ga4_enabled_override`, `ga4_measurement_id`) with Migration `0041`, implement `sanitize_ga4_measurement_id()`, `resolve_ga4_config()`, `update_ga4_settings()`, and `reset_ga4_settings_to_env()` in `inventory/services/marketing_service.py`, and update `PlatformAnalyticsSettingsAdmin`.
+**Acceptance criteria:**
+- [x] `PlatformAnalyticsSettings` validates `^G-[A-Z0-9]{6,20}$`, resets GA4 without clearing Meta Pixel overrides, and returns inactive with 0 DB queries when `IS_SAAS_MODE=False`.
+
+#### Task 295: GA4 Context Processor & Platform Admin Update Endpoint
+**Description:** Expose `GA4_MEASUREMENT_ID` and `GA4_ENABLED` in `saas_context()`, pass `ga4_config` to `platform_admin_dashboard_view`, and mount `@platform_admin_required` `@require_POST` `platform_admin_update_ga4_view` at `/platform-admin/marketing/google-analytics/`.
+**Acceptance criteria:**
+- [x] Save, toggle, invalid-ID rejection, and `reset` flows work cleanly with localized feedback and strict Superadmin-only access.
+
+#### Task 296: Platform Admin GA4 Control UI, `_google_analytics.html` Partial & Funnel Events
+**Description:** Add `#platformGa4StatusBadge` and `#ga4ConfigSection` to `platform_admin/dashboard.html`, create guarded `inventory/templates/saas/_google_analytics.html` (with `page_view` and one-shot `sign_up`), include it across `landing.html`, `register.html`, and `verify_email_pending.html`, and dispatch deduplicated zero-PII `view_item` and `generate_lead` events in `landing.html`.
+**Acceptance criteria:**
+- [x] GA4 renders only when `IS_SAAS_MODE and GA4_ENABLED and GA4_MEASUREMENT_ID` across all 3 SaaS funnel pages with zero PII and zero `storefront/` edits.
+
+#### Task 297: GA4 Automated Tests, Spanish Translations & Changelog
+**Description:** Add `tests/test_google_analytics.py`, update `locale/es/LC_MESSAGES/django.po` + compile `.mo`, document Phase 60Q in `CHANGELOG.md`, and pass all CLI quality gates.
+**Acceptance criteria:**
+- [x] `ruff check .`, `manage.py check` (`storefront`/`saas`), `manage.py check --deploy`, `makemigrations --check --dry-run`, `compile_locales`, and full `manage.py test` pass with zero errors.
+
+#### Task 298: Phase 60Q Tier 2 Post-Implementation Audit & Merge Readiness Packet
+**Description:** Complete fresh `code-reviewer` + live `browser` verification across `1440×900`, `390×844`, `360×800`, and `320×711` (`/platform-admin/` + SaaS `/`), fix any blocking findings, clean up temporary audit data/daemon, and present the Step 6 Merge Readiness Packet.
+**Acceptance criteria:**
+- [x] Tier 2 audit passes with zero unresolved `Critical`/`Required`/`Must fix` findings.

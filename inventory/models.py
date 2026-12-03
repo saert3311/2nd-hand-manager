@@ -3384,6 +3384,10 @@ META_PIXEL_ID_VALIDATOR = RegexValidator(
     regex=r"^[0-9]{5,25}$",
     message=_("Enter a valid numeric Meta Pixel Tag ID (5 to 25 digits)."),
 )
+GA4_MEASUREMENT_ID_VALIDATOR = RegexValidator(
+    regex=r"^G-[A-Z0-9]{6,20}$",
+    message=_("Enter a valid Google Analytics 4 Measurement ID (e.g. G-XXXXXXXXXX)."),
+)
 
 
 class PlatformAnalyticsSettings(models.Model):
@@ -3411,6 +3415,23 @@ class PlatformAnalyticsSettings(models.Model):
         verbose_name=_("Meta Pixel Tag ID"),
         help_text=_("Numeric Meta Pixel Tag ID (5–25 digits). Leave blank to inherit the .env META_PIXEL_ID setting."),
     )
+    ga4_enabled_override = models.BooleanField(
+        null=True,
+        blank=True,
+        default=None,
+        verbose_name=_("Google Analytics (GA4) Enabled Override"),
+        help_text=_("Leave unset (Unknown) to inherit the .env GA4_ENABLED setting."),
+    )
+    ga4_measurement_id = models.CharField(
+        max_length=32,
+        blank=True,
+        default="",
+        validators=[GA4_MEASUREMENT_ID_VALIDATOR],
+        verbose_name=_("Google Analytics (GA4) Measurement ID"),
+        help_text=_(
+            "GA4 Measurement ID (e.g. G-XXXXXXXXXX). Leave blank to inherit the .env GA4_MEASUREMENT_ID setting."
+        ),
+    )
     updated_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         null=True,
@@ -3426,14 +3447,26 @@ class PlatformAnalyticsSettings(models.Model):
         verbose_name_plural = _("Platform Analytics Settings")
 
     def __str__(self):
-        return f"PlatformAnalyticsSettings({self.meta_pixel_id or 'env-fallback'})"
+        return (
+            f"PlatformAnalyticsSettings("
+            f"pixel={self.meta_pixel_id or 'env-fallback'}, "
+            f"ga4={self.ga4_measurement_id or 'env-fallback'})"
+        )
+
+    def _normalize_tracking_ids(self):
+        self.meta_pixel_id = (self.meta_pixel_id or "").strip()
+        self.ga4_measurement_id = (self.ga4_measurement_id or "").strip().upper()
+
+    def clean_fields(self, exclude=None):
+        self._normalize_tracking_ids()
+        super().clean_fields(exclude=exclude)
 
     def clean(self):
         super().clean()
-        self.meta_pixel_id = (self.meta_pixel_id or "").strip()
+        self._normalize_tracking_ids()
 
     def save(self, *args, **kwargs):
-        self.meta_pixel_id = (self.meta_pixel_id or "").strip()
+        self._normalize_tracking_ids()
         super().save(*args, **kwargs)
         cache.delete(META_PIXEL_CONFIG_CACHE_KEY)
 

@@ -6,6 +6,7 @@ import os
 import re
 import secrets
 import sys
+import tempfile
 from collections.abc import Mapping
 from pathlib import Path
 
@@ -249,31 +250,42 @@ if IS_TESTING:
             },
         },
     }
-elif OCI_STORAGE_BUCKET_NAME and OCI_STORAGE_ACCESS_KEY and OCI_STORAGE_SECRET_KEY:
-    STORAGES = {
-        'default': {
-            'BACKEND': 'inventory.services.storage.OCIObjectStorage',
-            'OPTIONS': {
-                'access_key': OCI_STORAGE_ACCESS_KEY,
-                'secret_key': OCI_STORAGE_SECRET_KEY,
-                'bucket_name': OCI_STORAGE_BUCKET_NAME,
-                'endpoint_url': OCI_STORAGE_ENDPOINT_URL or None,
-                'region_name': OCI_STORAGE_REGION or None,
-            },
-        },
-        'staticfiles': {
-            'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage',
-        },
-    }
 else:
-    STORAGES = {
+    _cache_dir = Path(os.getenv('DJANGO_CACHE_DIR') or (Path(tempfile.gettempdir()) / '2ndhand_django_cache'))
+    _cache_dir.mkdir(parents=True, exist_ok=True)
+    CACHES = {
         'default': {
-            'BACKEND': 'django.core.files.storage.FileSystemStorage',
-        },
-        'staticfiles': {
-            'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage',
-        },
+            'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
+            'LOCATION': str(_cache_dir),
+            'OPTIONS': {'MAX_ENTRIES': 2000},
+        }
     }
+
+    if OCI_STORAGE_BUCKET_NAME and OCI_STORAGE_ACCESS_KEY and OCI_STORAGE_SECRET_KEY:
+        STORAGES = {
+            'default': {
+                'BACKEND': 'inventory.services.storage.OCIObjectStorage',
+                'OPTIONS': {
+                    'access_key': OCI_STORAGE_ACCESS_KEY,
+                    'secret_key': OCI_STORAGE_SECRET_KEY,
+                    'bucket_name': OCI_STORAGE_BUCKET_NAME,
+                    'endpoint_url': OCI_STORAGE_ENDPOINT_URL or None,
+                    'region_name': OCI_STORAGE_REGION or None,
+                },
+            },
+            'staticfiles': {
+                'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage',
+            },
+        }
+    else:
+        STORAGES = {
+            'default': {
+                'BACKEND': 'django.core.files.storage.FileSystemStorage',
+            },
+            'staticfiles': {
+                'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage',
+            },
+        }
 
 # Authentication redirects
 LOGIN_URL = 'inventory:login'
@@ -388,5 +400,9 @@ else:
 META_PIXEL_ENABLED = os.getenv('META_PIXEL_ENABLED', 'True').lower() in ('true', '1', 't', 'yes')
 _raw_meta_pixel_id = os.getenv('META_PIXEL_ID', '').strip()
 META_PIXEL_ID = _raw_meta_pixel_id if re.fullmatch(r'[0-9]{5,25}', _raw_meta_pixel_id) else ''
+
+GA4_ENABLED = os.getenv('GA4_ENABLED', 'True').lower() in ('true', '1', 't', 'yes')
+_raw_ga4_id = os.getenv('GA4_MEASUREMENT_ID', '').strip().upper()
+GA4_MEASUREMENT_ID = _raw_ga4_id if re.fullmatch(r'G-[A-Z0-9]{6,20}', _raw_ga4_id) else ''
 
 

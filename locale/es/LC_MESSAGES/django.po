@@ -7939,3 +7939,86 @@ msgstr "0 anuncios con IA / mes"
 #, python-format
 msgid "Team & Assistant Seats (up to %(seats)s seats)"
 msgstr "Equipo y asistentes (hasta %(seats)s usuarios)"
+
+msgid "Enter a valid Google Analytics 4 Measurement ID (e.g. G-XXXXXXXXXX)."
+msgstr "Introduce un ID de medición de Google Analytics 4 válido (ej. G-XXXXXXXXXX)."
+
+msgid "Google Analytics (GA4) Enabled Override"
+msgstr "Anulación de activación de Google Analytics (GA4)"
+
+msgid "Leave unset (Unknown) to inherit the .env GA4_ENABLED setting."
+msgstr "Déjalo sin definir (Desconocido) para heredar el ajuste GA4_ENABLED de .env."
+
+msgid "Google Analytics (GA4) Measurement ID"
+msgstr "ID de medición de Google Analytics (GA4)"
+
+msgid ""
+"GA4 Measurement ID (e.g. G-XXXXXXXXXX). Leave blank to inherit the .env "
+"GA4_MEASUREMENT_ID setting."
+msgstr ""
+"ID de medición de GA4 (ej. G-XXXXXXXXXX). Déjalo vacío para heredar "
+"GA4_MEASUREMENT_ID de .env."
+
+msgid ""
+"Google Analytics Measurement ID must start with 'G-' followed by 6 to 20 "
+"letters or numbers."
+msgstr ""
+"El ID de medición de Google Analytics debe empezar por 'G-' seguido de 6 a 20 "
+"letras o números."
+
+msgid "Google Analytics settings reset to .env defaults."
+msgstr "Ajustes de Google Analytics restablecidos a los valores por defecto de .env."
+
+msgid "Google Analytics settings saved and enabled."
+msgstr "Ajustes de Google Analytics guardados y activados."
+
+msgid ""
+"Google Analytics enabled. Add a Measurement ID (G-...) or configure "
+"GA4_MEASUREMENT_ID in .env to start tracking."
+msgstr ""
+"Google Analytics activado. Añade un ID de medición (G-...) o configura "
+"GA4_MEASUREMENT_ID en .env para empezar a medir."
+
+msgid "Google Analytics tracking disabled cleanly."
+msgstr "Seguimiento de Google Analytics desactivado correctamente."
+
+msgid "GA4: Active"
+msgstr "GA4: Activo"
+
+msgid "GA4: SaaS Only"
+msgstr "GA4: Solo SaaS"
+
+msgid "GA4: Disabled"
+msgstr "GA4: Desactivado"
+
+msgid "GA4: Not configured"
+msgstr "GA4: Sin configurar"
+
+msgid "SaaS Landing Google Analytics (GA4)"
+msgstr "Google Analytics (GA4) en Landing SaaS"
+
+msgid ""
+"Configure the GA4 Measurement ID and toggle tracking on or off without "
+"restarting the server."
+msgstr ""
+"Configura el ID de medición GA4 y activa o pausa el seguimiento en vivo sin "
+"reiniciar el servidor."
+
+msgid ""
+"Google Analytics only loads when APP_MODE=saas. Values edited from SaaS "
+"mode take effect immediately there."
+msgstr ""
+"Google Analytics solo carga con APP_MODE=saas. Los valores editados en modo "
+"SaaS aplican de inmediato allí."
+
+msgid "GA4 Measurement ID"
+msgstr "ID de medición GA4"
+
+msgid "Format: G- followed by 6 to 20 letters or numbers (e.g. G-XXXXXXXXXX)"
+msgstr "Formato: G- seguido de 6 a 20 letras o números (ej. G-XXXXXXXXXX)"
+
+msgid "Enable Google Analytics tracking"
+msgstr "Activar seguimiento de Google Analytics"
+
+msgid "Save GA4"
+msgstr "Guardar GA4"
