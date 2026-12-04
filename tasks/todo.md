@@ -5323,4 +5323,4 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 #### Task 317: Phase 60U Tier 2 Post-Implementation Audit & Merge Readiness Packet
 **Description:** Prepare Tier 1 diff bundle and run fresh `code-reviewer` + live `browser` critique across `1440×900` (above & below fold), `390×844`, `360×800`, and `320×711` on SaaS `/`, `/register/`, `/login/`, `/privacy/`, `/terms/`, and `/platform-admin/` (EN & ES), fix any blocking findings, clean up disposable audit data/daemon, and present Step 6 Merge Readiness Packet for user approval.
 **Acceptance criteria:**
-- [ ] Tier 2 `code-reviewer` + 4-viewport live `browser` audit passes with zero unresolved `Critical`/`Required`/`Must fix` findings.
+- [x] Tier 2 `code-reviewer` + 4-viewport live `browser` audit passes with zero unresolved `Critical`/`Required`/`Must fix` findings.

@@ -302,6 +302,18 @@ class GoogleTagManagerConfigAndLandingEventsTests(TestCase):
         self.assertContains(res_reset, "GTM: Not configured")
         self.assertEqual(resolve_gtm_config()["source"], "unconfigured")
 
+        # Enabling GTM with blank DB ID when .env already supplies SAAS_GTM_CONTAINER_ID reports enabled cleanly
+        with override_settings(SAAS_GTM_CONTAINER_ID="GTM-ENV1234"):
+            res_env_inherited = self.client.post(
+                update_url,
+                {"gtm_container_id": "", "gtm_enabled": "on"},
+                follow=True,
+            )
+            self.assertContains(res_env_inherited, "Google Tag Manager settings saved and enabled.")
+            # Legacy GA4 cache entry lacking db_gtm_container_id refreshes cleanly on read
+            cache.set(META_PIXEL_CONFIG_CACHE_KEY, {"db_pixel_id": "", "db_ga4_measurement_id": "G-OLD123456"})
+            self.assertEqual(resolve_gtm_config()["container_id"], "GTM-ENV1234")
+
         # Django Admin exposes GTM fields
         admin_resp = self.client.get(reverse("admin:inventory_platformanalyticssettings_changelist"))
         self.assertEqual(admin_resp.status_code, 200)
