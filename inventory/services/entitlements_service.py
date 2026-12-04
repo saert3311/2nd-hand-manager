@@ -569,6 +569,90 @@ def compute_ai_listing_metrics(
     }
 
 
+PLAN_QUOTA_NOTICE_THRESHOLD = 67
+PLAN_QUOTA_LOW_THRESHOLD = 80
+
+
+def _compute_cap_used_pct(used: int, cap: int | None) -> int | None:
+    """Returns 0-100 percentage used for a quota axis, or None when unlimited."""
+    if cap is None:
+        return None
+    cap_int = int(cap)
+    if cap_int <= 0:
+        return 100
+    used_int = int(used or 0)
+    if used_int <= 0:
+        return 0
+    if used_int >= cap_int:
+        return 100
+    return max(1, min(99, round((used_int / cap_int) * 100)))
+
+
+def compute_plan_quota_metrics(
+    *,
+    active_products_count: int,
+    max_active_products: int | None,
+    ai_credits_balance: int | None,
+    monthly_ai_credits: int | None,
+) -> dict:
+    """
+    Combines active product count and monthly AI credits into a single bottleneck-driven
+    percentage-used summary for Direction C workspace quota UI (threshold >= 67%).
+    """
+    products_used_pct = _compute_cap_used_pct(active_products_count, max_active_products)
+
+    if monthly_ai_credits is None:
+        ai_used_pct = None
+    else:
+        monthly_int = int(monthly_ai_credits)
+        balance_int = max(0, int(ai_credits_balance or 0))
+        ai_used_pct = _compute_cap_used_pct(max(0, monthly_int - balance_int), monthly_int)
+
+    active_axes = [pct for pct in (products_used_pct, ai_used_pct) if pct is not None]
+    if not active_axes:
+        return {
+            "plan_quota_used_pct": None,
+            "plan_quota_products_used_pct": None,
+            "plan_quota_ai_used_pct": None,
+            "plan_quota_bottleneck": None,
+            "plan_quota_level": "unlimited",
+            "show_intake_quota_bar": False,
+        }
+
+    used_pct = max(active_axes)
+    if used_pct <= 0:
+        bottleneck = None
+    elif products_used_pct is not None and ai_used_pct is not None:
+        if products_used_pct == ai_used_pct:
+            bottleneck = "both"
+        elif products_used_pct > ai_used_pct:
+            bottleneck = "products"
+        else:
+            bottleneck = "ai"
+    elif products_used_pct is not None:
+        bottleneck = "products"
+    else:
+        bottleneck = "ai"
+
+    if used_pct >= 100:
+        level = "exhausted"
+    elif used_pct >= PLAN_QUOTA_LOW_THRESHOLD:
+        level = "low"
+    elif used_pct >= PLAN_QUOTA_NOTICE_THRESHOLD:
+        level = "notice"
+    else:
+        level = "normal"
+
+    return {
+        "plan_quota_used_pct": used_pct,
+        "plan_quota_products_used_pct": products_used_pct,
+        "plan_quota_ai_used_pct": ai_used_pct,
+        "plan_quota_bottleneck": bottleneck,
+        "plan_quota_level": level,
+        "show_intake_quota_bar": used_pct >= PLAN_QUOTA_NOTICE_THRESHOLD,
+    }
+
+
 def get_entitlement_snapshot(organization: Organization) -> dict:
     """Returns a complete template-friendly entitlement, usage, and credit snapshot in 3 queries."""
     sub = get_or_create_subscription(organization)
@@ -584,10 +668,18 @@ def get_entitlement_snapshot(organization: Organization) -> dict:
     max_products = get_limit(organization, "max_active_products", subscription=sub, override=override)
     monthly_credits = get_limit(organization, "monthly_ai_credits", subscription=sub, override=override)
     unlimited_credits = monthly_credits is None
+    active_products_count = get_active_product_count(organization)
+    ai_balance_val = int(sub.ai_credits_balance)
     listing_metrics = compute_ai_listing_metrics(
-        None if unlimited_credits else int(sub.ai_credits_balance),
+        None if unlimited_credits else ai_balance_val,
         monthly_credits,
         weights,
+    )
+    plan_quota_metrics = compute_plan_quota_metrics(
+        active_products_count=active_products_count,
+        max_active_products=max_products,
+        ai_credits_balance=None if unlimited_credits else ai_balance_val,
+        monthly_ai_credits=monthly_credits,
     )
 
     return {
@@ -598,9 +690,9 @@ def get_entitlement_snapshot(organization: Organization) -> dict:
         "is_unlimited": is_unlimited_organization(organization, sub) and max_products is None and unlimited_credits,
         "unlimited_credits": unlimited_credits,
         "flags": flags,
-        "active_products_count": get_active_product_count(organization),
+        "active_products_count": active_products_count,
         "max_active_products": max_products,
-        "ai_credits_balance": int(sub.ai_credits_balance),
+        "ai_credits_balance": ai_balance_val,
         "monthly_ai_credits": monthly_credits,
         "ai_credits_used_period": int(sub.ai_credits_used_period),
         "credit_weights": weights,
@@ -609,4 +701,5 @@ def get_entitlement_snapshot(organization: Organization) -> dict:
         "max_seats": get_limit(organization, "max_seats", subscription=sub, override=override) or 1,
         "has_override": override is not None,
         **listing_metrics,
+        **plan_quota_metrics,
     }

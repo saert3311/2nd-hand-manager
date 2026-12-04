@@ -1,0 +1,63 @@
+{% load i18n %}
+{% if org_entitlements and not org_entitlements.is_unlimited and org_entitlements.plan_quota_used_pct is not None %}
+<a id="{{ quota_bar_id|default:'planQuotaBar' }}"
+   href="{% url 'inventory:account_dashboard' %}"
+   data-quota-level="{{ org_entitlements.plan_quota_level }}"
+   data-quota-bottleneck="{{ org_entitlements.plan_quota_bottleneck|default:'' }}"
+   title="{% trans 'View plan breakdown and capacity' %}"
+   class="{% if quota_bar_variant == 'banner' %}block w-full p-3.5 sm:p-4 rounded-2xl shadow-xs{% else %}inline-flex flex-col justify-center gap-1 px-3 py-2 rounded-xl{% endif %} min-h-[44px] min-w-0 max-w-full border tabular-nums transition-colors duration-200 {% if org_entitlements.plan_quota_level == 'exhausted' %}bg-rose-50 border-rose-300 text-rose-900 hover:bg-rose-100{% elif org_entitlements.plan_quota_level == 'low' %}bg-amber-50 border-amber-300 text-amber-950 hover:bg-amber-100{% elif org_entitlements.plan_quota_level == 'notice' %}bg-[#E6F8F7] border-[#12B3B0] text-[#0D1B3E] hover:bg-[#D5F3F1]{% else %}bg-white border-slate-300 text-[#0D1B3E] hover:bg-[#F7FAFC]{% endif %}">
+  {% if quota_bar_variant == 'banner' %}
+  <span class="flex items-center justify-between gap-2 flex-wrap min-w-0">
+    <span class="text-sm font-extrabold break-words">{% trans "Plan quota" %}</span>
+    <span class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold shrink-0">
+      <span>{% blocktrans with pct=org_entitlements.plan_quota_used_pct %}{{ pct }}% used{% endblocktrans %}</span>
+      <span class="hidden sm:inline font-semibold underline underline-offset-2">{% trans "Manage plan" %}</span>
+    </span>
+  </span>
+  <span class="mt-2 block w-full h-2.5 rounded-full overflow-hidden {% if org_entitlements.plan_quota_level == 'exhausted' %}bg-rose-200/80{% elif org_entitlements.plan_quota_level == 'low' %}bg-amber-200/80{% elif org_entitlements.plan_quota_level == 'notice' %}bg-white border border-[#12B3B0]/40{% else %}bg-slate-200{% endif %}"
+        role="progressbar"
+        aria-valuenow="{{ org_entitlements.plan_quota_used_pct }}"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-label="{% trans 'Plan quota used' %}">
+    <span class="block h-full rounded-full {% if org_entitlements.plan_quota_level == 'exhausted' %}bg-rose-600{% elif org_entitlements.plan_quota_level == 'low' %}bg-amber-600{% elif org_entitlements.plan_quota_level == 'notice' %}bg-[#0A7B79]{% else %}bg-[#12B3B0]{% endif %}"
+          style="width: {{ org_entitlements.plan_quota_used_pct }}%;"></span>
+  </span>
+  {% else %}
+  <span class="flex items-center gap-2 flex-wrap min-w-0 text-xs font-bold">
+    <span class="whitespace-nowrap">{% trans "Plan quota" %}</span>
+    <span class="w-16 sm:w-24 h-2 rounded-full overflow-hidden inline-flex shrink-0 {% if org_entitlements.plan_quota_level == 'exhausted' %}bg-rose-200/80{% elif org_entitlements.plan_quota_level == 'low' %}bg-amber-200/80{% elif org_entitlements.plan_quota_level == 'notice' %}bg-white border border-[#12B3B0]/40{% else %}bg-slate-200{% endif %}"
+          role="progressbar"
+          aria-valuenow="{{ org_entitlements.plan_quota_used_pct }}"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-label="{% trans 'Plan quota used' %}">
+      <span class="h-full rounded-full {% if org_entitlements.plan_quota_level == 'exhausted' %}bg-rose-600{% elif org_entitlements.plan_quota_level == 'low' %}bg-amber-600{% elif org_entitlements.plan_quota_level == 'notice' %}bg-[#0A7B79]{% else %}bg-[#12B3B0]{% endif %}"
+            style="width: {{ org_entitlements.plan_quota_used_pct }}%;"></span>
+    </span>
+    <span class="whitespace-nowrap">{% blocktrans with pct=org_entitlements.plan_quota_used_pct %}{{ pct }}% used{% endblocktrans %}</span>
+  </span>
+  {% endif %}
+  {% if org_entitlements.plan_quota_level == 'low' or org_entitlements.plan_quota_level == 'exhausted' %}
+  <span class="{% if quota_bar_variant == 'banner' %}mt-2 {% endif %}block text-xs font-semibold leading-snug break-words">
+    {% if org_entitlements.plan_quota_level == 'exhausted' %}
+      {% if org_entitlements.plan_quota_bottleneck == 'products' %}
+        {% trans "Catalog full. Mark sold items to free space." %}
+      {% elif org_entitlements.plan_quota_bottleneck == 'ai' %}
+        {% trans "Monthly AI limit reached. Manual saving still works." %}
+      {% else %}
+        {% trans "Plan quota reached. Manage your plan or mark sold items." %}
+      {% endif %}
+    {% else %}
+      {% if org_entitlements.plan_quota_bottleneck == 'products' %}
+        {% trans "Catalog almost full." %}
+      {% elif org_entitlements.plan_quota_bottleneck == 'ai' %}
+        {% trans "Monthly AI capacity almost reached." %}
+      {% else %}
+        {% trans "Approaching your plan limit." %}
+      {% endif %}
+    {% endif %}
+  </span>
+  {% endif %}
+</a>
+{% endif %}

@@ -363,25 +363,39 @@ class MobileOverflowAuditTests(StaticLiveServerTestCase):
                 )
                 goto_authenticated(page, f"{self.live_server_url}{reverse('inventory:dashboard')}")
                 self.assertTrue(
-                    page.locator("#dashboardAiGauge").is_visible(),
-                    f"[{lang_code}] #dashboardAiGauge should be visible on /dashboard/",
+                    page.locator("#dashboardPlanQuotaBar").is_visible(),
+                    f"[{lang_code}] #dashboardPlanQuotaBar should be visible on /dashboard/",
                 )
+                for removed_id in ("#navAiCapacityAlert", "#navProductQuotaPill", "#mobileDrawerAiGauge"):
+                    self.assertEqual(
+                        page.locator(removed_id).count(),
+                        0,
+                        f"[{lang_code}] Removed navbar pill {removed_id} must not render",
+                    )
+                goto_authenticated(page, f"{self.live_server_url}{reverse('inventory:intake')}")
                 self.assertEqual(
-                    page.locator("#navAiCapacityAlert").count(),
+                    page.locator("#intakePlanQuotaBar").count(),
                     0,
-                    f"[{lang_code}] #navAiCapacityAlert must stay hidden above 20% capacity",
+                    f"[{lang_code}] #intakePlanQuotaBar must stay hidden below 67% usage",
                 )
-                # Also verify product_detail tabs, low-capacity alert & mobile menu drawer at 320x711
+                # Also verify product_detail tabs, >= 67% threshold quota banner & mobile menu drawer at 320x711
                 sub = get_or_create_subscription(self.org)
                 sub.ai_credits_balance = 15
                 sub.save(update_fields=["ai_credits_balance"])
                 try:
-                    goto_authenticated(page, f"{self.live_server_url}{reverse('inventory:dashboard')}")
-                    self.assertEqual(
-                        page.locator("#navAiCapacityAlert").count(),
-                        1,
-                        f"[{lang_code}] #navAiCapacityAlert must render when AI capacity <= 20%",
+                    goto_authenticated(page, f"{self.live_server_url}{reverse('inventory:intake')}")
+                    self.assertTrue(
+                        page.locator("#intakePlanQuotaBar").is_visible(),
+                        f"[{lang_code}] #intakePlanQuotaBar must render on /intake/ when usage >= 67%",
                     )
+                    page.set_viewport_size({"width": 320, "height": 711})
+                    page.wait_for_timeout(50)
+                    intake_low_res = page.evaluate(_OVERFLOW_INSPECT_JS)
+                    self.assertTrue(
+                        intake_low_res["ok"],
+                        f"[{lang_code}] intake low capacity @ 320x711 overflow: {intake_low_res}",
+                    )
+                    goto_authenticated(page, f"{self.live_server_url}{reverse('inventory:dashboard')}")
                     page.set_viewport_size({"width": 320, "height": 711})
                     page.wait_for_timeout(50)
                     low_res = page.evaluate(_OVERFLOW_INSPECT_JS)

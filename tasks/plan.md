@@ -1396,3 +1396,21 @@ Implement [`docs/prds/PRD-saas-google-analytics.md`](file:///C:/Users/Jose/.gemi
    - Add `#platformGa4StatusBadge` and `#ga4ConfigSection` mirroring `#metaPixelConfigSection`, render `_google_analytics.html` across all 3 SaaS acquisition templates (`page_view` + one-shot `sign_up`), and dispatch deduplicated zero-PII `view_item` and `generate_lead` events in `saas/landing.html`.
 4. **Translations, Tests, Changelog & Tier 2 Audit (`locale/es/LC_MESSAGES/django.po`, `tests/test_google_analytics.py`, `CHANGELOG.md`, `tasks/todo.md`):**
    - Add comprehensive unit, permission, isolation (`assertNumQueries(0)`), and funnel tests, compile Spanish translations, pass all CLI gates, and complete Tier 2 live code + browser verification.
+
+---
+
+## Phase 60R: Unified Plan Quota Bar (Direction C — 67% Threshold)
+
+### Overview
+Implement [`docs/prds/PRD-unified-plan-quota-bar.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_landing_page_updates/docs/prds/PRD-unified-plan-quota-bar.md) on `feat/unified-plan-quota-bar` with zero DB migrations, zero `/account/` changes, zero internal quota enforcement changes, and zero `storefront/` modifications.
+
+### Implementation Sequence
+1. **Derived Bottleneck Metrics (`inventory/services/entitlements_service.py`):**
+   - Add `PLAN_QUOTA_NOTICE_THRESHOLD = 67`, `PLAN_QUOTA_LOW_THRESHOLD = 80`, and `compute_plan_quota_metrics()` computing `plan_quota_used_pct` (`max(products_used_pct, ai_used_pct)`), `plan_quota_products_used_pct`, `plan_quota_ai_used_pct`, `plan_quota_bottleneck` (`products | ai | both | None`), `plan_quota_level` (`normal | notice | low | exhausted | unlimited`), and `show_intake_quota_bar` (`>= 67%`).
+   - Integrate into `get_entitlement_snapshot()` reusing the single active product count query (keeping 3 SQL queries total and retaining all pre-existing keys).
+2. **Direction C Shared UI & Templates (`_plan_quota_bar.html`, `base.html`, `dashboard.html`, `intake.html`):**
+   - Create OPPO A74-safe (`320×711` / `360×800`) clickable partial `_plan_quota_bar.html` linking to `/account/` (`compact` & `banner` variants, accessible `role="progressbar"`, bottleneck hints only at `>= 80%`, zero em-dashes, explicit `transition-colors`).
+   - Remove `#navProductQuotaPill`, `#navAiCapacityAlert`, and `#mobileDrawerAiGauge` + mobile product pill from `base.html`.
+   - Replace `#saasUsageStrip` / `#dashboardAiGauge` on `dashboard.html` with always-visible `#dashboardPlanQuotaBar`, and render `#intakePlanQuotaBar` on `intake.html` strictly when `show_intake_quota_bar` (`>= 67%`) is true.
+3. **Localization, Tests, Changelog & Tier 2 Audit (`locale/es/LC_MESSAGES/django.po`, `tests/test_unified_plan_quota.py`, `tests/test_entitlements_credits.py`, `tests/test_mobile_overflow_audit.py`, `CHANGELOG.md`):**
+   - Compile Spanish translations, add comprehensive unit/view/query-count tests, update existing navbar-pill assertions and Playwright mobile overflow checks, pass all CLI gates, and complete Tier 2 `code-reviewer` + live `browser` audit across `1440×900`, `390×844`, `360×800`, and `320×711`.
