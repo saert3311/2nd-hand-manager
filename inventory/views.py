@@ -59,6 +59,7 @@ from .services.ai_service import (
 )
 from .services.compliance_service import (
     evaluate_stage1_local_for_product,
+    sanitize_policy_keywords,
     verify_product_compliance_ai,
 )
 from .services.entitlements_service import (
@@ -856,6 +857,11 @@ def product_detail_view(request, pk):
         ),
         "compliance_telemetry": compliance_report.get("telemetry") or {},
         "compliance_sanitized_actions": compliance_report.get("sanitized_actions") or [],
+        "compliance_policy_keywords": (
+            sanitize_policy_keywords(getattr(product, "ai_policy_keywords", None))
+            if request.user.is_superuser
+            else []
+        ),
         "compliance_summary": (
             product.compliance_summary_localized
             if product.compliance_report
@@ -1287,6 +1293,11 @@ def generate_ai_view(request, pk):
         if isinstance(research_data, dict) and research_data:
             product.ai_research_data = research_data
             update_fields.append("ai_research_data")
+
+        refreshed_keywords = sanitize_policy_keywords(listing_data.get("policy_keywords"))
+        if refreshed_keywords:
+            product.ai_policy_keywords = refreshed_keywords
+            update_fields.append("ai_policy_keywords")
 
         compliance_data = listing_data.get("compliance")
         if isinstance(compliance_data, dict):

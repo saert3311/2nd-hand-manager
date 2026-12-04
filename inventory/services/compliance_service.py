@@ -14,6 +14,7 @@ from google.genai import types
 from pydantic import BaseModel, Field
 
 from inventory.models import (
+    ClarificationStatus,
     ComplianceStage,
     ComplianceVerdict,
     MarketplaceSite,
@@ -40,8 +41,10 @@ from .policy_clauses_seed import DEFAULT_POLICY_CLAUSES_SEED, DEFAULT_POLICY_URL
 from .prompt_firewall import (
     ANTI_VISUAL_INJECTION_EN,
     ANTI_VISUAL_INJECTION_ES,
+    detect_prompt_injection_patterns,
     fence_untrusted_text,
     record_prompt_abuse,
+    strip_xml_tag_ci,
 )
 
 logger = logging.getLogger(__name__)
@@ -58,6 +61,8 @@ GEMINI_API_VERSION = getattr(settings, "GEMINI_API_VERSION", "v1beta")
 GEMINI_MODELS_CACHE_KEY = "gemini_available_models_v1"
 GEMINI_MODELS_CACHE_TTL = 3600
 LOCAL_EMBEDDING_DIMS = 96
+MAX_POLICY_KEYWORDS = 8
+MAX_POLICY_KEYWORD_LENGTH = 60
 
 STATIC_FALLBACK_MODELS: tuple[tuple[str, str], ...] = (
     ("gemini-4-hydrogen", "Gemini 4 Hydrogen (gemini-4-hydrogen)"),
@@ -124,6 +129,8 @@ __all__ = [
     "GEMINI_API_VERSION",
     "GEMINI_MODELS_CACHE_KEY",
     "LOCAL_EMBEDDING_DIMS",
+    "MAX_POLICY_KEYWORDS",
+    "MAX_POLICY_KEYWORD_LENGTH",
     "STATIC_FALLBACK_MODELS",
     "TargetedComplianceCheckSchema",
     "_masked_positions_for_exceptions",
@@ -147,6 +154,7 @@ __all__ = [
     "parse_gemini_response_dict",
     "resolve_task_model_and_thinking",
     "resolve_thinking_config",
+    "sanitize_policy_keywords",
     "stem_phrase",
     "stem_token",
     "verify_product_compliance_ai",
@@ -595,8 +603,57 @@ def ensure_default_policy_clauses(use_api_embeddings: bool = False, sync_default
     return created_count
 
 
-def _compute_product_text_hash(title: str = "", description: str = "", raw_note: str = "") -> str:
-    combined = normalize_text(f"{title}\n{description}\n{raw_note}")
+def sanitize_policy_keywords(raw: Any) -> list[str]:
+    """
+    Normalizes, XML-strips, deduplicates, and bounds canonical AI policy keywords
+    to `MAX_POLICY_KEYWORDS` (8) items of at most `MAX_POLICY_KEYWORD_LENGTH` (60) chars.
+    """
+    items: Any = raw
+    if isinstance(raw, str):
+        raw_str = raw.strip()
+        if not raw_str.startswith("["):
+            return []
+        try:
+            items = json.loads(raw_str)
+        except (ValueError, TypeError):
+            return []
+    if not isinstance(items, (list, tuple)):
+        return []
+
+    cleaned: list[str] = []
+    seen_norm: set[str] = set()
+    for entry in items:
+        if not isinstance(entry, str):
+            continue
+        stripped = strip_xml_tag_ci(entry)
+        normalized_ws = re.sub(r"\s+", " ", stripped).strip()[:MAX_POLICY_KEYWORD_LENGTH].strip()
+        if not normalized_ws:
+            continue
+        norm_key = normalize_text(normalized_ws)
+        if not norm_key or norm_key in seen_norm:
+            continue
+        seen_norm.add(norm_key)
+        cleaned.append(normalized_ws)
+        if len(cleaned) >= MAX_POLICY_KEYWORDS:
+            break
+    return cleaned
+
+
+def _compute_product_text_hash(
+    title: str = "",
+    description: str = "",
+    raw_note: str = "",
+    keywords: Optional[list[str]] = None,
+    include_raw_note: bool = False,
+) -> str:
+    clean_kws = sanitize_policy_keywords(keywords)
+    if clean_kws:
+        parts = [normalize_text(k) for k in clean_kws]
+        if include_raw_note and raw_note and raw_note.strip():
+            parts.append(normalize_text(raw_note))
+        combined = "keywords:" + "|".join(parts)
+    else:
+        combined = normalize_text(f"{title}\n{description}\n{raw_note}")
     return hashlib.sha256(combined.encode("utf-8")).hexdigest()[:16]
 
 
@@ -697,21 +754,43 @@ def evaluate_stage1_local(
     raw_note: str = "",
     category_name: str = "",
     category_slug: str = "",
+    keywords: Optional[list[str]] = None,
+    include_raw_note_on_keywords: bool = False,
     language: Optional[str] = None,
     top_k: int = 3,
 ) -> dict[str, Any]:
     """
     Stage 1 fast local policy filter (<5ms, 0 LLM tokens).
-    Combines an inverted-index Spanish/English stemmed phrase matcher (strong vs. weak keywords,
-    exception masking, 3-token negation window), deterministic category mapping, and
-    stemmed content-token overlap for Top-K Stage 2 candidate selection.
+    When `keywords` are provided, evaluates strictly against canonical product keywords
+    (appending `raw_note` only when `include_raw_note_on_keywords=True` on prompt-injection
+    detections); otherwise falls back to `title + description + raw_note + category_name`.
     """
     lang = (language or get_language() or "es").lower()
     is_es = lang.startswith("es")
-    combined_text = " ".join(part.strip() for part in (title, description, raw_note, category_name) if part and part.strip())
+    clean_keywords = sanitize_policy_keywords(keywords)
+    raw_note_clean = (raw_note or "").strip()
+    if clean_keywords:
+        if include_raw_note_on_keywords and raw_note_clean:
+            combined_text = ". ".join([*clean_keywords, raw_note_clean])
+            stage1_mode = "keywords_with_firewall_fallback"
+        else:
+            combined_text = ". ".join(clean_keywords)
+            stage1_mode = "keywords"
+    else:
+        combined_text = " ".join(
+            part.strip() for part in (title, description, raw_note, category_name) if part and part.strip()
+        )
+        stage1_mode = "prose_fallback"
+
     norm_text = normalize_text(combined_text)
     cat_slug = (category_slug or "").strip().lower()
-    text_hash = _compute_product_text_hash(title=title, description=description, raw_note=raw_note)
+    text_hash = _compute_product_text_hash(
+        title=title,
+        description=description,
+        raw_note=raw_note,
+        keywords=clean_keywords,
+        include_raw_note=include_raw_note_on_keywords,
+    )
 
     try:
         sites = list(MarketplaceSite.objects.filter(is_active=True).order_by("order", "name"))
@@ -733,6 +812,8 @@ def evaluate_stage1_local(
             "top_clauses": [],
             "report": {
                 "text_hash": text_hash,
+                "policy_keywords": clean_keywords,
+                "stage1_mode": stage1_mode,
                 "summary": empty_es if is_es else empty_en,
                 "summary_es": empty_es,
                 "summary_en": empty_en,
@@ -862,6 +943,8 @@ def evaluate_stage1_local(
         "_sites": sites,
         "report": {
             "text_hash": text_hash,
+            "policy_keywords": clean_keywords,
+            "stage1_mode": stage1_mode,
             "summary": summary_es if is_es else summary_en,
             "summary_es": summary_es,
             "summary_en": summary_en,
@@ -873,6 +956,26 @@ def evaluate_stage1_local(
     }
 
 
+def _get_resolved_clarification_answers(product: Any) -> list[str]:
+    if not getattr(product, "pk", None):
+        return []
+    prefetched = getattr(product, "_prefetched_objects_cache", None)
+    if prefetched and "clarifications" in prefetched:
+        return [
+            c.answer.strip()
+            for c in prefetched["clarifications"]
+            if getattr(c, "status", None) == ClarificationStatus.RESOLVED and getattr(c, "answer", None) and c.answer.strip()
+        ]
+    try:
+        return [
+            ans.strip()
+            for ans in product.clarifications.filter(status=ClarificationStatus.RESOLVED).values_list("answer", flat=True)
+            if ans and ans.strip()
+        ]
+    except Exception:
+        return []
+
+
 def evaluate_stage1_local_for_product(product: Any, language: Optional[str] = None, top_k: int = 3) -> dict[str, Any]:
     """Convenience wrapper running Stage 1 local compliance on a Product model instance."""
     cat_name = ""
@@ -880,12 +983,26 @@ def evaluate_stage1_local_for_product(product: Any, language: Optional[str] = No
     if getattr(product, "category_id", None) and getattr(product, "category", None):
         cat_name = product.category.name or ""
         cat_slug = product.category.slug or ""
+    clean_keywords = sanitize_policy_keywords(getattr(product, "ai_policy_keywords", None))
+    raw_title = getattr(product, "ai_title", "") or ""
+    raw_desc = getattr(product, "ai_description", "") or ""
+    raw_note_val = getattr(product, "raw_note", "") or ""
+    include_raw_fallback = False
+    effective_raw_note = raw_note_val
+    if clean_keywords:
+        clarif_answers = _get_resolved_clarification_answers(product)
+        untrusted_parts = [p.strip() for p in (raw_title, raw_desc, raw_note_val, *clarif_answers) if p and str(p).strip()]
+        if untrusted_parts and detect_prompt_injection_patterns(*untrusted_parts):
+            include_raw_fallback = True
+            effective_raw_note = "\n".join(untrusted_parts)
     return evaluate_stage1_local(
-        title=getattr(product, "ai_title", "") or "",
-        description=getattr(product, "ai_description", "") or "",
-        raw_note=getattr(product, "raw_note", "") or "",
+        title=raw_title,
+        description=raw_desc,
+        raw_note=effective_raw_note,
         category_name=cat_name,
         category_slug=cat_slug,
+        keywords=clean_keywords,
+        include_raw_note_on_keywords=include_raw_fallback,
         language=language,
         top_k=top_k,
     )
@@ -1080,9 +1197,12 @@ def merge_stage2_compliance_result(
         summary_es = "Aprobado en verificación IA — sin infracciones detectadas."
         summary_en = "Passed AI compliance check — no policy violations detected."
 
-    text_hash = (stage1_result.get("report") or {}).get("text_hash", "")
+    stage1_report = stage1_result.get("report") or {}
+    text_hash = stage1_report.get("text_hash", "")
     report_payload: dict[str, Any] = {
         "text_hash": text_hash,
+        "policy_keywords": list(stage1_report.get("policy_keywords") or []),
+        "stage1_mode": stage1_report.get("stage1_mode", "prose_fallback"),
         "summary": summary_es if is_es else summary_en,
         "summary_es": summary_es,
         "summary_en": summary_en,

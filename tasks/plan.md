@@ -1414,3 +1414,21 @@ Implement [`docs/prds/PRD-unified-plan-quota-bar.md`](file:///C:/Users/Jose/.gem
    - Replace `#saasUsageStrip` / `#dashboardAiGauge` on `dashboard.html` with always-visible `#dashboardPlanQuotaBar`, and render `#intakePlanQuotaBar` on `intake.html` strictly when `show_intake_quota_bar` (`>= 67%`) is true.
 3. **Localization, Tests, Changelog & Tier 2 Audit (`locale/es/LC_MESSAGES/django.po`, `tests/test_unified_plan_quota.py`, `tests/test_entitlements_credits.py`, `tests/test_mobile_overflow_audit.py`, `CHANGELOG.md`):**
    - Compile Spanish translations, add comprehensive unit/view/query-count tests, update existing navbar-pill assertions and Playwright mobile overflow checks, pass all CLI gates, and complete Tier 2 `code-reviewer` + live `browser` audit across `1440×900`, `390×844`, `360×800`, and `320×711`.
+
+---
+
+## Phase 60S: Keyword-Only Stage 1 Policy Check (Direction B)
+
+### Overview
+Implement [`docs/prds/PRD-keyword-stage1-policy-check.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_landing_page_updates/docs/prds/PRD-keyword-stage1-policy-check.md) on `feat/keyword-stage1-policy-check` with zero extra Gemini calls/credits, zero `storefront/` modifications, strict prompt-injection fallback parity, and superuser-only keyword visibility.
+
+### Implementation Sequence
+1. **Domain Model, Migration & Admin (`inventory/models.py`, Migration `0042`, `inventory/admin.py`):**
+   - Add `Product.ai_policy_keywords` (`JSONField(default=list, blank=True)`), track `_initial_ai_policy_keywords` in `Product.__init__` / `Product.save()`, and expose read-only in `ProductAdmin`.
+2. **Service Layer (`inventory/services/compliance_service.py`, `inventory/services/ai_service.py`):**
+   - Add `MAX_POLICY_KEYWORDS = 8`, `MAX_POLICY_KEYWORD_LENGTH = 60`, `sanitize_policy_keywords()`, keyword-only `evaluate_stage1_local(keywords=..., include_raw_note_on_keywords=...)`, `evaluate_stage1_local_for_product()` with `detect_prompt_injection_patterns()` fallback, and updated `_compute_product_text_hash()`.
+   - Add `product_keywords: list[str]` to `IntakePreflightSchema` and `ProductListingSchema`, invert `/intake/` recognition so Stage 1 runs post-vision on canonical keywords rather than pre-vision `raw_note`, bake anti-colloquialism + restricted-trait rules into `PREFLIGHT_*_INSTRUCTION` and Pass 2 copywriting, and wire `prompt_firewall` safety nets cleanly.
+3. **Forms, Views & Superuser-Only UI (`inventory/forms.py`, `inventory/views.py`, `intake.html`, `product_detail.html`):**
+   - Wire hidden `ai_policy_keywords` on `ProductIntakeForm` & `intake.html`, refresh on `generate_ai_view`, and render read-only `#clauseGuardPolicyKeywords` / `#intakePolicyKeywordsDebug` strictly when `request.user.is_superuser=True`.
+4. **Tests, Translations, Changelog & Tier 2 Audit (`tests/test_keyword_stage1_policy.py`, `tests/test_clauseguard_compliance.py`, `locale/es/LC_MESSAGES/django.po`, `CHANGELOG.md`):**
+   - Compile Spanish translations, add comprehensive regression tests, pass all CLI quality gates, and complete Tier 2 `code-reviewer` + live `browser` verification across `1440×900`, `390×844`, `360×800`, and `320×711`.

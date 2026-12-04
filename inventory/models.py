@@ -1053,6 +1053,14 @@ class Product(models.Model):
             "Structured brand/model identification, technical specifications, and web reference sources from Gemini Google Search Grounding"
         ),
     )
+    ai_policy_keywords = models.JSONField(
+        default=list,
+        blank=True,
+        verbose_name=_("AI Policy Keywords"),
+        help_text=_(
+            "Canonical product-identifying keywords extracted by AI for ClauseGuard Stage 1 policy checks."
+        ),
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -1297,6 +1305,7 @@ class Product(models.Model):
         self._initial_ai_title = self.__dict__.get("ai_title")
         self._initial_ai_description = self.__dict__.get("ai_description")
         self._initial_category_id = self.__dict__.get("category_id")
+        self._initial_ai_policy_keywords = list(self.__dict__.get("ai_policy_keywords") or [])
         self._initial_is_reserved = self.__dict__.get("is_reserved")
         self._initial_needs_platform_sync = self.__dict__.get("needs_platform_sync")
         self._initial_platform_sync_reasons = list(self.__dict__.get("platform_sync_reasons") or [])
@@ -1466,10 +1475,13 @@ class Product(models.Model):
         title_changed_for_compliance = (self.ai_title or "") != (getattr(self, "_initial_ai_title", None) or "")
         desc_changed_for_compliance = (self.ai_description or "") != (getattr(self, "_initial_ai_description", None) or "")
         category_changed_for_compliance = self.category_id != getattr(self, "_initial_category_id", None)
+        policy_keywords_changed = list(self.ai_policy_keywords or []) != list(
+            getattr(self, "_initial_ai_policy_keywords", None) or []
+        )
         compliance_fields_updated = (
             update_fields_arg is None
             or any(
-                f in {"raw_note", "ai_title", "ai_description", "category", "category_id"}
+                f in {"raw_note", "ai_title", "ai_description", "ai_policy_keywords", "category", "category_id"}
                 for f in update_fields_arg
             )
         )
@@ -1484,6 +1496,7 @@ class Product(models.Model):
                         raw_note_changed
                         or title_changed_for_compliance
                         or desc_changed_for_compliance
+                        or policy_keywords_changed
                         or category_changed_for_compliance
                     )
                 )
@@ -1602,6 +1615,7 @@ class Product(models.Model):
                     and not raw_note_changed
                     and not title_changed_for_compliance
                     and not desc_changed_for_compliance
+                    and not policy_keywords_changed
                     and self.compliance_stage == ComplianceStage.STAGE_2_TARGETED
                     and self.compliance_status == ComplianceVerdict.APPROVED
                     and bool(cleared_hash)
@@ -1674,6 +1688,7 @@ class Product(models.Model):
         self._initial_ai_title = self.ai_title
         self._initial_ai_description = self.ai_description
         self._initial_category_id = self.category_id
+        self._initial_ai_policy_keywords = list(self.ai_policy_keywords or [])
         self._initial_is_reserved = getattr(self, "is_reserved", False)
         self._initial_needs_platform_sync = self.needs_platform_sync
         self._initial_platform_sync_reasons = list(self.platform_sync_reasons or [])
