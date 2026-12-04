@@ -89,14 +89,17 @@ BASE_STARTER_FEATURE_LABELS: tuple[str, ...] = (
     _lazy("AI photo identification & structured listing copy"),
     _lazy("Mobile photos compressed & ready to upload"),
     _lazy("Live stock pipeline (Draft, Ready, Published, Sold)"),
-    _lazy("1-tap ready listing kit for any Marketplace"),
+    _lazy("Ready to copy & paste in your favorite Marketplace"),
 )
 
+LANDING_EXCLUDED_FEATURE_FLAGS: frozenset[str] = frozenset(
+    {"public_storefront", "initial_policy_check", "product_audit_log"}
+)
 PREVIEW_PRO_ENABLED_FLAGS: frozenset[str] = frozenset(
-    {"ai_pricing", "ai_policy_analyzer", "marketplace_sync", "push_notifications"}
+    {"ai_pricing", "ai_policy_analyzer", "marketplace_sync"}
 )
 PREVIEW_TEAM_ENABLED_FLAGS: frozenset[str] = frozenset(
-    meta["key"] for meta in FEATURE_FLAG_META if meta["key"] != "public_storefront"
+    meta["key"] for meta in FEATURE_FLAG_META if meta["key"] not in LANDING_EXCLUDED_FEATURE_FLAGS
 )
 LANDING_FEATURE_ORDER: tuple[str, ...] = (
     "ai_pricing",
@@ -180,11 +183,11 @@ def _build_plan_feature_rows(
     ordered_keys = list(LANDING_FEATURE_ORDER) + [
         meta["key"]
         for meta in FEATURE_FLAG_META
-        if meta["key"] != "public_storefront" and meta["key"] not in LANDING_FEATURE_ORDER
+        if meta["key"] not in LANDING_EXCLUDED_FEATURE_FLAGS and meta["key"] not in LANDING_FEATURE_ORDER
     ]
     for key in ordered_keys:
         meta = _FEATURE_FLAG_META_BY_KEY.get(key)
-        if not meta or key == "public_storefront":
+        if not meta or key in LANDING_EXCLUDED_FEATURE_FLAGS:
             continue
         is_enabled = bool(enabled_flags.get(key)) if is_mapping else (key in enabled_flags)
         label = meta["label"]

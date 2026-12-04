@@ -302,6 +302,7 @@ def product_intake_view(request):
     context = {
         "form": form,
         "can_use_pallets": can_use_pallets,
+        "can_use_initial_policy": has_feature(org, "initial_policy_check"),
         "max_images": get_limit(org, "max_photos_per_product") or MAX_IMAGES_PER_PRODUCT,
         "max_ai_photos": resolve_max_ai_photos_limit(org),
         "recent_products": recent_products,
@@ -357,6 +358,7 @@ def intake_identify_view(request):
     max_ai_photos = resolve_max_ai_photos_limit(org)
 
     images_bytes = [f.read() for f in files[:max_ai_photos]]
+    can_use_initial_policy = has_feature(org, "initial_policy_check")
     try:
         result = identify_intake_product(
             images_bytes=images_bytes,
@@ -365,6 +367,7 @@ def intake_identify_view(request):
             user=request.user,
             organization=org,
             max_ai_photos=max_ai_photos,
+            run_stage1_check=can_use_initial_policy,
         )
     except Exception as exc:
         if cost > 0:
@@ -415,7 +418,10 @@ def dashboard_view(request):
     can_use_pallets = has_feature(org, "inventory_pallets")
     pallet_filter = request.GET.get("pallet", "").strip() if can_use_pallets else ""
     provider_filter = request.GET.get("provider", "").strip() if can_use_pallets else ""
-    compliance_filter = request.GET.get("compliance", "").strip().lower()
+    can_use_initial_policy = has_feature(org, "initial_policy_check")
+    can_use_ai_policy = has_feature(org, "ai_policy_analyzer")
+    can_use_compliance = can_use_initial_policy or can_use_ai_policy
+    compliance_filter = request.GET.get("compliance", "").strip().lower() if can_use_compliance else ""
     per_page = _resolve_dashboard_page_size(request)
 
     # Query only marketplace sites that have at least one active published product in this org
@@ -606,6 +612,8 @@ def dashboard_view(request):
     if not can_use_pallets:
         extra_params.pop("pallet", None)
         extra_params.pop("provider", None)
+    if not can_use_compliance:
+        extra_params.pop("compliance", None)
     if per_page != PAGE_SIZE:
         extra_params["per_page"] = str(per_page)
     else:
@@ -619,6 +627,8 @@ def dashboard_view(request):
     if not can_use_pallets:
         per_page_params.pop("pallet", None)
         per_page_params.pop("provider", None)
+    if not can_use_compliance:
+        per_page_params.pop("compliance", None)
     per_page_base_query = per_page_params.urlencode()
 
     trash_metrics = get_trash_metrics(organization=org) if status_filter == "erased" else None
@@ -676,11 +686,12 @@ def dashboard_view(request):
         "channel_filter": channel_filter,
         "sync_filter": sync_filter,
         "compliance_filter": compliance_filter,
+        "can_use_compliance": can_use_compliance,
         "published_count": counts["published_count"] or 0,
         "out_of_sync_count": counts["out_of_sync_count"] or 0,
         "blocked_count": counts["blocked_count"] or 0,
         "erased_count": (counts["erased_count"] or 0) if can_manage else 0,
-        "flagged_compliance_count": counts["flagged_compliance_count"] or 0,
+        "flagged_compliance_count": (counts["flagged_compliance_count"] or 0) if can_use_compliance else 0,
         "trash_metrics": trash_metrics,
         "can_manage": can_manage,
         "per_page": per_page,
@@ -698,25 +709,35 @@ def product_detail_view(request, pk):
     download ZIP, and edit pricing / sold status, scoped to `request.organization`.
     """
     org = _get_request_org(request)
-    product = get_object_or_404(
-        Product.objects.for_organization(org)
-        .select_related("category", "pallet", "provider")
-        .prefetch_related(
-            "images",
-            "listing_links__site",
-            "clarifications__asked_by",
-            "clarifications__answered_by",
-            Prefetch(
-                "status_logs",
-                queryset=ProductStatusLog.objects.select_related("changed_by").order_by("-created_at"),
-            ),
-        ),
-        pk=pk,
-    )
     can_manage = is_manager(request.user, organization=org)
     can_use_pallets = has_feature(org, "inventory_pallets")
     can_use_storefront = has_feature(org, "public_storefront")
     can_use_team = has_feature(org, "team_assistants")
+    can_use_initial_policy = has_feature(org, "initial_policy_check")
+    can_use_ai_policy = has_feature(org, "ai_policy_analyzer")
+    can_use_compliance = can_use_initial_policy or can_use_ai_policy
+    can_use_product_audit_log = has_feature(org, "product_audit_log")
+
+    prefetch_relations = [
+        "images",
+        "listing_links__site",
+        "clarifications__asked_by",
+        "clarifications__answered_by",
+    ]
+    if can_use_product_audit_log:
+        prefetch_relations.append(
+            Prefetch(
+                "status_logs",
+                queryset=ProductStatusLog.objects.select_related("changed_by").order_by("-created_at"),
+            )
+        )
+
+    product = get_object_or_404(
+        Product.objects.for_organization(org)
+        .select_related("category", "pallet", "provider")
+        .prefetch_related(*prefetch_relations),
+        pk=pk,
+    )
 
     if product.is_deleted and not can_manage:
         messages.warning(request, _("This product has been moved to trash and is not accessible."))
@@ -784,7 +805,15 @@ def product_detail_view(request, pk):
         )
 
     active_sites = MarketplaceSite.objects.filter(is_active=True).order_by("order", "name")
-    compliance_report = product.compliance_report or evaluate_stage1_local_for_product(product)["report"]
+    if can_use_compliance:
+        if product.compliance_report:
+            compliance_report = product.compliance_report
+        elif can_use_initial_policy:
+            compliance_report = evaluate_stage1_local_for_product(product)["report"]
+        else:
+            compliance_report = {}
+    else:
+        compliance_report = {}
     compliance_matrix_dict = compliance_report.get("platform_matrix") or {}
     links_by_site = {link.site_id: link for link in product.listing_links.all()}
     site_links_data = [
@@ -832,6 +861,18 @@ def product_detail_view(request, pk):
         "can_use_pallets": can_use_pallets,
         "can_use_storefront": can_use_storefront,
         "can_use_team": can_use_team,
+        "can_use_initial_policy": can_use_initial_policy,
+        "can_use_ai_policy": can_use_ai_policy,
+        "can_use_compliance": can_use_compliance,
+        "can_use_product_audit_log": can_use_product_audit_log,
+        "has_compliance_alert": bool(can_use_compliance and product.compliance_status != ComplianceVerdict.APPROVED),
+        "is_readiness_complete": bool(
+            product.images.exists()
+            and product.ai_title
+            and product.ai_description
+            and product.sale_price
+            and (not can_use_compliance or product.compliance_status == ComplianceVerdict.APPROVED)
+        ),
         "ai_research_data": ai_research_data,
         "has_ai_research_insights": has_ai_research_insights,
         "pallet_provider_map_json": json.dumps(pallet_provider_map),
@@ -843,7 +884,7 @@ def product_detail_view(request, pk):
         "pending_clarifications": pending_clarifications,
         "resolved_clarifications": resolved_clarifications,
         "has_unapplied_clarifications": has_unapplied_clarifications,
-        "status_logs": product.status_logs.all(),
+        "status_logs": product.status_logs.all() if can_use_product_audit_log else [],
         "clarification_form": ProductClarificationForm(),
         "direct_clarification_form": ProductDirectClarificationForm(),
         "answer_form": ProductClarificationAnswerForm(),
@@ -852,19 +893,19 @@ def product_detail_view(request, pk):
         "compliance_platforms": list(compliance_matrix_dict.values()) if isinstance(compliance_matrix_dict, dict) else [],
         "compliance_clauses": (
             product.compliance_matched_clauses
-            if product.compliance_report
+            if (can_use_compliance and product.compliance_report)
             else (compliance_report.get("matched_clauses") or [])
         ),
         "compliance_telemetry": compliance_report.get("telemetry") or {},
         "compliance_sanitized_actions": compliance_report.get("sanitized_actions") or [],
         "compliance_policy_keywords": (
             sanitize_policy_keywords(getattr(product, "ai_policy_keywords", None))
-            if request.user.is_superuser
+            if (can_use_compliance and request.user.is_superuser)
             else []
         ),
         "compliance_summary": (
             product.compliance_summary_localized
-            if product.compliance_report
+            if (can_use_compliance and product.compliance_report)
             else (compliance_report.get("summary") or "")
         ),
     }
@@ -1254,6 +1295,7 @@ def generate_ai_view(request, pk):
             search_hint=search_hint,
             user=request.user,
             organization=org,
+            run_stage1_check=has_feature(org, "initial_policy_check"),
         )
 
         product.ai_title = (listing_data.get("title") or "").strip()[:255]
