@@ -515,6 +515,7 @@ class ProductAdmin(admin.ModelAdmin):
         "platform_sync_reasons",
         "compliance_checked_at",
         "ai_research_data",
+        "ai_policy_keywords",
         "batch_session",
         "deleted_at",
         "deleted_by",
