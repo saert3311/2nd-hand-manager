@@ -400,6 +400,7 @@ class ClauseGuardStage2AITests(_ClauseGuardBaseTestCase):
             detected_attributes=["Envase abierto sin precinto"],
             missing_or_recommended_info=[],
             suggested_note="Envase cosmético abierto.",
+            product_keywords=["crema facial abierta", "cosmético usado"],
             compliance_passed=False,
             violated_clause_codes=["VT-201"],
         )
@@ -410,14 +411,15 @@ class ClauseGuardStage2AITests(_ClauseGuardBaseTestCase):
         self.assertEqual(res["compliance_verdict"], ComplianceVerdict.MANUAL_REVIEW)
         self.assertGreater(res["compliance_risk_score"], 0)
         self.assertIn("VT-201", res["compliance_flags"][0])
+        self.assertEqual(res["policy_keywords"], ["crema facial abierta", "cosmético usado"])
 
-        # Verify ONLY top-3 clauses were injected into prompt (not all 12)
+        # Inverted intake: TOP-3 CLAUSEGUARD is not pre-injected before Gemini inspects the photo
         prompt_sent = mock_client.models.generate_content.call_args.kwargs["contents"][0]
-        self.assertIn("TOP-3 CLAUSEGUARD", prompt_sent)
-        clause_lines = [line for line in prompt_sent.splitlines() if line.startswith("- [")]
-        self.assertLessEqual(len(clause_lines), 3)
+        self.assertNotIn("TOP-3 CLAUSEGUARD", prompt_sent)
+        system_sent = mock_client.models.generate_content.call_args.kwargs["config"].system_instruction
+        self.assertIn("product_keywords", system_sent)
 
-        # Verify intake_identify_view exposes compliance fields to UI
+        # Verify intake_identify_view exposes compliance fields & policy_keywords to hidden UI wiring
         self.client.force_login(self.assistant)
         upload = SimpleUploadedFile("cream.jpg", make_test_image_bytes(size=(120, 120), color="navy"), content_type="image/jpeg")
         resp = self.client.post(
@@ -428,6 +430,7 @@ class ClauseGuardStage2AITests(_ClauseGuardBaseTestCase):
         payload = resp.json()
         self.assertEqual(payload["compliance_verdict"], "manual_review")
         self.assertEqual(payload["compliance_risk_score"], res["compliance_risk_score"])
+        self.assertEqual(payload["policy_keywords"], ["crema facial abierta", "cosmético usado"])
 
     @override_settings(GEMINI_API_KEY="test-key")
     @patch("inventory.services.ai_service.genai.Client")

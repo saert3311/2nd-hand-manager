@@ -8060,3 +8060,17 @@ msgstr "Capacidad mensual de IA casi al límite."
 msgid "Approaching your plan limit."
 msgstr "Cerca del límite de tu plan."
 
+msgid "AI Policy Keywords"
+msgstr "Palabras clave IA de política"
+
+msgid ""
+"Canonical product-identifying keywords extracted by AI for ClauseGuard Stage"
+" 1 policy checks."
+msgstr ""
+"Palabras clave canónicas del producto extraídas por IA para la Fase 1 de "
+"ClauseGuard."
+
+msgid "Stage 1 Policy Keywords"
+msgstr "Palabras clave de política (Fase 1)"
+
+
