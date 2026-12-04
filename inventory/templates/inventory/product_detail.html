@@ -1808,8 +1808,10 @@
             <span class="text-xs text-slate-600 break-words font-mono">
               {% if product.compliance_checked_at %}
                 {% trans "Last checked:" %} {{ product.compliance_checked_at|date:"M d, Y H:i" }}
-              {% else %}
+              {% elif can_use_initial_policy %}
                 {% trans "Evaluated locally via Stage 1 rules." %}
+              {% else %}
+                {% trans "Pending AI verification." %}
               {% endif %}
             </span>
             {% if not org_entitlements or org_entitlements.flags.ai_policy_analyzer %}

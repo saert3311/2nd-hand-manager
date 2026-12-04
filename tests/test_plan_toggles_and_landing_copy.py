@@ -18,6 +18,7 @@ from inventory.models import (
     OrganizationRole,
     Plan,
     Product,
+    ProductImage,
     ProductStatusLog,
     PromptAbuseLog,
     Subscription,
@@ -130,12 +131,18 @@ class PlanTogglesAndLandingCopyTests(TestCase):
         self.assertFalse(custom_plan.feature_flags["initial_policy_check"])
         self.assertFalse(custom_plan.feature_flags["product_audit_log"])
 
-        # Customized name stays untouched on repeat migration runs
+        # Customized name, name_es, and explicit pre-set False flags stay untouched on repeat migration runs
         self.business_plan.name = "Business VIP"
-        self.business_plan.save(update_fields=["name"])
+        self.business_plan.name_es = "Negocios VIP"
+        self.business_plan.save(update_fields=["name", "name_es"])
+        self.pro_plan.feature_flags = {**self.pro_plan.feature_flags, "initial_policy_check": False}
+        self.pro_plan.save(update_fields=["feature_flags"])
         migration_0043.apply_plan_toggles_and_business_rename(apps, connection.schema_editor())
         self.business_plan.refresh_from_db()
+        self.pro_plan.refresh_from_db()
         self.assertEqual(self.business_plan.name, "Business VIP")
+        self.assertEqual(self.business_plan.name_es, "Negocios VIP")
+        self.assertFalse(self.pro_plan.feature_flags["initial_policy_check"])
 
     def test_platform_admin_plan_and_account_toggle_visibility(self):
         self.client.force_login(self.superadmin)
@@ -207,18 +214,35 @@ class PlanTogglesAndLandingCopyTests(TestCase):
         self.assertEqual(risky_prod.compliance_risk_score, 0)
         self.assertEqual(risky_prod.compliance_report, {})
 
-        # Legacy pre-flagged record on a downgraded org is also hidden when both compliance flags are off
+        # Updating ai_title on an existing product also skips Stage 1 when initial_policy_check=False
+        risky_prod.ai_title = "Pistola antigua actualizada"
+        risky_prod.save(changed_by=self.free_owner)
+        self.assertEqual(risky_prod.compliance_status, ComplianceVerdict.APPROVED)
+        self.assertEqual(risky_prod.compliance_risk_score, 0)
+
+        # Legacy pre-flagged record on a downgraded org is also hidden when both compliance flags are off,
+        # and staging readiness badge marks complete once photo, copywriting, and sale price exist.
         flagged_prod = Product.objects.create(
             organization=self.free_org,
             created_by=self.free_owner,
             ai_title="Casco antiguo",
             ai_description="Descripción.",
+            sale_price="29.99",
             compliance_status=ComplianceVerdict.REJECTED,
             compliance_risk_score=95,
+        )
+        ProductImage.objects.create(
+            product=flagged_prod,
+            image=SimpleUploadedFile("helmet.webp", make_test_image_bytes(image_format="WEBP"), content_type="image/webp"),
+            order=0,
         )
 
         # 2. Dashboard hides compliance filter, ignores ?compliance=flagged, and hides card badges
         self.client.force_login(self.free_owner)
+        intake_resp = self.client.get(reverse("inventory:intake"))
+        self.assertEqual(intake_resp.status_code, 200)
+        self.assertFalse(intake_resp.context["can_use_initial_policy"])
+
         dash_resp = self.client.get(f"{reverse('inventory:dashboard')}?compliance=flagged")
         self.assertEqual(dash_resp.status_code, 200)
         self.assertNotContains(dash_resp, "complianceFilterBtn")
@@ -228,6 +252,8 @@ class PlanTogglesAndLandingCopyTests(TestCase):
         # 3. Product detail hides Policy tab, ClauseGuard card, readiness Policy tile & alert banner
         detail_resp = self.client.get(f"{reverse('inventory:product_detail', kwargs={'pk': flagged_prod.pk})}?tab=compliance")
         self.assertEqual(detail_resp.status_code, 200)
+        self.assertTrue(detail_resp.context["is_readiness_complete"])
+        self.assertContains(detail_resp, "Ready")
         self.assertNotContains(detail_resp, "tabBtnWorkspaceCompliance")
         self.assertNotContains(detail_resp, "workspacePanelCompliance")
         self.assertNotContains(detail_resp, "clauseGuardCard")
@@ -245,6 +271,7 @@ class PlanTogglesAndLandingCopyTests(TestCase):
         self.assertContains(detail_stage2, "tabBtnWorkspaceCompliance")
         self.assertContains(detail_stage2, "clauseGuardCard")
         self.assertContains(detail_stage2, "verifyComplianceBtn")
+        self.assertContains(detail_stage2, "Pending AI verification.")
         self.assertEqual(detail_stage2.context["compliance_report"], {})
 
     @override_settings(GEMINI_API_KEY="test-key")

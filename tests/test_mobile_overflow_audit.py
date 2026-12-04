@@ -142,6 +142,8 @@ class MobileOverflowAuditTests(StaticLiveServerTestCase):
                     "ai_pricing": True,
                     "ai_web_search": True,
                     "ai_policy_analyzer": True,
+                    "initial_policy_check": True,
+                    "product_audit_log": True,
                     "inventory_pallets": True,
                     "marketplace_sync": True,
                     "team_assistants": True,

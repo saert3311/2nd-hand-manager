@@ -8158,3 +8158,6 @@ msgstr ""
 "descripción comercial y fotos listas para subir) para que simplemente copies "
 "y pegues en tu Marketplace favorito desde tu propia cuenta con total "
 "protección para tus valoraciones."
+
+msgid "Pending AI verification."
+msgstr "Verificación IA pendiente."

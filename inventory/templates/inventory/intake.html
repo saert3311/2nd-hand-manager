@@ -273,7 +273,7 @@
           <ul id="intakeComplianceFlagsList" class="list-disc list-inside text-xs space-y-0.5 pl-1 break-words"></ul>
         </div>
 
-        {% if request.user.is_superuser %}
+        {% if request.user.is_superuser and can_use_initial_policy %}
         <!-- Superuser-Only Stage 1 Canonical Policy Keywords Telemetry -->
         <div id="intakePolicyKeywordsDebug"
              class="hidden mt-2.5 p-2.5 rounded-xl border border-slate-200 bg-white text-xs space-y-1.5 min-w-0 max-w-full">

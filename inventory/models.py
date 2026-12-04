@@ -1606,6 +1606,7 @@ class Product(models.Model):
                     should_run_stage1_compliance = False
             except Exception:
                 logger.warning("Failed checking initial_policy_check entitlement for product %s", self.pk, exc_info=True)
+                should_run_stage1_compliance = False
 
         if should_run_stage1_compliance:
             try:

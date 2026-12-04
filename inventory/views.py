@@ -68,7 +68,9 @@ from .services.entitlements_service import (
     check_product_quota,
     consume_credits,
     get_action_credit_cost,
+    get_feature_override,
     get_limit,
+    get_or_create_subscription,
     has_feature,
     refund_credits,
 )
@@ -415,11 +417,13 @@ def dashboard_view(request):
     platform_filter = request.GET.get("platform", "").strip().lower()
     channel_filter = request.GET.get("channel", "").strip().lower()
     sync_filter = request.GET.get("sync", "").strip().lower()
-    can_use_pallets = has_feature(org, "inventory_pallets")
+    org_sub = get_or_create_subscription(org) if org else None
+    org_override = get_feature_override(org) if org else None
+    can_use_pallets = has_feature(org, "inventory_pallets", subscription=org_sub, override=org_override)
     pallet_filter = request.GET.get("pallet", "").strip() if can_use_pallets else ""
     provider_filter = request.GET.get("provider", "").strip() if can_use_pallets else ""
-    can_use_initial_policy = has_feature(org, "initial_policy_check")
-    can_use_ai_policy = has_feature(org, "ai_policy_analyzer")
+    can_use_initial_policy = has_feature(org, "initial_policy_check", subscription=org_sub, override=org_override)
+    can_use_ai_policy = has_feature(org, "ai_policy_analyzer", subscription=org_sub, override=org_override)
     can_use_compliance = can_use_initial_policy or can_use_ai_policy
     compliance_filter = request.GET.get("compliance", "").strip().lower() if can_use_compliance else ""
     per_page = _resolve_dashboard_page_size(request)
@@ -621,14 +625,8 @@ def dashboard_view(request):
     query_string = extra_params.urlencode()
 
     # Base query string for page-size pills (resets page to 1, preserves active filters)
-    per_page_params = request.GET.copy()
-    per_page_params.pop("page", None)
+    per_page_params = extra_params.copy()
     per_page_params.pop("per_page", None)
-    if not can_use_pallets:
-        per_page_params.pop("pallet", None)
-        per_page_params.pop("provider", None)
-    if not can_use_compliance:
-        per_page_params.pop("compliance", None)
     per_page_base_query = per_page_params.urlencode()
 
     trash_metrics = get_trash_metrics(organization=org) if status_filter == "erased" else None
@@ -710,13 +708,15 @@ def product_detail_view(request, pk):
     """
     org = _get_request_org(request)
     can_manage = is_manager(request.user, organization=org)
-    can_use_pallets = has_feature(org, "inventory_pallets")
-    can_use_storefront = has_feature(org, "public_storefront")
-    can_use_team = has_feature(org, "team_assistants")
-    can_use_initial_policy = has_feature(org, "initial_policy_check")
-    can_use_ai_policy = has_feature(org, "ai_policy_analyzer")
+    org_sub = get_or_create_subscription(org) if org else None
+    org_override = get_feature_override(org) if org else None
+    can_use_pallets = has_feature(org, "inventory_pallets", subscription=org_sub, override=org_override)
+    can_use_storefront = has_feature(org, "public_storefront", subscription=org_sub, override=org_override)
+    can_use_team = has_feature(org, "team_assistants", subscription=org_sub, override=org_override)
+    can_use_initial_policy = has_feature(org, "initial_policy_check", subscription=org_sub, override=org_override)
+    can_use_ai_policy = has_feature(org, "ai_policy_analyzer", subscription=org_sub, override=org_override)
     can_use_compliance = can_use_initial_policy or can_use_ai_policy
-    can_use_product_audit_log = has_feature(org, "product_audit_log")
+    can_use_product_audit_log = has_feature(org, "product_audit_log", subscription=org_sub, override=org_override)
 
     prefetch_relations = [
         "images",
@@ -805,13 +805,12 @@ def product_detail_view(request, pk):
         )
 
     active_sites = MarketplaceSite.objects.filter(is_active=True).order_by("order", "name")
-    if can_use_compliance:
-        if product.compliance_report:
-            compliance_report = product.compliance_report
-        elif can_use_initial_policy:
-            compliance_report = evaluate_stage1_local_for_product(product)["report"]
-        else:
-            compliance_report = {}
+    if not can_use_compliance:
+        compliance_report = {}
+    elif product.compliance_report:
+        compliance_report = product.compliance_report
+    elif can_use_initial_policy:
+        compliance_report = evaluate_stage1_local_for_product(product)["report"]
     else:
         compliance_report = {}
     compliance_matrix_dict = compliance_report.get("platform_matrix") or {}
