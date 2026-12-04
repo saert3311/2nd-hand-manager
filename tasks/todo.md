@@ -5263,3 +5263,32 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 **Description:** Complete fresh `code-reviewer` + live `browser` verification (`1440×900`, `390×844`, `360×800`, `320×711` across `/products/<pk>/` and `/intake/` for superuser vs. non-superuser), fix any blocking findings, clean up temporary audit data/daemon, and present Step 6 Merge Readiness Packet.
 **Acceptance criteria:**
 - [x] Tier 2 audit passes with zero unresolved `Critical`/`Required`/`Must fix` findings.
+
+---
+
+### Phase 60T: Plan Feature Toggles & SaaS Landing Copy Alignment
+
+#### Task 308: Domain Flags (`initial_policy_check`, `product_audit_log`), `Product.save()` Gating & Migration `0043`
+**Description:** Register `initial_policy_check` and `product_audit_log` in `CANONICAL_FEATURE_FLAGS`, gate `Product.save()` Stage 1 compliance evaluation behind `has_feature(org, "initial_policy_check")`, update `DEFAULT_PLANS_SPEC` (`shop-team` name `"Business"` / `"Negocios"` + defaults for both new flags), and generate/apply idempotent Migration `0043_plan_toggles_and_business_rename`.
+**Acceptance criteria:**
+- [ ] `DEFAULT_PLANS_SPEC` sets `Free=False`, `Pro=True`, `Business=True`, `Unlimited=True` for both new flags and keeps `shop-team` slug intact while updating display names cleanly; Migration `0043` applies cleanly and idempotently.
+
+#### Task 309: Service, Landing Context & View Gating (`plan_service.py`, `ai_service.py`, `views.py`, `views_saas.py`)
+**Description:** Register both new flags in `FEATURE_FLAG_META`, update `ai_service.py` (`identify_intake_product`, `generate_product_listing`) with `run_stage1_check` while keeping `prompt_firewall` active, remove `"push_notifications"` from `PREVIEW_PRO_ENABLED_FLAGS`, update `BASE_STARTER_FEATURE_LABELS` copy-paste phrasing, exclude both backend toggles from landing cards (`LANDING_EXCLUDED_FEATURE_FLAGS`), and gate `intake_identify_view`, `dashboard_view`, `product_detail_view` (including conditional `status_logs` prefetch), and `generate_ai_view`.
+**Acceptance criteria:**
+- [ ] Disabled plans skip Stage 1 evaluation (`prompt_firewall` preserved) and skip `status_logs` prefetch while keeping silent `ProductStatusLog` DB writes intact; Pro preview card disables Web Push while Business enables it; new flags appear in `/platform-admin/plans/` & `/account/` but not landing cards.
+
+#### Task 310: Templates & Responsive UI Alignment (`landing.html`, `dashboard.html`, `intake.html`, `product_detail.html`)
+**Description:** Rename `"Team Plan"` -> `"Business Plan"` and update `"Pro and Team"` references in `landing.html`; replace all `"1-tap"` / `"one tap"` / `"un toque"` landing phrases with length-matched *"ready to copy & paste in your favorite marketplace"* copy; hide `#complianceFilterBtn` / `.product-card-compliance-badge` (`dashboard.html`), intake Stage 1 compliance alert (`intake.html`), `#tabBtnWorkspaceCompliance` / `#clauseGuardCard` / `Policy Check` readiness tile (`product_detail.html`, with fallback when `?tab=compliance` is passed), and `#status-history-disclosure` (`product_detail.html`).
+**Acceptance criteria:**
+- [ ] EN & ES SaaS landing render `"Business Plan"` / `"Plan Negocios"`, zero `"1-tap"` / `"one tap"` / `"un toque"` copy, and disabled Web Push on Pro; disabled workspace UI hides cleanly with zero orphan grid gaps or horizontal overflow down to `320×711`.
+
+#### Task 311: Spanish Translations, Automated Tests, Changelog & CLI Quality Gates
+**Description:** Update `locale/es/LC_MESSAGES/django.po` and run `compile_locales`, add comprehensive test coverage in `tests/test_plan_toggles_and_landing_copy.py`, update affected assertions in `tests/test_ai_photo_limit_and_landing.py` and `tests/test_saas_auth.py`, update `CHANGELOG.md`, and run all CLI quality gates (`ruff`, `check`, `check --deploy`, `makemigrations --check --dry-run`, `compile_locales`, full `manage.py test`).
+**Acceptance criteria:**
+- [ ] All CLI quality gates pass 100% under both `APP_MODE=saas` and `APP_MODE=storefront` with zero errors.
+
+#### Task 312: Phase 60T Tier 2 Post-Implementation Audit & Merge Readiness Packet
+**Description:** Complete fresh `code-reviewer` + live `browser` verification across `1440×900` (above & below fold), `390×844`, `360×800`, and `320×711` (SaaS landing EN/ES, `/platform-admin/plans/`, `/dashboard/`, `/products/<pk>/`), fix any blocking findings, clean up temporary audit data/daemon, and present Step 6 Merge Readiness Packet.
+**Acceptance criteria:**
+- [ ] Tier 2 audit passes with zero unresolved `Critical`/`Required`/`Must fix` findings.
