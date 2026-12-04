@@ -39,11 +39,11 @@ from .services.entitlements_service import (
     grant_credits,
 )
 from .services.marketing_service import (
-    reset_ga4_settings_to_env,
+    reset_gtm_settings_to_env,
     reset_meta_pixel_settings_to_env,
-    resolve_ga4_config,
+    resolve_gtm_config,
     resolve_meta_pixel_config,
-    update_ga4_settings,
+    update_gtm_settings,
     update_meta_pixel_settings,
 )
 from .services.turnstile_service import get_turnstile_config_status
@@ -150,7 +150,7 @@ def platform_admin_dashboard_view(request):
             "search_query": search_query,
             "turnstile_status": get_turnstile_config_status(),
             "meta_pixel_config": resolve_meta_pixel_config(),
-            "ga4_config": resolve_ga4_config(),
+            "gtm_config": resolve_gtm_config(),
         },
     )
 
@@ -639,24 +639,24 @@ def platform_admin_update_meta_pixel_view(request):
 
 @platform_admin_required
 @require_POST
-def platform_admin_update_ga4_view(request):
-    """Update or reset SaaS Google Analytics 4 Measurement ID and enabled state from Platform Control Plane."""
+def platform_admin_update_gtm_view(request):
+    """Update or reset SaaS Google Tag Manager Container ID and enabled state from Platform Control Plane."""
     return _handle_analytics_channel_post(
         request,
-        reset_fn=reset_ga4_settings_to_env,
-        update_fn=update_ga4_settings,
-        resolve_fn=resolve_ga4_config,
-        enabled_param="ga4_enabled",
-        id_param="ga4_measurement_id",
-        id_kwarg="raw_measurement_id",
-        enabled_attr="ga4_enabled_override",
-        id_attr="ga4_measurement_id",
-        configured_id_key="configured_measurement_id",
-        msg_reset=_("Google Analytics settings reset to .env defaults."),
-        msg_saved_enabled=_("Google Analytics settings saved and enabled."),
+        reset_fn=reset_gtm_settings_to_env,
+        update_fn=update_gtm_settings,
+        resolve_fn=resolve_gtm_config,
+        enabled_param="gtm_enabled",
+        id_param="gtm_container_id",
+        id_kwarg="raw_container_id",
+        enabled_attr="gtm_enabled_override",
+        id_attr="gtm_container_id",
+        configured_id_key="configured_container_id",
+        msg_reset=_("Google Tag Manager settings reset to .env defaults."),
+        msg_saved_enabled=_("Google Tag Manager settings saved and enabled."),
         msg_enabled_no_id=_(
-            "Google Analytics enabled. Add a Measurement ID (G-...) or configure GA4_MEASUREMENT_ID in .env to start tracking."
+            "Google Tag Manager enabled. Add a Container ID (GTM-...) or configure SAAS_GTM_CONTAINER_ID in .env to start tracking."
         ),
-        msg_disabled=_("Google Analytics tracking disabled cleanly."),
+        msg_disabled=_("Google Tag Manager tracking disabled cleanly."),
     )
 
