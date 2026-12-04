@@ -1432,3 +1432,20 @@ Implement [`docs/prds/PRD-keyword-stage1-policy-check.md`](file:///C:/Users/Jose
    - Wire hidden `ai_policy_keywords` on `ProductIntakeForm` & `intake.html`, refresh on `generate_ai_view`, and render read-only `#clauseGuardPolicyKeywords` / `#intakePolicyKeywordsDebug` strictly when `request.user.is_superuser=True`.
 4. **Tests, Translations, Changelog & Tier 2 Audit (`tests/test_keyword_stage1_policy.py`, `tests/test_clauseguard_compliance.py`, `locale/es/LC_MESSAGES/django.po`, `CHANGELOG.md`):**
    - Compile Spanish translations, add comprehensive regression tests, pass all CLI quality gates, and complete Tier 2 `code-reviewer` + live `browser` verification across `1440×900`, `390×844`, `360×800`, and `320×711`.
+
+---
+
+## Phase 60T: Plan Feature Toggles & SaaS Landing Copy Alignment
+
+### Overview
+Implement [`docs/prds/PRD-plan-toggles-and-landing-copy.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_landing_page_updates/docs/prds/PRD-plan-toggles-and-landing-copy.md) (`SPEC.md` item 77) on `feat/plan-toggles-and-landing-copy` with zero `storefront/` changes, preserving `prompt_firewall` protection and silent `ProductStatusLog` DB writes even when UI/plan flags are disabled.
+
+### Implementation Sequence
+1. **Domain Flags, Seed Rename & Migration (`inventory/models.py`, `inventory/services/entitlements_service.py`, `inventory/migrations/0043_plan_toggles_and_business_rename.py`):**
+   - Register `initial_policy_check` and `product_audit_log` in `CANONICAL_FEATURE_FLAGS`, gate `Product.save()` Stage 1 evaluation when the org lacks `initial_policy_check`, update `DEFAULT_PLANS_SPEC` (`free-trial=False`, `solo-pro=True`, `shop-team` -> `"Business"` / `"Negocios"` with both `True`), and add idempotent Migration `0043`.
+2. **Service & View Gating (`inventory/services/plan_service.py`, `inventory/services/ai_service.py`, `inventory/views.py`, `inventory/views_saas.py`):**
+   - Register both flags in `FEATURE_FLAG_META` (exposed in `/platform-admin/plans/`, org overrides, `/account/`, excluded from public landing cards via `LANDING_EXCLUDED_FEATURE_FLAGS`), add `run_stage1_check` to AI intake/copywriting while keeping `prompt_firewall` active, remove `"push_notifications"` from `PREVIEW_PRO_ENABLED_FLAGS`, update `BASE_STARTER_FEATURE_LABELS` copy-paste label, and gate `intake_identify_view`, `dashboard_view`, `product_detail_view` (including conditional `status_logs` prefetch), and `generate_ai_view`.
+3. **Templates & UI (`landing.html`, `dashboard.html`, `intake.html`, `product_detail.html`):**
+   - Update Business/Negocios naming and replace all `"1-tap"` / `"one tap"` / `"un toque"` landing strings cleanly; hide dashboard/intake/detail compliance widgets when `can_use_compliance=False` (with safe JS fallback on `?tab=compliance`) and hide `#status-history-disclosure` when `can_use_product_audit_log=False`.
+4. **Spanish Translations, Tests, Changelog & Tier 2 Audit (`locale/es/LC_MESSAGES/django.po`, `tests/test_plan_toggles_and_landing_copy.py`, `tests/test_ai_photo_limit_and_landing.py`, `tests/test_saas_auth.py`, `CHANGELOG.md`):**
+   - Compile `.mo` catalog, pass all CLI quality gates (`APP_MODE=saas` and `storefront`), and complete Tier 2 `code-reviewer` + live `browser` critique across `1440×900`, `390×844`, `360×800`, and `320×711`.

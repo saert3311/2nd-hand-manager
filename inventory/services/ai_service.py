@@ -17,6 +17,7 @@ from inventory.models import (
     OFFICIAL_CATEGORIES,
     ClarificationStatus,
     ComplianceStage,
+    ComplianceVerdict,
     Product,
     ProductCondition,
 )
@@ -685,6 +686,7 @@ def generate_product_listing(
     search_hint: str = "",
     user: Any = None,
     organization: Any = None,
+    run_stage1_check: bool = True,
 ) -> Dict[str, object]:
     """
     Two-stage Research-Then-Write listing pipeline using Gemini Multimodal Vision API:
@@ -809,21 +811,24 @@ def generate_product_listing(
 
         facts_block = _format_verified_facts_block(active_facts, is_es=is_es)
 
-        # Compute Stage 1 prompt clauses from canonical policy keywords when present
+        # Compute Stage 1 prompt clauses from canonical policy keywords when enabled
         # (including raw_note/clarifications on injection alerts or when no keywords exist).
         existing_keywords = sanitize_policy_keywords(getattr(product, "ai_policy_keywords", None))
         stage1_parts = [product.raw_note.strip()[:MAX_INTAKE_NOTE_CHARS]] if has_raw_note else []
         stage1_parts.extend(clarif_answers)
         stage1_source_text = "\n".join(stage1_parts).strip()
-        prompt_stage1 = evaluate_stage1_local(
-            raw_note=stage1_source_text,
-            keywords=existing_keywords,
-            include_raw_note_on_keywords=bool(matched_abuse_rules),
-            language=language,
-            top_k=3,
-        )
-        top_clauses = prompt_stage1.get("top_clauses") or []
-        clauses_block = format_top_clauses_prompt_block(top_clauses, language=language)
+        top_clauses: list[dict] = []
+        clauses_block = ""
+        if run_stage1_check:
+            prompt_stage1 = evaluate_stage1_local(
+                raw_note=stage1_source_text,
+                keywords=existing_keywords,
+                include_raw_note_on_keywords=bool(matched_abuse_rules),
+                language=language,
+                top_k=3,
+            )
+            top_clauses = prompt_stage1.get("top_clauses") or []
+            clauses_block = format_top_clauses_prompt_block(top_clauses, language=language)
         keywords_instruction = (
             "\n- `product_keywords`: Devuelve 3 a 8 palabras clave canónicas del artículo sin jerga ambigua (ej. 'masajeador de percusión' en vez de 'pistola de masaje'), incluyendo rasgos restringidos reales solo si existen."
             if is_es
@@ -895,31 +900,33 @@ def generate_product_listing(
             )
         )
 
-        # Re-run Stage 1 local compliance on refreshed canonical product_keywords when available
+        # Re-run Stage 1 local compliance on refreshed canonical product_keywords when enabled
         # (keeping raw_note fallback on prompt-injection alerts or when keywords are empty).
         refreshed_keywords = sanitize_policy_keywords(data.get("product_keywords")) or existing_keywords
-        output_stage1 = evaluate_stage1_local(
-            title=generated_title,
-            description=generated_description,
-            raw_note=stage1_source_text,
-            category_slug=effective_cat_slug,
-            keywords=refreshed_keywords,
-            include_raw_note_on_keywords=bool(matched_abuse_rules),
-            language=language,
-            top_k=3,
-        )
-        output_stage1["top_clauses"] = top_clauses
+        compliance_data = None
+        if run_stage1_check:
+            output_stage1 = evaluate_stage1_local(
+                title=generated_title,
+                description=generated_description,
+                raw_note=stage1_source_text,
+                category_slug=effective_cat_slug,
+                keywords=refreshed_keywords,
+                include_raw_note_on_keywords=bool(matched_abuse_rules),
+                language=language,
+                top_k=3,
+            )
+            output_stage1["top_clauses"] = top_clauses
 
-        compliance_data = merge_stage2_compliance_result(
-            stage1_result=output_stage1,
-            ai_passed=bool(data.get("compliance_passed", True)),
-            violated_clause_codes=list(data.get("violated_clause_codes") or []),
-            sanitized_note=str(data.get("sanitized_note") or ""),
-            stage=ComplianceStage.STAGE_2_PIGGYBACK,
-            tokens_used=total_tokens,
-            language=language,
-            prevent_hard_block_clear=bool(matched_abuse_rules),
-        )
+            compliance_data = merge_stage2_compliance_result(
+                stage1_result=output_stage1,
+                ai_passed=bool(data.get("compliance_passed", True)),
+                violated_clause_codes=list(data.get("violated_clause_codes") or []),
+                sanitized_note=str(data.get("sanitized_note") or ""),
+                stage=ComplianceStage.STAGE_2_PIGGYBACK,
+                tokens_used=total_tokens,
+                language=language,
+                prevent_hard_block_clear=bool(matched_abuse_rules),
+            )
         return {
             "title": generated_title,
             "description": generated_description,
@@ -970,6 +977,7 @@ def identify_intake_product(
     user: Any = None,
     organization: Any = None,
     max_ai_photos: Optional[int] = None,
+    run_stage1_check: bool = True,
 ) -> dict:
     """
     Analyzes uploaded product images during intake using Gemini Multimodal Vision API.
@@ -1053,6 +1061,28 @@ def identify_intake_product(
         valid_cat_slug = raw_cat if raw_cat in VALID_CATEGORY_SLUGS else ""
         raw_cond = str(data.get("condition") or "").strip()
         policy_keywords = sanitize_policy_keywords(data.get("product_keywords"))
+        base_payload = {
+            "success": True,
+            "identified_title": identified_title,
+            "category": str(data.get("category") or "").strip(),
+            "category_slug": valid_cat_slug,
+            "condition": raw_cond if raw_cond in VALID_CONDITION_CODES else "",
+            "detected_attributes": list(data.get("detected_attributes") or []),
+            "missing_or_recommended_info": list(data.get("missing_or_recommended_info") or []),
+            "suggested_note": str(data.get("suggested_note") or "").strip(),
+            "estimated_retail_price": _clean_price(data.get("estimated_retail_price")),
+            "estimated_resale_price": _clean_price(data.get("estimated_resale_price")),
+            "policy_keywords": policy_keywords,
+        }
+        if not run_stage1_check:
+            return {
+                **base_payload,
+                "compliance_verdict": ComplianceVerdict.APPROVED,
+                "compliance_risk_score": 0,
+                "compliance_flags": [],
+                "compliance_report": {},
+                "compliance_disabled": True,
+            }
 
         # Inverted Stage 1 check: run deterministically AFTER Gemini identifies canonical product
         # keywords (falling back to raw_note only when keywords are empty or injection was flagged).
@@ -1079,17 +1109,7 @@ def identify_intake_product(
             f"[{m['code']}] {m['title']}" for m in merged_comp["report"].get("matched_clauses", [])
         ]
         return {
-            "success": True,
-            "identified_title": identified_title,
-            "category": str(data.get("category") or "").strip(),
-            "category_slug": valid_cat_slug,
-            "condition": raw_cond if raw_cond in VALID_CONDITION_CODES else "",
-            "detected_attributes": list(data.get("detected_attributes") or []),
-            "missing_or_recommended_info": list(data.get("missing_or_recommended_info") or []),
-            "suggested_note": str(data.get("suggested_note") or "").strip(),
-            "estimated_retail_price": _clean_price(data.get("estimated_retail_price")),
-            "estimated_resale_price": _clean_price(data.get("estimated_resale_price")),
-            "policy_keywords": policy_keywords,
+            **base_payload,
             "compliance_verdict": merged_comp["verdict"],
             "compliance_risk_score": merged_comp["risk_score"],
             "compliance_flags": local_flag_labels,

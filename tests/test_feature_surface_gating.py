@@ -222,18 +222,30 @@ class Phase60LFeatureSurfaceGatingTests(TestCase):
         self.assertNotContains(resp, 'id="panelAskDoubt"')
         self.assertContains(resp, 'id="panelDirectNote"')
 
-        # Compliance: Stage shown without token wording; Token savings hidden from non-superuser owner
-        self.assertContains(resp, 'id="clauseGuardStageBadge"')
+        # Compliance & audit log: hidden on Free Trial when both initial_policy_check & ai_policy_analyzer are False
+        self.assertNotContains(resp, 'id="clauseGuardCard"')
+        self.assertNotContains(resp, 'id="clauseGuardStageBadge"')
         self.assertNotContains(resp, 'id="clauseGuardTokenSavings"')
-        html = resp.content.decode("utf-8")
-        cg_start = html.index('id="clauseGuardCard"')
-        cg_end = html.index('id="tab-compliance"') if 'id="tab-compliance"' in html and html.index('id="tab-compliance"') > cg_start else cg_start + 3500
-        # Narrow cleanly before the Lifecycle Audit Trail section
-        audit_idx = html.find("Lifecycle Audit Trail", cg_start)
-        if audit_idx != -1:
-            cg_end = audit_idx
-        cg_visible_text = re.sub(r"<[^>]+>", " ", re.sub(r"<!--.*?-->", "", html[cg_start:cg_end], flags=re.S))
-        self.assertNotIn("token", cg_visible_text.lower())
+
+        # Enabling initial_policy_check reveals Stage badge without token wording for non-superuser owner
+        OrganizationFeatureOverride.objects.update_or_create(
+            organization=self.solo_org,
+            defaults={"feature_flags_override": {"initial_policy_check": True}},
+        )
+        try:
+            comp_resp = self.client.get(detail_url)
+            self.assertContains(comp_resp, 'id="clauseGuardStageBadge"')
+            self.assertNotContains(comp_resp, 'id="clauseGuardTokenSavings"')
+            html = comp_resp.content.decode("utf-8")
+            cg_start = html.index('id="clauseGuardCard"')
+            cg_end = html.index('id="tab-compliance"') if 'id="tab-compliance"' in html and html.index('id="tab-compliance"') > cg_start else cg_start + 3500
+            audit_idx = html.find("Lifecycle Audit Trail", cg_start)
+            if audit_idx != -1:
+                cg_end = audit_idx
+            cg_visible_text = re.sub(r"<[^>]+>", " ", re.sub(r"<!--.*?-->", "", html[cg_start:cg_end], flags=re.S))
+            self.assertNotIn("token", cg_visible_text.lower())
+        finally:
+            OrganizationFeatureOverride.objects.filter(organization=self.solo_org).delete()
 
         # 2. Saving on Free Trial toggles Reserved on->off while strictly preserving hidden pallet/provider/cost/category/public/featured
         post_reserve_on = self.client.post(
@@ -310,14 +322,23 @@ class Phase60LFeatureSurfaceGatingTests(TestCase):
         # Check Stage 1 Safe also masks "(0 Tokens)" and Storefront Preview link stays hidden when can_use_storefront=False even if IS_SAAS_MODE=False
         self.solo_product.compliance_stage = ComplianceStage.STAGE_1_SAFE
         self.solo_product.save(update_fields=["compliance_stage"])
-        with override_settings(IS_SAAS_MODE=False):
-            safe_resp = self.client.get(detail_url)
-            self.assertNotContains(safe_resp, self.solo_product.get_public_url())
-            safe_html = safe_resp.content.decode("utf-8")
-            s_start = safe_html.index('id="clauseGuardCard"')
-            s_end = safe_html.find("Lifecycle Audit Trail", s_start)
-            safe_text = re.sub(r"<[^>]+>", " ", re.sub(r"<!--.*?-->", "", safe_html[s_start:s_end], flags=re.S))
-            self.assertNotIn("token", safe_text.lower())
+        OrganizationFeatureOverride.objects.update_or_create(
+            organization=self.solo_org,
+            defaults={"feature_flags_override": {"initial_policy_check": True}},
+        )
+        try:
+            with override_settings(IS_SAAS_MODE=False):
+                safe_resp = self.client.get(detail_url)
+                self.assertNotContains(safe_resp, self.solo_product.get_public_url())
+                safe_html = safe_resp.content.decode("utf-8")
+                s_start = safe_html.index('id="clauseGuardCard"')
+                s_end = safe_html.find("Lifecycle Audit Trail", s_start)
+                if s_end == -1:
+                    s_end = s_start + 3500
+                safe_text = re.sub(r"<[^>]+>", " ", re.sub(r"<!--.*?-->", "", safe_html[s_start:s_end], flags=re.S))
+                self.assertNotIn("token", safe_text.lower())
+        finally:
+            OrganizationFeatureOverride.objects.filter(organization=self.solo_org).delete()
 
         # 3. Backend gating on Ask Assistant Doubt vs Direct Note + Assistant role verification
         first_cat = ClarificationCategory.choices[0][0]

@@ -626,6 +626,7 @@ class SaaSLandingRevampAndLegalTests(TestCase):
         from inventory.services.plan_service import FEATURE_FLAG_META, set_plan_active, set_plan_public
         from inventory.views_saas import (
             BASE_STARTER_FEATURE_LABELS,
+            LANDING_EXCLUDED_FEATURE_FLAGS,
             LANDING_FEATURE_ORDER,
             _build_capacity_rows,
             _build_plan_feature_rows,
@@ -634,7 +635,7 @@ class SaaSLandingRevampAndLegalTests(TestCase):
         expected_keys = (
             ["limit_products", "limit_ai_listings"]
             + [f"starter_{idx}" for idx in range(len(BASE_STARTER_FEATURE_LABELS))]
-            + [meta["key"] for meta in FEATURE_FLAG_META if meta["key"] != "public_storefront"]
+            + [meta["key"] for meta in FEATURE_FLAG_META if meta["key"] not in LANDING_EXCLUDED_FEATURE_FLAGS]
         )
         expected_key_set = set(expected_keys)
 
@@ -691,10 +692,12 @@ class SaaSLandingRevampAndLegalTests(TestCase):
         self.assertTrue(pro_map["ai_pricing"])
         self.assertTrue(pro_map["ai_policy_analyzer"])
         self.assertTrue(pro_map["marketplace_sync"])
-        self.assertTrue(pro_map["push_notifications"])
+        self.assertFalse(pro_map["push_notifications"])
         self.assertFalse(pro_map["ai_web_search"])
         self.assertFalse(pro_map["inventory_pallets"])
         self.assertFalse(pro_map["team_assistants"])
+        self.assertNotIn("initial_policy_check", pro_map)
+        self.assertNotIn("product_audit_log", pro_map)
         self.assertTrue(all(r["enabled"] for r in resp_en.context["preview_team_feature_rows"]))
 
         self.assertContains(resp_en, "Included:")
@@ -710,7 +713,7 @@ class SaaSLandingRevampAndLegalTests(TestCase):
             "Control your inventory, create real AI listings, and sell on Marketplaces without bots or account blocks.",
         )
         self.assertContains(resp_en, "No credit card · 1-minute setup · Zero bots, zero risk of account blocks")
-        self.assertContains(resp_en, "Anti-bot · 1 tap")
+        self.assertContains(resp_en, "Anti-bot · Copy & paste")
         self.assertContains(resp_en, "No automated bots: publish safely without risking blocks")
 
         resp_es = self.client.get("/", HTTP_ACCEPT_LANGUAGE="es")
@@ -718,7 +721,7 @@ class SaaSLandingRevampAndLegalTests(TestCase):
         self.assertContains(resp_es, "Incluido:")
         self.assertContains(resp_es, "No incluido:")
         self.assertContains(resp_es, "Mayor capacidad de productos activos")
-        self.assertContains(resp_es, "Anti-bots · 1 toque")
+        self.assertContains(resp_es, "Anti-bots · Copia y pega")
         self.assertContains(resp_es, "Sin bots automáticos: publica seguro sin riesgo de bloqueos")
 
         # 2. Multi-plan mode (public_plan_count >= 2): DB plans render capacity bullets, seat counts, & bottom-grouped unavailable items

@@ -323,6 +323,7 @@
       {% endif %}
 
       <!-- ClauseGuard Policy Alerts Toggle -->
+      {% if can_use_compliance %}
       {% if flagged_compliance_count > 0 or compliance_filter == 'flagged' %}
       <a id="complianceFilterBtn"
          href="?status={{ status_filter }}{% if platform_filter %}&platform={{ platform_filter }}{% endif %}{% if pallet_filter %}&pallet={{ pallet_filter }}{% endif %}{% if provider_filter %}&provider={{ provider_filter }}{% endif %}{% if channel_filter %}&channel={{ channel_filter }}{% endif %}{% if sync_filter %}&sync={{ sync_filter }}{% endif %}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if compliance_filter != 'flagged' %}&compliance=flagged{% endif %}{% if per_page != default_page_size %}&per_page={{ per_page }}{% endif %}"
@@ -333,6 +334,7 @@
           ({{ flagged_compliance_count }})
         </span>
       </a>
+      {% endif %}
       {% endif %}
 
       <!-- Active Filters Reset / Clear Button -->
@@ -588,6 +590,7 @@
             <span class="truncate max-w-[140px]">{{ product.provider.name }}</span>
           </span>
           {% endif %}
+          {% if can_use_compliance %}
           {% if product.compliance_status == 'rejected' %}
           <span class="product-card-compliance-badge text-xs font-bold px-2 py-0.5 rounded-md bg-rose-600 text-white shadow-xs flex items-center gap-1" title="{% trans 'ClauseGuard Policy Risk' %}">
             <span aria-hidden="true">🛡️</span> {% trans "Policy Risk" %} · {{ product.compliance_risk_score }}
@@ -596,6 +599,7 @@
           <span class="product-card-compliance-badge text-xs font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-950 border border-amber-300 shadow-xs flex items-center gap-1" title="{% trans 'ClauseGuard Platform Advisory' %}">
             <span aria-hidden="true">🛡️</span> {% trans "Review" %} · {{ product.compliance_risk_score }}
           </span>
+          {% endif %}
           {% endif %}
         </div>
 

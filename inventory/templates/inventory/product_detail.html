@@ -432,7 +432,7 @@
       <div id="listingReadinessChecklist" class="bg-white rounded-2xl shadow-xs border border-slate-200 p-3.5 space-y-2.5">
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">{% trans "Staging Readiness" %}</span>
-          <span class="font-mono tabular-nums text-xs font-bold px-2 py-0.5 rounded-full {% if product.status == 'sold' %}bg-purple-100 text-purple-900{% elif product.status == 'blocked' %}bg-rose-100 text-rose-900{% elif product.images.exists and product.ai_title and product.ai_description and product.sale_price and product.compliance_status == 'approved' %}bg-emerald-100 text-emerald-800{% else %}bg-slate-100 text-slate-700{% endif %}">
+          <span class="font-mono tabular-nums text-xs font-bold px-2 py-0.5 rounded-full {% if product.status == 'sold' %}bg-purple-100 text-purple-900{% elif product.status == 'blocked' %}bg-rose-100 text-rose-900{% elif is_readiness_complete %}bg-emerald-100 text-emerald-800{% else %}bg-slate-100 text-slate-700{% endif %}">
             {% if product.status == 'sold' %}🏷️ {% trans "Sold" %}{% elif product.status == 'blocked' %}⛔ {% trans "Blocked" %}{% elif product.status == 'published' %}🚀 {% trans "Live" %}{% elif product.status == 'ready' %}✅ {% trans "Ready" %}{% else %}{% trans "In Progress" %}{% endif %}
           </span>
         </div>
@@ -448,15 +448,17 @@
             <span class="font-mono font-bold shrink-0 ml-1">{% if product.sale_price and product.sale_price > 0 %}€{{ product.sale_price|floatformat:0 }}{% else %}—{% endif %}</span>
           </button>
           <button type="button" onclick="switchWorkspaceTab('channels')"
-                  class="flex items-center justify-between px-2.5 py-1.5 rounded-lg border text-left transition cursor-pointer {% if active_listing_links %}bg-blue-50/70 border-blue-200 text-blue-900{% else %}bg-slate-50 border-slate-200 text-slate-700{% endif %}">
+                  class="{% if not can_use_compliance %}col-span-2 {% endif %}flex items-center justify-between px-2.5 py-1.5 rounded-lg border text-left transition cursor-pointer {% if active_listing_links %}bg-blue-50/70 border-blue-200 text-blue-900{% else %}bg-slate-50 border-slate-200 text-slate-700{% endif %}">
             <span class="font-semibold truncate">{% trans "Channels" %}</span>
             <span class="font-mono font-bold shrink-0 ml-1">{{ active_listing_links|length }}</span>
           </button>
+          {% if can_use_compliance %}
           <button type="button" onclick="switchWorkspaceTab('compliance')"
                   class="flex items-center justify-between px-2.5 py-1.5 rounded-lg border text-left transition cursor-pointer {% if product.compliance_status == 'rejected' %}bg-rose-50 border-rose-200 text-rose-900{% elif product.compliance_status == 'manual_review' %}bg-amber-50 border-amber-200 text-amber-900{% else %}bg-emerald-50/60 border-emerald-200 text-emerald-900{% endif %}">
             <span class="font-semibold truncate">{% trans "Policy Check" %}</span>
             <span class="font-mono font-bold shrink-0 ml-1">{% if product.compliance_status == 'rejected' %}🚫{% elif product.compliance_status == 'manual_review' %}⚠️{% else %}✓{% endif %}</span>
           </button>
+          {% endif %}
         </div>
       </div>
 
@@ -508,6 +510,7 @@
             {% endif %}
           </button>
 
+          {% if can_use_compliance %}
           <button type="button" role="tab" id="tabBtnWorkspaceCompliance"
                   data-workspace-tab="compliance" aria-selected="false" aria-controls="workspacePanelCompliance" tabindex="-1"
                   onclick="switchWorkspaceTab('compliance')"
@@ -521,6 +524,7 @@
               {{ product.compliance_risk_score }}<span class="sr-only">/100</span>
             </span>
           </button>
+          {% endif %}
         </div>
         <!-- Visual right-edge scroll hint rendered only when horizontally clipped on tiny viewports -->
         <div id="detailWorkspaceTabScrollHint" aria-hidden="true"
@@ -531,7 +535,7 @@
 
       <!-- Contextual Alert Strip & Calm AI Command Toolbar (visible on Listing tab) -->
       <div id="workspaceListingTopAlerts">
-        {% if has_unapplied_clarifications or product.compliance_status != 'approved' %}
+        {% if has_unapplied_clarifications or has_compliance_alert %}
         <div class="bg-amber-50/80 border-b border-amber-200/90 px-3.5 py-2 sm:px-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-xs">
           {% if has_unapplied_clarifications %}
           <div class="ai-regeneration-callout flex items-center gap-1.5 text-amber-950 font-medium min-w-0">
@@ -543,7 +547,7 @@
           </div>
           {% endif %}
 
-          {% if product.compliance_status != 'approved' %}
+          {% if has_compliance_alert %}
           <div id="clauseGuardQuickNotice" class="flex items-center gap-1.5 text-amber-950 font-medium min-w-0">
             <span aria-hidden="true">{% if product.compliance_status == 'rejected' %}🚫{% else %}⚠️{% endif %}</span>
             <span class="truncate font-semibold">{% trans "Policy Risk" %}: {{ product.compliance_risk_score }}/100</span>
@@ -1649,6 +1653,7 @@
       <!-- =============================================================== -->
       <!-- TAB PANEL 4: POLICY & COMPLIANCE (CLAUSEGUARD)                  -->
       <!-- =============================================================== -->
+      {% if can_use_compliance %}
       <div id="workspacePanelCompliance" role="tabpanel" aria-labelledby="tabBtnWorkspaceCompliance" data-workspace-panel="compliance" hidden="until-found">
         <div id="clauseGuardCard" class="p-3.5 sm:p-6 space-y-4 min-w-0">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 min-w-0">
@@ -1803,8 +1808,10 @@
             <span class="text-xs text-slate-600 break-words font-mono">
               {% if product.compliance_checked_at %}
                 {% trans "Last checked:" %} {{ product.compliance_checked_at|date:"M d, Y H:i" }}
-              {% else %}
+              {% elif can_use_initial_policy %}
                 {% trans "Evaluated locally via Stage 1 rules." %}
+              {% else %}
+                {% trans "Pending AI verification." %}
               {% endif %}
             </span>
             {% if not org_entitlements or org_entitlements.flags.ai_policy_analyzer %}
@@ -1832,6 +1839,7 @@
           {% endif %}
         </div>
       </div>
+      {% endif %}
 
     </div>
 
@@ -1840,6 +1848,7 @@
   <!-- ===================================================================== -->
   <!-- DEPRIORITIZED FOOTER DISCLOSURE: PRODUCT STATE CHANGE HISTORY / LOGS  -->
   <!-- ===================================================================== -->
+  {% if can_use_product_audit_log %}
   <details id="status-history-disclosure" class="bg-slate-100/70 hover:bg-slate-100 border border-slate-200/80 rounded-2xl transition group">
     <summary id="status-history-card" class="list-none cursor-pointer select-none px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
       <div class="flex items-center gap-2">
@@ -1941,6 +1950,7 @@
       {% endif %}
     </div>
   </details>
+  {% endif %}
 
 <!-- Full-Size Image Inspection Lightbox Modal with Cropper.js (Parity with Intake) -->
 <div id="imagePreviewModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
@@ -2132,7 +2142,8 @@
     } else if (hash === '#marketplacelinkscard' || hash === '#tab-channels' || tabParam === 'channels') {
       switchWorkspaceTab('channels', false);
     } else if (hash === '#clauseguardcard' || hash === '#tab-compliance' || tabParam === 'compliance') {
-      switchWorkspaceTab('compliance', false);
+      const hasComplianceTab = workspaceTabButtons.some(btn => btn.getAttribute('data-workspace-tab') === 'compliance');
+      switchWorkspaceTab(hasComplianceTab ? 'compliance' : 'listing', false);
     } else if (hash === '#status-history-section' || hash === '#status-history-disclosure' || hash === '#status-history-card') {
       const histDisclosure = document.getElementById('status-history-disclosure');
       if (histDisclosure) histDisclosure.open = true;
