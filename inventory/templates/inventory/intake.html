@@ -645,6 +645,15 @@
     renderPreviews();
   }
 
+  function clearPolicyKeywords() {
+    const aiKeywordsInput = document.getElementById('id_ai_policy_keywords');
+    if (aiKeywordsInput) aiKeywordsInput.value = '';
+    const debugKwsBox = document.getElementById('intakePolicyKeywordsDebug');
+    const debugKwsList = document.getElementById('intakePolicyKeywordsDebugList');
+    if (debugKwsList) debugKwsList.innerHTML = '';
+    if (debugKwsBox) debugKwsBox.classList.add('hidden');
+  }
+
   function renderPreviews() {
     previewGrid.innerHTML = '';
 
@@ -655,10 +664,7 @@
       imageInput.value = '';
       const aiTitleInput = document.getElementById('id_ai_title');
       if (aiTitleInput) aiTitleInput.value = '';
-      const aiKeywordsInput = document.getElementById('id_ai_policy_keywords');
-      if (aiKeywordsInput) aiKeywordsInput.value = '';
-      const debugKwsBox = document.getElementById('intakePolicyKeywordsDebug');
-      if (debugKwsBox) debugKwsBox.classList.add('hidden');
+      clearPolicyKeywords();
       hasIdentified = false;
       updateSubmitButtonState();
       closeLightbox();
@@ -1425,8 +1431,7 @@
         if (advisoryValuationContainer) advisoryValuationContainer.classList.add('hidden');
         if (intakePriceBenchmarks) intakePriceBenchmarks.classList.add('hidden');
         if (intakeComplianceAlert) intakeComplianceAlert.classList.add('hidden');
-        const debugKwsBox = document.getElementById('intakePolicyKeywordsDebug');
-        if (debugKwsBox) debugKwsBox.classList.add('hidden');
+        clearPolicyKeywords();
         currentEstimatedResale = null;
 
         advisoryTipsList.innerHTML = '';
@@ -1440,6 +1445,7 @@
       }
     } catch (err) {
       console.warn("Intake identify error:", err);
+      clearPolicyKeywords();
       if (identifyHelpText) identifyHelpText.textContent = "{% trans 'Network error' %}";
       if (aiAdvisoryBanner && advisoryTitle && advisoryTipsList && advisoryTipsContainer) {
         aiAdvisoryBanner.className = 'mb-2.5 p-3 sm:p-3.5 rounded-xl border border-amber-200 bg-amber-50 shadow-xs transition-all duration-200';

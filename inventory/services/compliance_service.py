@@ -14,6 +14,7 @@ from google.genai import types
 from pydantic import BaseModel, Field
 
 from inventory.models import (
+    ClarificationStatus,
     ComplianceStage,
     ComplianceVerdict,
     MarketplaceSite,
@@ -955,6 +956,26 @@ def evaluate_stage1_local(
     }
 
 
+def _get_resolved_clarification_answers(product: Any) -> list[str]:
+    if not getattr(product, "pk", None):
+        return []
+    prefetched = getattr(product, "_prefetched_objects_cache", None)
+    if prefetched and "clarifications" in prefetched:
+        return [
+            c.answer.strip()
+            for c in prefetched["clarifications"]
+            if getattr(c, "status", None) == ClarificationStatus.RESOLVED and getattr(c, "answer", None) and c.answer.strip()
+        ]
+    try:
+        return [
+            ans.strip()
+            for ans in product.clarifications.filter(status=ClarificationStatus.RESOLVED).values_list("answer", flat=True)
+            if ans and ans.strip()
+        ]
+    except Exception:
+        return []
+
+
 def evaluate_stage1_local_for_product(product: Any, language: Optional[str] = None, top_k: int = 3) -> dict[str, Any]:
     """Convenience wrapper running Stage 1 local compliance on a Product model instance."""
     cat_name = ""
@@ -963,12 +984,21 @@ def evaluate_stage1_local_for_product(product: Any, language: Optional[str] = No
         cat_name = product.category.name or ""
         cat_slug = product.category.slug or ""
     clean_keywords = sanitize_policy_keywords(getattr(product, "ai_policy_keywords", None))
+    raw_title = getattr(product, "ai_title", "") or ""
+    raw_desc = getattr(product, "ai_description", "") or ""
     raw_note_val = getattr(product, "raw_note", "") or ""
-    include_raw_fallback = bool(clean_keywords and detect_prompt_injection_patterns(raw_note_val))
+    include_raw_fallback = False
+    effective_raw_note = raw_note_val
+    if clean_keywords:
+        clarif_answers = _get_resolved_clarification_answers(product)
+        untrusted_parts = [p.strip() for p in (raw_title, raw_desc, raw_note_val, *clarif_answers) if p and str(p).strip()]
+        if untrusted_parts and detect_prompt_injection_patterns(*untrusted_parts):
+            include_raw_fallback = True
+            effective_raw_note = "\n".join(untrusted_parts)
     return evaluate_stage1_local(
-        title=getattr(product, "ai_title", "") or "",
-        description=getattr(product, "ai_description", "") or "",
-        raw_note=raw_note_val,
+        title=raw_title,
+        description=raw_desc,
+        raw_note=effective_raw_note,
         category_name=cat_name,
         category_slug=cat_slug,
         keywords=clean_keywords,
