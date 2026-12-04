@@ -176,6 +176,7 @@ jobs:
             tests.test_tenant_isolation \
             tests.test_feature_surface_gating \
             tests.test_build_info \
+            tests.test_clauseguard_compliance \
             tests.test_deployment_safety
 
       - name: Gate 3b-2b - PostgreSQL 16 SaaS Runtime Integration Suite
@@ -197,6 +198,9 @@ jobs:
             tests.test_turnstile \
             tests.test_superadmin_credentials \
             tests.test_plan_notifications \
+            tests.test_google_analytics \
+            tests.test_unified_plan_quota \
+            tests.test_keyword_stage1_policy \
             tests.test_deployment_safety
 
   docker-build-and-smoke-test:
@@ -252,6 +256,8 @@ jobs:
             -e SECRET_KEY="smoke-test-secret-key-do-not-use-in-production" \
             -e DEBUG="False" \
             -e ALLOWED_HOSTS="127.0.0.1,localhost" \
+            -e GA4_ENABLED="True" \
+            -e GA4_MEASUREMENT_ID="G-CI00000001" \
             secondhand-staging:ci
 
           echo "Waiting for container and migrations..."
@@ -369,13 +375,21 @@ jobs:
 
           if echo "$RESPONSE_PUBLIC" | grep -q "https://rapidopackvalencia.es/outlet" && \
              ! echo "$RESPONSE_PUBLIC" | grep -q "header-live-status" && \
+             ! echo "$RESPONSE_PUBLIC" | grep -q "googletagmanager.com/gtag/js" && \
              echo "$RESPONSE_PUBLIC" | grep -q "cookie-banner-container" && \
              echo "$RESPONSE_PUBLIC" | grep -q "footer-cookie-settings-btn" && \
              echo "$RESPONSE_PUBLIC" | grep -q "GTM-PGBXBVXJ"; then
-            echo "PASS: Updated navbar (Outlet + Tienda without live-status), Cookie Control UI, and GTM-PGBXBVXJ verified in root HTML."
+            echo "PASS: Updated navbar (Outlet + Tienda without live-status), Cookie Control UI, GTM-PGBXBVXJ, and GA4 suppression verified in root HTML."
           else
-            echo "ERROR: Expected navbar links, cookie consent UI, or GTM-PGBXBVXJ missing/unexpected in root HTML."
+            echo "ERROR: Expected navbar links, cookie consent UI, or GTM-PGBXBVXJ missing/unexpected in root HTML (or GA4 leaked)."
             docker logs staging-smoke-test | tail -n 50
+            exit 1
+          fi
+
+          if docker exec staging-smoke-test test -d /tmp/2ndhand_django_cache -a -w /tmp/2ndhand_django_cache; then
+            echo "PASS: Storefront container FileBasedCache directory (/tmp/2ndhand_django_cache) is writable by non-root user."
+          else
+            echo "ERROR: Storefront container FileBasedCache directory (/tmp/2ndhand_django_cache) missing or not writable."
             exit 1
           fi
 
@@ -483,6 +497,8 @@ jobs:
             -e ALLOWED_HOSTS="127.0.0.1,localhost" \
             -e META_PIXEL_ENABLED="True" \
             -e META_PIXEL_ID="123456789012345" \
+            -e GA4_ENABLED="True" \
+            -e GA4_MEASUREMENT_ID="G-CI00000001" \
             secondhand-staging:ci
 
           echo "Waiting for SaaS container and migrations..."
@@ -509,18 +525,27 @@ jobs:
              echo "$RESPONSE_SAAS" | grep -q 'id="heroPhoneMockup"' && \
              echo "$RESPONSE_SAAS" | grep -q 'id="registro"' && \
              echo "$RESPONSE_SAAS" | grep -q "anuncios con IA" && \
-             echo "$RESPONSE_SAAS" | grep -q "fbq('init', '123456789012345')"; then
-            echo "PASS: SaaS landing sections, AI listings copy, and Meta Pixel verified."
+             echo "$RESPONSE_SAAS" | grep -q "fbq('init', '123456789012345')" && \
+             echo "$RESPONSE_SAAS" | grep -q "googletagmanager.com/gtag/js?id=G-CI00000001" && \
+             echo "$RESPONSE_SAAS" | grep -q "gtag('config', 'G-CI00000001')"; then
+            echo "PASS: SaaS landing sections, AI listings copy, Meta Pixel, and GA4 verified."
           else
-            echo "ERROR: Expected SaaS landing markup or Meta Pixel missing from root response."
+            echo "ERROR: Expected SaaS landing markup, Meta Pixel, or GA4 missing from root response."
             docker logs saas-smoke-test | tail -n 50
             exit 1
           fi
 
-          if ! echo "$RESPONSE_SAAS" | grep -qE "heroTabInventory|100 créditos de IA|GTM-PGBXBVXJ|footer-build-(time|sha|env)"; then
-            echo "PASS: Retired tabs/credit math, GTM, and superadmin footer metadata omitted from SaaS root."
+          if ! echo "$RESPONSE_SAAS" | grep -qE "heroTabInventory|100 créditos de IA|GTM-PGBXBVXJ|footer-build-(time|sha|env)|WebP"; then
+            echo "PASS: Retired tabs/credit math, technical WebP copy, GTM, and superadmin footer metadata omitted from SaaS root."
           else
-            echo "ERROR: Legacy UI/copy, GTM, or superadmin footer leaked on SaaS root response."
+            echo "ERROR: Legacy UI/copy, WebP jargon, GTM, or superadmin footer leaked on SaaS root response."
+            exit 1
+          fi
+
+          if docker exec saas-smoke-test test -d /tmp/2ndhand_django_cache -a -w /tmp/2ndhand_django_cache; then
+            echo "PASS: SaaS container FileBasedCache directory (/tmp/2ndhand_django_cache) is writable by non-root user."
+          else
+            echo "ERROR: SaaS container FileBasedCache directory (/tmp/2ndhand_django_cache) missing or not writable."
             exit 1
           fi
 
@@ -571,10 +596,11 @@ jobs:
           done
 
           RESPONSE_REGISTER=$(curl -sS -L http://127.0.0.1:8001/register/)
-          if echo "$RESPONSE_REGISTER" | grep -q "anuncios con IA"; then
-            echo "PASS: SaaS /register/ renders simplified AI listings framing."
+          if echo "$RESPONSE_REGISTER" | grep -q "anuncios con IA" && \
+             echo "$RESPONSE_REGISTER" | grep -q "googletagmanager.com/gtag/js?id=G-CI00000001"; then
+            echo "PASS: SaaS /register/ renders simplified AI listings framing and GA4 tag."
           else
-            echo "ERROR: SaaS /register/ missing expected AI listings framing."
+            echo "ERROR: SaaS /register/ missing expected AI listings framing or GA4 tag."
             exit 1
           fi
 
