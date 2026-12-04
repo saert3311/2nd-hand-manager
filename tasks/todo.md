@@ -5234,3 +5234,32 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 **Description:** Complete fresh `code-reviewer` + live `browser` verification across `1440×900`, `390×844`, `360×800`, and `320×711` (`/dashboard/`, `/intake/`, `/account/` in EN & ES across `<67%`, `67%`, `85%`, `100%`), fix any blocking findings, clean up temporary audit data/daemon, and present Step 6 Merge Readiness Packet.
 **Acceptance criteria:**
 - [x] Tier 2 audit passes with zero unresolved `Critical`/`Required`/`Must fix` findings.
+
+---
+
+### Phase 60S: Keyword-Only Stage 1 Policy Check (Direction B)
+
+#### Task 303: `Product.ai_policy_keywords`, Migration `0042` & `ProductAdmin`
+**Description:** Add `Product.ai_policy_keywords` (`JSONField(default=list, blank=True)`), snapshot `_initial_ai_policy_keywords` in `Product.__init__` / `Product.save()` for compliance hash/recheck tracking, generate & apply Migration `0042`, and expose read-only in `ProductAdmin`.
+**Acceptance criteria:**
+- [ ] Changing `ai_policy_keywords` triggers Stage 1 re-evaluation and invalidates stale Stage 2 clearance; `ProductAdmin` shows `ai_policy_keywords` read-only.
+
+#### Task 304: Keyword-Only Stage 1 Service & Inverted Intake Pipeline
+**Description:** Implement `sanitize_policy_keywords()` (`<= 8` terms, `<= 60` chars, XML-safe, accent-deduped), keyword-only `evaluate_stage1_local()` & `evaluate_stage1_local_for_product()` with `prompt_firewall` fallback on suspicious notes, add `product_keywords` + canonical anti-colloquialism rules to `IntakePreflightSchema` / `PREFLIGHT_*_INSTRUCTION` and `ProductListingSchema`, and invert `/intake/` recognition so Stage 1 runs after Gemini identifies the product.
+**Acceptance criteria:**
+- [ ] Pre-vision `TOP-3 CLAUSEGUARD` guessing is removed from `/intake/`; noisy `raw_note`/`ai_description` no longer causes false positives when canonical `ai_policy_keywords` exist; adversarial prompt injections still trigger Stage 1 via firewall fallback.
+
+#### Task 305: Forms, Views & Superuser-Only UI Telemetry
+**Description:** Wire hidden `#id_ai_policy_keywords` in `ProductIntakeForm` & `intake.html`, refresh `Product.ai_policy_keywords` in `generate_ai_view`, and render read-only `#clauseGuardPolicyKeywords` in `product_detail.html` and `#intakePolicyKeywordsDebug` in `intake.html` strictly for `request.user.is_superuser=True`.
+**Acceptance criteria:**
+- [ ] Regular managers and assistants never see policy keywords on `/intake/` or `/products/<pk>/`; superusers see clean OPPO A74-safe chips.
+
+#### Task 306: Spanish Translations, Regression Tests & Changelog
+**Description:** Compile Spanish translations (`compile_locales`), update `tests/test_clauseguard_compliance.py`, add `tests/test_keyword_stage1_policy.py`, update `CHANGELOG.md`, and run all CLI quality gates.
+**Acceptance criteria:**
+- [ ] All CLI gates (`ruff`, `check`, `check --deploy`, `makemigrations --check --dry-run`, `compile_locales`, full `manage.py test`) pass 100%.
+
+#### Task 307: Phase 60S Tier 2 Post-Implementation Audit & Merge Readiness Packet
+**Description:** Complete fresh `code-reviewer` + live `browser` verification (`1440×900`, `390×844`, `360×800`, `320×711` across `/products/<pk>/` and `/intake/` for superuser vs. non-superuser), fix any blocking findings, clean up temporary audit data/daemon, and present Step 6 Merge Readiness Packet.
+**Acceptance criteria:**
+- [ ] Tier 2 audit passes with zero unresolved `Critical`/`Required`/`Must fix` findings.
