@@ -198,7 +198,7 @@ jobs:
             tests.test_turnstile \
             tests.test_superadmin_credentials \
             tests.test_plan_notifications \
-            tests.test_google_analytics \
+            tests.test_google_tag_manager \
             tests.test_unified_plan_quota \
             tests.test_keyword_stage1_policy \
             tests.test_plan_toggles_and_landing_copy \
@@ -257,8 +257,8 @@ jobs:
             -e SECRET_KEY="smoke-test-secret-key-do-not-use-in-production" \
             -e DEBUG="False" \
             -e ALLOWED_HOSTS="127.0.0.1,localhost" \
-            -e GA4_ENABLED="True" \
-            -e GA4_MEASUREMENT_ID="G-CI00000001" \
+            -e SAAS_GTM_ENABLED="True" \
+            -e SAAS_GTM_CONTAINER_ID="GTM-CI000001" \
             secondhand-staging:ci
 
           echo "Waiting for container and migrations..."
@@ -377,12 +377,13 @@ jobs:
           if echo "$RESPONSE_PUBLIC" | grep -q "https://rapidopackvalencia.es/outlet" && \
              ! echo "$RESPONSE_PUBLIC" | grep -q "header-live-status" && \
              ! echo "$RESPONSE_PUBLIC" | grep -q "googletagmanager.com/gtag/js" && \
+             ! echo "$RESPONSE_PUBLIC" | grep -q "GTM-CI000001" && \
              echo "$RESPONSE_PUBLIC" | grep -q "cookie-banner-container" && \
              echo "$RESPONSE_PUBLIC" | grep -q "footer-cookie-settings-btn" && \
              echo "$RESPONSE_PUBLIC" | grep -q "GTM-PGBXBVXJ"; then
-            echo "PASS: Updated navbar (Outlet + Tienda without live-status), Cookie Control UI, GTM-PGBXBVXJ, and GA4 suppression verified in root HTML."
+            echo "PASS: Updated navbar (Outlet + Tienda without live-status), Cookie Control UI, GTM-PGBXBVXJ, and SaaS GTM/GA4 isolation verified in root HTML."
           else
-            echo "ERROR: Expected navbar links, cookie consent UI, or GTM-PGBXBVXJ missing/unexpected in root HTML (or GA4 leaked)."
+            echo "ERROR: Expected navbar links, cookie consent UI, or GTM-PGBXBVXJ missing/unexpected in root HTML (or SaaS GTM/GA4 leaked)."
             docker logs staging-smoke-test | tail -n 50
             exit 1
           fi
@@ -452,10 +453,10 @@ jobs:
             exit 1
           fi
 
-          if ! echo "$RESPONSE_STAFF" | grep -qiE 'rel=["'\'']manifest["'\'']|/sw\.js'; then
-            echo "PASS: Unauthenticated login portal (/panel/) omits manifest and /sw.js registration."
+          if ! echo "$RESPONSE_STAFF" | grep -qiE 'rel=["'\'']manifest["'\'']|/sw\.js|GTM-CI000001'; then
+            echo "PASS: Unauthenticated login portal (/panel/) omits manifest, /sw.js registration, and SaaS GTM."
           else
-            echo "ERROR: Unauthenticated login portal unexpectedly rendered manifest or /sw.js."
+            echo "ERROR: Unauthenticated login portal unexpectedly rendered manifest, /sw.js, or SaaS GTM."
             exit 1
           fi
 
@@ -498,8 +499,8 @@ jobs:
             -e ALLOWED_HOSTS="127.0.0.1,localhost" \
             -e META_PIXEL_ENABLED="True" \
             -e META_PIXEL_ID="123456789012345" \
-            -e GA4_ENABLED="True" \
-            -e GA4_MEASUREMENT_ID="G-CI00000001" \
+            -e SAAS_GTM_ENABLED="True" \
+            -e SAAS_GTM_CONTAINER_ID="GTM-CI000001" \
             secondhand-staging:ci
 
           echo "Waiting for SaaS container and migrations..."
@@ -529,19 +530,20 @@ jobs:
              echo "$RESPONSE_SAAS" | grep -q "Plan Negocios" && \
              echo "$RESPONSE_SAAS" | grep -q "copiar y pegar" && \
              echo "$RESPONSE_SAAS" | grep -q "fbq('init', '123456789012345')" && \
-             echo "$RESPONSE_SAAS" | grep -q "googletagmanager.com/gtag/js?id=G-CI00000001" && \
-             echo "$RESPONSE_SAAS" | grep -q "gtag('config', 'G-CI00000001')"; then
-            echo "PASS: SaaS landing sections, Business/copy-paste copy, AI listings copy, Meta Pixel, and GA4 verified."
+             echo "$RESPONSE_SAAS" | grep -q "googletagmanager.com/gtm.js" && \
+             echo "$RESPONSE_SAAS" | grep -q "GTM-CI000001" && \
+             echo "$RESPONSE_SAAS" | grep -q "googletagmanager.com/ns.html?id=GTM-CI000001"; then
+            echo "PASS: SaaS landing sections, Business/copy-paste copy, AI listings copy, Meta Pixel, and SaaS GTM verified."
           else
-            echo "ERROR: Expected SaaS landing markup, Business/copy-paste copy, Meta Pixel, or GA4 missing from root response."
+            echo "ERROR: Expected SaaS landing markup, Business/copy-paste copy, Meta Pixel, or SaaS GTM missing from root response."
             docker logs saas-smoke-test | tail -n 50
             exit 1
           fi
 
-          if ! echo "$RESPONSE_SAAS" | grep -qE "heroTabInventory|100 créditos de IA|GTM-PGBXBVXJ|footer-build-(time|sha|env)|WebP|Plan Equipo|un toque|1 toque"; then
-            echo "PASS: Retired tabs/credit math, legacy Team/1-tap/WebP copy, GTM, and superadmin footer metadata omitted from SaaS root."
+          if ! echo "$RESPONSE_SAAS" | grep -qE "heroTabInventory|100 créditos de IA|GTM-PGBXBVXJ|googletagmanager\.com/gtag/js|footer-build-(time|sha|env)|WebP|Plan Equipo|un toque|1 toque"; then
+            echo "PASS: Retired tabs/credit math, legacy Team/1-tap/WebP copy, storefront GTM, gtag.js, and superadmin footer metadata omitted from SaaS root."
           else
-            echo "ERROR: Legacy UI/copy, Team/1-tap/WebP jargon, GTM, or superadmin footer leaked on SaaS root response."
+            echo "ERROR: Legacy UI/copy, Team/1-tap/WebP jargon, storefront GTM, gtag.js, or superadmin footer leaked on SaaS root response."
             exit 1
           fi
 
@@ -589,21 +591,24 @@ jobs:
           fi
 
           for public_saas in /register/ /login/ /privacy/ /terms/; do
-            STATUS_PUB=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:8001${public_saas}")
-            if [ "$STATUS_PUB" -eq 200 ]; then
-              echo "PASS: Public SaaS route ${public_saas} responded with HTTP 200."
+            BODY_PUB=$(curl -sS -w "\n%{http_code}" "http://127.0.0.1:8001${public_saas}")
+            STATUS_PUB=$(echo "$BODY_PUB" | tail -n1)
+            if [ "$STATUS_PUB" -eq 200 ] && \
+               echo "$BODY_PUB" | grep -q "googletagmanager.com/ns.html?id=GTM-CI000001" && \
+               ! echo "$BODY_PUB" | grep -q "GTM-PGBXBVXJ"; then
+              echo "PASS: Public SaaS route ${public_saas} responded HTTP 200 with isolated SaaS GTM."
             else
-              echo "ERROR: Public SaaS route ${public_saas} returned HTTP $STATUS_PUB instead of 200."
+              echo "ERROR: Public SaaS route ${public_saas} failed status $STATUS_PUB or SaaS GTM check."
               exit 1
             fi
           done
 
           RESPONSE_REGISTER=$(curl -sS -L http://127.0.0.1:8001/register/)
           if echo "$RESPONSE_REGISTER" | grep -q "anuncios con IA" && \
-             echo "$RESPONSE_REGISTER" | grep -q "googletagmanager.com/gtag/js?id=G-CI00000001"; then
-            echo "PASS: SaaS /register/ renders simplified AI listings framing and GA4 tag."
+             echo "$RESPONSE_REGISTER" | grep -q "googletagmanager.com/ns.html?id=GTM-CI000001"; then
+            echo "PASS: SaaS /register/ renders simplified AI listings framing and GTM container."
           else
-            echo "ERROR: SaaS /register/ missing expected AI listings framing or GA4 tag."
+            echo "ERROR: SaaS /register/ missing expected AI listings framing or GTM container."
             exit 1
           fi
 
