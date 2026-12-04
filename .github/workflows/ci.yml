@@ -201,6 +201,7 @@ jobs:
             tests.test_google_analytics \
             tests.test_unified_plan_quota \
             tests.test_keyword_stage1_policy \
+            tests.test_plan_toggles_and_landing_copy \
             tests.test_deployment_safety
 
   docker-build-and-smoke-test:
@@ -525,20 +526,22 @@ jobs:
              echo "$RESPONSE_SAAS" | grep -q 'id="heroPhoneMockup"' && \
              echo "$RESPONSE_SAAS" | grep -q 'id="registro"' && \
              echo "$RESPONSE_SAAS" | grep -q "anuncios con IA" && \
+             echo "$RESPONSE_SAAS" | grep -q "Plan Negocios" && \
+             echo "$RESPONSE_SAAS" | grep -q "copiar y pegar" && \
              echo "$RESPONSE_SAAS" | grep -q "fbq('init', '123456789012345')" && \
              echo "$RESPONSE_SAAS" | grep -q "googletagmanager.com/gtag/js?id=G-CI00000001" && \
              echo "$RESPONSE_SAAS" | grep -q "gtag('config', 'G-CI00000001')"; then
-            echo "PASS: SaaS landing sections, AI listings copy, Meta Pixel, and GA4 verified."
+            echo "PASS: SaaS landing sections, Business/copy-paste copy, AI listings copy, Meta Pixel, and GA4 verified."
           else
-            echo "ERROR: Expected SaaS landing markup, Meta Pixel, or GA4 missing from root response."
+            echo "ERROR: Expected SaaS landing markup, Business/copy-paste copy, Meta Pixel, or GA4 missing from root response."
             docker logs saas-smoke-test | tail -n 50
             exit 1
           fi
 
-          if ! echo "$RESPONSE_SAAS" | grep -qE "heroTabInventory|100 créditos de IA|GTM-PGBXBVXJ|footer-build-(time|sha|env)|WebP"; then
-            echo "PASS: Retired tabs/credit math, technical WebP copy, GTM, and superadmin footer metadata omitted from SaaS root."
+          if ! echo "$RESPONSE_SAAS" | grep -qE "heroTabInventory|100 créditos de IA|GTM-PGBXBVXJ|footer-build-(time|sha|env)|WebP|Plan Equipo|un toque|1 toque"; then
+            echo "PASS: Retired tabs/credit math, legacy Team/1-tap/WebP copy, GTM, and superadmin footer metadata omitted from SaaS root."
           else
-            echo "ERROR: Legacy UI/copy, WebP jargon, GTM, or superadmin footer leaked on SaaS root response."
+            echo "ERROR: Legacy UI/copy, Team/1-tap/WebP jargon, GTM, or superadmin footer leaked on SaaS root response."
             exit 1
           fi
 
