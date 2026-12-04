@@ -5292,3 +5292,35 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 **Description:** Complete fresh `code-reviewer` + live `browser` verification across `1440×900` (above & below fold), `390×844`, `360×800`, and `320×711` (SaaS landing EN/ES, `/platform-admin/plans/`, `/dashboard/`, `/products/<pk>/`), fix any blocking findings, clean up temporary audit data/daemon, and present Step 6 Merge Readiness Packet.
 **Acceptance criteria:**
 - [x] Tier 2 audit passes with zero unresolved `Critical`/`Required`/`Must fix` findings.
+
+---
+
+### Phase 60U: SaaS Google Tag Manager Replacement & Public Funnel Tracking (`feat/saas-google-tag-manager`)
+
+#### Task 313: Settings, `PlatformAnalyticsSettings` GTM Schema, Migration `0044` & Admin
+**Description:** Replace `GA4_ENABLED` / `GA4_MEASUREMENT_ID` in `.env.example` and `config/settings.py` with `SAAS_GTM_ENABLED` & `SAAS_GTM_CONTAINER_ID` (`^GTM-[A-Z0-9]{4,20}$`), update `PlatformAnalyticsSettings` in `inventory/models.py` (`gtm_enabled_override`, `gtm_container_id`, `GTM_CONTAINER_ID_VALIDATOR`) keeping Meta Pixel intact, generate/apply forward Migration `0044_platformanalyticssettings_gtm`, and expose the GTM fields in `PlatformAnalyticsSettingsAdmin` (`inventory/admin.py`).
+**Acceptance criteria:**
+- [ ] `config/settings.py` keeps `GTM_CONTAINER_ID=GTM-PGBXBVXJ` isolated for `storefront` while configuring `SAAS_GTM_ENABLED`/`SAAS_GTM_CONTAINER_ID` in SaaS mode.
+- [ ] Forward Migration `0044_platformanalyticssettings_gtm` cleanly replaces `ga4_*` columns with `gtm_*` columns on `PlatformAnalyticsSettings`.
+
+#### Task 314: Marketing Service, Context Processor, Platform Admin View & Routing
+**Description:** Replace GA4 helpers in `inventory/services/marketing_service.py` with `sanitize_gtm_container_id()`, `resolve_gtm_config()` (0 DB queries when `IS_SAAS_MODE=False`), `update_gtm_settings()`, and `reset_gtm_settings_to_env()`, expose `SAAS_GTM_CONTAINER_ID`/`SAAS_GTM_ENABLED` in `inventory/context_processors.py`, replace `platform_admin_update_ga4_view` & `/platform-admin/marketing/google-analytics/` with `platform_admin_update_gtm_view` & `/platform-admin/marketing/google-tag-manager/` (`inventory/views_platform_admin.py`, `inventory/urls.py`).
+**Acceptance criteria:**
+- [ ] `/platform-admin/marketing/google-tag-manager/` enforces `@platform_admin_required` and `@require_POST` with `.env` fallback and independent GTM vs. Meta Pixel reset.
+- [ ] `resolve_gtm_config()` executes 0 DB queries when `IS_SAAS_MODE=False`.
+
+#### Task 315: 6-Page SaaS GTM Templates, Zero-PII `dataLayer` Funnel Events & Platform Admin UI
+**Description:** Delete `saas/_google_analytics.html`, add guarded `saas/_gtm_head.html` & `saas/_gtm_body.html`, add `{% block extra_body_start %}` in `inventory/templates/inventory/base.html`, mount GTM across all 6 public SaaS templates (`landing.html`, `register.html`, `verify_email_pending.html`, `registration/login.html`, `_legal_base.html`), replace landing `gtag('event', ...)` calls with deduplicated zero-PII `dataLayer.push` events (`view_item`, `generate_lead`, one-shot `sign_up`), and replace `#platformGa4StatusBadge`/`#ga4ConfigSection` with `#platformGtmStatusBadge`/`#gtmConfigSection` in `platform_admin/dashboard.html`.
+**Acceptance criteria:**
+- [ ] All 6 public SaaS routes render official `<head>` + `<body>` `<noscript>` GTM markup strictly when `IS_SAAS_MODE and SAAS_GTM_ENABLED and SAAS_GTM_CONTAINER_ID`.
+- [ ] Zero GTM scripts appear on `storefront/` (including storefront `/login/`) or authenticated workspace routes; Meta Pixel remains untouched.
+
+#### Task 316: Spanish Translations, Test Suite, CI Workflow Sync, Changelog & CLI Quality Gates
+**Description:** Update `locale/es/LC_MESSAGES/django.po` and run `compile_locales`, replace `tests/test_google_analytics.py` with `tests/test_google_tag_manager.py`, update `.github/workflows/ci.yml` (`Gate 3b-2b`, `Gate 6a`, `Gate 6b`), document Phase 60U in `CHANGELOG.md`, and run all CLI quality gates (`ruff`, `check`, `--deploy` in both modes, `makemigrations --check --dry-run`, `compile_locales`, full `manage.py test`).
+**Acceptance criteria:**
+- [ ] All CLI quality gates pass 100% under both `APP_MODE=storefront` and `APP_MODE=saas` with zero `storefront/` modifications.
+
+#### Task 317: Phase 60U Tier 2 Post-Implementation Audit & Merge Readiness Packet
+**Description:** Prepare Tier 1 diff bundle and run fresh `code-reviewer` + live `browser` critique across `1440×900` (above & below fold), `390×844`, `360×800`, and `320×711` on SaaS `/`, `/register/`, `/login/`, `/privacy/`, `/terms/`, and `/platform-admin/` (EN & ES), fix any blocking findings, clean up disposable audit data/daemon, and present Step 6 Merge Readiness Packet for user approval.
+**Acceptance criteria:**
+- [ ] Tier 2 `code-reviewer` + 4-viewport live `browser` audit passes with zero unresolved `Critical`/`Required`/`Must fix` findings.
