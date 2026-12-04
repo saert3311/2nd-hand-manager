@@ -1383,36 +1383,40 @@
 
         // ClauseGuard Policy Compliance Advisory Display
         if (intakeComplianceAlert) {
-          const verdict = (data.compliance_verdict || 'approved').toLowerCase();
-          const riskScore = parseInt(data.compliance_risk_score || 0, 10) || 0;
-          const flags = Array.isArray(data.compliance_flags) ? data.compliance_flags : [];
-          if (verdict !== 'approved' || flags.length > 0) {
-            if (verdict === 'rejected') {
-              intakeComplianceAlert.className = 'mt-2.5 p-2.5 sm:p-3 rounded-xl border border-rose-300 bg-rose-50 text-rose-900 text-xs sm:text-sm space-y-1.5 min-w-0';
-              if (intakeComplianceBadge) intakeComplianceBadge.textContent = "🚫 {% trans 'ClauseGuard Policy Risk' %}";
-              if (intakeComplianceRisk) {
-                intakeComplianceRisk.className = 'font-mono text-xs font-bold px-2 py-0.5 rounded-full bg-rose-200 text-rose-950 shrink-0';
-                intakeComplianceRisk.textContent = `{% trans 'Risk' %} ${riskScore}/100`;
-              }
-            } else {
-              intakeComplianceAlert.className = 'mt-2.5 p-2.5 sm:p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-xs sm:text-sm space-y-1.5 min-w-0';
-              if (intakeComplianceBadge) intakeComplianceBadge.textContent = "🛡️ {% trans 'ClauseGuard Platform Advisory' %}";
-              if (intakeComplianceRisk) {
-                intakeComplianceRisk.className = 'font-mono text-xs font-bold px-2 py-0.5 rounded-full bg-amber-200 text-amber-950 shrink-0';
-                intakeComplianceRisk.textContent = `{% trans 'Risk' %} ${riskScore}/100`;
-              }
-            }
-            if (intakeComplianceFlagsList) {
-              intakeComplianceFlagsList.innerHTML = '';
-              flags.forEach(flag => {
-                const li = document.createElement('li');
-                li.textContent = flag;
-                intakeComplianceFlagsList.appendChild(li);
-              });
-            }
-            intakeComplianceAlert.classList.remove('hidden');
-          } else {
+          if (data.compliance_disabled || {% if can_use_initial_policy %}false{% else %}true{% endif %}) {
             intakeComplianceAlert.classList.add('hidden');
+          } else {
+            const verdict = (data.compliance_verdict || 'approved').toLowerCase();
+            const riskScore = parseInt(data.compliance_risk_score || 0, 10) || 0;
+            const flags = Array.isArray(data.compliance_flags) ? data.compliance_flags : [];
+            if (verdict !== 'approved' || flags.length > 0) {
+              if (verdict === 'rejected') {
+                intakeComplianceAlert.className = 'mt-2.5 p-2.5 sm:p-3 rounded-xl border border-rose-300 bg-rose-50 text-rose-900 text-xs sm:text-sm space-y-1.5 min-w-0';
+                if (intakeComplianceBadge) intakeComplianceBadge.textContent = "🚫 {% trans 'ClauseGuard Policy Risk' %}";
+                if (intakeComplianceRisk) {
+                  intakeComplianceRisk.className = 'font-mono text-xs font-bold px-2 py-0.5 rounded-full bg-rose-200 text-rose-950 shrink-0';
+                  intakeComplianceRisk.textContent = `{% trans 'Risk' %} ${riskScore}/100`;
+                }
+              } else {
+                intakeComplianceAlert.className = 'mt-2.5 p-2.5 sm:p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-xs sm:text-sm space-y-1.5 min-w-0';
+                if (intakeComplianceBadge) intakeComplianceBadge.textContent = "🛡️ {% trans 'ClauseGuard Platform Advisory' %}";
+                if (intakeComplianceRisk) {
+                  intakeComplianceRisk.className = 'font-mono text-xs font-bold px-2 py-0.5 rounded-full bg-amber-200 text-amber-950 shrink-0';
+                  intakeComplianceRisk.textContent = `{% trans 'Risk' %} ${riskScore}/100`;
+                }
+              }
+              if (intakeComplianceFlagsList) {
+                intakeComplianceFlagsList.innerHTML = '';
+                flags.forEach(flag => {
+                  const li = document.createElement('li');
+                  li.textContent = flag;
+                  intakeComplianceFlagsList.appendChild(li);
+                });
+              }
+              intakeComplianceAlert.classList.remove('hidden');
+            } else {
+              intakeComplianceAlert.classList.add('hidden');
+            }
           }
         }
 
