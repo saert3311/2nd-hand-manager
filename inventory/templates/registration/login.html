@@ -4,10 +4,13 @@
 {% block title %}{% trans "Sign In" %} — {{ SAAS_BRAND_NAME|default:"Rápido Pack" }}{% endblock %}
 
 {% block extra_head %}
+{% include "saas/_gtm_head.html" %}
 {% if TURNSTILE_ENABLED %}
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 {% endif %}
 {% endblock %}
+
+{% block extra_body_start %}{% include "saas/_gtm_body.html" %}{% endblock %}
 
 {% block content %}
 <div class="min-h-[70vh] flex flex-col justify-center items-center py-6 px-3 sm:px-4">

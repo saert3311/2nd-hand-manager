@@ -40,12 +40,13 @@
     }
   </style>
   {% include "saas/_meta_pixel.html" %}
-  {% include "saas/_google_analytics.html" %}
+  {% include "saas/_gtm_head.html" %}
   {% if TURNSTILE_ENABLED %}
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   {% endif %}
 </head>
 <body class="min-h-full flex flex-col bg-white text-[#0D1B3E] antialiased">
+  {% include "saas/_gtm_body.html" %}
 
   <a href="#main-content"
      class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2.5 focus:bg-[#3FE8A3] focus:text-[#0D1B3E] focus:font-bold focus:rounded-lg focus:shadow-lg">
@@ -774,11 +775,11 @@
 
   <script>
     (function () {
-      // 0. Guarded Meta Pixel & GA4 Landing Funnel Events (non-PII, deduplicated per page load)
+      // 0. Guarded Meta Pixel & GTM dataLayer Landing Funnel Events (non-PII, deduplicated per page load)
       let metaViewContentSent = false;
-      let ga4ViewItemSent = false;
+      let gtmViewItemSent = false;
       let metaLeadSent = false;
-      let ga4LeadSent = false;
+      let gtmLeadSent = false;
 
       function trackLandingViewOnce(sourceCategory) {
         const categoryLabel = sourceCategory || 'landing_engagement';
@@ -789,9 +790,10 @@
             content_category: categoryLabel,
           });
         }
-        if (!ga4ViewItemSent && typeof window.gtag === 'function') {
-          ga4ViewItemSent = true;
-          window.gtag('event', 'view_item', {
+        if (!gtmViewItemSent && window.__SAAS_GTM_ENABLED && Array.isArray(window.dataLayer)) {
+          gtmViewItemSent = true;
+          window.dataLayer.push({
+            event: 'view_item',
             item_name: 'saas_landing_value',
             item_category: categoryLabel,
           });
@@ -806,9 +808,10 @@
             content_name: leadSource,
           });
         }
-        if (!ga4LeadSent && typeof window.gtag === 'function') {
-          ga4LeadSent = true;
-          window.gtag('event', 'generate_lead', {
+        if (!gtmLeadSent && window.__SAAS_GTM_ENABLED && Array.isArray(window.dataLayer)) {
+          gtmLeadSent = true;
+          window.dataLayer.push({
+            event: 'generate_lead',
             lead_source: leadSource,
           });
         }
