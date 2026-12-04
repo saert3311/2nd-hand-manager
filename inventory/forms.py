@@ -30,6 +30,7 @@ from .models import (
     normalize_optional_phone,
     validate_optional_phone,
 )
+from .services.compliance_service import sanitize_policy_keywords
 from .services.origin_service import build_intake_origin_choices, parse_origin_token
 from .services.turnstile_service import verify_turnstile_token
 
@@ -246,6 +247,11 @@ class ProductIntakeForm(forms.ModelForm):
         label=_("Estimated Resale Price (€)"),
         widget=forms.HiddenInput(attrs={"id": "id_estimated_resale_price"}),
     )
+    ai_policy_keywords = forms.CharField(
+        required=False,
+        label=_("AI Policy Keywords"),
+        widget=forms.HiddenInput(attrs={"id": "id_ai_policy_keywords"}),
+    )
 
     origin = forms.ChoiceField(
         choices=(),
@@ -276,7 +282,11 @@ class ProductIntakeForm(forms.ModelForm):
             "ai_title",
             "estimated_retail_price",
             "estimated_resale_price",
+            "ai_policy_keywords",
         ]
+
+    def clean_ai_policy_keywords(self):
+        return sanitize_policy_keywords(self.cleaned_data.get("ai_policy_keywords"))
 
     def __init__(self, *args, organization=None, can_use_pallets=None, **kwargs):
         super().__init__(*args, **kwargs)
