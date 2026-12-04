@@ -377,8 +377,8 @@ class Phase60KSaaSLandingCopyTests(TestCase):
         sub.save(update_fields=["plan"])
         self.assertFalse(has_feature(pro_org, "ai_web_search"))
 
-        # 2. Landing EN checks: no Wallapop/Vinted, ready-to-publish 1-tap positioning (no 'manual'/'copy and paste' framing),
-        #    Pro vs Team cards, Free Trial checks, FAQ #1 non-bot transparency
+        # 2. Landing EN checks: no Wallapop/Vinted, ready to copy & paste in your favorite Marketplace (no 'manual'/'by hand' framing),
+        #    Pro vs Business cards, Free Trial checks, FAQ #1 non-bot transparency
         resp_en = self.client.get("/", HTTP_ACCEPT_LANGUAGE="en")
         self.assertEqual(resp_en.status_code, 200)
         html_en = resp_en.content.decode("utf-8")
@@ -388,33 +388,36 @@ class Phase60KSaaSLandingCopyTests(TestCase):
         self.assertNotIn("manual 1-tap copy", html_en.lower())
         self.assertNotIn("manual paste", html_en.lower())
         self.assertNotIn("by hand", html_en.lower())
+        self.assertNotIn("1-tap", html_en.lower())
+        self.assertNotIn("one tap", html_en.lower())
         self.assertIn("Marketplaces", html_en)
         self.assertIn("sell on Marketplaces without bots or account blocks", html_en)
-        self.assertIn("1-tap ready listing kit for any Marketplace", html_en)
-        self.assertIn("so you grab the kit in 1 tap and publish", html_en)
+        self.assertIn("Ready to copy &amp; paste in your favorite Marketplace", html_en)
+        self.assertIn("so you simply copy and paste into your favorite Marketplace", html_en)
         self.assertIn("AI photo identification &amp; structured listing copy", html_en)
         self.assertIn("Mobile photos compressed &amp; ready to upload", html_en)
         self.assertNotIn("webp", html_en.lower())
         self.assertIn("tailored marketplace copy, and policy checks", html_en)
 
-        # Ensure Web Research is disabled (Not included) on Pro card and enabled (Included) on Team card
+        # Ensure Web Research & Web Push are disabled (Not included) on Pro card and enabled (Included) on Business card
         pro_card_start = html_en.index("Pro Plan")
-        team_card_start = html_en.index("Team Plan")
-        pro_card_html = html_en[pro_card_start:team_card_start]
-        team_card_html = html_en[team_card_start:]
+        business_card_start = html_en.index("Business Plan")
+        pro_card_html = html_en[pro_card_start:business_card_start]
+        business_card_html = html_en[business_card_start:]
         self.assertIn("Not included:", pro_card_html)
         self.assertIn("AI Web Research", pro_card_html)
-        self.assertIn("Included:", team_card_html)
-        self.assertIn("AI Web Research", team_card_html)
+        self.assertIn("Included:", business_card_html)
+        self.assertIn("AI Web Research", business_card_html)
 
-        # 3. Landing ES checks: Spanish positioning, zero Wallapop/Vinted, zero 'manual'/'a mano'/'copiar y pegar',
-        #    Pro vs Team alignment
+        # 3. Landing ES checks: Spanish positioning, zero Wallapop/Vinted, zero 'manual'/'a mano'/'un toque',
+        #    Pro vs Business (Negocios) alignment
         resp_es = self.client.get("/", HTTP_ACCEPT_LANGUAGE="es")
         self.assertEqual(resp_es.status_code, 200)
         html_es = resp_es.content.decode("utf-8")
         self.assertNotIn("wallapop", html_es.lower())
         self.assertNotIn("vinted", html_es.lower())
-        self.assertNotIn("copiar y pegar", html_es.lower())
+        self.assertNotIn("un toque", html_es.lower())
+        self.assertNotIn("1 toque", html_es.lower())
         self.assertIn("Fotos desde el móvil ligeras y listas para subir", html_es)
         self.assertNotIn("webp", html_es.lower())
         self.assertNotIn("pegado manual", html_es.lower())
@@ -423,8 +426,10 @@ class Phase60KSaaSLandingCopyTests(TestCase):
         self.assertNotIn("100 % manual", html_es.lower())
         self.assertIn("Herramienta ligera y directa", html_es)
         self.assertIn("vende en Marketplaces sin bots ni bloqueos", html_es)
-        self.assertIn("Kit completo listo para publicar en cualquier Marketplace con 1 toque", html_es)
-        self.assertIn("nunca conecta bots automatizados", html_es)
+        self.assertIn("Listo para copiar y pegar en tu Marketplace favorito", html_es)
+        self.assertIn("Plan Negocios", html_es)
+        self.assertNotIn("Plan Equipo", html_es)
+        self.assertIn("nunca conecta bots automáticos", html_es)
         self.assertIn("Identificación de fotos con IA y redacción estructurada de anuncios", html_es)
         self.assertIn("referencias de precio, textos por marketplace y control de políticas", html_es)
 
