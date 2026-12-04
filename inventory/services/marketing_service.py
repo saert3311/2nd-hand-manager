@@ -8,7 +8,7 @@ from django.utils.translation import gettext as _
 from ..models import META_PIXEL_CONFIG_CACHE_KEY, PlatformAnalyticsSettings
 
 META_PIXEL_ID_RE = re.compile(r"^[0-9]{5,25}$")
-GA4_MEASUREMENT_ID_RE = re.compile(r"^G-[A-Z0-9]{6,20}$")
+GTM_CONTAINER_ID_RE = re.compile(r"^GTM-[A-Z0-9]{4,20}$")
 META_PIXEL_CACHE_TTL_SECONDS = 300
 
 
@@ -18,23 +18,23 @@ def sanitize_meta_pixel_id(raw_value: str | None) -> str:
     return cleaned if META_PIXEL_ID_RE.fullmatch(cleaned) else ""
 
 
-def sanitize_ga4_measurement_id(raw_value: str | None) -> str:
-    """Return stripped uppercase GA4 Measurement ID matching G-[A-Z0-9]{6,20}, else ''."""
+def sanitize_gtm_container_id(raw_value: str | None) -> str:
+    """Return stripped uppercase GTM Container ID matching GTM-[A-Z0-9]{4,20}, else ''."""
     cleaned = str(raw_value or "").strip().upper()
-    return cleaned if GA4_MEASUREMENT_ID_RE.fullmatch(cleaned) else ""
+    return cleaned if GTM_CONTAINER_ID_RE.fullmatch(cleaned) else ""
 
 
 def _get_cached_db_pixel_snapshot() -> dict:
-    """Fetch singleton analytics DB overrides (Meta Pixel + GA4) using short-lived cache."""
+    """Fetch singleton analytics DB overrides (Meta Pixel + GTM) using short-lived cache."""
     cached = cache.get(META_PIXEL_CONFIG_CACHE_KEY)
-    if isinstance(cached, dict) and "db_ga4_measurement_id" in cached:
+    if isinstance(cached, dict) and "db_gtm_container_id" in cached:
         return cached
     row = PlatformAnalyticsSettings.objects.filter(singleton_key="default").first()
     snapshot = {
         "db_pixel_id": sanitize_meta_pixel_id(row.meta_pixel_id) if row else "",
         "db_enabled_override": row.meta_pixel_enabled_override if row else None,
-        "db_ga4_measurement_id": sanitize_ga4_measurement_id(row.ga4_measurement_id) if row else "",
-        "db_ga4_enabled_override": row.ga4_enabled_override if row else None,
+        "db_gtm_container_id": sanitize_gtm_container_id(row.gtm_container_id) if row else "",
+        "db_gtm_enabled_override": row.gtm_enabled_override if row else None,
         "updated_at": row.updated_at if row else None,
     }
     cache.set(META_PIXEL_CONFIG_CACHE_KEY, snapshot, META_PIXEL_CACHE_TTL_SECONDS)
@@ -117,18 +117,18 @@ def resolve_meta_pixel_config() -> dict:
     )
 
 
-def resolve_ga4_config() -> dict:
+def resolve_gtm_config() -> dict:
     """
-    Resolve effective SaaS Google Analytics 4 configuration combining cached DB overrides
+    Resolve effective SaaS Google Tag Manager configuration combining cached DB overrides
     with live .env defaults. Always returns inactive on APP_MODE=storefront with zero DB queries.
     """
     return _resolve_tracking_channel(
-        id_key="measurement_id",
-        env_enabled_setting="GA4_ENABLED",
-        env_id_setting="GA4_MEASUREMENT_ID",
-        sanitizer=sanitize_ga4_measurement_id,
-        db_id_key="db_ga4_measurement_id",
-        db_enabled_key="db_ga4_enabled_override",
+        id_key="container_id",
+        env_enabled_setting="SAAS_GTM_ENABLED",
+        env_id_setting="SAAS_GTM_CONTAINER_ID",
+        sanitizer=sanitize_gtm_container_id,
+        db_id_key="db_gtm_container_id",
+        db_enabled_key="db_gtm_enabled_override",
     )
 
 
@@ -162,23 +162,23 @@ def update_meta_pixel_settings(
     )
 
 
-def update_ga4_settings(
+def update_gtm_settings(
     *,
     enabled: bool,
-    raw_measurement_id: str | None,
+    raw_container_id: str | None,
     user=None,
 ) -> PlatformAnalyticsSettings:
-    """Validate and persist Google Analytics 4 enable toggle and optional Measurement ID override."""
-    raw_cleaned = str(raw_measurement_id or "").strip().upper()
-    sanitized = sanitize_ga4_measurement_id(raw_cleaned)
+    """Validate and persist Google Tag Manager enable toggle and optional Container ID override."""
+    raw_cleaned = str(raw_container_id or "").strip().upper()
+    sanitized = sanitize_gtm_container_id(raw_cleaned)
     if raw_cleaned and not sanitized:
         raise ValidationError(
-            _("Google Analytics Measurement ID must start with 'G-' followed by 6 to 20 letters or numbers.")
+            _("Google Tag Manager Container ID must start with 'GTM-' followed by 4 to 20 letters or numbers.")
         )
     return _save_analytics_override(
         user=user,
-        ga4_enabled_override=bool(enabled),
-        ga4_measurement_id=sanitized,
+        gtm_enabled_override=bool(enabled),
+        gtm_container_id=sanitized,
     )
 
 
@@ -187,6 +187,6 @@ def reset_meta_pixel_settings_to_env(*, user=None) -> PlatformAnalyticsSettings:
     return _save_analytics_override(user=user, meta_pixel_enabled_override=None, meta_pixel_id="")
 
 
-def reset_ga4_settings_to_env(*, user=None) -> PlatformAnalyticsSettings:
-    """Clear GA4 DB overrides so Google Analytics falls back strictly to .env configuration."""
-    return _save_analytics_override(user=user, ga4_enabled_override=None, ga4_measurement_id="")
+def reset_gtm_settings_to_env(*, user=None) -> PlatformAnalyticsSettings:
+    """Clear GTM DB overrides so Google Tag Manager falls back strictly to .env configuration."""
+    return _save_analytics_override(user=user, gtm_enabled_override=None, gtm_container_id="")

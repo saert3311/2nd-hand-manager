@@ -55,7 +55,7 @@ from .views_platform_admin import (
     platform_admin_org_status_view,
     platform_admin_set_member_password_view,
     platform_admin_update_entitlements_view,
-    platform_admin_update_ga4_view,
+    platform_admin_update_gtm_view,
     platform_admin_update_member_email_view,
     platform_admin_update_meta_pixel_view,
 )
@@ -143,9 +143,9 @@ urlpatterns = [
         name="platform_admin_update_meta_pixel",
     ),
     path(
-        "platform-admin/marketing/google-analytics/",
-        platform_admin_update_ga4_view,
-        name="platform_admin_update_ga4",
+        "platform-admin/marketing/google-tag-manager/",
+        platform_admin_update_gtm_view,
+        name="platform_admin_update_gtm",
     ),
     path(
         "platform-admin/organizations/<int:org_id>/",

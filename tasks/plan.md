@@ -1449,3 +1449,24 @@ Implement [`docs/prds/PRD-plan-toggles-and-landing-copy.md`](file:///C:/Users/Jo
    - Update Business/Negocios naming and replace all `"1-tap"` / `"one tap"` / `"un toque"` landing strings cleanly; hide dashboard/intake/detail compliance widgets when `can_use_compliance=False` (with safe JS fallback on `?tab=compliance`) and hide `#status-history-disclosure` when `can_use_product_audit_log=False`.
 4. **Spanish Translations, Tests, Changelog & Tier 2 Audit (`locale/es/LC_MESSAGES/django.po`, `tests/test_plan_toggles_and_landing_copy.py`, `tests/test_ai_photo_limit_and_landing.py`, `tests/test_saas_auth.py`, `CHANGELOG.md`):**
    - Compile `.mo` catalog, pass all CLI quality gates (`APP_MODE=saas` and `storefront`), and complete Tier 2 `code-reviewer` + live `browser` critique across `1440×900`, `390×844`, `360×800`, and `320×711`.
+
+---
+
+## Phase 60U: SaaS Google Tag Manager Replacement & Public Funnel Tracking (`feat/saas-google-tag-manager`)
+
+### Overview
+Implement [`docs/prds/PRD-saas-google-tag-manager.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/saas_landing_page_updates/docs/prds/PRD-saas-google-tag-manager.md) (`SPEC.md` item 78) on `feat/saas-google-tag-manager`, replacing direct SaaS GA4 (`gtag.js`) with live-configurable Google Tag Manager (`GTM-XXXXXXX`) across all 6 public SaaS pages while keeping Meta Pixel and `storefront/` (`GTM-PGBXBVXJ`) completely isolated.
+
+### Implementation Sequence
+1. **Settings, Domain Model, Migration `0044` & Admin (`.env.example`, `config/settings.py`, `inventory/models.py`, Migration `0044`, `inventory/admin.py`):**
+   - Replace `GA4_ENABLED`/`GA4_MEASUREMENT_ID` with `SAAS_GTM_ENABLED` & sanitized `SAAS_GTM_CONTAINER_ID` (`^GTM-[A-Z0-9]{4,20}$`), keeping `GTM_CONTAINER_ID` intact for storefront isolation.
+   - Replace `ga4_enabled_override`/`ga4_measurement_id` on `PlatformAnalyticsSettings` with `gtm_enabled_override` and `gtm_container_id` via forward Migration `0044_platformanalyticssettings_gtm`, and expose them in `PlatformAnalyticsSettingsAdmin`.
+2. **Service, Context Processor, View & Routing (`inventory/services/marketing_service.py`, `inventory/context_processors.py`, `inventory/views_platform_admin.py`, `inventory/urls.py`):**
+   - Replace GA4 resolvers/mutators with `sanitize_gtm_container_id()`, `resolve_gtm_config()`, `update_gtm_settings()`, and `reset_gtm_settings_to_env()` (0 DB queries when `IS_SAAS_MODE=False`).
+   - Expose `SAAS_GTM_CONTAINER_ID` / `SAAS_GTM_ENABLED` in `saas_context`, pass `gtm_config` to `/platform-admin/`, and replace `POST /platform-admin/marketing/google-analytics/` with `POST /platform-admin/marketing/google-tag-manager/` (`platform_admin_update_gtm`).
+3. **Templates, 6-Page GTM Embeds & Zero-PII `dataLayer` (`_gtm_head.html`, `_gtm_body.html`, `base.html`, `landing.html`, `register.html`, `verify_email_pending.html`, `login.html`, `_legal_base.html`, `platform_admin/dashboard.html`):**
+   - Remove `saas/_google_analytics.html`, add guarded `saas/_gtm_head.html` & `saas/_gtm_body.html` + `{% block extra_body_start %}` in `base.html`, mount across all 6 public SaaS routes, convert landing/signup funnel events to zero-PII `dataLayer.push(...)` (`view_item`, `generate_lead`, one-shot `sign_up`), and replace `#platformGa4StatusBadge`/`#ga4ConfigSection` with `#platformGtmStatusBadge`/`#gtmConfigSection`.
+4. **Spanish Translations, Automated Tests, CI Sync & Changelog (`locale/es/LC_MESSAGES/django.po`, `tests/test_google_tag_manager.py`, `.github/workflows/ci.yml`, `CHANGELOG.md`):**
+   - Translate GTM strings and compile `.mo`, replace `tests/test_google_analytics.py` with comprehensive `tests/test_google_tag_manager.py`, sync `ci.yml` (`Gate 3b-2b`, `Gate 6a`, `Gate 6b`), and pass all CLI quality gates.
+5. **Tier 2 Post-Implementation Audit & Merge Readiness Packet (`.agents/skills/post-impl-audit/SKILL.md`):**
+   - Complete fresh `code-reviewer` + live `browser` critique across `1440×900`, `390×844`, `360×800`, and `320×711` on `/`, `/register/`, `/login/`, `/privacy/`, `/terms/`, and `/platform-admin/`, resolve any findings, clean up audit artifacts, and present Merge Readiness Packet for user approval.

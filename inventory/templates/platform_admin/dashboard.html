@@ -27,16 +27,16 @@
           📊 {% trans "Meta Pixel: Not configured" %}
         {% endif %}
       </span>
-      <span id="platformGa4StatusBadge"
-            class="inline-flex flex-wrap items-center gap-1.5 max-w-full px-3 py-2 min-h-[44px] rounded-xl border text-xs font-bold {% if ga4_config.active %}bg-[#3FE8A3]/25 text-[#0D1B3E] border-[#12B3B0]/50{% elif not IS_SAAS_MODE %}bg-slate-100 text-[#4A5568] border-slate-300{% elif not ga4_config.enabled %}bg-amber-50 text-amber-900 border-amber-300{% else %}bg-slate-100 text-[#4A5568] border-slate-300{% endif %}">
-        {% if ga4_config.active %}
-          📈 {% trans "GA4: Active" %} <span class="break-all">({{ ga4_config.measurement_id }})</span>
+      <span id="platformGtmStatusBadge"
+            class="inline-flex flex-wrap items-center gap-1.5 max-w-full px-3 py-2 min-h-[44px] rounded-xl border text-xs font-bold {% if gtm_config.active %}bg-[#3FE8A3]/25 text-[#0D1B3E] border-[#12B3B0]/50{% elif not IS_SAAS_MODE %}bg-slate-100 text-[#4A5568] border-slate-300{% elif not gtm_config.enabled %}bg-amber-50 text-amber-900 border-amber-300{% else %}bg-slate-100 text-[#4A5568] border-slate-300{% endif %}">
+        {% if gtm_config.active %}
+          🏷️ {% trans "GTM: Active" %} <span class="break-all">({{ gtm_config.container_id }})</span>
         {% elif not IS_SAAS_MODE %}
-          📈 {% trans "GA4: SaaS Only" %}
-        {% elif not ga4_config.enabled %}
-          ⏸️ {% trans "GA4: Disabled" %}
+          🏷️ {% trans "GTM: SaaS Only" %}
+        {% elif not gtm_config.enabled %}
+          ⏸️ {% trans "GTM: Disabled" %}
         {% else %}
-          📈 {% trans "GA4: Not configured" %}
+          🏷️ {% trans "GTM: Not configured" %}
         {% endif %}
       </span>
       <span id="platformTurnstileStatusBadge"
@@ -170,21 +170,21 @@
     </form>
   </section>
 
-  <!-- Google Analytics 4 (GA4) Measurement ID & Enable/Disable Control Card -->
-  <section id="ga4ConfigSection" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3 min-w-0 max-w-full">
+  <!-- Google Tag Manager (GTM) Container ID & Enable/Disable Control Card -->
+  <section id="gtmConfigSection" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3 min-w-0 max-w-full">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
       <div class="min-w-0">
-        <h2 class="text-base font-bold text-[#0D1B3E]">📈 {% trans "SaaS Landing Google Analytics (GA4)" %}</h2>
+        <h2 class="text-base font-bold text-[#0D1B3E]">🏷️ {% trans "SaaS Google Tag Manager (GTM)" %}</h2>
         <p class="text-xs text-[#4A5568]">
-          {% trans "Configure the GA4 Measurement ID and toggle tracking on or off without restarting the server." %}
+          {% trans "Configure the GTM Container ID for public SaaS pages and toggle tracking on or off without restarting the server." %}
         </p>
       </div>
       <span class="self-start sm:self-auto px-2.5 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-[#F7FAFC] text-[#4A5568] shrink-0">
-        {% if ga4_config.source == 'platform_admin' %}
+        {% if gtm_config.source == 'platform_admin' %}
           {% trans "Source: Platform Admin" %}
-        {% elif ga4_config.source == 'env' %}
+        {% elif gtm_config.source == 'env' %}
           {% trans "Source: .env fallback" %}
-        {% elif ga4_config.source == 'storefront_disabled' %}
+        {% elif gtm_config.source == 'storefront_disabled' %}
           {% trans "Suppressed in Storefront mode" %}
         {% else %}
           {% trans "Source: Not set" %}
@@ -194,58 +194,58 @@
 
     {% if not IS_SAAS_MODE %}
     <div class="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-900 font-medium">
-      {% trans "Google Analytics only loads when APP_MODE=saas. Values edited from SaaS mode take effect immediately there." %}
+      {% trans "Google Tag Manager for SaaS only loads when APP_MODE=saas. Values edited from SaaS mode take effect immediately there." %}
     </div>
     {% endif %}
 
-    <form method="post" action="{% url 'inventory:platform_admin_update_ga4' %}" class="space-y-3">
+    <form method="post" action="{% url 'inventory:platform_admin_update_gtm' %}" class="space-y-3">
       {% csrf_token %}
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
         <div class="lg:col-span-5 min-w-0">
-          <label for="id_ga4_measurement_id" class="block text-xs font-bold text-[#0D1B3E] mb-1">
-            {% trans "GA4 Measurement ID" %}
+          <label for="id_gtm_container_id" class="block text-xs font-bold text-[#0D1B3E] mb-1">
+            {% trans "GTM Container ID" %}
           </label>
           <input type="text"
-                 id="id_ga4_measurement_id"
-                 name="ga4_measurement_id"
-                 pattern="[Gg]-[A-Za-z0-9]{6,20}"
+                 id="id_gtm_container_id"
+                 name="gtm_container_id"
+                 pattern="[Gg][Tt][Mm]-[A-Za-z0-9]{4,20}"
                  maxlength="32"
                  autocomplete="off"
                  autocapitalize="characters"
                  spellcheck="false"
-                 title="{% trans 'Format: G- followed by 6 to 20 letters or numbers (e.g. G-XXXXXXXXXX)' %}"
-                 value="{{ ga4_config.db_measurement_id|default:'' }}"
-                 placeholder="{% if ga4_config.env_measurement_id %}{{ ga4_config.env_measurement_id }} (.env){% else %}G-XXXXXXXXXX{% endif %}"
+                 title="{% trans 'Format: GTM- followed by 4 to 20 letters or numbers (e.g. GTM-XXXXXXX)' %}"
+                 value="{{ gtm_config.db_container_id|default:'' }}"
+                 placeholder="{% if gtm_config.env_container_id %}{{ gtm_config.env_container_id }} (.env){% else %}GTM-XXXXXXX{% endif %}"
                  class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm font-mono text-[#0D1B3E] bg-[#F7FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#12B3B0]">
         </div>
 
         <div class="lg:col-span-4 min-w-0">
-          <label for="id_ga4_enabled"
+          <label for="id_gtm_enabled"
                  class="flex items-center gap-2.5 px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-200 bg-[#F7FAFC] cursor-pointer select-none">
             <input type="checkbox"
-                   id="id_ga4_enabled"
-                   name="ga4_enabled"
+                   id="id_gtm_enabled"
+                   name="gtm_enabled"
                    value="on"
-                   {% if ga4_config.enabled %}checked{% endif %}
+                   {% if gtm_config.enabled %}checked{% endif %}
                    class="w-4 h-4 rounded border-slate-300 text-[#0A7B79] focus:ring-[#12B3B0] shrink-0">
             <span class="text-xs sm:text-sm font-bold text-[#0D1B3E] break-words">
-              {% trans "Enable Google Analytics tracking" %}
+              {% trans "Enable Google Tag Manager" %}
             </span>
           </label>
         </div>
 
         <div class="lg:col-span-3 min-w-0 flex flex-wrap xl:flex-nowrap items-center justify-end gap-2">
           <button type="submit"
-                  id="saveGa4Btn"
+                  id="saveGtmBtn"
                   class="flex-1 sm:flex-none px-4 py-2.5 min-h-[44px] rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] text-xs sm:text-sm font-extrabold transition-colors whitespace-nowrap">
-            {% trans "Save GA4" %}
+            {% trans "Save GTM" %}
           </button>
-          {% if ga4_config.source == 'platform_admin' %}
+          {% if gtm_config.source == 'platform_admin' %}
           <button type="submit"
                   name="action"
                   value="reset"
                   formnovalidate
-                  id="resetGa4Btn"
+                  id="resetGtmBtn"
                   class="flex-1 sm:flex-none px-3 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-[#4A5568] text-xs font-bold transition-colors whitespace-nowrap">
             {% trans "Use .env" %}
           </button>

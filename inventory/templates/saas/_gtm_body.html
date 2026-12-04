@@ -1,0 +1,5 @@
+{% if IS_SAAS_MODE and SAAS_GTM_ENABLED and SAAS_GTM_CONTAINER_ID %}
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id={{ SAAS_GTM_CONTAINER_ID|urlencode }}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+{% endif %}
