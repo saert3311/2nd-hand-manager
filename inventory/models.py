@@ -3412,9 +3412,9 @@ META_PIXEL_ID_VALIDATOR = RegexValidator(
     regex=r"^[0-9]{5,25}$",
     message=_("Enter a valid numeric Meta Pixel Tag ID (5 to 25 digits)."),
 )
-GA4_MEASUREMENT_ID_VALIDATOR = RegexValidator(
-    regex=r"^G-[A-Z0-9]{6,20}$",
-    message=_("Enter a valid Google Analytics 4 Measurement ID (e.g. G-XXXXXXXXXX)."),
+GTM_CONTAINER_ID_VALIDATOR = RegexValidator(
+    regex=r"^GTM-[A-Z0-9]{4,20}$",
+    message=_("Enter a valid Google Tag Manager Container ID (e.g. GTM-XXXXXXX)."),
 )
 
 
@@ -3443,21 +3443,21 @@ class PlatformAnalyticsSettings(models.Model):
         verbose_name=_("Meta Pixel Tag ID"),
         help_text=_("Numeric Meta Pixel Tag ID (5–25 digits). Leave blank to inherit the .env META_PIXEL_ID setting."),
     )
-    ga4_enabled_override = models.BooleanField(
+    gtm_enabled_override = models.BooleanField(
         null=True,
         blank=True,
         default=None,
-        verbose_name=_("Google Analytics (GA4) Enabled Override"),
-        help_text=_("Leave unset (Unknown) to inherit the .env GA4_ENABLED setting."),
+        verbose_name=_("Google Tag Manager (GTM) Enabled Override"),
+        help_text=_("Leave unset (Unknown) to inherit the .env SAAS_GTM_ENABLED setting."),
     )
-    ga4_measurement_id = models.CharField(
+    gtm_container_id = models.CharField(
         max_length=32,
         blank=True,
         default="",
-        validators=[GA4_MEASUREMENT_ID_VALIDATOR],
-        verbose_name=_("Google Analytics (GA4) Measurement ID"),
+        validators=[GTM_CONTAINER_ID_VALIDATOR],
+        verbose_name=_("Google Tag Manager (GTM) Container ID"),
         help_text=_(
-            "GA4 Measurement ID (e.g. G-XXXXXXXXXX). Leave blank to inherit the .env GA4_MEASUREMENT_ID setting."
+            "GTM Container ID (e.g. GTM-XXXXXXX). Leave blank to inherit the .env SAAS_GTM_CONTAINER_ID setting."
         ),
     )
     updated_by = models.ForeignKey(
@@ -3478,12 +3478,12 @@ class PlatformAnalyticsSettings(models.Model):
         return (
             f"PlatformAnalyticsSettings("
             f"pixel={self.meta_pixel_id or 'env-fallback'}, "
-            f"ga4={self.ga4_measurement_id or 'env-fallback'})"
+            f"gtm={self.gtm_container_id or 'env-fallback'})"
         )
 
     def _normalize_tracking_ids(self):
         self.meta_pixel_id = (self.meta_pixel_id or "").strip()
-        self.ga4_measurement_id = (self.ga4_measurement_id or "").strip().upper()
+        self.gtm_container_id = (self.gtm_container_id or "").strip().upper()
 
     def clean_fields(self, exclude=None):
         self._normalize_tracking_ids()

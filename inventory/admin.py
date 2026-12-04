@@ -1792,8 +1792,8 @@ class PlatformAnalyticsSettingsAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
         "singleton_key",
         "meta_pixel_enabled_override",
         "meta_pixel_id",
-        "ga4_enabled_override",
-        "ga4_measurement_id",
+        "gtm_enabled_override",
+        "gtm_container_id",
         "updated_by",
         "updated_at",
     )

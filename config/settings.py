@@ -390,19 +390,19 @@ elif MAILJET_API_KEY and MAILJET_SECRET_KEY:
 else:
     EMAIL_BACKEND = os.getenv('EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend')
 
-# Google Tag Manager Container ID (shared across rapidopackvalencia.es and store subdomain)
-# Suppressed automatically in SaaS mode unless explicitly overridden via SAAS_GTM_CONTAINER_ID
+# Google Tag Manager Container IDs:
+# - Storefront uses GTM_CONTAINER_ID (defaults to GTM-PGBXBVXJ for rapidopackvalencia.es / tienda subdomain)
+# - SaaS mode uses dedicated SAAS_GTM_ENABLED + SAAS_GTM_CONTAINER_ID (strictly isolated from storefront GTM)
+SAAS_GTM_ENABLED = os.getenv('SAAS_GTM_ENABLED', 'True').lower() in ('true', '1', 't', 'yes')
+_raw_saas_gtm_id = os.getenv('SAAS_GTM_CONTAINER_ID', '').strip().upper()
+SAAS_GTM_CONTAINER_ID = _raw_saas_gtm_id if re.fullmatch(r'GTM-[A-Z0-9]{4,20}', _raw_saas_gtm_id) else ''
 if IS_SAAS_MODE:
-    GTM_CONTAINER_ID = os.getenv('SAAS_GTM_CONTAINER_ID', '').strip()
+    GTM_CONTAINER_ID = SAAS_GTM_CONTAINER_ID
 else:
     GTM_CONTAINER_ID = os.getenv('GTM_CONTAINER_ID', 'GTM-PGBXBVXJ').strip()
 
 META_PIXEL_ENABLED = os.getenv('META_PIXEL_ENABLED', 'True').lower() in ('true', '1', 't', 'yes')
 _raw_meta_pixel_id = os.getenv('META_PIXEL_ID', '').strip()
 META_PIXEL_ID = _raw_meta_pixel_id if re.fullmatch(r'[0-9]{5,25}', _raw_meta_pixel_id) else ''
-
-GA4_ENABLED = os.getenv('GA4_ENABLED', 'True').lower() in ('true', '1', 't', 'yes')
-_raw_ga4_id = os.getenv('GA4_MEASUREMENT_ID', '').strip().upper()
-GA4_MEASUREMENT_ID = _raw_ga4_id if re.fullmatch(r'G-[A-Z0-9]{6,20}', _raw_ga4_id) else ''
 
 
