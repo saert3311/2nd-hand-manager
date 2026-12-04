@@ -1597,6 +1597,16 @@ class Product(models.Model):
                 fields.add("platform_sync_reasons")
             kwargs["update_fields"] = list(fields)
 
+        if should_run_stage1_compliance and getattr(self, "organization_id", None):
+            try:
+                from .services.entitlements_service import has_feature
+
+                org_for_policy = self.organization
+                if org_for_policy is not None and not has_feature(org_for_policy, "initial_policy_check"):
+                    should_run_stage1_compliance = False
+            except Exception:
+                logger.warning("Failed checking initial_policy_check entitlement for product %s", self.pk, exc_info=True)
+
         if should_run_stage1_compliance:
             try:
                 from .services.compliance_service import CATEGORY_FLAG_MAP, evaluate_stage1_local_for_product
@@ -2967,6 +2977,8 @@ CANONICAL_FEATURE_FLAGS: tuple[str, ...] = (
     "ai_pricing",
     "ai_web_search",
     "ai_policy_analyzer",
+    "initial_policy_check",
+    "product_audit_log",
     "inventory_pallets",
     "marketplace_sync",
     "team_assistants",

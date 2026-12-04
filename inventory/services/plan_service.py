@@ -37,6 +37,16 @@ FEATURE_FLAG_META: tuple[dict[str, str], ...] = (
         "help": _lazy("Stage 2 AI compliance verification and marketplace compatibility matrix."),
     },
     {
+        "key": "initial_policy_check",
+        "label": _lazy("Initial Policy Clause Check"),
+        "help": _lazy("Automatic local Stage 1 policy clause screening on intake and product save."),
+    },
+    {
+        "key": "product_audit_log",
+        "label": _lazy("Product Lifecycle Log"),
+        "help": _lazy("Expandable product status history and audit trail timeline on product details."),
+    },
+    {
         "key": "inventory_pallets",
         "label": _lazy("Pallets & Suppliers ROI"),
         "help": _lazy("Bulk pallet tracking, supplier management, and acquisition margin ROI."),
