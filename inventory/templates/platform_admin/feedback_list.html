@@ -116,10 +116,10 @@
       </p>
 
       <!-- Workspace & Submitter Contact -->
-      <div class="pt-3 border-t border-slate-100 space-y-2 text-xs sm:text-sm text-[#4A5568]">
+      <div class="pt-3 border-t border-slate-100 space-y-2 text-xs sm:text-sm text-[#4A5568] min-w-0">
         <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 min-w-0">
           {% if item.organization %}
-          <span>
+          <span class="min-w-0 max-w-full break-words [overflow-wrap:anywhere]">
             <strong class="text-[#0D1B3E]">{% trans "Workspace:" %}</strong>
             <a href="{% url 'inventory:platform_admin_org_detail' item.organization.pk %}"
                class="font-semibold text-[#0A7B79] hover:text-[#0D1B3E] underline underline-offset-2 break-words transition-colors">
@@ -128,9 +128,9 @@
           </span>
           {% endif %}
           {% if item.plan_code %}
-          <span><strong class="text-[#0D1B3E]">{% trans "Plan:" %}</strong> {{ item.plan_code }}</span>
+          <span class="min-w-0 max-w-full break-words [overflow-wrap:anywhere]"><strong class="text-[#0D1B3E]">{% trans "Plan:" %}</strong> {{ item.plan_code }}</span>
           {% endif %}
-          <span>
+          <span class="min-w-0 max-w-full break-words [overflow-wrap:anywhere]">
             <strong class="text-[#0D1B3E]">{% trans "User:" %}</strong>
             {% if item.user %}{{ item.user.get_full_name|default:item.user.username }}{% else %}{% trans "Deleted user" %}{% endif %}
             {% if item.user_role %}({{ item.user_role }}){% endif %}
@@ -140,8 +140,8 @@
         <div class="flex flex-wrap items-center gap-x-4 gap-y-1 min-w-0">
           {% if item.submitter_email %}
           <a href="mailto:{{ item.submitter_email }}?subject=Re%3A%20R%C3%A1pido%20Pack%20Feedback%20%23{{ item.pk }}"
-             class="inline-flex items-center gap-1.5 py-1.5 min-h-[44px] font-semibold text-[#0A7B79] hover:text-[#0D1B3E] underline underline-offset-2 break-all transition-colors">
-            <span>{{ item.submitter_email }}</span>
+             class="inline-flex items-center gap-1.5 py-1.5 min-h-[44px] min-w-0 max-w-full font-semibold text-[#0A7B79] hover:text-[#0D1B3E] underline underline-offset-2 break-all transition-colors">
+            <span class="min-w-0 break-all">{{ item.submitter_email }}</span>
           </a>
           {% endif %}
           {% if item.submitter_phone %}
@@ -161,12 +161,12 @@
         </div>
 
         {% if row.owner_fallback %}
-        <div class="rounded-xl bg-[#F7FAFC] border border-slate-200 px-3 py-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-[#4A5568]">
+        <div class="rounded-xl bg-[#F7FAFC] border border-slate-200 px-3 py-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-[#4A5568] min-w-0">
           <strong class="text-[#0D1B3E]">{% trans "Owner fallback:" %}</strong>
-          <span>{{ row.owner_fallback.name }}</span>
+          <span class="min-w-0 max-w-full break-words [overflow-wrap:anywhere]">{{ row.owner_fallback.name }}</span>
           {% if row.owner_fallback.email %}
           <a href="mailto:{{ row.owner_fallback.email }}?subject=Re%3A%20R%C3%A1pido%20Pack%20Feedback%20%23{{ item.pk }}"
-             class="inline-flex items-center py-1.5 min-h-[44px] font-semibold text-[#0A7B79] hover:text-[#0D1B3E] underline underline-offset-2 break-all transition-colors">
+             class="inline-flex items-center py-1.5 min-h-[44px] min-w-0 max-w-full font-semibold text-[#0A7B79] hover:text-[#0D1B3E] underline underline-offset-2 break-all transition-colors">
             {{ row.owner_fallback.email }}
           </a>
           {% endif %}
@@ -182,9 +182,9 @@
         {% endif %}
 
         <!-- Diagnostic Context -->
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#4A5568]">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#4A5568] min-w-0">
           {% if item.page_url %}
-          <span class="break-all"><strong>{% trans "Page:" %}</strong> <code class="font-mono">{{ item.page_url }}</code></span>
+          <span class="min-w-0 max-w-full break-all"><strong>{% trans "Page:" %}</strong> <code class="font-mono">{{ item.page_url }}</code></span>
           {% endif %}
           {% if item.viewport %}
           <span class="tabular-nums"><strong>{% trans "Viewport:" %}</strong> {{ item.viewport }}</span>

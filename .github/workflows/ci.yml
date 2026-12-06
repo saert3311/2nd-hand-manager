@@ -541,10 +541,10 @@ jobs:
             exit 1
           fi
 
-          if ! echo "$RESPONSE_SAAS" | grep -qE "heroTabInventory|100 créditos de IA|GTM-PGBXBVXJ|googletagmanager\.com/gtag/js|footer-build-(time|sha|env)|WebP|Plan Equipo|un toque|1 toque"; then
-            echo "PASS: Retired tabs/credit math, legacy Team/1-tap/WebP copy, storefront GTM, gtag.js, and superadmin footer metadata omitted from SaaS root."
+          if ! echo "$RESPONSE_SAAS" | grep -qE "heroTabInventory|100 créditos de IA|GTM-PGBXBVXJ|googletagmanager\.com/gtag/js|footer-build-(time|sha|env)|WebP|Plan Equipo|un toque|1 toque|subscriberFeedbackModal"; then
+            echo "PASS: Retired tabs/credit math, legacy Team/1-tap/WebP copy, storefront GTM, gtag.js, superadmin footer, and feedback modal omitted from SaaS root."
           else
-            echo "ERROR: Legacy UI/copy, Team/1-tap/WebP jargon, storefront GTM, gtag.js, or superadmin footer leaked on SaaS root response."
+            echo "ERROR: Legacy UI/copy, Team/1-tap/WebP jargon, storefront GTM, gtag.js, superadmin footer, or feedback modal leaked on SaaS root response."
             exit 1
           fi
 
@@ -596,10 +596,10 @@ jobs:
             STATUS_PUB=$(echo "$BODY_PUB" | tail -n1)
             if [ "$STATUS_PUB" -eq 200 ] && \
                echo "$BODY_PUB" | grep -q "googletagmanager.com/ns.html?id=GTM-CI000001" && \
-               ! echo "$BODY_PUB" | grep -q "GTM-PGBXBVXJ"; then
-              echo "PASS: Public SaaS route ${public_saas} responded HTTP 200 with isolated SaaS GTM."
+               ! echo "$BODY_PUB" | grep -qE "GTM-PGBXBVXJ|subscriberFeedbackModal"; then
+              echo "PASS: Public SaaS route ${public_saas} responded HTTP 200 with isolated SaaS GTM and no feedback modal."
             else
-              echo "ERROR: Public SaaS route ${public_saas} failed status $STATUS_PUB or SaaS GTM check."
+              echo "ERROR: Public SaaS route ${public_saas} failed status $STATUS_PUB, SaaS GTM, or feedback modal isolation check."
               exit 1
             fi
           done
