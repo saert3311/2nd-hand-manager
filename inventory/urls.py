@@ -47,9 +47,12 @@ from .views_account import (
     account_resend_email_change_view,
     account_update_profile_view,
 )
+from .views_feedback import submit_feedback_view
 from .views_platform_admin import (
     platform_admin_add_member_view,
     platform_admin_dashboard_view,
+    platform_admin_feedback_list_view,
+    platform_admin_feedback_update_view,
     platform_admin_org_detail_view,
     platform_admin_org_purge_view,
     platform_admin_org_status_view,
@@ -92,6 +95,7 @@ urlpatterns = [
         feature_demand_interest_view,
         name="feature_demand_interest",
     ),
+    path("api/feedback/", submit_feedback_view, name="submit_feedback"),
     path("login/", CustomLoginView.as_view(), name="login"),
     path("logout/", CustomLogoutView.as_view(), name="logout"),
     path("register/", register_view, name="register"),
@@ -137,6 +141,12 @@ urlpatterns = [
         name="account_confirm_email_change",
     ),
     path("platform-admin/", platform_admin_dashboard_view, name="platform_admin_dashboard"),
+    path("platform-admin/feedback/", platform_admin_feedback_list_view, name="platform_admin_feedback_list"),
+    path(
+        "platform-admin/feedback/<int:feedback_id>/update/",
+        platform_admin_feedback_update_view,
+        name="platform_admin_feedback_update",
+    ),
     path(
         "platform-admin/marketing/meta-pixel/",
         platform_admin_update_meta_pixel_view,
