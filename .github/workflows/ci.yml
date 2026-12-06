@@ -202,6 +202,7 @@ jobs:
             tests.test_unified_plan_quota \
             tests.test_keyword_stage1_policy \
             tests.test_plan_toggles_and_landing_copy \
+            tests.test_subscriber_feedback \
             tests.test_deployment_safety
 
   docker-build-and-smoke-test:
@@ -453,10 +454,10 @@ jobs:
             exit 1
           fi
 
-          if ! echo "$RESPONSE_STAFF" | grep -qiE 'rel=["'\'']manifest["'\'']|/sw\.js|GTM-CI000001'; then
-            echo "PASS: Unauthenticated login portal (/panel/) omits manifest, /sw.js registration, and SaaS GTM."
+          if ! echo "$RESPONSE_STAFF" | grep -qiE 'rel=["'\'']manifest["'\'']|/sw\.js|GTM-CI000001|subscriberFeedbackModal'; then
+            echo "PASS: Unauthenticated login portal (/panel/) omits manifest, /sw.js registration, SaaS GTM, and feedback modal."
           else
-            echo "ERROR: Unauthenticated login portal unexpectedly rendered manifest, /sw.js, or SaaS GTM."
+            echo "ERROR: Unauthenticated login portal unexpectedly rendered manifest, /sw.js, SaaS GTM, or feedback modal."
             exit 1
           fi
 
@@ -612,7 +613,7 @@ jobs:
             exit 1
           fi
 
-          for protected_saas in /dashboard/ /intake/ /account/ /platform-admin/ /platform-admin/plans/; do
+          for protected_saas in /dashboard/ /intake/ /account/ /platform-admin/ /platform-admin/plans/ /platform-admin/feedback/; do
             STATUS_PROT=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:8001${protected_saas}")
             if [ "$STATUS_PROT" -eq 302 ]; then
               echo "PASS: Protected SaaS route ${protected_saas} requires authentication (HTTP 302)."

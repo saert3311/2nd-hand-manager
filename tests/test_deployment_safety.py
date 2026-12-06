@@ -137,6 +137,7 @@ class DeploymentSafetyTests(TestCase):
             "/account/",
             "/platform-admin/",
             "/platform-admin/plans/",
+            "/platform-admin/feedback/",
         ):
             with self.subTest(protected_path=protected_path):
                 resp = self.client.get(protected_path)
@@ -156,6 +157,8 @@ class DeploymentSafetyTests(TestCase):
             "--name saas-smoke-test",
             "postgres-integration",
             "docker-build-and-smoke-test",
+            "tests.test_subscriber_feedback",
+            "/platform-admin/feedback/",
         ]
         for snippet in required_snippets:
             self.assertIn(snippet, content, f"Missing expected CI safety gate snippet: {snippet}")

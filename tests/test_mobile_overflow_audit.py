@@ -341,6 +341,7 @@ class MobileOverflowAuditTests(StaticLiveServerTestCase):
         ]
         superadmin_routes = [
             ("platform_admin", reverse("inventory:platform_admin_dashboard")),
+            ("platform_admin_feedback", reverse("inventory:platform_admin_feedback_list")),
             ("platform_admin_org_detail", reverse("inventory:platform_admin_org_detail", kwargs={"org_id": self.org.pk})),
             ("platform_admin_plans", reverse("inventory:platform_admin_plans")),
             ("platform_admin_plan_create", reverse("inventory:platform_admin_plan_create")),
