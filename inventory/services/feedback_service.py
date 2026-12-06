@@ -10,7 +10,7 @@ from django.core.validators import validate_email
 from django.urls import reverse
 from django.utils.translation import gettext as _
 
-from ..context_processors import _resolve_request_org_and_entitlements
+from ..middleware import resolve_user_organization
 from ..models import (
     FeedbackCategory,
     Organization,
@@ -19,6 +19,7 @@ from ..models import (
     SubscriberFeedback,
 )
 from ..permissions import is_manager
+from .entitlements_service import get_entitlement_snapshot
 from .version_service import get_build_info
 
 logger = logging.getLogger(__name__)
@@ -53,11 +54,14 @@ def consume_feedback_rate_limit(user_id: int) -> bool:
 
 def validate_feedback_input(category: str, message: str) -> tuple[str, str]:
     """Validate and normalize feedback category and message length."""
-    cleaned_category = str(category or "").strip().lower()
+    if not isinstance(category, str) or not isinstance(message, str):
+        raise ValidationError(_("Invalid request payload."))
+
+    cleaned_category = category.strip().lower()
     if cleaned_category not in FeedbackCategory.values:
         raise ValidationError(_("Please select a valid feedback category."))
 
-    cleaned_message = str(message or "").strip()
+    cleaned_message = message.strip()
     if len(cleaned_message) < FEEDBACK_MIN_LENGTH:
         raise ValidationError(
             _("Please write at least %(min_chars)d characters so we can understand the issue.")
@@ -166,34 +170,14 @@ def sanitize_viewport(raw_viewport: str | None) -> str:
 
 def resolve_owner_contact(organization, *, exclude_user_id: int | None = None) -> dict | None:
     """Resolve Organization Owner contact fallback (returns None if owner matches exclude_user_id)."""
-    if organization is None:
+    if organization is None or not getattr(organization, "pk", None):
         return None
-    owner_user = None
-    membership = (
-        OrganizationMembership.objects.filter(
-            organization=organization,
-            is_active=True,
-            role=OrganizationRole.OWNER,
-        )
-        .select_related("user", "user__profile")
-        .order_by("id")
-        .first()
-    )
-    if membership is not None:
-        owner_user = membership.user
-    elif getattr(organization, "owner_id", None):
-        owner_org = (
-            Organization.objects.filter(pk=organization.pk)
-            .select_related("owner", "owner__profile")
-            .first()
-        )
-        owner_user = owner_org.owner if owner_org else None
-
-    if owner_user is None:
+    contact = resolve_owner_contacts_map([organization.pk]).get(organization.pk)
+    if contact is None:
         return None
-    if exclude_user_id is not None and owner_user.pk == exclude_user_id:
+    if exclude_user_id is not None and contact.get("user_id") == exclude_user_id:
         return None
-    return _build_contact_dict(owner_user)
+    return contact
 
 
 def resolve_owner_contacts_map(org_ids: list[int]) -> dict[int, dict]:
@@ -323,7 +307,13 @@ def submit_subscriber_feedback(
     cleaned_category, cleaned_message = validate_feedback_input(category, message)
 
     user = request.user
-    org, membership, snapshot = _resolve_request_org_and_entitlements(request)
+    org = getattr(request, "organization", None)
+    membership = getattr(request, "org_membership", None)
+    if org is None:
+        org, resolved_membership = resolve_user_organization(user)
+        if membership is None:
+            membership = resolved_membership
+    snapshot = get_entitlement_snapshot(org) if org is not None else None
     plan_code = str((snapshot or {}).get("plan_code") or "")[:60]
 
     if user.is_superuser:

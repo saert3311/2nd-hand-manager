@@ -6,7 +6,7 @@ from django.contrib.auth.models import Group
 from django.core import mail
 from django.core.cache import cache
 from django.db import connection
-from django.test import TestCase, override_settings
+from django.test import RequestFactory, TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
@@ -24,9 +24,11 @@ from inventory.models import (
 from inventory.permissions import ROLE_ASSISTANT, ROLE_MANAGER
 from inventory.services.entitlements_service import get_or_create_subscription
 from inventory.services.feedback_service import (
+    FEEDBACK_MAX_LENGTH,
     FEEDBACK_RATE_LIMIT,
     build_whatsapp_url,
     resolve_owner_contact,
+    resolve_owner_contacts_map,
     sanitize_page_url,
     sanitize_viewport,
 )
@@ -283,11 +285,32 @@ class SubscriberFeedbackIntegrationTests(TestCase):
         )
         self.assertEqual(short_msg.status_code, 400)
 
+        long_msg = self.client.post(
+            reverse("inventory:submit_feedback"),
+            data=json.dumps({"category": "bug", "message": "x" * (FEEDBACK_MAX_LENGTH + 1)}),
+            content_type="application/json",
+        )
+        self.assertEqual(long_msg.status_code, 400)
+
+        non_string_msg = self.client.post(
+            reverse("inventory:submit_feedback"),
+            data=json.dumps({"category": "bug", "message": 123456}),
+            content_type="application/json",
+        )
+        self.assertEqual(non_string_msg.status_code, 400)
+
+        # Form-encoded POST works cleanly without consuming duplicate slots
+        form_resp = self.client.post(
+            reverse("inventory:submit_feedback"),
+            data={"category": "idea", "message": "Form-encoded feedback submission test."},
+        )
+        self.assertEqual(form_resp.status_code, 201)
+
         # Verify CR/LF in org name cannot inject email headers
         self.org.name = "Evil\r\nBcc: attacker@example.com"
         self.org.save(update_fields=["name"])
         try:
-            for idx in range(FEEDBACK_RATE_LIMIT):
+            for idx in range(FEEDBACK_RATE_LIMIT - 1):
                 ok_resp = self.client.post(
                     reverse("inventory:submit_feedback"),
                     data=json.dumps(
@@ -404,8 +427,37 @@ class SubscriberFeedbackIntegrationTests(TestCase):
         fb_open.refresh_from_db()
         self.assertEqual(fb_open.status, FeedbackStatus.RESOLVED)
         self.assertEqual(fb_open.admin_notes, "Fixed camera rotation handler in commit abc1234.")
-        self.assertIsNotNone(fb_open.resolved_at)
+        resolved_ts = fb_open.resolved_at
+        self.assertIsNotNone(resolved_ts)
         self.assertEqual(fb_open.resolved_by, self.superadmin)
+
+        # action="save" on a resolved item updates notes without clearing resolved_at/resolved_by
+        save_resp = self.client.post(
+            update_url,
+            {
+                "action": "save",
+                "admin_notes": "Updated note while still resolved.",
+                "status_filter": "resolved",
+                "category_filter": "bug",
+            },
+        )
+        self.assertEqual(save_resp.status_code, 302)
+        self.assertTrue(save_resp["Location"].endswith("/platform-admin/feedback/?status=resolved&category=bug"))
+        fb_open.refresh_from_db()
+        self.assertEqual(fb_open.status, FeedbackStatus.RESOLVED)
+        self.assertEqual(fb_open.admin_notes, "Updated note while still resolved.")
+        self.assertEqual(fb_open.resolved_at, resolved_ts)
+        self.assertEqual(fb_open.resolved_by, self.superadmin)
+
+        # Status/category filtering & invalid filter fallback
+        resolved_list = self.client.get(reverse("inventory:platform_admin_feedback_list") + "?status=resolved&category=bug")
+        self.assertEqual(resolved_list.status_code, 200)
+        self.assertContains(resolved_list, "Assistant bug waiting for triage.")
+
+        bogus_filter = self.client.get(reverse("inventory:platform_admin_feedback_list") + "?status=bogus&category=bogus")
+        self.assertEqual(bogus_filter.status_code, 200)
+        self.assertEqual(bogus_filter.context["status_filter"], FeedbackStatus.OPEN)
+        self.assertEqual(bogus_filter.context["category_filter"], "all")
 
         # Reopen clears resolution audit fields
         reopen_resp = self.client.post(
@@ -422,6 +474,62 @@ class SubscriberFeedbackIntegrationTests(TestCase):
         self.assertEqual(fb_open.status, FeedbackStatus.OPEN)
         self.assertIsNone(fb_open.resolved_at)
         self.assertIsNone(fb_open.resolved_by)
+
+    def test_legacy_org_owner_fallback_and_admin_save_model(self):
+        legacy_owner = User.objects.create_user(
+            username="legacy_owner@shop.es",
+            email="legacy_owner@shop.es",
+            password="Pass!1234",
+            first_name="Legacy Owner",
+        )
+        UserProfile.objects.create(user=legacy_owner, phone="+34 611 222 333")
+        legacy_org = Organization.objects.create(
+            name="Legacy No-Membership Shop",
+            slug="legacy-no-membership-shop",
+            owner=legacy_owner,
+        )
+        legacy_assistant = User.objects.create_user(
+            username="legacy_assistant@shop.es",
+            email="legacy_assistant@shop.es",
+            password="Pass!1234",
+        )
+        OrganizationMembership.objects.create(
+            organization=legacy_org,
+            user=legacy_assistant,
+            role=OrganizationRole.ASSISTANT,
+            is_active=True,
+        )
+
+        # Both single and bulk helpers fall back to Organization.owner when no OWNER membership row exists
+        contact = resolve_owner_contact(legacy_org, exclude_user_id=legacy_assistant.pk)
+        self.assertIsNotNone(contact)
+        self.assertEqual(contact["email"], "legacy_owner@shop.es")
+        self.assertEqual(contact["whatsapp_url"], "https://wa.me/34611222333")
+        bulk_map = resolve_owner_contacts_map([legacy_org.pk])
+        self.assertEqual(bulk_map[legacy_org.pk]["email"], "legacy_owner@shop.es")
+
+        # Django Admin save_model sets/clears resolved_at and resolved_by
+        fb = SubscriberFeedback.objects.create(
+            organization=legacy_org,
+            user=legacy_assistant,
+            category=FeedbackCategory.BUG,
+            message="Legacy org admin save_model test.",
+        )
+        admin_instance = manager_admin_site._registry[SubscriberFeedback]
+        request_mock = RequestFactory().post("/admin/inventory/subscriberfeedback/")
+        request_mock.user = self.superadmin
+
+        fb.status = FeedbackStatus.RESOLVED
+        admin_instance.save_model(request_mock, fb, form=None, change=True)
+        fb.refresh_from_db()
+        self.assertIsNotNone(fb.resolved_at)
+        self.assertEqual(fb.resolved_by, self.superadmin)
+
+        fb.status = FeedbackStatus.OPEN
+        admin_instance.save_model(request_mock, fb, form=None, change=True)
+        fb.refresh_from_db()
+        self.assertIsNone(fb.resolved_at)
+        self.assertIsNone(fb.resolved_by)
 
     def test_spanish_locale_rendering_and_django_admin_registration(self):
         self.assertIn(SubscriberFeedback, manager_admin_site._registry)
