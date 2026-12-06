@@ -8361,3 +8361,10 @@ msgstr "Más acciones"
 
 msgid "Filter by status"
 msgstr "Filtrar por estado"
+
+# --- Base Shell Runtime Mode Indicator ---
+msgid "Cloud Workspace"
+msgstr "Espacio Cloud"
+
+msgid "Local Storefront"
+msgstr "Tienda Local"
