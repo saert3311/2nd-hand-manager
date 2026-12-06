@@ -177,6 +177,7 @@ jobs:
             tests.test_feature_surface_gating \
             tests.test_build_info \
             tests.test_clauseguard_compliance \
+            tests.test_ui_accessibility \
             tests.test_deployment_safety
 
       - name: Gate 3b-2b - PostgreSQL 16 SaaS Runtime Integration Suite

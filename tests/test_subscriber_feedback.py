@@ -63,7 +63,9 @@ class SubscriberFeedbackServiceUnitTests(TestCase):
 
 
 @override_settings(
+    ROOT_URLCONF="config.urls_saas",
     IS_SAAS_MODE=True,
+    APP_MODE="saas",
     SAAS_SUPPORT_EMAIL="soporte@rapidopack.es",
     DEFAULT_FROM_EMAIL="Rápido Pack <no-reply@rapidopack.es>",
 )
@@ -137,7 +139,7 @@ class SubscriberFeedbackIntegrationTests(TestCase):
         self.assertEqual(resp.status_code, 302)
         self.assertIn("/login/", resp["Location"])
 
-    @override_settings(IS_SAAS_MODE=False)
+    @override_settings(ROOT_URLCONF="config.urls", IS_SAAS_MODE=False, APP_MODE="storefront")
     def test_submit_returns_404_and_ui_hidden_when_storefront_mode(self):
         self.client.force_login(self.owner)
         resp = self.client.post(
