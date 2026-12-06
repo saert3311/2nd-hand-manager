@@ -33,6 +33,7 @@ from inventory.models import (
     ProductStatusLog,
     Provider,
     ProviderType,
+    PushSubscription,
     SubscriberFeedback,
 )
 from inventory.services.entitlements_service import get_or_create_subscription
@@ -494,6 +495,13 @@ class MobileOverflowAuditTests(StaticLiveServerTestCase):
                     question="¿Incluye batería?",
                     status=ClarificationStatus.PENDING,
                 )
+                push_sub = PushSubscription.objects.create(
+                    user=self.superadmin,
+                    endpoint=f"https://push.example.com/desktop-audit-{lang_code}",
+                    p256dh="audit-p256dh-key",
+                    auth="audit-auth-secret",
+                    is_active=True,
+                )
                 try:
                     desktop_routes = (
                         ("dashboard", reverse("inventory:dashboard")),
@@ -522,23 +530,32 @@ class MobileOverflowAuditTests(StaticLiveServerTestCase):
                                 f"[{lang_code}] #push-toggle-btn should be visible @ {vp_label}",
                             )
                             self.assertTrue(
+                                page.locator("#push-test-btn").is_visible(),
+                                f"[{lang_code}] #push-test-btn should be visible @ {vp_label}",
+                            )
+                            self.assertTrue(
                                 page.locator("#nav-feedback-btn").is_visible(),
                                 f"[{lang_code}] #nav-feedback-btn should be visible @ {vp_label}",
                             )
 
-                    # Verify #desktop-account-menu opens cleanly and exposes Account, Admin, and Sign Out
+                    # Verify #desktop-account-menu opens cleanly, exposes links, and closes on Escape
                     account_summary = page.locator("#desktop-account-menu > summary")
                     self.assertTrue(account_summary.is_visible())
                     account_summary.click()
                     page.wait_for_timeout(50)
                     self.assertTrue(page.locator("#nav-account-link").is_visible())
-                    self.assertTrue(page.locator('#desktop-account-menu a[href="/admin/"]').is_visible())
+                    admin_href = reverse("admin:index")
+                    self.assertTrue(page.locator(f'#desktop-account-menu a[href="{admin_href}"]').is_visible())
                     self.assertTrue(page.locator('#desktop-account-menu button[type="submit"]').is_visible())
                     menu_res = page.evaluate(_OVERFLOW_INSPECT_JS)
                     self.assertTrue(
                         menu_res["ok"],
                         f"[{lang_code}] #desktop-account-menu open @ 1440x900 overflow: {menu_res}",
                     )
+                    page.keyboard.press("Escape")
+                    page.wait_for_timeout(50)
+                    self.assertFalse(page.locator("#nav-account-link").is_visible())
                 finally:
+                    push_sub.delete()
                     clarification.delete()
                     doubt_product.delete()
