@@ -15,6 +15,7 @@ from django.urls import reverse
 
 from inventory.models import (
     Category,
+    ClarificationStatus,
     ComplianceVerdict,
     FeedbackCategory,
     FeedbackStatus,
@@ -25,6 +26,7 @@ from inventory.models import (
     OrganizationRole,
     Pallet,
     Product,
+    ProductClarification,
     ProductCondition,
     ProductListingLink,
     ProductStatus,
@@ -476,3 +478,67 @@ class MobileOverflowAuditTests(StaticLiveServerTestCase):
             ) as (_context, page):
                 login_in_browser(page, self.live_server_url, "mobile_super@example.com")
                 self._assert_routes_no_overflow(page, superadmin_routes, lang_code)
+
+                # Desktop navbar overflow guard (worst-case superuser density: pending doubt + push + feedback + admin + platform)
+                doubt_product = Product.objects.create(
+                    organization=self.org,
+                    created_by=self.owner,
+                    category=self.category,
+                    ai_title="Taladro prueba nav desktop",
+                    raw_note="taladro desktop",
+                    status=ProductStatus.AWAITING_INFO,
+                )
+                clarification = ProductClarification.objects.create(
+                    product=doubt_product,
+                    asked_by=self.owner,
+                    question="¿Incluye batería?",
+                    status=ClarificationStatus.PENDING,
+                )
+                try:
+                    desktop_routes = (
+                        ("dashboard", reverse("inventory:dashboard")),
+                        ("platform_admin_feedback", reverse("inventory:platform_admin_feedback_list")),
+                    )
+                    for route_label, route_path in desktop_routes:
+                        goto_authenticated(page, f"{self.live_server_url}{route_path}")
+                        for vp_label, w, h in (
+                            ("1024x768", 1024, 768),
+                            ("1280x800", 1280, 800),
+                            ("1440x900", 1440, 900),
+                        ):
+                            page.set_viewport_size({"width": w, "height": h})
+                            page.wait_for_timeout(50)
+                            res = page.evaluate(_OVERFLOW_INSPECT_JS)
+                            self.assertTrue(
+                                res["ok"],
+                                f"[{lang_code}] {route_label} desktop navbar @ {vp_label} overflow: {res}",
+                            )
+                            self.assertTrue(
+                                page.locator("#badge-pending-clarifications").is_visible(),
+                                f"[{lang_code}] #badge-pending-clarifications should be visible @ {vp_label}",
+                            )
+                            self.assertTrue(
+                                page.locator("#push-toggle-btn").is_visible(),
+                                f"[{lang_code}] #push-toggle-btn should be visible @ {vp_label}",
+                            )
+                            self.assertTrue(
+                                page.locator("#nav-feedback-btn").is_visible(),
+                                f"[{lang_code}] #nav-feedback-btn should be visible @ {vp_label}",
+                            )
+
+                    # Verify #desktop-account-menu opens cleanly and exposes Account, Admin, and Sign Out
+                    account_summary = page.locator("#desktop-account-menu > summary")
+                    self.assertTrue(account_summary.is_visible())
+                    account_summary.click()
+                    page.wait_for_timeout(50)
+                    self.assertTrue(page.locator("#nav-account-link").is_visible())
+                    self.assertTrue(page.locator('#desktop-account-menu a[href="/admin/"]').is_visible())
+                    self.assertTrue(page.locator('#desktop-account-menu button[type="submit"]').is_visible())
+                    menu_res = page.evaluate(_OVERFLOW_INSPECT_JS)
+                    self.assertTrue(
+                        menu_res["ok"],
+                        f"[{lang_code}] #desktop-account-menu open @ 1440x900 overflow: {menu_res}",
+                    )
+                finally:
+                    clarification.delete()
+                    doubt_product.delete()

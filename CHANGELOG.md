@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Spanish Desktop Navbar Overflow (`inventory/templates/inventory/base.html`, `tests/test_mobile_overflow_audit.py`)**:
+  - Eliminated the 73px horizontal overflow at `1440×900` (and narrower `1024px`/`1280px` desktop viewports) in Spanish when superusers/managers have all header controls active simultaneously (`Plataforma`, `Admin`, `Activar alertas`, `Comentarios`, `Dudas`, username, and `Cerrar Sesión`). Compacted `#push-toggle-btn` and `#nav-feedback-btn` into accessible `w-9 h-9` icon buttons with `sr-only` labels and live `title`/`aria-label`, streamlined the desktop `EN`/`ES` selector, consolidated Account, Administration Panel, and Sign Out into a native `<details id="desktop-account-menu">` dropdown with click-outside and `Escape` dismissal, aligned active-page nav highlights + `focus-visible` rings, fixed the mobile drawer auto-close breakpoint (`768px` → `1024px`), and added desktop `1024×768` / `1280×800` / `1440×900` Playwright regression tests in `test_mobile_overflow_audit.py`.
+
 ### Added
 - **Subscriber Feedback — Email Reply-To Shortcut (Phase 60V — `inventory/models.py`, `migration 0045`, `inventory/admin.py`, `inventory/services/feedback_service.py`, `inventory/views_feedback.py`, `inventory/views_platform_admin.py`, `inventory/urls.py`, `inventory/templates/inventory/base.html`, `inventory/templates/platform_admin/dashboard.html`, `inventory/templates/platform_admin/feedback_list.html`, `locale/es/LC_MESSAGES/django.po`, `tests/test_subscriber_feedback.py`)**:
   - Added SaaS-only (`IS_SAAS_MODE=True`) subscriber feedback triggers (`#nav-feedback-btn`, `#mobile-link-feedback`, `#footer-feedback-btn`) and a native `<dialog id="subscriberFeedbackModal">` allowing Owners, Managers, and Assistants to submit **Bug / Error**, **Workflow Friction**, or **Idea / Suggestion** reports asynchronously without leaving their active page or losing unsaved intake state, with immediate inline in-app confirmation and zero edits to `storefront/`.
