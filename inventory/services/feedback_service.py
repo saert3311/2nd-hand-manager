@@ -32,6 +32,11 @@ VIEWPORT_RE = re.compile(r"^\d{2,5}x\d{2,5}$")
 CONTROL_CHAR_RE = re.compile(r"[\x00-\x1f\x7f]")
 
 
+def is_feedback_rate_limited(user_id: int) -> bool:
+    """Return True when the user has already reached the burst feedback rate limit."""
+    return cache.get(f"feedback_submit:{user_id}", 0) >= FEEDBACK_RATE_LIMIT
+
+
 def consume_feedback_rate_limit(user_id: int) -> bool:
     """Enforce per-user burst rate limit for feedback submissions; returns True if allowed."""
     key = f"feedback_submit:{user_id}"
@@ -44,6 +49,25 @@ def consume_feedback_rate_limit(user_id: int) -> bool:
     except ValueError:
         cache.set(key, 1, timeout=FEEDBACK_RATE_WINDOW)
     return True
+
+
+def validate_feedback_input(category: str, message: str) -> tuple[str, str]:
+    """Validate and normalize feedback category and message length."""
+    cleaned_category = str(category or "").strip().lower()
+    if cleaned_category not in FeedbackCategory.values:
+        raise ValidationError(_("Please select a valid feedback category."))
+
+    cleaned_message = str(message or "").strip()
+    if len(cleaned_message) < FEEDBACK_MIN_LENGTH:
+        raise ValidationError(
+            _("Please write at least %(min_chars)d characters so we can understand the issue.")
+            % {"min_chars": FEEDBACK_MIN_LENGTH}
+        )
+    if len(cleaned_message) > FEEDBACK_MAX_LENGTH:
+        raise ValidationError(
+            _("Feedback message cannot exceed %(max_chars)d characters.") % {"max_chars": FEEDBACK_MAX_LENGTH}
+        )
+    return cleaned_category, cleaned_message
 
 
 def _clean_single_line(raw_value: str | None, max_len: int = 200) -> str:
@@ -296,20 +320,7 @@ def submit_subscriber_feedback(
     Validate and persist subscriber feedback with server-resolved diagnostic context,
     then attempt best-effort dispatch to SAAS_SUPPORT_EMAIL.
     """
-    cleaned_category = str(category or "").strip().lower()
-    if cleaned_category not in FeedbackCategory.values:
-        raise ValidationError(_("Please select a valid feedback category."))
-
-    cleaned_message = str(message or "").strip()
-    if len(cleaned_message) < FEEDBACK_MIN_LENGTH:
-        raise ValidationError(
-            _("Please write at least %(min_chars)d characters so we can understand the issue.")
-            % {"min_chars": FEEDBACK_MIN_LENGTH}
-        )
-    if len(cleaned_message) > FEEDBACK_MAX_LENGTH:
-        raise ValidationError(
-            _("Feedback message cannot exceed %(max_chars)d characters.") % {"max_chars": FEEDBACK_MAX_LENGTH}
-        )
+    cleaned_category, cleaned_message = validate_feedback_input(category, message)
 
     user = request.user
     org, membership, snapshot = _resolve_request_org_and_entitlements(request)

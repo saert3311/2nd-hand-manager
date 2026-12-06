@@ -5332,36 +5332,36 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 #### Task 318: Domain Model (`SubscriberFeedback`), Migration `0045` & Django Admin
 **Description:** Define `FeedbackCategory`, `FeedbackStatus`, and `SubscriberFeedback` (with silent diagnostic snapshot, submitter contact snapshot, `email_sent`, `admin_notes`, resolution audit fields, and composite indexes) in `inventory/models.py`, generate/apply forward Migration `0045_subscriberfeedback`, and register `SubscriberFeedbackAdmin` on `manager_admin_site` (`inventory/admin.py`).
 **Acceptance criteria:**
-- [ ] `SubscriberFeedback` persists all required fields and indexes cleanly (`makemigrations --check --dry-run` passes).
-- [ ] `SubscriberFeedbackAdmin` is registered on `manager_admin_site` with read-only snapshot fields and status/category filters.
-- **Verify:** `.venv\Scripts\python.exe manage.py makemigrations --check --dry-run` and `.venv\Scripts\python.exe manage.py check`.
+- [x] `SubscriberFeedback` persists all required fields and indexes cleanly (`makemigrations --check --dry-run` passes).
+- [x] `SubscriberFeedbackAdmin` is registered on `manager_admin_site` with read-only snapshot fields and status/category filters.
+**Verify:** `.venv\Scripts\python.exe manage.py makemigrations --check --dry-run` and `.venv\Scripts\python.exe manage.py check`.
 
 #### Task 319: Feedback Service (`inventory/services/feedback_service.py`)
 **Description:** Implement `consume_feedback_rate_limit()` (`5 / 15 min` per user), `sanitize_page_url()`, `sanitize_viewport()`, `build_whatsapp_url()`, `resolve_owner_contact()`, DB-first `submit_subscriber_feedback()`, and header-injection-safe `send_feedback_support_email()` targeting `SAAS_SUPPORT_EMAIL` with `reply_to=[submitter_email]` and Owner fallback contact (no auto-confirmation email to submitter).
 **Acceptance criteria:**
-- [ ] `SubscriberFeedback` row is persisted even when SMTP raises an exception (`email_sent=False`, error logged).
-- [ ] Unsafe URLs (`javascript:`, `data:`, `//`), malformed viewports, and `\r`/`\n` email subject injection attempts are stripped/rejected.
-- **Verify:** `.venv\Scripts\python.exe manage.py test tests.test_subscriber_feedback`.
+- [x] `SubscriberFeedback` row is persisted even when SMTP raises an exception (`email_sent=False`, error logged).
+- [x] Unsafe URLs (`javascript:`, `data:`, `//`), malformed viewports, and `\r`/`\n` email subject injection attempts are stripped/rejected.
+**Verify:** `.venv\Scripts\python.exe manage.py test tests.test_subscriber_feedback`.
 
 #### Task 320: Views & Routing (`POST /api/feedback/`, `/platform-admin/feedback/`)
 **Description:** Create `inventory/views_feedback.py` (`submit_feedback_view` with `@login_required`, `@require_POST`, `404` when `not IS_SAAS_MODE`, `429` on burst limit, `400` on invalid input, `201` JSON), add `platform_admin_feedback_list_view` (single `.aggregate()` counts, bulk Owner contact lookup, `Paginator`), `platform_admin_feedback_update_view`, and `open_feedback_count` on `platform_admin_dashboard_view` in `inventory/views_platform_admin.py`, and wire URLs in `inventory/urls.py`.
 **Acceptance criteria:**
-- [ ] `POST /api/feedback/` returns `404` when `IS_SAAS_MODE=False`, `429` when rate-limited, and `201` with DB row + email dispatch when `IS_SAAS_MODE=True`.
-- [ ] `/platform-admin/feedback/` enforces `@platform_admin_required` and avoids N+1 queries when rendering Owner fallback contacts.
-- **Verify:** `.venv\Scripts\python.exe manage.py test tests.test_subscriber_feedback`.
+- [x] `POST /api/feedback/` returns `404` when `IS_SAAS_MODE=False`, `429` when rate-limited, and `201` with DB row + email dispatch when `IS_SAAS_MODE=True`.
+- [x] `/platform-admin/feedback/` enforces `@platform_admin_required` and avoids N+1 queries when rendering Owner fallback contacts.
+**Verify:** `.venv\Scripts\python.exe manage.py test tests.test_subscriber_feedback`.
 
 #### Task 321: Templates & Mobile-First UI (`base.html`, `platform_admin/dashboard.html`, `feedback_list.html`)
 **Description:** Read `gemini-frontend-design` first. Add SaaS-only feedback triggers (`#nav-feedback-btn`, `#mobile-link-feedback`, `#footer-feedback-btn`) and native `<dialog id="subscriberFeedbackModal">` (3 tap chips, `text-base sm:text-sm`, inline `role="alert"`/`role="status"` confirmation, async `fetch` preserving page state) in `inventory/templates/inventory/base.html`, add header CTA + `open_feedback_count` badge in `platform_admin/dashboard.html`, and build OPPO A74 `360×800` / `320×711` safe `inventory/templates/platform_admin/feedback_list.html`.
 **Acceptance criteria:**
-- [ ] Zero triggers or `<dialog>` markup render when `IS_SAAS_MODE=False` or unauthenticated, and zero `storefront/` files are modified.
-- [ ] All interactive controls meet `min-h-[44px]`, `text-base sm:text-sm`, and zero horizontal overflow down to `320×711`.
-- **Verify:** `.venv\Scripts\python.exe manage.py test tests.test_subscriber_feedback` and Playwright/live viewport checks.
+- [x] Zero triggers or `<dialog>` markup render when `IS_SAAS_MODE=False` or unauthenticated, and zero `storefront/` files are modified.
+- [x] All interactive controls meet `min-h-[44px]`, `text-base sm:text-sm`, and zero horizontal overflow down to `320×711`.
+**Verify:** `.venv\Scripts\python.exe manage.py test tests.test_subscriber_feedback` and Playwright/live viewport checks.
 
 #### Task 322: Spanish Translations, Test Suite, Changelog & Full CLI Quality Gates
 **Description:** Add Spanish translations to `locale/es/LC_MESSAGES/django.po` and run `compile_locales`, implement comprehensive `tests/test_subscriber_feedback.py`, document Phase 60V in `CHANGELOG.md`, and pass all CLI quality gates (`ruff`, `check`, `makemigrations --check --dry-run`, `compile_locales`, full `manage.py test`).
 **Acceptance criteria:**
-- [ ] 100% of `ruff check .`, `manage.py check`, `compile_locales`, and full `manage.py test` pass with zero errors or warnings.
-- **Verify:** `.venv\Scripts\ruff.exe check .`, `.venv\Scripts\python.exe manage.py check`, `.venv\Scripts\python.exe manage.py compile_locales`, `.venv\Scripts\python.exe manage.py test`.
+- [x] 100% of `ruff check .`, `manage.py check`, `compile_locales`, and full `manage.py test` pass with zero errors or warnings.
+**Verify:** `.venv\Scripts\ruff.exe check .`, `.venv\Scripts\python.exe manage.py check`, `.venv\Scripts\python.exe manage.py compile_locales`, `.venv\Scripts\python.exe manage.py test`.
 
 #### Task 323: Phase 60V Tier 2 Post-Implementation Audit & Merge Readiness Packet
 **Description:** Run `.agents/skills/post-impl-audit/SKILL.md` Tier 2 audit (fresh `code-reviewer` subagent + live `browser` critique across `1440×900` above/below fold, `390×844`, `360×800`, `320×711` on `/dashboard/`, `/intake/`, `/platform-admin/`, `/platform-admin/feedback/` in EN & ES), fix all blocking findings, clean up disposable audit data/daemon, and present Step 6 Merge Readiness Packet for user approval.

@@ -8161,3 +8161,175 @@ msgstr ""
 
 msgid "Pending AI verification."
 msgstr "Verificación IA pendiente."
+
+# --- Phase 60V: Subscriber Feedback ---
+msgid "Bug / Error"
+msgstr "Error / Fallo"
+
+msgid "Workflow Friction"
+msgstr "Fricción en el flujo"
+
+msgid "Idea / Suggestion"
+msgstr "Idea / Sugerencia"
+
+msgid "Open"
+msgstr "Abierto"
+
+msgid "Message"
+msgstr "Mensaje"
+
+msgid "Page URL"
+msgstr "URL de la página"
+
+msgid "Plan Code"
+msgstr "Código del plan"
+
+msgid "User Role"
+msgstr "Rol del usuario"
+
+msgid "Viewport"
+msgstr "Ventana (Viewport)"
+
+msgid "Build Commit"
+msgstr "Commit de compilación"
+
+msgid "Submitter Email"
+msgstr "Email del remitente"
+
+msgid "Submitter Phone"
+msgstr "Teléfono del remitente"
+
+msgid "Alert Email Sent"
+msgstr "Email de alerta enviado"
+
+msgid "Admin Notes"
+msgstr "Notas internas"
+
+msgid "Resolved At"
+msgstr "Resuelto el"
+
+msgid "Resolved By"
+msgstr "Resuelto por"
+
+msgid "Subscriber Feedback"
+msgstr "Comentarios de suscriptores"
+
+msgid "Please select a valid feedback category."
+msgstr "Por favor, selecciona una categoría de comentario válida."
+
+msgid "Please write at least %(min_chars)d characters so we can understand the issue."
+msgstr "Por favor, escribe al menos %(min_chars)d caracteres para que podamos entender el problema."
+
+msgid "Feedback message cannot exceed %(max_chars)d characters."
+msgstr "El mensaje no puede superar los %(max_chars)d caracteres."
+
+msgid "Not available."
+msgstr "No disponible."
+
+msgid "Invalid request payload."
+msgstr "Datos de solicitud no válidos."
+
+msgid "You have sent several feedback reports recently. Please try again in a few minutes."
+msgstr "Has enviado varios comentarios recientemente. Inténtalo de nuevo en unos minutos."
+
+msgid "Thanks! Your feedback was sent to our support team."
+msgstr "¡Gracias! Tu comentario se ha enviado a nuestro equipo de soporte."
+
+msgid "Feedback #%(id)s marked as resolved."
+msgstr "Comentario #%(id)s marcado como resuelto."
+
+msgid "Feedback #%(id)s reopened."
+msgstr "Comentario #%(id)s reabierto."
+
+msgid "Saved internal notes for feedback #%(id)s."
+msgstr "Notas internas guardadas para el comentario #%(id)s."
+
+msgid "Feedback"
+msgstr "Comentarios"
+
+msgid "Send Feedback"
+msgstr "Enviar comentario"
+
+msgid "Report an issue or send feedback"
+msgstr "Informar de un problema o enviar sugerencia"
+
+msgid "Report a bug, workflow snag, or idea. Your page context is included automatically."
+msgstr "Informa de un fallo, fricción o idea. El contexto de tu página se incluye automáticamente."
+
+msgid "What is this about?"
+msgstr "¿De qué se trata?"
+
+msgid "Tell us what happened or what would save you time..."
+msgstr "Cuéntanos qué ocurrió o qué te ahorraría tiempo..."
+
+msgid "Please write at least 5 characters so we can understand the issue."
+msgstr "Por favor, escribe al menos 5 caracteres para que podamos entender el problema."
+
+msgid "Could not send feedback. Please try again."
+msgstr "No se pudo enviar el comentario. Inténtalo de nuevo."
+
+msgid "Network error while sending feedback. Please try again."
+msgstr "Error de red al enviar el comentario. Inténtalo de nuevo."
+
+msgid "Triage bug reports, workflow friction, and ideas sent by SaaS subscribers, and reply directly via email or WhatsApp."
+msgstr "Clasifica los fallos, fricciones e ideas enviados por suscriptores SaaS y responde directamente por email o WhatsApp."
+
+msgid "Subscriber feedback capture is active only when APP_MODE=saas. Existing records remain visible here for review."
+msgstr "La captura de comentarios solo está activa con APP_MODE=saas. Los registros existentes siguen visibles aquí para su revisión."
+
+msgid "Total"
+msgstr "Total"
+
+msgid "Email sent"
+msgstr "Email enviado"
+
+msgid "Email not sent"
+msgstr "Email no enviado"
+
+msgid "Workspace:"
+msgstr "Espacio:"
+
+msgid "Plan:"
+msgstr "Plan:"
+
+msgid "User:"
+msgstr "Usuario:"
+
+msgid "Deleted user"
+msgstr "Usuario eliminado"
+
+msgid "Owner fallback:"
+msgstr "Contacto del propietario:"
+
+msgid "WhatsApp Owner"
+msgstr "WhatsApp del propietario"
+
+msgid "Page:"
+msgstr "Página:"
+
+msgid "Viewport:"
+msgstr "Ventana:"
+
+msgid "Optional triage notes (visible to platform admins only)..."
+msgstr "Notas internas opcionales (visibles solo para administradores de plataforma)..."
+
+msgid "Resolved on %(date)s"
+msgstr "Resuelto el %(date)s"
+
+msgid "Save Notes"
+msgstr "Guardar notas"
+
+msgid "Mark Resolved"
+msgstr "Marcar como resuelto"
+
+msgid "Reopen"
+msgstr "Reabrir"
+
+msgid "Page %(num)s of %(total)s"
+msgstr "Página %(num)s de %(total)s"
+
+msgid "No feedback matching these filters"
+msgstr "No hay comentarios que coincidan con estos filtros"
+
+msgid "Subscriber bug reports, workflow friction notes, and feature ideas will appear here."
+msgstr "Los fallos, notas de fricción e ideas de los suscriptores aparecerán aquí."

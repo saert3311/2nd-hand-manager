@@ -9,7 +9,9 @@ from django.views.decorators.http import require_POST
 
 from .services.feedback_service import (
     consume_feedback_rate_limit,
+    is_feedback_rate_limited,
     submit_subscriber_feedback,
+    validate_feedback_input,
 )
 
 
@@ -23,6 +25,15 @@ def submit_feedback_view(request):
     if not bool(getattr(settings, "IS_SAAS_MODE", False)):
         return JsonResponse({"ok": False, "error": _("Not available.")}, status=404)
 
+    if is_feedback_rate_limited(request.user.pk):
+        return JsonResponse(
+            {
+                "ok": False,
+                "error": _("You have sent several feedback reports recently. Please try again in a few minutes."),
+            },
+            status=429,
+        )
+
     content_type = (request.content_type or "").lower()
     if content_type.startswith("application/json"):
         try:
@@ -34,6 +45,14 @@ def submit_feedback_view(request):
     else:
         payload = request.POST
 
+    try:
+        cleaned_category, cleaned_message = validate_feedback_input(
+            payload.get("category", ""),
+            payload.get("message", ""),
+        )
+    except ValidationError as exc:
+        return JsonResponse({"ok": False, "error": exc.messages[0]}, status=400)
+
     if not consume_feedback_rate_limit(request.user.pk):
         return JsonResponse(
             {
@@ -43,16 +62,13 @@ def submit_feedback_view(request):
             status=429,
         )
 
-    try:
-        feedback = submit_subscriber_feedback(
-            request=request,
-            category=payload.get("category", ""),
-            message=payload.get("message", ""),
-            page_url=payload.get("page_url", ""),
-            viewport=payload.get("viewport", ""),
-        )
-    except ValidationError as exc:
-        return JsonResponse({"ok": False, "error": exc.messages[0]}, status=400)
+    feedback = submit_subscriber_feedback(
+        request=request,
+        category=cleaned_category,
+        message=cleaned_message,
+        page_url=payload.get("page_url", ""),
+        viewport=payload.get("viewport", ""),
+    )
 
     return JsonResponse(
         {
