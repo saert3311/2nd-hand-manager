@@ -378,6 +378,17 @@
       return outputArray;
     }
 
+    async function postPushJson(url, payload) {
+      return fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': window.AppFeedback.getCsrfToken()
+        },
+        body: JSON.stringify(payload || {})
+      });
+    }
+
     async function handlePushToggle() {
       const currentlySubscribed =
         pushToggleBtns.length > 0 &&
@@ -397,16 +408,17 @@
             }
           } catch (e) {}
         }
-        await fetch("{% url 'inventory:push_unsubscribe' %}", {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-CSRFToken': window.AppFeedback.getCsrfToken()
-          },
-          body: JSON.stringify({ endpoint: endpoint })
-        });
-        setPushButtonsState(false);
-        showPushFeedback("{% trans 'Push notification alerts disabled on this device.' %}");
+        try {
+          const response = await postPushJson("{% url 'inventory:push_unsubscribe' %}", { endpoint: endpoint });
+          if (response.ok) {
+            setPushButtonsState(false);
+            showPushFeedback("{% trans 'Push notification alerts disabled on this device.' %}");
+          } else {
+            showPushFeedback("{% trans 'Could not disable push notification alerts.' %}");
+          }
+        } catch (err) {
+          showPushFeedback("{% trans 'Could not disable push notification alerts.' %}");
+        }
         return;
       }
 
@@ -442,14 +454,7 @@
           userVisibleOnly: true,
           applicationServerKey: urlBase64ToUint8Array(vapidPublicKey)
         });
-        const response = await fetch("{% url 'inventory:push_subscribe' %}", {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-CSRFToken': window.AppFeedback.getCsrfToken()
-          },
-          body: JSON.stringify(subscription.toJSON())
-        });
+        const response = await postPushJson("{% url 'inventory:push_subscribe' %}", subscription.toJSON());
         if (response.ok) {
           setPushButtonsState(true);
           showPushFeedback("{% trans 'Push notification alerts enabled on this device!' %}");
@@ -463,14 +468,7 @@
 
     async function handlePushTest() {
       try {
-        const response = await fetch("{% url 'inventory:push_test' %}", {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-CSRFToken': window.AppFeedback.getCsrfToken()
-          },
-          body: JSON.stringify({})
-        });
+        const response = await postPushJson("{% url 'inventory:push_test' %}", {});
         if (response.ok) {
           showPushFeedback("{% trans 'Test push alert dispatched!' %}");
         } else {
@@ -480,6 +478,8 @@
         showPushFeedback("{% trans 'Failed to send test push alert.' %}");
       }
     }
+
+    window.AppFeedback.setPushButtonsState = setPushButtonsState;
 
     pushToggleBtns.forEach(function(btn) {
       btn.addEventListener('click', handlePushToggle);

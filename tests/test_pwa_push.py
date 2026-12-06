@@ -156,6 +156,20 @@ class PWAManifestAndServiceWorkerTests(TestCase):
             self.assertContains(response, 'id="push-toggle-btn"')
             self.assertContains(response, 'id="mobile-push-toggle-btn"')
 
+    def test_push_toggle_svg_icons_reflect_active_subscription_state(self):
+        PushSubscription.objects.create(
+            user=self.manager,
+            endpoint="https://push.example.com/active-icon-check",
+            p256dh="active-p256dh-key",
+            auth="active-auth-secret",
+            is_active=True,
+        )
+        self.client.force_login(self.manager)
+        html = self.client.get(reverse("inventory:dashboard")).content.decode("utf-8")
+        self.assertIn('data-subscribed="true"', html)
+        self.assertIn('class="push-icon-on w-4 h-4 "', html)
+        self.assertIn('class="push-icon-off w-4 h-4 hidden"', html)
+
     def test_login_page_omits_manifest_and_service_worker(self):
         self.client.logout()
         response = self.client.get(reverse("inventory:login"))
@@ -620,6 +634,21 @@ class BrowserPWAServiceWorkerAndPushTests(StaticLiveServerTestCase):
             toggle_btn = page.locator("#push-toggle-btn")
             self.assertTrue(toggle_btn.is_visible())
             self.assertEqual(toggle_btn.get_attribute("data-subscribed"), "false")
+            self.assertIn("hidden", page.locator("#push-toggle-btn .push-icon-on").get_attribute("class") or "")
+            self.assertNotIn("hidden", page.locator("#push-toggle-btn .push-icon-off").get_attribute("class") or "")
+
+            # Exercise setPushButtonsState(true) & (false) transitions cleanly
+            page.evaluate("() => window.AppFeedback.setPushButtonsState(true)")
+            self.assertEqual(toggle_btn.get_attribute("data-subscribed"), "true")
+            self.assertNotIn("hidden", page.locator("#push-toggle-btn .push-icon-on").get_attribute("class") or "")
+            self.assertIn("hidden", page.locator("#push-toggle-btn .push-icon-off").get_attribute("class") or "")
+            self.assertTrue(page.locator("#push-test-btn").is_visible())
+
+            page.evaluate("() => window.AppFeedback.setPushButtonsState(false)")
+            self.assertEqual(toggle_btn.get_attribute("data-subscribed"), "false")
+            self.assertIn("hidden", page.locator("#push-toggle-btn .push-icon-on").get_attribute("class") or "")
+            self.assertNotIn("hidden", page.locator("#push-toggle-btn .push-icon-off").get_attribute("class") or "")
+            self.assertFalse(page.locator("#push-test-btn").is_visible())
 
             storefront_link = page.locator('#desktop-nav a[href="/tienda/"]')
             self.assertEqual(storefront_link.get_attribute("target"), "_blank")

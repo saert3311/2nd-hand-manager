@@ -310,6 +310,23 @@ class FooterTemplateRenderingTestCase(TestCase):
                 html_saas_super = resp_saas_super.content.decode("utf-8")
                 self.assertIn('id="footer-app-mode"', html_saas_super)
                 self.assertIn("SAAS", html_saas_super)
+                self.assertIn('id="desktop-account-mode"', html_saas_super)
+                self.assertIn('id="mobile-account-mode"', html_saas_super)
+                self.assertIn("Cloud Workspace", html_saas_super)
+
+                with (
+                    patch("inventory.middleware.resolve_user_organization", return_value=(None, None)),
+                    patch("inventory.context_processors.resolve_user_organization", return_value=(None, None)),
+                ):
+                    resp_no_org = self.client.get(
+                        reverse("inventory:platform_admin_plans"),
+                        headers={"Accept-Language": "en"},
+                    )
+                    self.assertEqual(resp_no_org.status_code, 200)
+                    html_no_org = resp_no_org.content.decode("utf-8")
+                    self.assertIn('id="desktop-account-mode"', html_no_org)
+                    self.assertIn("Cloud Workspace", html_no_org)
+                    self.assertNotIn("Cloud Workspace ·", html_no_org)
 
                 self.client.force_login(self.tenant_owner)
                 resp_saas_owner_en = self.client.get(
@@ -318,6 +335,8 @@ class FooterTemplateRenderingTestCase(TestCase):
                 )
                 html_owner_en = resp_saas_owner_en.content.decode("utf-8")
                 self.assertNotIn('id="footer-app-mode"', html_owner_en)
+                self.assertIn('id="desktop-account-mode"', html_owner_en)
+                self.assertIn('id="mobile-account-mode"', html_owner_en)
                 self.assertIn("Cloud Workspace", html_owner_en)
                 self.assertIn("Footer Owner Shop", html_owner_en)
 

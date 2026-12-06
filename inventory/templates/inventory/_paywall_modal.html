@@ -69,6 +69,9 @@
       const sourceView = trigger.getAttribute('data-source-view') || 'app';
       if (!featureKey) return;
 
+      if (window.AppFeedback && typeof window.AppFeedback.closeMobileMenu === 'function') {
+        window.AppFeedback.closeMobileMenu();
+      }
       if (titleEl) titleEl.textContent = trigger.getAttribute('data-locked-title') || "{% trans 'Unlock Pro Capabilities' %}";
       if (descEl) descEl.textContent = trigger.getAttribute('data-locked-desc') || "{% trans 'This capability is part of our Pro workspace plan.' %}";
       if (statusEl) statusEl.textContent = "{% trans 'Recording your early-access interest...' %}";
@@ -94,11 +97,22 @@
           },
           body: JSON.stringify({ source_view: sourceView })
         })
-          .then(function(resp) { return resp.json(); })
-          .then(function(data) {
-            if (data && data.title && titleEl) titleEl.textContent = data.title;
-            if (data && data.description && descEl) descEl.textContent = data.description;
-            if (data && data.message && statusEl) statusEl.textContent = data.message;
+          .then(function(resp) {
+            return resp.json().catch(function() { return {}; }).then(function(data) {
+              return { ok: resp.ok, data: data };
+            });
+          })
+          .then(function(result) {
+            const data = result.data || {};
+            if (!result.ok) {
+              if (statusEl) statusEl.textContent = data.error || data.message || "{% trans 'Pro access can be enabled by the workspace administrator.' %}";
+              return;
+            }
+            if (data.title && titleEl) titleEl.textContent = data.title;
+            if (data.description && descEl) descEl.textContent = data.description;
+            if (statusEl) {
+              statusEl.textContent = data.message || "{% trans 'Pro access can be enabled by the workspace administrator.' %}";
+            }
           })
           .catch(function() {
             if (statusEl) statusEl.textContent = "{% trans 'Pro access can be enabled by the workspace administrator.' %}";
