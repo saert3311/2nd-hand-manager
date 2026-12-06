@@ -10,6 +10,7 @@ from django.core.exceptions import PermissionDenied
 from django.db.models import Count, Q, URLField
 from django.shortcuts import redirect, render
 from django.urls import path, reverse
+from django.utils import timezone
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 
@@ -23,6 +24,7 @@ from .models import (
     ComplianceVerdict,
     DatabaseBackupLog,
     FeatureDemandEvent,
+    FeedbackStatus,
     IntakeBatchSession,
     MarketplaceSite,
     Organization,
@@ -44,6 +46,7 @@ from .models import (
     PushSubscription,
     SaleChannelType,
     StorefrontConfiguration,
+    SubscriberFeedback,
     Subscription,
     UserProfile,
 )
@@ -1806,5 +1809,62 @@ class PlatformAnalyticsSettingsAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
 
     def save_model(self, request, obj, form, change):
         obj.updated_by = request.user
+        super().save_model(request, obj, form, change)
+
+
+@admin.register(SubscriberFeedback, site=admin_site)
+class SubscriberFeedbackAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
+    list_display = (
+        "id",
+        "category",
+        "status",
+        "organization",
+        "user",
+        "submitter_email",
+        "email_sent",
+        "created_at",
+    )
+    list_filter = ("status", "category", "email_sent", "created_at")
+    search_fields = (
+        "message",
+        "admin_notes",
+        "submitter_email",
+        "submitter_phone",
+        "organization__name",
+        "user__username",
+        "page_url",
+    )
+    readonly_fields = (
+        "organization",
+        "user",
+        "category",
+        "message",
+        "page_url",
+        "plan_code",
+        "user_role",
+        "viewport",
+        "user_agent",
+        "build_commit",
+        "submitter_email",
+        "submitter_phone",
+        "email_sent",
+        "resolved_at",
+        "resolved_by",
+        "created_at",
+        "updated_at",
+    )
+    list_select_related = ("organization", "user", "resolved_by")
+    ordering = ("-created_at",)
+
+    def has_add_permission(self, request):
+        return False
+
+    def save_model(self, request, obj, form, change):
+        if obj.status == FeedbackStatus.RESOLVED and obj.resolved_at is None:
+            obj.resolved_at = timezone.now()
+            obj.resolved_by = request.user
+        elif obj.status == FeedbackStatus.OPEN:
+            obj.resolved_at = None
+            obj.resolved_by = None
         super().save_model(request, obj, form, change)
 
