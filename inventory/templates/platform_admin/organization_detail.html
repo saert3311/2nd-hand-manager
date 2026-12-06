@@ -9,7 +9,7 @@
   <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
     <div class="min-w-0">
       <a href="{% url 'inventory:platform_admin_dashboard' %}"
-         class="text-xs sm:text-sm font-semibold text-[#0A7B79] hover:text-[#0D1B3E] inline-flex items-center gap-1 mb-1">
+         class="text-xs sm:text-sm font-semibold text-[#0A7B79] hover:text-[#0D1B3E] inline-flex items-center gap-1 mb-1 transition-colors">
         &larr; {% trans "Back to Platform Control Plane" %}
       </a>
       <h1 class="text-2xl sm:text-3xl font-black text-[#0D1B3E] tracking-tight break-words">
@@ -36,7 +36,7 @@
         <input type="hidden" name="action" value="suspend">
         <button type="submit"
                 class="px-4 py-2.5 min-h-[44px] rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold transition-colors">
-          ⏸ {% trans "Suspend" %}
+          {% trans "Suspend" %}
         </button>
       </form>
       {% elif not org.is_internal_store %}
@@ -45,7 +45,7 @@
         <input type="hidden" name="action" value="reactivate">
         <button type="submit"
                 class="px-4 py-2.5 min-h-[44px] rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] text-sm font-extrabold transition-colors">
-          ▶ {% trans "Reactivate" %}
+          {% trans "Reactivate" %}
         </button>
       </form>
       {% endif %}
@@ -56,7 +56,7 @@
               command="show-modal"
               commandfor="purgeOrgModal"
               class="px-4 py-2.5 min-h-[44px] rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-300 text-sm font-bold transition-colors">
-        🗑️ {% trans "Purge Tenant" %}
+        {% trans "Purge Tenant" %}
       </button>
       {% endif %}
     </div>
@@ -64,25 +64,25 @@
 
   <!-- Live Usage Snapshot -->
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs min-w-0">
       <div class="text-xs font-semibold text-[#4A5568]">{% trans "Plan" %}</div>
-      <div class="text-lg font-extrabold text-[#0D1B3E] mt-1">{{ entitlements.plan_name }}</div>
+      <div class="text-lg font-extrabold text-[#0D1B3E] mt-1 break-words">{{ entitlements.plan_name }}</div>
     </div>
-    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs min-w-0">
       <div class="text-xs font-semibold text-[#4A5568]">{% trans "Active Products" %}</div>
-      <div class="text-lg font-extrabold text-[#0D1B3E] font-mono tabular-nums mt-1">
+      <div class="text-lg font-extrabold text-[#0D1B3E] tabular-nums mt-1">
         {{ entitlements.active_products_count }} / {% if entitlements.max_active_products is None %}∞{% else %}{{ entitlements.max_active_products }}{% endif %}
       </div>
     </div>
-    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs min-w-0">
       <div class="text-xs font-semibold text-[#4A5568]">{% trans "AI Credit Balance" %}</div>
-      <div class="text-lg font-extrabold text-[#0A7B79] font-mono tabular-nums mt-1">
+      <div class="text-lg font-extrabold text-[#0A7B79] tabular-nums mt-1">
         {% if entitlements.unlimited_credits %}∞{% else %}{{ entitlements.ai_credits_balance }} / {{ entitlements.monthly_ai_credits }}{% endif %}
       </div>
     </div>
-    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs min-w-0">
       <div class="text-xs font-semibold text-[#4A5568]">{% trans "Used This Period" %}</div>
-      <div class="text-lg font-extrabold text-[#0D1B3E] font-mono tabular-nums mt-1">{{ entitlements.ai_credits_used_period }}</div>
+      <div class="text-lg font-extrabold text-[#0D1B3E] tabular-nums mt-1">{{ entitlements.ai_credits_used_period }}</div>
     </div>
   </div>
 
@@ -92,7 +92,7 @@
         class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-6">
     {% csrf_token %}
     <div class="border-b border-slate-200 pb-3">
-      <h2 class="text-lg font-bold text-[#0D1B3E]">⚙️ {% trans "Plan, Feature Flags & Parameterized Limits" %}</h2>
+      <h2 class="text-lg font-bold text-[#0D1B3E]">{% trans "Plan, Feature Flags & Parameterized Limits" %}</h2>
       <p class="text-xs sm:text-sm text-[#4A5568] mt-0.5">
         {% trans "Leave numeric override inputs blank to inherit defaults from the selected plan." %}
       </p>
@@ -103,21 +103,25 @@
         <div class="flex items-center justify-between gap-2 mb-1.5">
           <label for="id_plan_id" class="block text-xs sm:text-sm font-semibold text-[#0D1B3E]">{% trans "Subscription Plan" %}</label>
           <a href="{% url 'inventory:platform_admin_plans' %}"
-             class="text-xs font-semibold text-[#0A7B79] hover:text-[#0D1B3E] underline">
+             class="text-xs font-semibold text-[#0A7B79] hover:text-[#0D1B3E] underline transition-colors">
             {% trans "Manage Plans" %} &rarr;
           </a>
         </div>
-        <select id="id_plan_id" name="plan_id" class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm bg-white font-semibold">
+        <select id="id_plan_id"
+                name="plan_id"
+                class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm text-[#0D1B3E] bg-white font-semibold focus:outline-none focus:ring-2 focus:ring-[#12B3B0]">
           {% for plan in plans %}
           <option value="{{ plan.pk }}" {% if plan.pk == subscription.plan_id %}selected{% endif %}>
-            {{ plan.name }} ({{ plan.code }} — {{ plan.max_active_products }} items / {{ plan.monthly_ai_credits }} cr){% if not plan.is_active %} [{% trans "Inactive" %}]{% elif not plan.is_public %} [{% trans "Private" %}]{% endif %}
+            {{ plan.name }} ({{ plan.code }} · {{ plan.max_active_products }} items / {{ plan.monthly_ai_credits }} cr){% if not plan.is_active %} [{% trans "Inactive" %}]{% elif not plan.is_public %} [{% trans "Private" %}]{% endif %}
           </option>
           {% endfor %}
         </select>
       </div>
-      <div>
-        <label for="id_subscription_status" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">{% trans "Subscription Status" %}</label>
-        <select id="id_subscription_status" name="subscription_status" class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm bg-white font-semibold">
+      <div class="min-w-0">
+        <label for="id_subscription_status" class="block text-xs sm:text-sm font-semibold text-[#0D1B3E] mb-1.5">{% trans "Subscription Status" %}</label>
+        <select id="id_subscription_status"
+                name="subscription_status"
+                class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm text-[#0D1B3E] bg-white font-semibold focus:outline-none focus:ring-2 focus:ring-[#12B3B0]">
           {% for val, label in subscription_statuses %}
           <option value="{{ val }}" {% if val == subscription.status %}selected{% endif %}>{{ label }}</option>
           {% endfor %}
@@ -127,8 +131,8 @@
 
     <!-- Numeric Capacity Overrides -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-      <div>
-        <label for="id_max_active_products_override" class="block text-xs font-semibold text-slate-700 mb-1">
+      <div class="min-w-0">
+        <label for="id_max_active_products_override" class="block text-xs font-semibold text-[#4A5568] mb-1">
           {% trans "Max Active Products Override" %}
         </label>
         <input type="number"
@@ -138,10 +142,10 @@
                name="max_active_products_override"
                value="{{ override.max_active_products_override|unlocalize|default:'' }}"
                placeholder="{% if entitlements.max_active_products is None %}∞{% else %}{{ entitlements.max_active_products }}{% endif %}"
-               class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm font-mono tabular-nums bg-slate-50 focus:bg-white">
+               class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm tabular-nums text-[#0D1B3E] bg-[#F7FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#12B3B0]">
       </div>
-      <div>
-        <label for="id_monthly_ai_credits_override" class="block text-xs font-semibold text-slate-700 mb-1">
+      <div class="min-w-0">
+        <label for="id_monthly_ai_credits_override" class="block text-xs font-semibold text-[#4A5568] mb-1">
           {% trans "Monthly AI Credits Override" %}
         </label>
         <input type="number"
@@ -151,10 +155,10 @@
                name="monthly_ai_credits_override"
                value="{{ override.monthly_ai_credits_override|unlocalize|default:'' }}"
                placeholder="{% if entitlements.monthly_ai_credits is None %}∞{% else %}{{ entitlements.monthly_ai_credits }}{% endif %}"
-               class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm font-mono tabular-nums bg-slate-50 focus:bg-white">
+               class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm tabular-nums text-[#0D1B3E] bg-[#F7FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#12B3B0]">
       </div>
-      <div>
-        <label for="id_max_photos_per_product_override" class="block text-xs font-semibold text-slate-700 mb-1">
+      <div class="min-w-0">
+        <label for="id_max_photos_per_product_override" class="block text-xs font-semibold text-[#4A5568] mb-1">
           {% trans "Max Photos / Product Override" %}
         </label>
         <input type="number"
@@ -164,10 +168,10 @@
                name="max_photos_per_product_override"
                value="{{ override.max_photos_per_product_override|unlocalize|default:'' }}"
                placeholder="{{ entitlements.max_photos_per_product }}"
-               class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm font-mono tabular-nums bg-slate-50 focus:bg-white">
+               class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm tabular-nums text-[#0D1B3E] bg-[#F7FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#12B3B0]">
       </div>
-      <div>
-        <label for="id_max_ai_photos_per_product_override" class="block text-xs font-semibold text-slate-700 mb-1">
+      <div class="min-w-0">
+        <label for="id_max_ai_photos_per_product_override" class="block text-xs font-semibold text-[#4A5568] mb-1">
           {% trans "Max AI Photos / Product Override" %}
         </label>
         <input type="number"
@@ -178,10 +182,10 @@
                name="max_ai_photos_per_product_override"
                value="{{ override.max_ai_photos_per_product_override|unlocalize|default:'' }}"
                placeholder="{{ entitlements.max_ai_photos_per_product }}"
-               class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm font-mono tabular-nums bg-slate-50 focus:bg-white">
+               class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm tabular-nums text-[#0D1B3E] bg-[#F7FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#12B3B0]">
       </div>
-      <div>
-        <label for="id_max_seats_override" class="block text-xs font-semibold text-slate-700 mb-1">
+      <div class="min-w-0">
+        <label for="id_max_seats_override" class="block text-xs font-semibold text-[#4A5568] mb-1">
           {% trans "Max Seats Override" %}
         </label>
         <input type="number"
@@ -191,17 +195,17 @@
                name="max_seats_override"
                value="{{ override.max_seats_override|unlocalize|default:'' }}"
                placeholder="{{ entitlements.max_seats }}"
-               class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm font-mono tabular-nums bg-slate-50 focus:bg-white">
+               class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm tabular-nums text-[#0D1B3E] bg-[#F7FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#12B3B0]">
       </div>
     </div>
 
     <!-- Parameterized AI Credit Weights -->
     <div class="space-y-2.5">
-      <h3 class="text-sm font-bold text-slate-900">⚡ {% trans "Parameterized AI Credit Cost Overrides" %}</h3>
+      <h3 class="text-sm font-bold text-[#0D1B3E]">{% trans "Parameterized AI Credit Cost Overrides" %}</h3>
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {% for w in credit_weight_rows %}
-        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
-          <label for="id_weight_{{ w.key }}" class="block text-xs font-semibold text-slate-700">
+        <div class="p-3 rounded-xl border border-slate-200 bg-[#F7FAFC] space-y-1.5 min-w-0">
+          <label for="id_weight_{{ w.key }}" class="block text-xs font-semibold text-[#4A5568]">
             {{ w.label }}
           </label>
           <input type="number"
@@ -211,7 +215,7 @@
                  name="weight_{{ w.key }}"
                  value="{{ w.override_val|unlocalize|default:'' }}"
                  placeholder="{% trans 'Effective:' %} {{ w.effective }}"
-                 class="w-full px-3 py-2 min-h-[40px] rounded-lg border border-slate-300 text-base sm:text-sm font-mono tabular-nums bg-white">
+                 class="w-full px-3 py-2 min-h-[44px] rounded-lg border border-slate-300 text-base sm:text-sm tabular-nums text-[#0D1B3E] bg-white focus:outline-none focus:ring-2 focus:ring-[#12B3B0]">
         </div>
         {% endfor %}
       </div>
@@ -219,17 +223,19 @@
 
     <!-- Boolean Feature Flags -->
     <div class="space-y-2.5">
-      <h3 class="text-sm font-bold text-slate-900">🚩 {% trans "Feature Flag Overrides" %}</h3>
+      <h3 class="text-sm font-bold text-[#0D1B3E]">{% trans "Feature Flag Overrides" %}</h3>
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {% for row in canonical_flag_rows %}
-        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex flex-col justify-between gap-2">
-          <div class="flex items-center justify-between gap-2">
-            <label for="id_flag_{{ row.key }}" class="text-xs font-bold text-[#0D1B3E]">{{ row.label }}</label>
-            <span class="px-2 py-0.5 rounded-full text-xs font-bold {% if row.effective %}bg-[#3FE8A3]/30 text-[#0D1B3E]{% else %}bg-slate-200 text-[#4A5568]{% endif %}">
+        <div class="p-3 rounded-xl border border-slate-200 bg-[#F7FAFC] flex flex-col justify-between gap-2 min-w-0">
+          <div class="flex items-center justify-between gap-2 min-w-0">
+            <label for="id_flag_{{ row.key }}" class="text-xs font-bold text-[#0D1B3E] break-words">{{ row.label }}</label>
+            <span class="px-2 py-0.5 rounded-full text-xs font-bold shrink-0 {% if row.effective %}bg-[#3FE8A3]/30 text-[#0D1B3E]{% else %}bg-slate-200 text-[#4A5568]{% endif %}">
               {% if row.effective %}{% trans "ON" %}{% else %}{% trans "OFF" %}{% endif %}
             </span>
           </div>
-          <select id="id_flag_{{ row.key }}" name="flag_{{ row.key }}" class="w-full px-3 py-2 min-h-[40px] rounded-lg border border-slate-300 text-base sm:text-sm bg-white font-medium">
+          <select id="id_flag_{{ row.key }}"
+                  name="flag_{{ row.key }}"
+                  class="w-full px-3 py-2 min-h-[44px] rounded-lg border border-slate-300 text-base sm:text-sm text-[#0D1B3E] bg-white font-medium focus:outline-none focus:ring-2 focus:ring-[#12B3B0]">
             <option value="inherit" {% if row.override_state == 'inherit' %}selected{% endif %}>{% trans "Inherit Plan" %}</option>
             <option value="on" {% if row.override_state == 'on' %}selected{% endif %}>{% trans "Force Enable (ON)" %}</option>
             <option value="off" {% if row.override_state == 'off' %}selected{% endif %}>{% trans "Force Disable (OFF)" %}</option>
@@ -241,8 +247,8 @@
 
     <!-- Manual Credit Grant / Deduct + Notes -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-3 border-t border-slate-200">
-      <div>
-        <label for="id_credit_grant_delta" class="block text-xs font-semibold text-slate-700 mb-1">
+      <div class="min-w-0">
+        <label for="id_credit_grant_delta" class="block text-xs font-semibold text-[#4A5568] mb-1">
           {% trans "Grant / Deduct AI Credits (+/-)" %}
         </label>
         <input type="number"
@@ -251,10 +257,10 @@
                name="credit_grant_delta"
                value=""
                placeholder="e.g. 50 or -10"
-               class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm font-mono tabular-nums bg-slate-50 focus:bg-white">
+               class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm tabular-nums text-[#0D1B3E] bg-[#F7FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#12B3B0]">
       </div>
-      <div>
-        <label for="id_credit_grant_reason" class="block text-xs font-semibold text-slate-700 mb-1">
+      <div class="min-w-0">
+        <label for="id_credit_grant_reason" class="block text-xs font-semibold text-[#4A5568] mb-1">
           {% trans "Ledger Reason" %}
         </label>
         <input type="text"
@@ -262,10 +268,10 @@
                name="credit_grant_reason"
                maxlength="200"
                placeholder="{% trans 'e.g. Pilot beta bonus credits' %}"
-               class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm bg-slate-50 focus:bg-white">
+               class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm text-[#0D1B3E] bg-[#F7FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#12B3B0]">
       </div>
-      <div>
-        <label for="id_notes" class="block text-xs font-semibold text-slate-700 mb-1">
+      <div class="min-w-0">
+        <label for="id_notes" class="block text-xs font-semibold text-[#4A5568] mb-1">
           {% trans "Internal Notes" %}
         </label>
         <input type="text"
@@ -273,14 +279,14 @@
                name="notes"
                maxlength="2000"
                value="{{ override.notes|default:'' }}"
-               class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm bg-slate-50 focus:bg-white">
+               class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm text-[#0D1B3E] bg-[#F7FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#12B3B0]">
       </div>
     </div>
 
     <div class="flex justify-end">
       <button type="submit"
               class="px-6 py-3 min-h-[44px] rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] font-extrabold text-sm shadow-xs transition-colors">
-        💾 {% trans "Save Entitlements & Overrides" %}
+        {% trans "Save Entitlements & Overrides" %}
       </button>
     </div>
   </form>
@@ -288,32 +294,32 @@
   <!-- Members & Pilot Assistant Provisioning -->
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
     <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4 min-w-0">
-      <h2 class="text-base font-bold text-slate-900">👥 {% trans "Workspace Members & Pilot Seat Provisioning" %}</h2>
+      <h2 class="text-base font-bold text-[#0D1B3E]">{% trans "Workspace Members & Pilot Seat Provisioning" %}</h2>
       <ul class="divide-y divide-slate-100">
         {% for m in memberships %}
         <li class="py-3 space-y-2.5 text-sm">
           <div class="flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <div class="font-semibold text-slate-900 break-all">{{ m.user.email|default:m.user.username }}</div>
-              <div class="text-xs text-slate-600 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+              <div class="font-semibold text-[#0D1B3E] break-all">{{ m.user.email|default:m.user.username }}</div>
+              <div class="text-xs text-[#4A5568] flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
                 <span class="break-words">{{ m.user.get_full_name|default:m.user.username }}</span>
                 {% if m.user.profile.phone %}
-                  <span class="text-slate-400" aria-hidden="true">|</span>
+                  <span class="text-[#4A5568]" aria-hidden="true">·</span>
                   <span class="font-mono text-[#0A7B79] whitespace-nowrap">{{ m.user.profile.phone }}</span>
                 {% endif %}
               </div>
             </div>
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-800 border border-slate-200 uppercase shrink-0">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#F7FAFC] text-[#0D1B3E] border border-slate-200 capitalize shrink-0">
               {{ m.role }}
             </span>
           </div>
 
           {% if request.user.is_superuser and not m.user.is_superuser %}
           <details id="member-creds-{{ m.user.pk }}" class="rounded-xl border border-slate-200 bg-[#F7FAFC] p-3">
-            <summary class="cursor-pointer select-none text-xs font-bold text-[#0A7B79] hover:text-[#0D1B3E] min-h-[28px] flex items-center justify-between gap-2">
-              <span>🔑 {% trans "Manage Email & Password" %}</span>
+            <summary class="cursor-pointer select-none text-xs font-bold text-[#0A7B79] hover:text-[#0D1B3E] min-h-[44px] flex items-center justify-between gap-2 transition-colors">
+              <span>{% trans "Manage Email & Password" %}</span>
             </summary>
-            <div class="mt-3 pt-3 border-t border-slate-200 space-y-4">
+            <div class="mt-2 pt-3 border-t border-slate-200 space-y-4">
               <form method="post"
                     action="{% url 'inventory:platform_admin_update_member_email' org_id=org.pk user_id=m.user.pk %}"
                     id="memberEmailForm-{{ m.user.pk }}"
@@ -329,7 +335,7 @@
                          maxlength="150"
                          value="{{ m.user.email }}"
                          required
-                         class="flex-1 min-w-0 px-3 py-2 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm text-[#0D1B3E] bg-white">
+                         class="flex-1 min-w-0 px-3 py-2 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm text-[#0D1B3E] bg-white focus:outline-none focus:ring-2 focus:ring-[#12B3B0]">
                   <button type="submit"
                           class="px-3.5 py-2 min-h-[44px] rounded-xl bg-[#0D1B3E] hover:bg-[#162A5A] text-white text-xs sm:text-sm font-bold transition-colors shrink-0">
                     {% trans "Save Email" %}
@@ -350,17 +356,17 @@
                          minlength="8"
                          autocomplete="new-password"
                          placeholder="{% trans 'New password (min 8 chars)' %}"
-                         class="w-full min-w-0 px-3 py-2 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm text-[#0D1B3E] bg-white">
+                         class="w-full min-w-0 px-3 py-2 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm text-[#0D1B3E] bg-white focus:outline-none focus:ring-2 focus:ring-[#12B3B0]">
                   <input type="password"
                          id="id_member_confirm_pw_{{ m.user.pk }}"
                          name="confirm_password"
                          minlength="8"
                          autocomplete="new-password"
                          placeholder="{% trans 'Confirm password' %}"
-                         class="w-full min-w-0 px-3 py-2 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm text-[#0D1B3E] bg-white">
+                         class="w-full min-w-0 px-3 py-2 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm text-[#0D1B3E] bg-white focus:outline-none focus:ring-2 focus:ring-[#12B3B0]">
                 </div>
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <label class="inline-flex items-center gap-2 text-xs text-[#4A5568] min-h-[36px] cursor-pointer">
+                  <label class="inline-flex items-center gap-2 text-xs text-[#4A5568] min-h-[44px] cursor-pointer">
                     <input type="checkbox"
                            name="generate_random"
                            value="1"
@@ -384,37 +390,37 @@
             action="{% url 'inventory:platform_admin_add_member' org_id=org.pk %}"
             class="pt-3 border-t border-slate-200 space-y-3">
         {% csrf_token %}
-        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">{% trans "Add Assistant or Manager Seat" %}</h3>
+        <h3 class="text-xs sm:text-sm font-bold text-[#0D1B3E]">{% trans "Add Assistant or Manager Seat" %}</h3>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="id_member_email" class="block text-xs font-semibold text-slate-700 mb-1">{% trans "Email" %}</label>
+          <div class="min-w-0">
+            <label for="id_member_email" class="block text-xs font-semibold text-[#4A5568] mb-1">{% trans "Email" %}</label>
             <input type="email" id="id_member_email" name="email" required
-                   class="w-full px-3 py-2 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm bg-slate-50 focus:bg-white">
+                   class="w-full px-3 py-2 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm text-[#0D1B3E] bg-[#F7FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#12B3B0]">
           </div>
-          <div>
-            <label for="id_member_full_name" class="block text-xs font-semibold text-slate-700 mb-1">{% trans "Full Name" %}</label>
+          <div class="min-w-0">
+            <label for="id_member_full_name" class="block text-xs font-semibold text-[#4A5568] mb-1">{% trans "Full Name" %}</label>
             <input type="text" id="id_member_full_name" name="full_name"
-                   class="w-full px-3 py-2 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm bg-slate-50 focus:bg-white">
+                   class="w-full px-3 py-2 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm text-[#0D1B3E] bg-[#F7FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#12B3B0]">
           </div>
-          <div>
-            <label for="id_member_phone" class="block text-xs font-semibold text-slate-700 mb-1">{% trans "Phone Number (optional)" %}</label>
+          <div class="min-w-0">
+            <label for="id_member_phone" class="block text-xs font-semibold text-[#4A5568] mb-1">{% trans "Phone Number (optional)" %}</label>
             <input type="tel" id="id_member_phone" name="phone" maxlength="32"
                    placeholder="+34 612 345 678"
-                   class="w-full px-3 py-2 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm bg-slate-50 focus:bg-white">
+                   class="w-full px-3 py-2 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm text-[#0D1B3E] bg-[#F7FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#12B3B0]">
           </div>
-          <div>
-            <label for="id_member_role" class="block text-xs font-semibold text-slate-700 mb-1">{% trans "Role" %}</label>
-            <select id="id_member_role" name="role" class="w-full px-3 py-2 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm bg-white font-semibold">
+          <div class="min-w-0">
+            <label for="id_member_role" class="block text-xs font-semibold text-[#4A5568] mb-1">{% trans "Role" %}</label>
+            <select id="id_member_role" name="role" class="w-full px-3 py-2 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm text-[#0D1B3E] bg-white font-semibold focus:outline-none focus:ring-2 focus:ring-[#12B3B0]">
               {% for val, label in member_roles %}
               <option value="{{ val }}" {% if val == 'assistant' %}selected{% endif %}>{{ label }}</option>
               {% endfor %}
             </select>
           </div>
-          <div>
-            <label for="id_member_password" class="block text-xs font-semibold text-slate-700 mb-1">{% trans "Password (optional)" %}</label>
+          <div class="min-w-0 sm:col-span-2">
+            <label for="id_member_password" class="block text-xs font-semibold text-[#4A5568] mb-1">{% trans "Password (optional)" %}</label>
             <input type="password" id="id_member_password" name="password"
                    placeholder="{% trans 'Leave blank to auto-generate' %}"
-                   class="w-full px-3 py-2 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm bg-slate-50 focus:bg-white">
+                   class="w-full px-3 py-2 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm text-[#0D1B3E] bg-[#F7FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#12B3B0]">
           </div>
         </div>
         <button type="submit"
@@ -426,7 +432,7 @@
 
     <!-- AI Credit Ledger -->
     <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3 min-w-0">
-      <h2 class="text-base font-bold text-[#0D1B3E]">📒 {% trans "Recent AI Credit Ledger" %}</h2>
+      <h2 class="text-base font-bold text-[#0D1B3E]">{% trans "Recent AI Credit Ledger" %}</h2>
       {% if credit_ledger %}
       <div class="space-y-2 max-h-96 overflow-y-auto pr-1">
         {% for entry in credit_ledger %}
@@ -435,14 +441,14 @@
             <div class="font-bold text-[#0D1B3E] font-mono truncate">{{ entry.action_key }}</div>
             <div class="text-[#4A5568]">{{ entry.created_at|date:"Y-m-d H:i" }}{% if entry.metadata.reason %} · {{ entry.metadata.reason }}{% endif %}</div>
           </div>
-          <div class="font-mono tabular-nums font-bold shrink-0 {% if entry.delta >= 0 %}text-[#0A7B79]{% else %}text-rose-700{% endif %}">
+          <div class="tabular-nums font-bold shrink-0 {% if entry.delta >= 0 %}text-[#0A7B79]{% else %}text-rose-700{% endif %}">
             {% if entry.delta > 0 %}+{% endif %}{{ entry.delta }} → {{ entry.balance_after }}
           </div>
         </div>
         {% endfor %}
       </div>
       {% else %}
-      <p class="text-sm text-slate-500 py-4">{% trans "No AI credit transactions yet." %}</p>
+      <p class="text-sm text-[#4A5568] py-4">{% trans "No AI credit transactions yet." %}</p>
       {% endif %}
     </div>
   </div>
@@ -453,44 +459,60 @@
         aria-labelledby="purgeOrgTitle"
         closedby="any"
         class="m-auto w-[calc(100%-1.5rem)] max-w-md rounded-2xl border border-rose-200 bg-white p-0 shadow-2xl">
-  <form method="post"
-        action="{% url 'inventory:platform_admin_org_purge' org_id=org.pk %}"
-        class="p-5 sm:p-6 space-y-4">
-    {% csrf_token %}
-    <h1 id="purgeOrgTitle" class="text-lg font-bold text-rose-900">
-      ⚠️ {% trans "Permanently Purge Workspace" %}
-    </h1>
-    <p class="text-sm text-slate-700">
-      {% blocktrans with slug=org.slug %}This permanently deletes all products, logs, and stored photos for this workspace. Type <strong>{{ slug }}</strong> below to confirm.{% endblocktrans %}
-    </p>
-    <div>
-      <label for="id_confirm_slug" class="block text-xs font-semibold text-slate-700 mb-1">{% trans "Confirm workspace slug" %}</label>
-      <input type="text"
-             id="id_confirm_slug"
-             name="confirm_slug"
-             required
-             placeholder="{{ org.slug }}"
-             class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm font-mono bg-slate-50 focus:bg-white">
+  <div class="p-5 sm:p-6 space-y-4">
+    <div class="flex items-start justify-between gap-3">
+      <h2 id="purgeOrgTitle" class="text-lg font-bold text-rose-900 break-words">
+        {% trans "Permanently Purge Workspace" %}
+      </h2>
+      <form method="dialog">
+        <button type="submit"
+                value="close"
+                aria-label="{% trans 'Close dialog' %}"
+                class="min-w-[44px] min-h-[44px] rounded-xl text-[#4A5568] hover:text-[#0D1B3E] hover:bg-[#F7FAFC] focus:outline-none focus:ring-2 focus:ring-[#12B3B0] inline-flex items-center justify-center text-lg transition-colors">
+          ✕
+        </button>
+      </form>
     </div>
-    <div class="flex flex-wrap justify-end gap-2 pt-2">
-      <button type="button"
-              id="cancelPurgeOrgBtn"
-              autofocus
-              class="px-4 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold">
-        {% trans "Cancel" %}
-      </button>
-      <button type="submit"
-              class="px-4 py-2.5 min-h-[44px] rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold">
-        {% trans "Purge Forever" %}
-      </button>
-    </div>
-  </form>
+
+    <form method="post"
+          action="{% url 'inventory:platform_admin_org_purge' org_id=org.pk %}"
+          class="space-y-4">
+      {% csrf_token %}
+      <p class="text-sm text-[#4A5568]">
+        {% blocktrans with slug=org.slug %}This permanently deletes all products, logs, and stored photos for this workspace. Type <strong>{{ slug }}</strong> below to confirm.{% endblocktrans %}
+      </p>
+      <div>
+        <label for="id_confirm_slug" class="block text-xs font-semibold text-[#0D1B3E] mb-1">{% trans "Confirm workspace slug" %}</label>
+        <input type="text"
+               id="id_confirm_slug"
+               name="confirm_slug"
+               required
+               placeholder="{{ org.slug }}"
+               class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm font-mono text-[#0D1B3E] bg-[#F7FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#12B3B0]">
+      </div>
+      <div class="flex flex-wrap justify-end gap-2 pt-2">
+        <button type="button"
+                id="cancelPurgeOrgBtn"
+                autofocus
+                class="px-4 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-[#F7FAFC] text-[#0D1B3E] text-sm font-semibold transition-colors">
+          {% trans "Cancel" %}
+        </button>
+        <button type="submit"
+                class="px-4 py-2.5 min-h-[44px] rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold transition-colors">
+          {% trans "Purge Forever" %}
+        </button>
+      </div>
+    </form>
+  </div>
 </dialog>
 <script>
   (function() {
     const openBtn = document.getElementById('openPurgeOrgBtn');
     const cancelBtn = document.getElementById('cancelPurgeOrgBtn');
     const modal = document.getElementById('purgeOrgModal');
+    if (window.AppFeedback && typeof window.AppFeedback.enableDialogOutsideClose === 'function') {
+      window.AppFeedback.enableDialogOutsideClose(modal);
+    }
     if (openBtn && modal && !('commandForElement' in HTMLButtonElement.prototype)) {
       openBtn.addEventListener('click', function() {
         modal.showModal();

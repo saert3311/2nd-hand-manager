@@ -9,11 +9,11 @@
   <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
     <div class="min-w-0">
       <a href="{% url 'inventory:platform_admin_dashboard' %}"
-         class="text-xs sm:text-sm font-semibold text-[#0A7B79] hover:text-[#0D1B3E] inline-flex items-center gap-1 mb-1">
+         class="text-xs sm:text-sm font-semibold text-[#0A7B79] hover:text-[#0D1B3E] inline-flex items-center gap-1 mb-1 transition-colors">
         &larr; {% trans "Back to Platform Control Plane" %}
       </a>
       <h1 class="text-2xl sm:text-3xl font-black text-[#0D1B3E] tracking-tight break-words">
-        💬 {% trans "Subscriber Feedback" %}
+        {% trans "Subscriber Feedback" %}
       </h1>
       <p class="text-sm text-[#4A5568] mt-0.5 break-words">
         {% trans "Triage bug reports, workflow friction, and ideas sent by SaaS subscribers, and reply directly via email or WhatsApp." %}
@@ -30,32 +30,34 @@
   <!-- KPI Summary -->
   <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
     <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-xs min-w-0">
-      <div class="text-xs font-semibold text-[#4A5568] truncate">{% trans "Open" %}</div>
+      <div class="text-xs font-semibold text-[#4A5568] break-words">{% trans "Open" %}</div>
       <div class="text-xl sm:text-2xl font-black text-amber-700 tabular-nums mt-1">{{ counts.open|default:0 }}</div>
     </div>
     <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-xs min-w-0">
-      <div class="text-xs font-semibold text-[#4A5568] truncate">{% trans "Resolved" %}</div>
+      <div class="text-xs font-semibold text-[#4A5568] break-words">{% trans "Resolved" %}</div>
       <div class="text-xl sm:text-2xl font-black text-[#0A7B79] tabular-nums mt-1">{{ counts.resolved|default:0 }}</div>
     </div>
     <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-xs min-w-0">
-      <div class="text-xs font-semibold text-[#4A5568] truncate">{% trans "Total" %}</div>
+      <div class="text-xs font-semibold text-[#4A5568] break-words">{% trans "Total" %}</div>
       <div class="text-xl sm:text-2xl font-black text-[#0D1B3E] tabular-nums mt-1">{{ counts.total|default:0 }}</div>
     </div>
   </div>
 
-  <!-- Filter Controls -->
+  <!-- Filter Controls: Connected Segmented Status Bar + Category Select -->
   <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-    <div class="flex flex-wrap items-center gap-2 min-w-0">
+    <div class="grid grid-cols-3 sm:inline-flex items-center gap-1 p-1 rounded-xl border border-slate-200 bg-[#F7FAFC] w-full sm:w-auto min-w-0"
+         role="group"
+         aria-label="{% trans 'Filter by status' %}">
       <a href="?status=open&category={{ category_filter }}"
-         class="px-3.5 py-2 min-h-[44px] inline-flex items-center rounded-xl text-xs sm:text-sm font-bold border transition-colors {% if status_filter == 'open' %}bg-[#0D1B3E] text-white border-[#0D1B3E]{% else %}bg-[#F7FAFC] text-[#4A5568] border-slate-200 hover:bg-slate-100{% endif %}">
+         class="px-2 sm:px-3.5 py-2 min-h-[44px] inline-flex items-center justify-center text-center whitespace-nowrap rounded-lg text-xs sm:text-sm font-bold transition-colors {% if status_filter == 'open' %}bg-[#0D1B3E] text-white shadow-xs{% else %}text-[#4A5568] hover:text-[#0D1B3E] hover:bg-white{% endif %}">
         {% trans "Open" %} ({{ counts.open|default:0 }})
       </a>
       <a href="?status=resolved&category={{ category_filter }}"
-         class="px-3.5 py-2 min-h-[44px] inline-flex items-center rounded-xl text-xs sm:text-sm font-bold border transition-colors {% if status_filter == 'resolved' %}bg-[#0D1B3E] text-white border-[#0D1B3E]{% else %}bg-[#F7FAFC] text-[#4A5568] border-slate-200 hover:bg-slate-100{% endif %}">
+         class="px-2 sm:px-3.5 py-2 min-h-[44px] inline-flex items-center justify-center text-center whitespace-nowrap rounded-lg text-xs sm:text-sm font-bold transition-colors {% if status_filter == 'resolved' %}bg-[#0D1B3E] text-white shadow-xs{% else %}text-[#4A5568] hover:text-[#0D1B3E] hover:bg-white{% endif %}">
         {% trans "Resolved" %} ({{ counts.resolved|default:0 }})
       </a>
       <a href="?status=all&category={{ category_filter }}"
-         class="px-3.5 py-2 min-h-[44px] inline-flex items-center rounded-xl text-xs sm:text-sm font-bold border transition-colors {% if status_filter == 'all' %}bg-[#0D1B3E] text-white border-[#0D1B3E]{% else %}bg-[#F7FAFC] text-[#4A5568] border-slate-200 hover:bg-slate-100{% endif %}">
+         class="px-2 sm:px-3.5 py-2 min-h-[44px] inline-flex items-center justify-center text-center whitespace-nowrap rounded-lg text-xs sm:text-sm font-bold transition-colors {% if status_filter == 'all' %}bg-[#0D1B3E] text-white shadow-xs{% else %}text-[#4A5568] hover:text-[#0D1B3E] hover:bg-white{% endif %}">
         {% trans "All" %} ({{ counts.total|default:0 }})
       </a>
     </div>
@@ -89,7 +91,7 @@
           <span class="px-2.5 py-1 rounded-full text-xs font-bold border {% if item.status == 'open' %}bg-amber-100 text-amber-900 border-amber-300{% else %}bg-[#E6F8F7] text-[#0A7B79] border-[#12B3B0]/40{% endif %}">
             {{ item.get_status_display }}
           </span>
-          <span class="px-2.5 py-1 rounded-full text-xs font-bold border {% if item.category == 'bug' %}bg-rose-50 text-rose-800 border-rose-200{% elif item.category == 'friction' %}bg-sky-50 text-sky-800 border-sky-200{% else %}bg-slate-100 text-[#0D1B3E] border-slate-300{% endif %}">
+          <span class="px-2.5 py-1 rounded-full text-xs font-bold border {% if item.category == 'bug' %}bg-rose-50 text-rose-800 border-rose-200{% elif item.category == 'friction' %}bg-sky-50 text-sky-800 border-sky-200{% else %}bg-[#F7FAFC] text-[#0D1B3E] border-slate-300{% endif %}">
             {{ item.get_category_display }}
           </span>
           <span class="text-xs font-semibold text-[#4A5568] tabular-nums">
@@ -97,9 +99,16 @@
           </span>
         </div>
 
-        <span class="px-2.5 py-1 rounded-full text-xs font-semibold border {% if item.email_sent %}bg-emerald-50 text-emerald-800 border-emerald-200{% else %}bg-amber-50 text-amber-900 border-amber-200{% endif %}">
-          {% if item.email_sent %}{% trans "Email sent" %}{% else %}{% trans "Email not sent" %}{% endif %}
+        {% if item.email_sent %}
+        <span class="text-xs font-semibold text-[#0A7B79] inline-flex items-center gap-1">
+          <span aria-hidden="true">✓</span>
+          <span>{% trans "Email sent" %}</span>
         </span>
+        {% else %}
+        <span class="px-2.5 py-1 rounded-full text-xs font-semibold border bg-amber-50 text-amber-900 border-amber-200">
+          {% trans "Email not sent" %}
+        </span>
+        {% endif %}
       </div>
 
       <p class="text-sm text-[#0D1B3E] whitespace-pre-line break-words [overflow-wrap:anywhere] leading-relaxed">
@@ -113,7 +122,7 @@
           <span>
             <strong class="text-[#0D1B3E]">{% trans "Workspace:" %}</strong>
             <a href="{% url 'inventory:platform_admin_org_detail' item.organization.pk %}"
-               class="font-semibold text-[#0A7B79] hover:text-[#0D1B3E] underline underline-offset-2 break-words">
+               class="font-semibold text-[#0A7B79] hover:text-[#0D1B3E] underline underline-offset-2 break-words transition-colors">
               {{ item.organization.name }}
             </a>
           </span>
@@ -128,36 +137,36 @@
           </span>
         </div>
 
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 min-w-0">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 min-w-0">
           {% if item.submitter_email %}
           <a href="mailto:{{ item.submitter_email }}?subject=Re%3A%20R%C3%A1pido%20Pack%20Feedback%20%23{{ item.pk }}"
-             class="inline-flex items-center gap-1 font-semibold text-[#0A7B79] hover:text-[#0D1B3E] underline underline-offset-2 break-all">
-            ✉️ {{ item.submitter_email }}
+             class="inline-flex items-center gap-1.5 py-1.5 min-h-[44px] font-semibold text-[#0A7B79] hover:text-[#0D1B3E] underline underline-offset-2 break-all transition-colors">
+            <span>{{ item.submitter_email }}</span>
           </a>
           {% endif %}
           {% if item.submitter_phone %}
           <a href="tel:{{ item.submitter_phone }}"
-             class="inline-flex items-center gap-1 font-semibold text-[#0D1B3E] hover:text-[#0A7B79]">
-            📞 {{ item.submitter_phone }}
+             class="inline-flex items-center gap-1.5 py-1.5 min-h-[44px] font-semibold text-[#0D1B3E] hover:text-[#0A7B79] transition-colors">
+            <span>{{ item.submitter_phone }}</span>
           </a>
           {% endif %}
           {% if row.whatsapp_url %}
           <a href="{{ row.whatsapp_url }}"
              target="_blank"
              rel="noopener noreferrer"
-             class="inline-flex items-center gap-1 font-bold text-emerald-800 hover:text-emerald-900 underline underline-offset-2">
-            💬 {% trans "WhatsApp" %}
+             class="inline-flex items-center gap-1.5 py-1.5 min-h-[44px] font-bold text-emerald-800 hover:text-emerald-900 underline underline-offset-2 transition-colors">
+            <span>{% trans "WhatsApp" %}</span>
           </a>
           {% endif %}
         </div>
 
         {% if row.owner_fallback %}
-        <div class="rounded-xl bg-[#F7FAFC] border border-slate-200 px-3 py-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#4A5568]">
+        <div class="rounded-xl bg-[#F7FAFC] border border-slate-200 px-3 py-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-[#4A5568]">
           <strong class="text-[#0D1B3E]">{% trans "Owner fallback:" %}</strong>
           <span>{{ row.owner_fallback.name }}</span>
           {% if row.owner_fallback.email %}
           <a href="mailto:{{ row.owner_fallback.email }}?subject=Re%3A%20R%C3%A1pido%20Pack%20Feedback%20%23{{ item.pk }}"
-             class="font-semibold text-[#0A7B79] hover:text-[#0D1B3E] underline underline-offset-2 break-all">
+             class="inline-flex items-center py-1.5 min-h-[44px] font-semibold text-[#0A7B79] hover:text-[#0D1B3E] underline underline-offset-2 break-all transition-colors">
             {{ row.owner_fallback.email }}
           </a>
           {% endif %}
@@ -165,8 +174,8 @@
           <a href="{{ row.owner_fallback.whatsapp_url }}"
              target="_blank"
              rel="noopener noreferrer"
-             class="font-bold text-emerald-800 hover:text-emerald-900 underline underline-offset-2">
-            💬 {% trans "WhatsApp Owner" %}
+             class="inline-flex items-center py-1.5 min-h-[44px] font-bold text-emerald-800 hover:text-emerald-900 underline underline-offset-2 transition-colors">
+            {% trans "WhatsApp Owner" %}
           </a>
           {% endif %}
         </div>
@@ -175,13 +184,13 @@
         <!-- Diagnostic Context -->
         <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#4A5568]">
           {% if item.page_url %}
-          <span class="break-all"><strong>{% trans "Page:" %}</strong> <code>{{ item.page_url }}</code></span>
+          <span class="break-all"><strong>{% trans "Page:" %}</strong> <code class="font-mono">{{ item.page_url }}</code></span>
           {% endif %}
           {% if item.viewport %}
-          <span><strong>{% trans "Viewport:" %}</strong> {{ item.viewport }}</span>
+          <span class="tabular-nums"><strong>{% trans "Viewport:" %}</strong> {{ item.viewport }}</span>
           {% endif %}
           {% if item.build_commit %}
-          <span><strong>{% trans "Build:" %}</strong> <code>{{ item.build_commit }}</code></span>
+          <span><strong>{% trans "Build:" %}</strong> <code class="font-mono">{{ item.build_commit }}</code></span>
           {% endif %}
         </div>
       </div>
@@ -222,14 +231,14 @@
                     name="action"
                     value="resolve"
                     class="px-4 py-2 min-h-[44px] rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-xs sm:text-sm font-extrabold text-[#0D1B3E] transition-colors">
-              ✓ {% trans "Mark Resolved" %}
+              {% trans "Mark Resolved" %}
             </button>
             {% else %}
             <button type="submit"
                     name="action"
                     value="reopen"
                     class="px-4 py-2 min-h-[44px] rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-xs sm:text-sm font-bold text-amber-900 transition-colors">
-              ↺ {% trans "Reopen" %}
+              {% trans "Reopen" %}
             </button>
             {% endif %}
           </div>
@@ -245,7 +254,7 @@
     <div>
       {% if page_obj.has_previous %}
       <a href="?status={{ status_filter }}&category={{ category_filter }}&page={{ page_obj.previous_page_number }}"
-         class="inline-flex items-center px-4 py-2 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-[#F7FAFC] text-sm font-semibold text-[#0D1B3E]">
+         class="inline-flex items-center px-4 py-2 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-[#F7FAFC] text-sm font-semibold text-[#0D1B3E] transition-colors">
         &larr; {% trans "Previous" %}
       </a>
       {% endif %}
@@ -256,7 +265,7 @@
     <div>
       {% if page_obj.has_next %}
       <a href="?status={{ status_filter }}&category={{ category_filter }}&page={{ page_obj.next_page_number }}"
-         class="inline-flex items-center px-4 py-2 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-[#F7FAFC] text-sm font-semibold text-[#0D1B3E]">
+         class="inline-flex items-center px-4 py-2 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-[#F7FAFC] text-sm font-semibold text-[#0D1B3E] transition-colors">
         {% trans "Next" %} &rarr;
       </a>
       {% endif %}
@@ -265,7 +274,9 @@
   {% endif %}
   {% else %}
   <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-2">
-    <div class="text-3xl" aria-hidden="true">💬</div>
+    <svg class="w-8 h-8 mx-auto text-[#0A7B79]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+    </svg>
     <h2 class="text-base font-bold text-[#0D1B3E]">{% trans "No feedback matching these filters" %}</h2>
     <p class="text-sm text-[#4A5568]">{% trans "Subscriber bug reports, workflow friction notes, and feature ideas will appear here." %}</p>
   </div>

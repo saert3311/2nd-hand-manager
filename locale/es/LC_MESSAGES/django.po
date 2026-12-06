@@ -8333,3 +8333,31 @@ msgstr "No hay comentarios que coincidan con estos filtros"
 
 msgid "Subscriber bug reports, workflow friction notes, and feature ideas will appear here."
 msgstr "Los fallos, notas de fricción e ideas de los suscriptores aparecerán aquí."
+
+# --- Platform Admin DemoLab UI Revamp ---
+msgid "Platform admin tools"
+msgstr "Herramientas de administración de plataforma"
+
+msgid "shown"
+msgstr "mostrados"
+
+msgid "SaaS tenant workspaces"
+msgstr "Espacios de trabajo de clientes SaaS"
+
+msgid "Marketing & Security Integrations"
+msgstr "Integraciones de Marketing y Seguridad"
+
+msgid "Configure"
+msgstr "Configurar"
+
+msgid "Live SaaS tracking container IDs and authentication bot-protection status."
+msgstr "IDs de contenedores de seguimiento SaaS y estado de protección contra bots."
+
+msgid "Base workspace only: Pro features remain locked with upgrade telemetry."
+msgstr "Solo espacio base: las funciones Pro permanecen bloqueadas con telemetría de mejora."
+
+msgid "More actions"
+msgstr "Más acciones"
+
+msgid "Filter by status"
+msgstr "Filtrar por estado"

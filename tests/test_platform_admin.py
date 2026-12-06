@@ -290,3 +290,86 @@ class PlatformAdminControlPlaneTests(TestCase):
         sub.status = SubscriptionStatus.CANCELED
         sub.save(update_fields=["plan", "status"])
         self.assertFalse(has_feature(self.saas_org, "ai_pricing"))
+
+    def test_platform_admin_demolab_ui_revamp_invariants(self):
+        from inventory.models import FeedbackCategory, FeedbackStatus, SubscriberFeedback
+
+        self.client.force_login(self.superadmin)
+
+        # 1. Dashboard: Tenants directory promoted above collapsible integrations + mobile cards + table a11y
+        dash_resp = self.client.get(reverse("inventory:platform_admin_dashboard"))
+        self.assertEqual(dash_resp.status_code, 200)
+        dash_html = dash_resp.content.decode("utf-8")
+        self.assertIn('id="platformIntegrationsDisclosure"', dash_html)
+        self.assertIn('id="platformMetaPixelStatusBadge"', dash_html)
+        self.assertIn('id="platformGtmStatusBadge"', dash_html)
+        self.assertIn('id="platformTurnstileStatusBadge"', dash_html)
+        self.assertIn('id="platformFeedbackLink"', dash_html)
+        self.assertIn('scope="col"', dash_html)
+        self.assertIn('class="md:hidden space-y-3"', dash_html)
+        self.assertIn('aria-label="Filter by workspace, slug, or owner email..."', dash_html)
+        self.assertLess(dash_html.index('role="search"'), dash_html.index('id="metaPixelConfigSection"'))
+
+        # 2. Organization detail: single <h1> in <main>, <h2> inside #purgeOrgModal, 44px close & outside-close helper
+        org_resp = self.client.get(
+            reverse("inventory:platform_admin_org_detail", kwargs={"org_id": self.saas_org.pk})
+        )
+        self.assertEqual(org_resp.status_code, 200)
+        org_html = org_resp.content.decode("utf-8")
+        main_html = org_html.split("<main", 1)[1].split("</main>", 1)[0]
+        self.assertEqual(main_html.count("<h1"), 1)
+        self.assertIn('<h2 id="purgeOrgTitle"', org_html)
+        self.assertIn("enableDialogOutsideClose", org_html)
+        purge_modal_html = org_html.split('id="purgeOrgModal"', 1)[1].split("</dialog>", 1)[0]
+        self.assertIn('<form method="dialog">', purge_modal_html)
+        self.assertIn("min-w-[44px] min-h-[44px]", purge_modal_html)
+
+        # 3. Plans list: More actions disclosure, 44px method=dialog close on #disablePlanModal, no bare 'transition '
+        plans_resp = self.client.get(reverse("inventory:platform_admin_plans"))
+        self.assertEqual(plans_resp.status_code, 200)
+        plans_html = plans_resp.content.decode("utf-8")
+        self.assertIn('id="disablePlanModal"', plans_html)
+        self.assertIn("enableDialogOutsideClose", plans_html)
+        self.assertIn("More actions", plans_html)
+        self.assertNotIn("transition\"", plans_html)
+        disable_modal_html = plans_html.split('id="disablePlanModal"', 1)[1].split("</dialog>", 1)[0]
+        self.assertIn('<form method="dialog">', disable_modal_html)
+        self.assertIn("min-w-[44px] min-h-[44px]", disable_modal_html)
+
+        # 4. Plan create & edit: unnumbered section headings + focus ring tokens
+        plan_new_resp = self.client.get(reverse("inventory:platform_admin_plan_create"))
+        self.assertEqual(plan_new_resp.status_code, 200)
+        plan_new_html = plan_new_resp.content.decode("utf-8")
+        self.assertIn("Plan Identity & Bilingual Copy", plan_new_html)
+        self.assertNotIn("1. Plan Identity", plan_new_html)
+        self.assertIn("focus:ring-[#12B3B0]", plan_new_html)
+
+        plan_edit_resp = self.client.get(
+            reverse("inventory:platform_admin_plan_edit", kwargs={"plan_id": Plan.objects.first().pk})
+        )
+        self.assertEqual(plan_edit_resp.status_code, 200)
+        self.assertIn("focus:ring-[#12B3B0]", plan_edit_resp.content.decode("utf-8"))
+
+        # 4. Feedback list: connected segmented bar + quiet email_sent vs amber warning when email_sent=False
+        SubscriberFeedback.objects.create(
+            organization=self.saas_org,
+            user=self.saas_owner,
+            category=FeedbackCategory.BUG,
+            message="Email sent successfully feedback.",
+            status=FeedbackStatus.OPEN,
+            email_sent=True,
+        )
+        SubscriberFeedback.objects.create(
+            organization=self.saas_org,
+            user=self.saas_owner,
+            category=FeedbackCategory.IDEA,
+            message="Email failed feedback warning.",
+            status=FeedbackStatus.OPEN,
+            email_sent=False,
+        )
+        fb_resp = self.client.get(reverse("inventory:platform_admin_feedback_list"))
+        self.assertEqual(fb_resp.status_code, 200)
+        fb_html = fb_resp.content.decode("utf-8")
+        self.assertIn('role="group"', fb_html)
+        self.assertIn("Email sent", fb_html)
+        self.assertIn("Email not sent", fb_html)
