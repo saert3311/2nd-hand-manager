@@ -45,19 +45,19 @@
 
   <!-- Filter Controls: Connected Segmented Status Bar + Category Select -->
   <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-    <div class="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl border border-slate-200 bg-[#F7FAFC] max-w-full min-w-0"
+    <div class="grid grid-cols-3 sm:inline-flex items-center gap-1 p-1 rounded-xl border border-slate-200 bg-[#F7FAFC] w-full sm:w-auto min-w-0"
          role="group"
          aria-label="{% trans 'Filter by status' %}">
       <a href="?status=open&category={{ category_filter }}"
-         class="px-3.5 py-2 min-h-[44px] inline-flex items-center rounded-lg text-xs sm:text-sm font-bold transition-colors {% if status_filter == 'open' %}bg-[#0D1B3E] text-white shadow-xs{% else %}text-[#4A5568] hover:text-[#0D1B3E] hover:bg-white{% endif %}">
+         class="px-2 sm:px-3.5 py-2 min-h-[44px] inline-flex items-center justify-center text-center whitespace-nowrap rounded-lg text-xs sm:text-sm font-bold transition-colors {% if status_filter == 'open' %}bg-[#0D1B3E] text-white shadow-xs{% else %}text-[#4A5568] hover:text-[#0D1B3E] hover:bg-white{% endif %}">
         {% trans "Open" %} ({{ counts.open|default:0 }})
       </a>
       <a href="?status=resolved&category={{ category_filter }}"
-         class="px-3.5 py-2 min-h-[44px] inline-flex items-center rounded-lg text-xs sm:text-sm font-bold transition-colors {% if status_filter == 'resolved' %}bg-[#0D1B3E] text-white shadow-xs{% else %}text-[#4A5568] hover:text-[#0D1B3E] hover:bg-white{% endif %}">
+         class="px-2 sm:px-3.5 py-2 min-h-[44px] inline-flex items-center justify-center text-center whitespace-nowrap rounded-lg text-xs sm:text-sm font-bold transition-colors {% if status_filter == 'resolved' %}bg-[#0D1B3E] text-white shadow-xs{% else %}text-[#4A5568] hover:text-[#0D1B3E] hover:bg-white{% endif %}">
         {% trans "Resolved" %} ({{ counts.resolved|default:0 }})
       </a>
       <a href="?status=all&category={{ category_filter }}"
-         class="px-3.5 py-2 min-h-[44px] inline-flex items-center rounded-lg text-xs sm:text-sm font-bold transition-colors {% if status_filter == 'all' %}bg-[#0D1B3E] text-white shadow-xs{% else %}text-[#4A5568] hover:text-[#0D1B3E] hover:bg-white{% endif %}">
+         class="px-2 sm:px-3.5 py-2 min-h-[44px] inline-flex items-center justify-center text-center whitespace-nowrap rounded-lg text-xs sm:text-sm font-bold transition-colors {% if status_filter == 'all' %}bg-[#0D1B3E] text-white shadow-xs{% else %}text-[#4A5568] hover:text-[#0D1B3E] hover:bg-white{% endif %}">
         {% trans "All" %} ({{ counts.total|default:0 }})
       </a>
     </div>

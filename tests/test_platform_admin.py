@@ -307,9 +307,10 @@ class PlatformAdminControlPlaneTests(TestCase):
         self.assertIn('id="platformFeedbackLink"', dash_html)
         self.assertIn('scope="col"', dash_html)
         self.assertIn('class="md:hidden space-y-3"', dash_html)
+        self.assertIn('aria-label="Filter by workspace, slug, or owner email..."', dash_html)
         self.assertLess(dash_html.index('role="search"'), dash_html.index('id="metaPixelConfigSection"'))
 
-        # 2. Organization detail: single <h1> and <h2> inside #purgeOrgModal + outside-close helper
+        # 2. Organization detail: single <h1> in <main>, <h2> inside #purgeOrgModal, 44px close & outside-close helper
         org_resp = self.client.get(
             reverse("inventory:platform_admin_org_detail", kwargs={"org_id": self.saas_org.pk})
         )
@@ -319,8 +320,11 @@ class PlatformAdminControlPlaneTests(TestCase):
         self.assertEqual(main_html.count("<h1"), 1)
         self.assertIn('<h2 id="purgeOrgTitle"', org_html)
         self.assertIn("enableDialogOutsideClose", org_html)
+        purge_modal_html = org_html.split('id="purgeOrgModal"', 1)[1].split("</dialog>", 1)[0]
+        self.assertIn('<form method="dialog">', purge_modal_html)
+        self.assertIn("min-w-[44px] min-h-[44px]", purge_modal_html)
 
-        # 3. Plans list: More actions disclosure, outside-close on #disablePlanModal, no bare 'transition '
+        # 3. Plans list: More actions disclosure, 44px method=dialog close on #disablePlanModal, no bare 'transition '
         plans_resp = self.client.get(reverse("inventory:platform_admin_plans"))
         self.assertEqual(plans_resp.status_code, 200)
         plans_html = plans_resp.content.decode("utf-8")
@@ -328,6 +332,23 @@ class PlatformAdminControlPlaneTests(TestCase):
         self.assertIn("enableDialogOutsideClose", plans_html)
         self.assertIn("More actions", plans_html)
         self.assertNotIn("transition\"", plans_html)
+        disable_modal_html = plans_html.split('id="disablePlanModal"', 1)[1].split("</dialog>", 1)[0]
+        self.assertIn('<form method="dialog">', disable_modal_html)
+        self.assertIn("min-w-[44px] min-h-[44px]", disable_modal_html)
+
+        # 4. Plan create & edit: unnumbered section headings + focus ring tokens
+        plan_new_resp = self.client.get(reverse("inventory:platform_admin_plan_create"))
+        self.assertEqual(plan_new_resp.status_code, 200)
+        plan_new_html = plan_new_resp.content.decode("utf-8")
+        self.assertIn("Plan Identity & Bilingual Copy", plan_new_html)
+        self.assertNotIn("1. Plan Identity", plan_new_html)
+        self.assertIn("focus:ring-[#12B3B0]", plan_new_html)
+
+        plan_edit_resp = self.client.get(
+            reverse("inventory:platform_admin_plan_edit", kwargs={"plan_id": Plan.objects.first().pk})
+        )
+        self.assertEqual(plan_edit_resp.status_code, 200)
+        self.assertIn("focus:ring-[#12B3B0]", plan_edit_resp.content.decode("utf-8"))
 
         # 4. Feedback list: connected segmented bar + quiet email_sent vs amber warning when email_sent=False
         SubscriberFeedback.objects.create(

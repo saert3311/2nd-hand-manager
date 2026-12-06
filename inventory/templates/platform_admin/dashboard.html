@@ -88,6 +88,7 @@
       <input type="text"
              name="q"
              value="{{ search_query }}"
+             aria-label="{% trans 'Filter by workspace, slug, or owner email...' %}"
              placeholder="{% trans 'Filter by workspace, slug, or owner email...' %}"
              class="flex-1 min-w-0 px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm text-[#0D1B3E] bg-[#F7FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#12B3B0]">
       <select name="status"
@@ -180,7 +181,15 @@
       <article class="rounded-xl border border-slate-200 bg-[#F7FAFC] p-3.5 space-y-2.5 min-w-0">
         <div class="flex flex-wrap items-start justify-between gap-2">
           <div class="min-w-0 flex-1">
-            <div class="font-bold text-sm text-[#0D1B3E] break-words">{{ org.name }}</div>
+            <div class="font-bold text-sm text-[#0D1B3E] break-words flex flex-wrap items-center gap-1.5">
+              <span>{{ org.name }}</span>
+              {% if org.is_internal_store %}
+              <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-[#3FE8A3]/30 text-[#0D1B3E]">{% trans "Internal" %}</span>
+              {% endif %}
+              {% if org.monthly_volume_tier %}
+              <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-[#E6F8F7] text-[#0A7B79] border border-[#12B3B0]/40">{{ org.get_monthly_volume_tier_display }}</span>
+              {% endif %}
+            </div>
             <div class="text-xs text-[#4A5568] font-mono break-all mt-0.5">
               {{ org.slug }}{% if org.owner %} · {{ org.owner.email|default:org.owner.username }}{% endif %}
             </div>
@@ -195,7 +204,7 @@
         </div>
 
         <div class="grid grid-cols-2 gap-2 text-xs text-[#4A5568] pt-1 border-t border-slate-200/80">
-          <div><strong class="text-[#0D1B3E]">{% trans "Plan" %}:</strong> {% if org.subscription %}{{ org.subscription.plan.name }}{% else %}—{% endif %}</div>
+          <div class="min-w-0 break-words"><strong class="text-[#0D1B3E]">{% trans "Plan" %}:</strong> {% if org.subscription %}{{ org.subscription.plan.name }}{% else %}—{% endif %}</div>
           <div class="tabular-nums"><strong class="text-[#0D1B3E]">{% trans "Seats" %}:</strong> {{ org.members_count }}</div>
           <div class="tabular-nums"><strong class="text-[#0D1B3E]">{% trans "Active Items" %}:</strong> {{ org.active_products_count }}</div>
           <div class="tabular-nums">
