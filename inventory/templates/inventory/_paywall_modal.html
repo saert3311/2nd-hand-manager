@@ -1,0 +1,123 @@
+{% load i18n %}
+<!-- Pro Feature Paywall Modal -->
+<dialog id="featurePaywallModal"
+        aria-labelledby="featurePaywallTitle"
+        closedby="any"
+        data-csrf-token="{{ csrf_token }}"
+        data-interest-url-template="{% url 'inventory:feature_demand_interest' feature_key='__KEY__' %}"
+        class="m-auto w-[calc(100%-1.5rem)] max-w-md rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl">
+  <div class="p-5 sm:p-6 space-y-4">
+    <div class="flex items-start justify-between gap-3">
+      <div class="min-w-0">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-200 mb-2">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+          </svg>
+          <span>{% trans "Pro Feature" %}</span>
+        </span>
+        <h2 id="featurePaywallTitle" class="text-lg sm:text-xl font-bold text-[#0D1B3E] break-words">
+          {% trans "Unlock Pro Capabilities" %}
+        </h2>
+      </div>
+      <form method="dialog">
+        <button type="submit"
+                value="close"
+                aria-label="{% trans 'Close dialog' %}"
+                class="min-w-[44px] min-h-[44px] rounded-xl text-[#4A5568] hover:text-[#0D1B3E] hover:bg-[#F7FAFC] inline-flex items-center justify-center text-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#12B3B0]">
+          ✕
+        </button>
+      </form>
+    </div>
+    <p id="featurePaywallDesc" class="text-sm text-[#4A5568] leading-relaxed">
+      {% trans "This capability is part of our Pro workspace plan." %}
+    </p>
+    <p id="featurePaywallStatus"
+       role="status"
+       aria-live="polite"
+       class="p-3 rounded-xl bg-[#E6F8F7] border border-[#12B3B0]/40 text-[#0D1B3E] text-xs sm:text-sm font-medium">
+      {% trans "Recording your early-access interest..." %}
+    </p>
+    <form method="dialog" class="flex justify-end pt-1">
+      <button type="submit"
+              value="close"
+              autofocus
+              class="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] font-extrabold text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#12B3B0]">
+        {% trans "Got it" %}
+      </button>
+    </form>
+  </div>
+</dialog>
+<script>
+  (function() {
+    const dialog = document.getElementById('featurePaywallModal');
+    if (!dialog) return;
+
+    const titleEl = document.getElementById('featurePaywallTitle');
+    const descEl = document.getElementById('featurePaywallDesc');
+    const statusEl = document.getElementById('featurePaywallStatus');
+    const urlTemplate = dialog.getAttribute('data-interest-url-template') || '';
+
+    if (window.AppFeedback && typeof window.AppFeedback.enableDialogOutsideClose === 'function') {
+      window.AppFeedback.enableDialogOutsideClose(dialog);
+    }
+
+    document.addEventListener('click', function(e) {
+      const trigger = e.target.closest('[data-locked-feature]');
+      if (!trigger) return;
+      e.preventDefault();
+      const featureKey = trigger.getAttribute('data-locked-feature');
+      const sourceView = trigger.getAttribute('data-source-view') || 'app';
+      if (!featureKey) return;
+
+      if (window.AppFeedback && typeof window.AppFeedback.closeMobileMenu === 'function') {
+        window.AppFeedback.closeMobileMenu();
+      }
+      if (titleEl) titleEl.textContent = trigger.getAttribute('data-locked-title') || "{% trans 'Unlock Pro Capabilities' %}";
+      if (descEl) descEl.textContent = trigger.getAttribute('data-locked-desc') || "{% trans 'This capability is part of our Pro workspace plan.' %}";
+      if (statusEl) statusEl.textContent = "{% trans 'Recording your early-access interest...' %}";
+
+      if (typeof dialog.showModal === 'function') {
+        dialog.showModal();
+      } else {
+        dialog.setAttribute('open', '');
+      }
+
+      if (urlTemplate) {
+        const endpoint = urlTemplate.replace('__KEY__', encodeURIComponent(featureKey));
+        const csrfToken = window.AppFeedback && typeof window.AppFeedback.getCsrfToken === 'function'
+          ? window.AppFeedback.getCsrfToken(dialog.getAttribute('data-csrf-token') || '')
+          : (dialog.getAttribute('data-csrf-token') || '');
+        fetch(endpoint, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrfToken,
+            'X-Requested-With': 'XMLHttpRequest'
+          },
+          body: JSON.stringify({ source_view: sourceView })
+        })
+          .then(function(resp) {
+            return resp.json().catch(function() { return {}; }).then(function(data) {
+              return { ok: resp.ok, data: data };
+            });
+          })
+          .then(function(result) {
+            const data = result.data || {};
+            if (!result.ok) {
+              if (statusEl) statusEl.textContent = data.error || data.message || "{% trans 'Pro access can be enabled by the workspace administrator.' %}";
+              return;
+            }
+            if (data.title && titleEl) titleEl.textContent = data.title;
+            if (data.description && descEl) descEl.textContent = data.description;
+            if (statusEl) {
+              statusEl.textContent = data.message || "{% trans 'Pro access can be enabled by the workspace administrator.' %}";
+            }
+          })
+          .catch(function() {
+            if (statusEl) statusEl.textContent = "{% trans 'Pro access can be enabled by the workspace administrator.' %}";
+          });
+      }
+    });
+  })();
+</script>

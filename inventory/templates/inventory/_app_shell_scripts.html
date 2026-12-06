@@ -1,0 +1,493 @@
+{% load i18n %}
+<!-- Global Declarative Loading Feedback & Staged Progress Engine -->
+<script>
+  (function() {
+    const SPINNER_SVG = '<svg class="animate-spin h-4 w-4 shrink-0 inline-block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>';
+    const activeControllers = new Set();
+
+    function setButtonLoading(btn, loadingText) {
+      if (!btn || btn.dataset.loadingActive === 'true') return;
+      btn.dataset.originalHtml = btn.innerHTML;
+      btn.dataset.originalDisabled = btn.disabled ? 'true' : 'false';
+      btn.dataset.loadingActive = 'true';
+      btn.setAttribute('aria-busy', 'true');
+      btn.classList.add('opacity-85', 'cursor-wait');
+
+      const label = (loadingText !== undefined && loadingText !== null)
+        ? String(loadingText).trim()
+        : (btn.getAttribute('data-loading-text') || '').trim();
+
+      btn.innerHTML = SPINNER_SVG;
+      if (label) {
+        const span = document.createElement('span');
+        span.className = 'min-w-0 break-words';
+        span.textContent = label;
+        btn.appendChild(span);
+      }
+
+      // Queue disabled state after synchronous FormData serialization so button name/value pairs still submit
+      setTimeout(function() {
+        if (btn.dataset.loadingActive === 'true') {
+          btn.disabled = true;
+        }
+      }, 0);
+    }
+
+    function resetButtonLoading(btn) {
+      if (!btn || btn.dataset.loadingActive !== 'true') return;
+      if (btn.dataset.originalHtml !== undefined) {
+        btn.innerHTML = btn.dataset.originalHtml;
+      }
+      btn.disabled = (btn.dataset.originalDisabled === 'true');
+      delete btn.dataset.loadingActive;
+      delete btn.dataset.originalHtml;
+      delete btn.dataset.originalDisabled;
+      btn.removeAttribute('aria-busy');
+      btn.classList.remove('opacity-85', 'cursor-wait');
+    }
+
+    function createStagedProgressController(options) {
+      const containerEl = options && options.containerEl ? options.containerEl : null;
+      const labelEl = options && options.labelEl ? options.labelEl : null;
+      const timerEl = options && options.timerEl ? options.timerEl : null;
+      const stages = Array.isArray(options && options.stages) ? options.stages : [];
+      const hideOnStop = !options || options.hideOnStop !== false;
+
+      let stageTimeouts = [];
+      let timerInterval = null;
+      let isRunning = false;
+
+      function clearTimers() {
+        stageTimeouts.forEach(function(id) { clearTimeout(id); });
+        stageTimeouts = [];
+        if (timerInterval !== null) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+
+      function start() {
+        stop(true);
+        isRunning = true;
+        activeControllers.add(controller);
+        const startedAt = Date.now();
+
+        if (timerEl) {
+          timerEl.textContent = '0s';
+        }
+        if (labelEl && stages.length > 0 && stages[0].text) {
+          labelEl.textContent = stages[0].text;
+        }
+        if (containerEl) {
+          containerEl.classList.remove('hidden');
+          containerEl.setAttribute('aria-busy', 'true');
+        }
+
+        stages.forEach(function(stage) {
+          const delay = Math.max(0, Number(stage && stage.delayMs) || 0);
+          if (delay === 0) return;
+          const timeoutId = setTimeout(function() {
+            if (!isRunning) return;
+            if (labelEl && stage.text) {
+              labelEl.textContent = stage.text;
+            }
+          }, delay);
+          stageTimeouts.push(timeoutId);
+        });
+
+        if (timerEl) {
+          timerInterval = setInterval(function() {
+            if (!isRunning) return;
+            const elapsedSec = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
+            timerEl.textContent = elapsedSec + 's';
+          }, 1000);
+        }
+      }
+
+      function stop(keepVisible) {
+        isRunning = false;
+        clearTimers();
+        activeControllers.delete(controller);
+        if (containerEl) {
+          containerEl.setAttribute('aria-busy', 'false');
+          if (hideOnStop && !keepVisible) {
+            containerEl.classList.add('hidden');
+          }
+        }
+      }
+
+      const controller = { start: start, stop: stop };
+      return controller;
+    }
+
+    function resetAll() {
+      Array.from(activeControllers).forEach(function(ctrl) {
+        ctrl.stop();
+      });
+      document.querySelectorAll('button[data-loading-active="true"]').forEach(function(btn) {
+        resetButtonLoading(btn);
+      });
+      document.querySelectorAll('form[data-app-submitting="true"]').forEach(function(form) {
+        delete form.dataset.appSubmitting;
+      });
+    }
+
+    document.addEventListener('submit', function(e) {
+      const form = e.target;
+      if (!form || form.tagName !== 'FORM') return;
+      const method = (form.getAttribute('method') || 'get').toLowerCase();
+      if (method === 'dialog') return;
+      if (e.defaultPrevented) return;
+      if (form.hasAttribute('data-no-loading')) return;
+      if (form.hasAttribute('data-confirm-message') && form.dataset.confirmed !== 'true') return;
+
+      if (form.dataset.appSubmitting === 'true') {
+        e.preventDefault();
+        return;
+      }
+
+      const rawSubmitter = e.submitter || document.activeElement;
+      let targetBtn = null;
+      if (
+        rawSubmitter &&
+        rawSubmitter.tagName === 'BUTTON' &&
+        (rawSubmitter.form === form || form.contains(rawSubmitter))
+      ) {
+        targetBtn = rawSubmitter;
+      } else {
+        targetBtn = form.querySelector('button[type="submit"][data-loading-text]');
+      }
+
+      const isNonGet = method !== 'get';
+      const hasLoadingTrigger = Boolean(targetBtn && targetBtn.hasAttribute('data-loading-text'));
+      if (!isNonGet && !hasLoadingTrigger && !form.hasAttribute('data-loading-form')) {
+        return;
+      }
+
+      form.dataset.appSubmitting = 'true';
+      if (targetBtn && targetBtn.hasAttribute('data-loading-text')) {
+        setButtonLoading(targetBtn, targetBtn.getAttribute('data-loading-text'));
+      }
+    });
+
+    window.addEventListener('pageshow', function() {
+      resetAll();
+    });
+
+    function getCsrfToken(fallbackToken) {
+      const hiddenInput = document.querySelector('input[name="csrfmiddlewaretoken"]');
+      if (hiddenInput && hiddenInput.value) return hiddenInput.value;
+      return fallbackToken || '';
+    }
+
+    function enableDialogOutsideClose(dialogEl) {
+      if (!dialogEl || ('closedBy' in HTMLDialogElement.prototype)) return;
+      const isOutside = function(e, d) {
+        const r = d.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      dialogEl.addEventListener('pointerdown', function(e) {
+        pressedOutside = isOutside(e, dialogEl);
+      });
+      dialogEl.addEventListener('pointerup', function(e) {
+        if (pressedOutside && isOutside(e, dialogEl)) dialogEl.close();
+      });
+    }
+
+    function closeMobileMenu() {
+      const mobileMenu = document.getElementById('mobile-menu');
+      const menuButton = document.getElementById('mobile-menu-button');
+      const hamburgerIcon = document.getElementById('hamburger-icon');
+      const closeIcon = document.getElementById('close-icon');
+      if (mobileMenu && !mobileMenu.classList.contains('hidden')) {
+        mobileMenu.classList.add('hidden');
+        if (menuButton) {
+          menuButton.setAttribute('aria-expanded', 'false');
+          menuButton.setAttribute('aria-label', "{% trans 'Open menu' %}");
+        }
+        if (hamburgerIcon) hamburgerIcon.classList.remove('hidden');
+        if (closeIcon) closeIcon.classList.add('hidden');
+      }
+    }
+
+    window.AppFeedback = {
+      SPINNER_SVG: SPINNER_SVG,
+      setButtonLoading: setButtonLoading,
+      resetButtonLoading: resetButtonLoading,
+      resetAll: resetAll,
+      createStagedProgressController: createStagedProgressController,
+      getCsrfToken: getCsrfToken,
+      enableDialogOutsideClose: enableDialogOutsideClose,
+      closeMobileMenu: closeMobileMenu
+    };
+  })();
+</script>
+
+{% if user.is_authenticated %}
+<!-- Authenticated Backend PWA Service Worker Registration & App Badge Sync -->
+<script>
+  (function() {
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register("{% url 'inventory:service_worker' %}", { scope: '/' }).catch(function() {});
+      });
+    }
+    var pendingCount = {{ pending_clarifications_count|default:0 }};
+    if ('setAppBadge' in navigator) {
+      if (pendingCount > 0) {
+        navigator.setAppBadge(pendingCount).catch(function() {});
+      } else if ('clearAppBadge' in navigator) {
+        navigator.clearAppBadge().catch(function() {});
+      }
+    }
+  })();
+</script>
+
+<script>
+  (function() {
+    const menuButton = document.getElementById('mobile-menu-button');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const hamburgerIcon = document.getElementById('hamburger-icon');
+    const closeIcon = document.getElementById('close-icon');
+
+    if (menuButton && mobileMenu) {
+      function openMenu() {
+        mobileMenu.classList.remove('hidden');
+        menuButton.setAttribute('aria-expanded', 'true');
+        menuButton.setAttribute('aria-label', "{% trans 'Close menu' %}");
+        if (hamburgerIcon) hamburgerIcon.classList.add('hidden');
+        if (closeIcon) closeIcon.classList.remove('hidden');
+      }
+
+      function closeMenu() {
+        window.AppFeedback.closeMobileMenu();
+      }
+
+      menuButton.addEventListener('click', function(e) {
+        e.stopPropagation();
+        if (menuButton.getAttribute('aria-expanded') === 'true') {
+          closeMenu();
+        } else {
+          openMenu();
+        }
+      });
+
+      document.addEventListener('click', function(e) {
+        if (!mobileMenu.classList.contains('hidden')) {
+          if (!mobileMenu.contains(e.target) && !menuButton.contains(e.target)) {
+            closeMenu();
+          }
+        }
+      });
+
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && !mobileMenu.classList.contains('hidden')) {
+          closeMenu();
+          menuButton.focus();
+        }
+      });
+
+      window.addEventListener('resize', function() {
+        if (window.innerWidth >= 1024 && !mobileMenu.classList.contains('hidden')) {
+          closeMenu();
+        }
+      });
+    }
+
+    const desktopAccountMenu = document.getElementById('desktop-account-menu');
+    if (desktopAccountMenu) {
+      document.addEventListener('click', function(e) {
+        if (desktopAccountMenu.open && !desktopAccountMenu.contains(e.target)) {
+          desktopAccountMenu.open = false;
+        }
+      });
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && desktopAccountMenu.open) {
+          desktopAccountMenu.open = false;
+          const summary = desktopAccountMenu.querySelector('summary');
+          if (summary) summary.focus();
+        }
+      });
+    }
+
+    {% if push_feature_enabled %}
+    // Web Push Notification Subscription Controls
+    const vapidPublicKey = "{{ VAPID_PUBLIC_KEY|escapejs }}";
+    const pushToggleBtns = [
+      document.getElementById('push-toggle-btn'),
+      document.getElementById('mobile-push-toggle-btn')
+    ].filter(Boolean);
+    const pushTestBtns = [
+      document.getElementById('push-test-btn'),
+      document.getElementById('mobile-push-test-btn')
+    ].filter(Boolean);
+    const pushStatusHint = document.getElementById('push-status-hint');
+    const globalPushBanner = document.getElementById('global-push-banner');
+    const globalPushBannerText = document.getElementById('global-push-banner-text');
+
+    const ACTIVE_CLASSES = ['bg-[#E6F8F7]', 'text-[#0A7B79]', 'border-[#12B3B0]/40', 'hover:bg-[#D1F2F0]'];
+    const INACTIVE_CLASSES = ['bg-[#F7FAFC]', 'text-[#4A5568]', 'border-slate-200', 'hover:bg-slate-200'];
+
+    function showPushFeedback(message) {
+      if (pushStatusHint) {
+        pushStatusHint.textContent = message;
+        pushStatusHint.classList.remove('hidden');
+      }
+      if (globalPushBanner && globalPushBannerText) {
+        globalPushBannerText.textContent = message;
+        globalPushBanner.classList.remove('hidden');
+      }
+    }
+
+    function setPushButtonsState(isSubscribed) {
+      const stateLabel = isSubscribed
+        ? "{% trans 'Alerts Active' %}"
+        : "{% trans 'Enable Alerts' %}";
+      pushToggleBtns.forEach(function(btn) {
+        btn.setAttribute('data-subscribed', isSubscribed ? 'true' : 'false');
+        btn.setAttribute('title', stateLabel);
+        btn.setAttribute('aria-label', stateLabel);
+
+        const onIcon = btn.querySelector('.push-icon-on');
+        const offIcon = btn.querySelector('.push-icon-off');
+        if (onIcon) onIcon.classList.toggle('hidden', !isSubscribed);
+        if (offIcon) offIcon.classList.toggle('hidden', isSubscribed);
+
+        const labelEl = btn.querySelector('.push-toggle-label');
+        if (labelEl) labelEl.textContent = stateLabel;
+
+        const removeSet = isSubscribed ? INACTIVE_CLASSES : ACTIVE_CLASSES;
+        const addSet = isSubscribed ? ACTIVE_CLASSES : INACTIVE_CLASSES;
+        removeSet.forEach(function(cls) { btn.classList.remove(cls); });
+        addSet.forEach(function(cls) { btn.classList.add(cls); });
+      });
+      pushTestBtns.forEach(function(btn) {
+        btn.classList.toggle('hidden', !isSubscribed);
+      });
+    }
+
+    function urlBase64ToUint8Array(base64String) {
+      const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+      const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+      const rawData = window.atob(base64);
+      const outputArray = new Uint8Array(rawData.length);
+      for (let i = 0; i < rawData.length; ++i) {
+        outputArray[i] = rawData.charCodeAt(i);
+      }
+      return outputArray;
+    }
+
+    async function postPushJson(url, payload) {
+      return fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': window.AppFeedback.getCsrfToken()
+        },
+        body: JSON.stringify(payload || {})
+      });
+    }
+
+    async function handlePushToggle() {
+      const currentlySubscribed =
+        pushToggleBtns.length > 0 &&
+        pushToggleBtns[0].getAttribute('data-subscribed') === 'true';
+
+      if (currentlySubscribed) {
+        let endpoint = '';
+        if ('serviceWorker' in navigator && 'PushManager' in window) {
+          try {
+            const reg = await navigator.serviceWorker.getRegistration('/');
+            if (reg && reg.pushManager) {
+              const sub = await reg.pushManager.getSubscription();
+              if (sub) {
+                endpoint = sub.endpoint;
+                await sub.unsubscribe();
+              }
+            }
+          } catch (e) {}
+        }
+        try {
+          const response = await postPushJson("{% url 'inventory:push_unsubscribe' %}", { endpoint: endpoint });
+          if (response.ok) {
+            setPushButtonsState(false);
+            showPushFeedback("{% trans 'Push notification alerts disabled on this device.' %}");
+          } else {
+            showPushFeedback("{% trans 'Could not disable push notification alerts.' %}");
+          }
+        } catch (err) {
+          showPushFeedback("{% trans 'Could not disable push notification alerts.' %}");
+        }
+        return;
+      }
+
+      const ua = window.navigator.userAgent || '';
+      const isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+      const isStandalone =
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true;
+      if (isIOS && !isStandalone) {
+        showPushFeedback("{% trans 'On iPhone/iPad: tap Share → Add to Home Screen to enable push notifications.' %}");
+        return;
+      }
+
+      if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+        showPushFeedback("{% trans 'Push notifications are not supported by this browser.' %}");
+        return;
+      }
+
+      if (!vapidPublicKey) {
+        showPushFeedback("{% trans 'Web Push VAPID keys are not configured on the server.' %}");
+        return;
+      }
+
+      const permission = await Notification.requestPermission();
+      if (permission !== 'granted') {
+        showPushFeedback("{% trans 'Notification permission was denied in browser settings.' %}");
+        return;
+      }
+
+      try {
+        const registration = await navigator.serviceWorker.ready;
+        const subscription = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(vapidPublicKey)
+        });
+        const response = await postPushJson("{% url 'inventory:push_subscribe' %}", subscription.toJSON());
+        if (response.ok) {
+          setPushButtonsState(true);
+          showPushFeedback("{% trans 'Push notification alerts enabled on this device!' %}");
+        } else {
+          showPushFeedback("{% trans 'Could not register push subscription.' %}");
+        }
+      } catch (err) {
+        showPushFeedback("{% trans 'Could not register push subscription.' %}");
+      }
+    }
+
+    async function handlePushTest() {
+      try {
+        const response = await postPushJson("{% url 'inventory:push_test' %}", {});
+        if (response.ok) {
+          showPushFeedback("{% trans 'Test push alert dispatched!' %}");
+        } else {
+          showPushFeedback("{% trans 'Failed to send test push alert.' %}");
+        }
+      } catch (err) {
+        showPushFeedback("{% trans 'Failed to send test push alert.' %}");
+      }
+    }
+
+    window.AppFeedback.setPushButtonsState = setPushButtonsState;
+
+    pushToggleBtns.forEach(function(btn) {
+      btn.addEventListener('click', handlePushToggle);
+    });
+    pushTestBtns.forEach(function(btn) {
+      btn.addEventListener('click', handlePushTest);
+    });
+    {% endif %}
+  })();
+</script>
+{% endif %}

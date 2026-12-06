@@ -193,3 +193,21 @@ class UIAccessibilityAndDesignSystemTest(TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn("text-slate-950", card_html)
         self.assertNotIn("bg-[#F59E0B] text-surface-container-lowest", card_html)
+
+    def test_base_shell_paywall_heading_doubts_contrast_and_zero_pulse(self):
+        """Shell renders a single <h1> (paywall uses <h2>), WCAG AA doubts pill contrast, and zero animate-pulse."""
+        ProductClarification.objects.create(
+            product=self.product,
+            asked_by=self.manager,
+            question="¿Incluye accesorios?",
+        )
+        self.client.force_login(self.manager)
+        resp = self.client.get(reverse("inventory:dashboard"), headers={"Accept-Language": "en"})
+        self.assertEqual(resp.status_code, 200)
+        html = resp.content.decode("utf-8")
+
+        self.assertEqual(html.count("<h1"), 1, f"Expected single <h1> on dashboard, got {html.count('<h1')}")
+        self.assertIn('<h2 id="featurePaywallTitle"', html)
+        self.assertIn('id="mobile-doubts-badge"', html)
+        self.assertNotIn("bg-amber-600", html)
+        self.assertNotIn("animate-pulse", html)

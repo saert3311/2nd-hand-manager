@@ -8361,3 +8361,13 @@ msgstr "Más acciones"
 
 msgid "Filter by status"
 msgstr "Filtrar por estado"
+
+# --- Base Shell Runtime Mode Indicator ---
+msgid "Cloud Workspace"
+msgstr "Espacio Cloud"
+
+msgid "Local Storefront"
+msgstr "Tienda Local"
+
+msgid "Could not disable push notification alerts."
+msgstr "No se pudieron desactivar las alertas en este dispositivo."
