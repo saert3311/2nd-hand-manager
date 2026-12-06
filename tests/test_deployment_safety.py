@@ -159,6 +159,13 @@ class DeploymentSafetyTests(TestCase):
             "docker-build-and-smoke-test",
             "tests.test_subscriber_feedback",
             "/platform-admin/feedback/",
+            "footer-app-mode",
         ]
         for snippet in required_snippets:
             self.assertIn(snippet, content, f"Missing expected CI safety gate snippet: {snippet}")
+
+        dependabot_path = Path(settings.BASE_DIR) / ".github" / "dependabot.yml"
+        self.assertTrue(dependabot_path.exists(), f"Missing Dependabot configuration at {dependabot_path}")
+        dep_content = dependabot_path.read_text(encoding="utf-8")
+        self.assertIn('package-ecosystem: "pip"', dep_content)
+        self.assertIn('package-ecosystem: "github-actions"', dep_content)
