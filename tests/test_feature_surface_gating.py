@@ -327,7 +327,7 @@ class Phase60LFeatureSurfaceGatingTests(TestCase):
             defaults={"feature_flags_override": {"initial_policy_check": True}},
         )
         try:
-            with override_settings(IS_SAAS_MODE=False):
+            with override_settings(ROOT_URLCONF="config.urls", IS_SAAS_MODE=False, APP_MODE="storefront"):
                 safe_resp = self.client.get(detail_url)
                 self.assertNotContains(safe_resp, self.solo_product.get_public_url())
                 safe_html = safe_resp.content.decode("utf-8")
@@ -373,7 +373,7 @@ class Phase60LFeatureSurfaceGatingTests(TestCase):
         asst_doubt = self.client.post(doubt_url, {"category": first_cat, "question": "Not manager"})
         self.assertIn(asst_doubt.status_code, (302, 403))
 
-    @override_settings(IS_SAAS_MODE=False)
+    @override_settings(ROOT_URLCONF="config.urls", IS_SAAS_MODE=False, APP_MODE="storefront")
     def test_storefront_controls_and_superuser_token_visibility(self):
         # Enable storefront + team + pallets via OrganizationFeatureOverride
         OrganizationFeatureOverride.objects.update_or_create(

@@ -170,6 +170,12 @@ class FooterTemplateRenderingTestCase(TestCase):
             role=OrganizationRole.OWNER,
             is_active=True,
         )
+        OrganizationMembership.objects.create(
+            organization=cls.owner_org,
+            user=cls.assistant,
+            role=OrganizationRole.ASSISTANT,
+            is_active=True,
+        )
 
         cls.superadmin = User.objects.create_superuser(
             username="super_build_test@example.com",
@@ -290,7 +296,7 @@ class FooterTemplateRenderingTestCase(TestCase):
             clear_build_info_cache()
 
             # 1. Storefront mode: superadmin sees STORE pill; staff see Local Storefront / Tienda Local
-            with override_settings(IS_SAAS_MODE=False):
+            with override_settings(ROOT_URLCONF="config.urls", IS_SAAS_MODE=False, APP_MODE="storefront"):
                 self.client.force_login(self.superadmin)
                 resp_store_en = self.client.get(reverse("inventory:dashboard"), headers={"Accept-Language": "en"})
                 html_store_en = resp_store_en.content.decode("utf-8")
@@ -304,7 +310,7 @@ class FooterTemplateRenderingTestCase(TestCase):
                 self.assertIn("Tienda Local", resp_store_es.content.decode("utf-8"))
 
             # 2. SaaS mode: superadmin sees SAAS pill; tenant owner sees Cloud Workspace / Espacio Cloud + org name
-            with override_settings(IS_SAAS_MODE=True):
+            with override_settings(ROOT_URLCONF="config.urls_saas", IS_SAAS_MODE=True, APP_MODE="saas"):
                 self.client.force_login(self.superadmin)
                 resp_saas_super = self.client.get(reverse("inventory:dashboard"), headers={"Accept-Language": "en"})
                 html_saas_super = resp_saas_super.content.decode("utf-8")
