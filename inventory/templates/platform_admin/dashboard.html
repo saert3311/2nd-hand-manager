@@ -5,54 +5,31 @@
 
 {% block content %}
 <div class="space-y-6">
+  <!-- Header: Title & Primary Navigation CTAs Only -->
   <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
     <div class="min-w-0">
       <h1 class="text-2xl sm:text-3xl font-black text-[#0D1B3E] tracking-tight break-words">
-        🛡️ {% trans "Platform Control Plane" %}
+        {% trans "Platform Control Plane" %}
       </h1>
       <p class="text-sm text-[#4A5568] mt-0.5">
         {% trans "Manage SaaS tenants, feature flags, parameterized AI credits, Pro demand radar, and prompt firewall logs." %}
       </p>
     </div>
-    <div class="flex flex-wrap items-center gap-2 min-w-0 max-w-full lg:shrink-0">
-      <span id="platformMetaPixelStatusBadge"
-            class="inline-flex flex-wrap items-center gap-1.5 max-w-full px-3 py-2 min-h-[44px] rounded-xl border text-xs font-bold {% if meta_pixel_config.active %}bg-[#3FE8A3]/25 text-[#0D1B3E] border-[#12B3B0]/50{% elif not IS_SAAS_MODE %}bg-slate-100 text-[#4A5568] border-slate-300{% elif not meta_pixel_config.enabled %}bg-amber-50 text-amber-900 border-amber-300{% else %}bg-slate-100 text-[#4A5568] border-slate-300{% endif %}">
-        {% if meta_pixel_config.active %}
-          📊 {% trans "Meta Pixel: Active" %} <span class="break-all">({{ meta_pixel_config.pixel_id }})</span>
-        {% elif not IS_SAAS_MODE %}
-          📊 {% trans "Meta Pixel: SaaS Only" %}
-        {% elif not meta_pixel_config.enabled %}
-          ⏸️ {% trans "Meta Pixel: Disabled" %}
-        {% else %}
-          📊 {% trans "Meta Pixel: Not configured" %}
-        {% endif %}
-      </span>
-      <span id="platformGtmStatusBadge"
-            class="inline-flex flex-wrap items-center gap-1.5 max-w-full px-3 py-2 min-h-[44px] rounded-xl border text-xs font-bold {% if gtm_config.active %}bg-[#3FE8A3]/25 text-[#0D1B3E] border-[#12B3B0]/50{% elif not IS_SAAS_MODE %}bg-slate-100 text-[#4A5568] border-slate-300{% elif not gtm_config.enabled %}bg-amber-50 text-amber-900 border-amber-300{% else %}bg-slate-100 text-[#4A5568] border-slate-300{% endif %}">
-        {% if gtm_config.active %}
-          🏷️ {% trans "GTM: Active" %} <span class="break-all">({{ gtm_config.container_id }})</span>
-        {% elif not IS_SAAS_MODE %}
-          🏷️ {% trans "GTM: SaaS Only" %}
-        {% elif not gtm_config.enabled %}
-          ⏸️ {% trans "GTM: Disabled" %}
-        {% else %}
-          🏷️ {% trans "GTM: Not configured" %}
-        {% endif %}
-      </span>
-      <span id="platformTurnstileStatusBadge"
-            class="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl border text-xs font-bold {% if turnstile_status.status == 'active' %}bg-[#E6F8F7] text-[#0D1B3E] border-[#12B3B0]/50{% elif turnstile_status.status == 'misconfigured' %}bg-amber-50 text-amber-900 border-amber-300{% else %}bg-slate-100 text-[#4A5568] border-slate-300{% endif %}">
-        {% if turnstile_status.status == 'active' %}
-          🛡️ {% trans "Turnstile: Active" %}
-        {% elif turnstile_status.status == 'misconfigured' %}
-          ⚠️ {% trans "Turnstile: Missing Keys" %}
-        {% else %}
-          🔓 {% trans "Turnstile: Disabled" %}
-        {% endif %}
-      </span>
+    <nav class="flex flex-wrap items-center gap-2 min-w-0 max-w-full lg:shrink-0" aria-label="{% trans 'Platform admin tools' %}">
+      <a href="{% url 'inventory:platform_admin_plans' %}"
+         class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] text-sm font-extrabold transition-colors shadow-xs">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="m3.3 7 8.7 5 8.7-5M12 22V12" />
+        </svg>
+        <span>{% trans "Manage Plans" %}</span>
+      </a>
       <a href="{% url 'inventory:platform_admin_feedback_list' %}"
          id="platformFeedbackLink"
          class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-[#F7FAFC] text-[#0D1B3E] text-sm font-bold transition-colors">
-        <span aria-hidden="true">💬</span>
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        </svg>
         <span>{% trans "Feedback" %}</span>
         {% if open_feedback_count > 0 %}
         <span id="platformOpenFeedbackBadge"
@@ -61,214 +38,52 @@
         </span>
         {% endif %}
       </a>
-      <a href="{% url 'inventory:platform_admin_plans' %}"
-         class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] text-sm font-extrabold transition-colors shadow-xs">
-        📦 {% trans "Manage Plans" %}
-      </a>
       <a href="{% url 'admin:index' %}"
          class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl border border-[#0D1B3E]/25 bg-white hover:bg-[#F7FAFC] text-[#0D1B3E] text-sm font-semibold transition-colors">
-        ⚙️ {% trans "Django Admin" %}
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="3" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+        <span>{% trans "Django Admin" %}</span>
       </a>
-    </div>
+    </nav>
   </div>
 
   <!-- Platform KPI Grid -->
   <div class="grid grid-cols-2 lg:grid-cols-6 gap-3">
     <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs min-w-0">
-      <div class="text-xs font-semibold text-[#4A5568] uppercase">{% trans "Workspaces" %}</div>
-      <div class="text-2xl font-black text-[#0D1B3E] font-mono tabular-nums mt-1">{{ kpis.total_orgs }}</div>
+      <div class="text-xs font-semibold text-[#4A5568]">{% trans "Workspaces" %}</div>
+      <div class="text-2xl font-black text-[#0D1B3E] tabular-nums mt-1">{{ kpis.total_orgs }}</div>
     </div>
     <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs min-w-0">
-      <div class="text-xs font-semibold text-[#4A5568] uppercase">{% trans "Pending" %}</div>
-      <div class="text-2xl font-black text-amber-700 font-mono tabular-nums mt-1">{{ kpis.pending_orgs }}</div>
+      <div class="text-xs font-semibold text-[#4A5568]">{% trans "Pending" %}</div>
+      <div class="text-2xl font-black text-amber-700 tabular-nums mt-1">{{ kpis.pending_orgs }}</div>
     </div>
     <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs min-w-0">
-      <div class="text-xs font-semibold text-[#4A5568] uppercase">{% trans "Active Items" %}</div>
-      <div class="text-2xl font-black text-[#0D1B3E] font-mono tabular-nums mt-1">{{ kpis.active_products }}</div>
+      <div class="text-xs font-semibold text-[#4A5568]">{% trans "Active Items" %}</div>
+      <div class="text-2xl font-black text-[#0D1B3E] tabular-nums mt-1">{{ kpis.active_products }}</div>
     </div>
     <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs min-w-0">
-      <div class="text-xs font-semibold text-[#4A5568] uppercase">{% trans "Credits Used" %}</div>
-      <div class="text-2xl font-black text-[#0A7B79] font-mono tabular-nums mt-1">{{ kpis.credits_used_period }}</div>
+      <div class="text-xs font-semibold text-[#4A5568]">{% trans "Credits Used" %}</div>
+      <div class="text-2xl font-black text-[#0A7B79] tabular-nums mt-1">{{ kpis.credits_used_period }}</div>
     </div>
     <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs min-w-0">
-      <div class="text-xs font-semibold text-[#4A5568] uppercase">{% trans "Pro Clicks" %}</div>
-      <div class="text-2xl font-black text-[#0D1B3E] font-mono tabular-nums mt-1">{{ kpis.demand_clicks }}</div>
+      <div class="text-xs font-semibold text-[#4A5568]">{% trans "Pro Clicks" %}</div>
+      <div class="text-2xl font-black text-[#0D1B3E] tabular-nums mt-1">{{ kpis.demand_clicks }}</div>
     </div>
     <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs min-w-0">
-      <div class="text-xs font-semibold text-[#4A5568] uppercase">{% trans "Firewall Hits" %}</div>
-      <div class="text-2xl font-black text-rose-700 font-mono tabular-nums mt-1">{{ kpis.abuse_events }}</div>
+      <div class="text-xs font-semibold text-[#4A5568]">{% trans "Firewall Hits" %}</div>
+      <div class="text-2xl font-black text-rose-700 tabular-nums mt-1">{{ kpis.abuse_events }}</div>
     </div>
   </div>
 
-  <!-- Meta Pixel Tag ID & Enable/Disable Control Card -->
-  <section id="metaPixelConfigSection" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3 min-w-0 max-w-full">
+  <!-- Tenants Directory (Primary Operational View) -->
+  <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4 min-w-0 max-w-full">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-      <div class="min-w-0">
-        <h2 class="text-base font-bold text-[#0D1B3E]">📊 {% trans "SaaS Landing Meta Pixel" %}</h2>
-        <p class="text-xs text-[#4A5568]">
-          {% trans "Configure the Meta Pixel Tag ID and toggle tracking on or off without restarting the server." %}
-        </p>
-      </div>
-      <span class="self-start sm:self-auto px-2.5 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-[#F7FAFC] text-[#4A5568] shrink-0">
-        {% if meta_pixel_config.source == 'platform_admin' %}
-          {% trans "Source: Platform Admin" %}
-        {% elif meta_pixel_config.source == 'env' %}
-          {% trans "Source: .env fallback" %}
-        {% elif meta_pixel_config.source == 'storefront_disabled' %}
-          {% trans "Suppressed in Storefront mode" %}
-        {% else %}
-          {% trans "Source: Not set" %}
-        {% endif %}
-      </span>
+      <h2 class="text-base font-bold text-[#0D1B3E]">{% trans "Workspaces" %}</h2>
+      <span class="text-xs font-semibold text-[#4A5568] tabular-nums">{{ organizations|length }} {% trans "shown" %}</span>
     </div>
 
-    {% if not IS_SAAS_MODE %}
-    <div class="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-900 font-medium">
-      {% trans "Meta Pixel only loads when APP_MODE=saas. Values edited from SaaS mode take effect immediately there." %}
-    </div>
-    {% endif %}
-
-    <form method="post" action="{% url 'inventory:platform_admin_update_meta_pixel' %}" class="space-y-3">
-      {% csrf_token %}
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
-        <div class="lg:col-span-5 min-w-0">
-          <label for="id_meta_pixel_id" class="block text-xs font-bold text-[#0D1B3E] mb-1">
-            {% trans "Meta Pixel Tag ID" %}
-          </label>
-          <input type="text"
-                 id="id_meta_pixel_id"
-                 name="meta_pixel_id"
-                 inputmode="numeric"
-                 pattern="[0-9]{5,25}"
-                 maxlength="25"
-                 value="{{ meta_pixel_config.db_pixel_id|default:'' }}"
-                 placeholder="{% if meta_pixel_config.env_pixel_id %}{{ meta_pixel_config.env_pixel_id }} (.env){% else %}123456789012345{% endif %}"
-                 class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm font-mono text-[#0D1B3E] bg-[#F7FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#12B3B0]">
-        </div>
-
-        <div class="lg:col-span-4 min-w-0">
-          <label for="id_meta_pixel_enabled"
-                 class="flex items-center gap-2.5 px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-200 bg-[#F7FAFC] cursor-pointer select-none">
-            <input type="checkbox"
-                   id="id_meta_pixel_enabled"
-                   name="meta_pixel_enabled"
-                   value="on"
-                   {% if meta_pixel_config.enabled %}checked{% endif %}
-                   class="w-4 h-4 rounded border-slate-300 text-[#0A7B79] focus:ring-[#12B3B0] shrink-0">
-            <span class="text-xs sm:text-sm font-bold text-[#0D1B3E] break-words">
-              {% trans "Enable Meta Pixel tracking" %}
-            </span>
-          </label>
-        </div>
-
-        <div class="lg:col-span-3 min-w-0 flex flex-wrap xl:flex-nowrap items-center justify-end gap-2">
-          <button type="submit"
-                  id="saveMetaPixelBtn"
-                  class="flex-1 sm:flex-none px-4 py-2.5 min-h-[44px] rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] text-xs sm:text-sm font-extrabold transition-colors whitespace-nowrap">
-            {% trans "Save Pixel" %}
-          </button>
-          {% if meta_pixel_config.source == 'platform_admin' %}
-          <button type="submit"
-                  name="action"
-                  value="reset"
-                  formnovalidate
-                  id="resetMetaPixelBtn"
-                  class="flex-1 sm:flex-none px-3 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-[#4A5568] text-xs font-bold transition-colors whitespace-nowrap">
-            {% trans "Use .env" %}
-          </button>
-          {% endif %}
-        </div>
-      </div>
-    </form>
-  </section>
-
-  <!-- Google Tag Manager (GTM) Container ID & Enable/Disable Control Card -->
-  <section id="gtmConfigSection" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3 min-w-0 max-w-full">
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-      <div class="min-w-0">
-        <h2 class="text-base font-bold text-[#0D1B3E]">🏷️ {% trans "SaaS Google Tag Manager (GTM)" %}</h2>
-        <p class="text-xs text-[#4A5568]">
-          {% trans "Configure the GTM Container ID for public SaaS pages and toggle tracking on or off without restarting the server." %}
-        </p>
-      </div>
-      <span class="self-start sm:self-auto px-2.5 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-[#F7FAFC] text-[#4A5568] shrink-0">
-        {% if gtm_config.source == 'platform_admin' %}
-          {% trans "Source: Platform Admin" %}
-        {% elif gtm_config.source == 'env' %}
-          {% trans "Source: .env fallback" %}
-        {% elif gtm_config.source == 'storefront_disabled' %}
-          {% trans "Suppressed in Storefront mode" %}
-        {% else %}
-          {% trans "Source: Not set" %}
-        {% endif %}
-      </span>
-    </div>
-
-    {% if not IS_SAAS_MODE %}
-    <div class="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-900 font-medium">
-      {% trans "Google Tag Manager for SaaS only loads when APP_MODE=saas. Values edited from SaaS mode take effect immediately there." %}
-    </div>
-    {% endif %}
-
-    <form method="post" action="{% url 'inventory:platform_admin_update_gtm' %}" class="space-y-3">
-      {% csrf_token %}
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
-        <div class="lg:col-span-5 min-w-0">
-          <label for="id_gtm_container_id" class="block text-xs font-bold text-[#0D1B3E] mb-1">
-            {% trans "GTM Container ID" %}
-          </label>
-          <input type="text"
-                 id="id_gtm_container_id"
-                 name="gtm_container_id"
-                 pattern="[Gg][Tt][Mm]-[A-Za-z0-9]{4,20}"
-                 maxlength="32"
-                 autocomplete="off"
-                 autocapitalize="characters"
-                 spellcheck="false"
-                 title="{% trans 'Format: GTM- followed by 4 to 20 letters or numbers (e.g. GTM-XXXXXXX)' %}"
-                 value="{{ gtm_config.db_container_id|default:'' }}"
-                 placeholder="{% if gtm_config.env_container_id %}{{ gtm_config.env_container_id }} (.env){% else %}GTM-XXXXXXX{% endif %}"
-                 class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm font-mono text-[#0D1B3E] bg-[#F7FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#12B3B0]">
-        </div>
-
-        <div class="lg:col-span-4 min-w-0">
-          <label for="id_gtm_enabled"
-                 class="flex items-center gap-2.5 px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-200 bg-[#F7FAFC] cursor-pointer select-none">
-            <input type="checkbox"
-                   id="id_gtm_enabled"
-                   name="gtm_enabled"
-                   value="on"
-                   {% if gtm_config.enabled %}checked{% endif %}
-                   class="w-4 h-4 rounded border-slate-300 text-[#0A7B79] focus:ring-[#12B3B0] shrink-0">
-            <span class="text-xs sm:text-sm font-bold text-[#0D1B3E] break-words">
-              {% trans "Enable Google Tag Manager" %}
-            </span>
-          </label>
-        </div>
-
-        <div class="lg:col-span-3 min-w-0 flex flex-wrap xl:flex-nowrap items-center justify-end gap-2">
-          <button type="submit"
-                  id="saveGtmBtn"
-                  class="flex-1 sm:flex-none px-4 py-2.5 min-h-[44px] rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] text-xs sm:text-sm font-extrabold transition-colors whitespace-nowrap">
-            {% trans "Save GTM" %}
-          </button>
-          {% if gtm_config.source == 'platform_admin' %}
-          <button type="submit"
-                  name="action"
-                  value="reset"
-                  formnovalidate
-                  id="resetGtmBtn"
-                  class="flex-1 sm:flex-none px-3 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-[#4A5568] text-xs font-bold transition-colors whitespace-nowrap">
-            {% trans "Use .env" %}
-          </button>
-          {% endif %}
-        </div>
-      </div>
-    </form>
-  </section>
-
-  <!-- Tenant Filter Bar -->
-  <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3 min-w-0 max-w-full">
     <form method="get" class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5" role="search">
       <input type="text"
              name="q"
@@ -289,18 +104,19 @@
       </button>
     </form>
 
-    <!-- Tenants Directory Table -->
-    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+    <!-- Desktop Tenants Directory Table -->
+    <div class="hidden md:block overflow-x-auto border border-slate-200 rounded-xl">
       <table class="min-w-full divide-y divide-slate-200 text-sm text-left">
-        <thead class="bg-[#F7FAFC] text-xs font-bold uppercase text-[#4A5568]">
+        <caption class="sr-only">{% trans "SaaS tenant workspaces" %}</caption>
+        <thead class="bg-[#F7FAFC] text-xs font-bold text-[#4A5568]">
           <tr>
-            <th class="px-3.5 py-3">{% trans "Workspace" %}</th>
-            <th class="px-3.5 py-3">{% trans "Plan" %}</th>
-            <th class="px-3.5 py-3">{% trans "Status" %}</th>
-            <th class="px-3.5 py-3">{% trans "Active Items" %}</th>
-            <th class="px-3.5 py-3">{% trans "AI Credits" %}</th>
-            <th class="px-3.5 py-3">{% trans "Seats" %}</th>
-            <th class="px-3.5 py-3 text-right">{% trans "Actions" %}</th>
+            <th scope="col" class="px-3.5 py-3">{% trans "Workspace" %}</th>
+            <th scope="col" class="px-3.5 py-3">{% trans "Plan" %}</th>
+            <th scope="col" class="px-3.5 py-3">{% trans "Status" %}</th>
+            <th scope="col" class="px-3.5 py-3">{% trans "Active Items" %}</th>
+            <th scope="col" class="px-3.5 py-3">{% trans "AI Credits" %}</th>
+            <th scope="col" class="px-3.5 py-3">{% trans "Seats" %}</th>
+            <th scope="col" class="px-3.5 py-3 text-right">{% trans "Actions" %}</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-100 bg-white">
@@ -316,7 +132,7 @@
                 <span class="ml-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-[#E6F8F7] text-[#0A7B79] border border-[#12B3B0]/40">{{ org.get_monthly_volume_tier_display }}</span>
                 {% endif %}
               </div>
-              <div class="text-xs text-[#4A5568] font-mono">
+              <div class="text-xs text-[#4A5568] font-mono break-all">
                 {{ org.slug }}{% if org.owner %} · {{ org.owner.email|default:org.owner.username }}{% endif %}
               </div>
             </td>
@@ -332,17 +148,17 @@
               <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-900">{% trans "Suspended" %}</span>
               {% endif %}
             </td>
-            <td class="px-3.5 py-3 font-mono tabular-nums text-[#0D1B3E]">{{ org.active_products_count }}</td>
-            <td class="px-3.5 py-3 font-mono tabular-nums text-[#0D1B3E] whitespace-nowrap">
+            <td class="px-3.5 py-3 tabular-nums text-[#0D1B3E]">{{ org.active_products_count }}</td>
+            <td class="px-3.5 py-3 tabular-nums text-[#0D1B3E] whitespace-nowrap">
               {% if org.subscription %}
                 {{ org.subscription.ai_credits_balance }}
                 <span class="text-xs text-[#4A5568]">(-{{ org.subscription.ai_credits_used_period }})</span>
               {% else %}—{% endif %}
             </td>
-            <td class="px-3.5 py-3 font-mono tabular-nums text-[#0D1B3E]">{{ org.members_count }}</td>
+            <td class="px-3.5 py-3 tabular-nums text-[#0D1B3E]">{{ org.members_count }}</td>
             <td class="px-3.5 py-3 text-right whitespace-nowrap">
               <a href="{% url 'inventory:platform_admin_org_detail' org_id=org.pk %}"
-                 class="inline-flex items-center px-3 py-1.5 rounded-lg bg-[#0D1B3E] hover:bg-[#162A5A] text-white text-xs font-bold transition-colors min-h-[36px]">
+                 class="inline-flex items-center justify-center px-3.5 py-2 min-h-[44px] rounded-xl bg-[#0D1B3E] hover:bg-[#162A5A] text-white text-xs font-bold transition-colors">
                 {% trans "Manage" %} &rarr;
               </a>
             </td>
@@ -357,12 +173,277 @@
         </tbody>
       </table>
     </div>
-  </div>
+
+    <!-- Mobile Tenants Card List (OPPO A74 360x800 & 320x711 safe, zero sideways table scroll) -->
+    <div class="md:hidden space-y-3">
+      {% for org in organizations %}
+      <article class="rounded-xl border border-slate-200 bg-[#F7FAFC] p-3.5 space-y-2.5 min-w-0">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <div class="font-bold text-sm text-[#0D1B3E] break-words">{{ org.name }}</div>
+            <div class="text-xs text-[#4A5568] font-mono break-all mt-0.5">
+              {{ org.slug }}{% if org.owner %} · {{ org.owner.email|default:org.owner.username }}{% endif %}
+            </div>
+          </div>
+          {% if org.approval_status == 'approved' and org.is_active %}
+          <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-[#3FE8A3]/30 text-[#0D1B3E] shrink-0">{% trans "Approved" %}</span>
+          {% elif org.approval_status == 'pending' %}
+          <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 shrink-0">{% trans "Pending" %}</span>
+          {% else %}
+          <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-900 shrink-0">{% trans "Suspended" %}</span>
+          {% endif %}
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 text-xs text-[#4A5568] pt-1 border-t border-slate-200/80">
+          <div><strong class="text-[#0D1B3E]">{% trans "Plan" %}:</strong> {% if org.subscription %}{{ org.subscription.plan.name }}{% else %}—{% endif %}</div>
+          <div class="tabular-nums"><strong class="text-[#0D1B3E]">{% trans "Seats" %}:</strong> {{ org.members_count }}</div>
+          <div class="tabular-nums"><strong class="text-[#0D1B3E]">{% trans "Active Items" %}:</strong> {{ org.active_products_count }}</div>
+          <div class="tabular-nums">
+            <strong class="text-[#0D1B3E]">{% trans "AI Credits" %}:</strong>
+            {% if org.subscription %}{{ org.subscription.ai_credits_balance }}{% else %}—{% endif %}
+          </div>
+        </div>
+
+        <a href="{% url 'inventory:platform_admin_org_detail' org_id=org.pk %}"
+           class="w-full inline-flex items-center justify-center px-3.5 py-2 min-h-[44px] rounded-xl bg-[#0D1B3E] hover:bg-[#162A5A] text-white text-xs font-bold transition-colors">
+          {% trans "Manage" %} &rarr;
+        </a>
+      </article>
+      {% empty %}
+      <p class="py-6 text-center text-sm text-[#4A5568]">
+        {% trans "No organizations matched your filter." %}
+      </p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Collapsible Marketing & Security Integrations (Meta Pixel, GTM, Turnstile Telemetry) -->
+  <details id="platformIntegrationsDisclosure"
+           class="bg-white rounded-2xl border border-slate-200 shadow-xs min-w-0 max-w-full group">
+    <summary class="cursor-pointer select-none p-4 sm:p-5 min-h-[44px] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 list-none">
+      <div class="min-w-0">
+        <div class="text-base font-bold text-[#0D1B3E] inline-flex items-center gap-2">
+          <span>{% trans "Marketing & Security Integrations" %}</span>
+          <span class="text-xs font-semibold text-[#0A7B79] underline underline-offset-2">{% trans "Configure" %}</span>
+        </div>
+        <p class="text-xs text-[#4A5568] mt-0.5">
+          {% trans "Live SaaS tracking container IDs and authentication bot-protection status." %}
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+        <span id="platformMetaPixelStatusBadge"
+              class="inline-flex flex-wrap items-center gap-1 max-w-full px-2.5 py-1 rounded-lg border text-xs font-semibold {% if meta_pixel_config.active %}bg-[#E6F8F7] text-[#0D1B3E] border-[#12B3B0]/50{% elif not IS_SAAS_MODE %}bg-[#F7FAFC] text-[#4A5568] border-slate-200{% elif not meta_pixel_config.enabled %}bg-amber-50 text-amber-900 border-amber-300{% else %}bg-[#F7FAFC] text-[#4A5568] border-slate-200{% endif %}">
+          {% if meta_pixel_config.active %}
+            {% trans "Meta Pixel: Active" %} <span class="break-all">({{ meta_pixel_config.pixel_id }})</span>
+          {% elif not IS_SAAS_MODE %}
+            {% trans "Meta Pixel: SaaS Only" %}
+          {% elif not meta_pixel_config.enabled %}
+            {% trans "Meta Pixel: Disabled" %}
+          {% else %}
+            {% trans "Meta Pixel: Not configured" %}
+          {% endif %}
+        </span>
+        <span id="platformGtmStatusBadge"
+              class="inline-flex flex-wrap items-center gap-1 max-w-full px-2.5 py-1 rounded-lg border text-xs font-semibold {% if gtm_config.active %}bg-[#E6F8F7] text-[#0D1B3E] border-[#12B3B0]/50{% elif not IS_SAAS_MODE %}bg-[#F7FAFC] text-[#4A5568] border-slate-200{% elif not gtm_config.enabled %}bg-amber-50 text-amber-900 border-amber-300{% else %}bg-[#F7FAFC] text-[#4A5568] border-slate-200{% endif %}">
+          {% if gtm_config.active %}
+            {% trans "GTM: Active" %} <span class="break-all">({{ gtm_config.container_id }})</span>
+          {% elif not IS_SAAS_MODE %}
+            {% trans "GTM: SaaS Only" %}
+          {% elif not gtm_config.enabled %}
+            {% trans "GTM: Disabled" %}
+          {% else %}
+            {% trans "GTM: Not configured" %}
+          {% endif %}
+        </span>
+        <span id="platformTurnstileStatusBadge"
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-semibold {% if turnstile_status.status == 'active' %}bg-[#E6F8F7] text-[#0D1B3E] border-[#12B3B0]/50{% elif turnstile_status.status == 'misconfigured' %}bg-amber-50 text-amber-900 border-amber-300{% else %}bg-[#F7FAFC] text-[#4A5568] border-slate-200{% endif %}">
+          {% if turnstile_status.status == 'active' %}
+            {% trans "Turnstile: Active" %}
+          {% elif turnstile_status.status == 'misconfigured' %}
+            {% trans "Turnstile: Missing Keys" %}
+          {% else %}
+            {% trans "Turnstile: Disabled" %}
+          {% endif %}
+        </span>
+      </div>
+    </summary>
+
+    <div class="px-4 sm:px-5 pb-5 pt-2 border-t border-slate-200 space-y-6">
+      <!-- Meta Pixel Tag ID & Enable/Disable Control -->
+      <section id="metaPixelConfigSection" class="space-y-3 min-w-0 max-w-full">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div class="min-w-0">
+            <h3 class="text-base font-bold text-[#0D1B3E]">{% trans "SaaS Landing Meta Pixel" %}</h3>
+            <p class="text-xs text-[#4A5568]">
+              {% trans "Configure the Meta Pixel Tag ID and toggle tracking on or off without restarting the server." %}
+            </p>
+          </div>
+          <span class="self-start sm:self-auto px-2.5 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-[#F7FAFC] text-[#4A5568] shrink-0">
+            {% if meta_pixel_config.source == 'platform_admin' %}
+              {% trans "Source: Platform Admin" %}
+            {% elif meta_pixel_config.source == 'env' %}
+              {% trans "Source: .env fallback" %}
+            {% elif meta_pixel_config.source == 'storefront_disabled' %}
+              {% trans "Suppressed in Storefront mode" %}
+            {% else %}
+              {% trans "Source: Not set" %}
+            {% endif %}
+          </span>
+        </div>
+
+        {% if not IS_SAAS_MODE %}
+        <div class="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-900 font-medium">
+          {% trans "Meta Pixel only loads when APP_MODE=saas. Values edited from SaaS mode take effect immediately there." %}
+        </div>
+        {% endif %}
+
+        <form method="post" action="{% url 'inventory:platform_admin_update_meta_pixel' %}" class="space-y-3">
+          {% csrf_token %}
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
+            <div class="lg:col-span-5 min-w-0">
+              <label for="id_meta_pixel_id" class="block text-xs font-bold text-[#0D1B3E] mb-1">
+                {% trans "Meta Pixel Tag ID" %}
+              </label>
+              <input type="text"
+                     id="id_meta_pixel_id"
+                     name="meta_pixel_id"
+                     inputmode="numeric"
+                     pattern="[0-9]{5,25}"
+                     maxlength="25"
+                     value="{{ meta_pixel_config.db_pixel_id|default:'' }}"
+                     placeholder="{% if meta_pixel_config.env_pixel_id %}{{ meta_pixel_config.env_pixel_id }} (.env){% else %}123456789012345{% endif %}"
+                     class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm font-mono text-[#0D1B3E] bg-[#F7FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#12B3B0]">
+            </div>
+
+            <div class="lg:col-span-4 min-w-0">
+              <label for="id_meta_pixel_enabled"
+                     class="flex items-center gap-2.5 px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-200 bg-[#F7FAFC] cursor-pointer select-none">
+                <input type="checkbox"
+                       id="id_meta_pixel_enabled"
+                       name="meta_pixel_enabled"
+                       value="on"
+                       {% if meta_pixel_config.enabled %}checked{% endif %}
+                       class="w-4 h-4 rounded border-slate-300 text-[#0A7B79] focus:ring-[#12B3B0] shrink-0">
+                <span class="text-xs sm:text-sm font-bold text-[#0D1B3E] break-words">
+                  {% trans "Enable Meta Pixel tracking" %}
+                </span>
+              </label>
+            </div>
+
+            <div class="lg:col-span-3 min-w-0 flex flex-wrap xl:flex-nowrap items-center justify-end gap-2">
+              <button type="submit"
+                      id="saveMetaPixelBtn"
+                      class="flex-1 sm:flex-none px-4 py-2.5 min-h-[44px] rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] text-xs sm:text-sm font-extrabold transition-colors whitespace-nowrap">
+                {% trans "Save Pixel" %}
+              </button>
+              {% if meta_pixel_config.source == 'platform_admin' %}
+              <button type="submit"
+                      name="action"
+                      value="reset"
+                      formnovalidate
+                      id="resetMetaPixelBtn"
+                      class="flex-1 sm:flex-none px-3 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-[#F7FAFC] text-[#4A5568] text-xs font-bold transition-colors whitespace-nowrap">
+                {% trans "Use .env" %}
+              </button>
+              {% endif %}
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <div class="border-t border-slate-200"></div>
+
+      <!-- Google Tag Manager (GTM) Container ID & Enable/Disable Control -->
+      <section id="gtmConfigSection" class="space-y-3 min-w-0 max-w-full">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div class="min-w-0">
+            <h3 class="text-base font-bold text-[#0D1B3E]">{% trans "SaaS Google Tag Manager (GTM)" %}</h3>
+            <p class="text-xs text-[#4A5568]">
+              {% trans "Configure the GTM Container ID for public SaaS pages and toggle tracking on or off without restarting the server." %}
+            </p>
+          </div>
+          <span class="self-start sm:self-auto px-2.5 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-[#F7FAFC] text-[#4A5568] shrink-0">
+            {% if gtm_config.source == 'platform_admin' %}
+              {% trans "Source: Platform Admin" %}
+            {% elif gtm_config.source == 'env' %}
+              {% trans "Source: .env fallback" %}
+            {% elif gtm_config.source == 'storefront_disabled' %}
+              {% trans "Suppressed in Storefront mode" %}
+            {% else %}
+              {% trans "Source: Not set" %}
+            {% endif %}
+          </span>
+        </div>
+
+        {% if not IS_SAAS_MODE %}
+        <div class="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-900 font-medium">
+          {% trans "Google Tag Manager for SaaS only loads when APP_MODE=saas. Values edited from SaaS mode take effect immediately there." %}
+        </div>
+        {% endif %}
+
+        <form method="post" action="{% url 'inventory:platform_admin_update_gtm' %}" class="space-y-3">
+          {% csrf_token %}
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
+            <div class="lg:col-span-5 min-w-0">
+              <label for="id_gtm_container_id" class="block text-xs font-bold text-[#0D1B3E] mb-1">
+                {% trans "GTM Container ID" %}
+              </label>
+              <input type="text"
+                     id="id_gtm_container_id"
+                     name="gtm_container_id"
+                     pattern="[Gg][Tt][Mm]-[A-Za-z0-9]{4,20}"
+                     maxlength="32"
+                     autocomplete="off"
+                     autocapitalize="characters"
+                     spellcheck="false"
+                     title="{% trans 'Format: GTM- followed by 4 to 20 letters or numbers (e.g. GTM-XXXXXXX)' %}"
+                     value="{{ gtm_config.db_container_id|default:'' }}"
+                     placeholder="{% if gtm_config.env_container_id %}{{ gtm_config.env_container_id }} (.env){% else %}GTM-XXXXXXX{% endif %}"
+                     class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-base sm:text-sm font-mono text-[#0D1B3E] bg-[#F7FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#12B3B0]">
+            </div>
+
+            <div class="lg:col-span-4 min-w-0">
+              <label for="id_gtm_enabled"
+                     class="flex items-center gap-2.5 px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-200 bg-[#F7FAFC] cursor-pointer select-none">
+                <input type="checkbox"
+                       id="id_gtm_enabled"
+                       name="gtm_enabled"
+                       value="on"
+                       {% if gtm_config.enabled %}checked{% endif %}
+                       class="w-4 h-4 rounded border-slate-300 text-[#0A7B79] focus:ring-[#12B3B0] shrink-0">
+                <span class="text-xs sm:text-sm font-bold text-[#0D1B3E] break-words">
+                  {% trans "Enable Google Tag Manager" %}
+                </span>
+              </label>
+            </div>
+
+            <div class="lg:col-span-3 min-w-0 flex flex-wrap xl:flex-nowrap items-center justify-end gap-2">
+              <button type="submit"
+                      id="saveGtmBtn"
+                      class="flex-1 sm:flex-none px-4 py-2.5 min-h-[44px] rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] text-xs sm:text-sm font-extrabold transition-colors whitespace-nowrap">
+                {% trans "Save GTM" %}
+              </button>
+              {% if gtm_config.source == 'platform_admin' %}
+              <button type="submit"
+                      name="action"
+                      value="reset"
+                      formnovalidate
+                      id="resetGtmBtn"
+                      class="flex-1 sm:flex-none px-3 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-[#F7FAFC] text-[#4A5568] text-xs font-bold transition-colors whitespace-nowrap">
+                {% trans "Use .env" %}
+              </button>
+              {% endif %}
+            </div>
+          </div>
+        </form>
+      </section>
+    </div>
+  </details>
 
   <!-- Feature Demand Leaderboard & Prompt Firewall Logs -->
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
     <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3 min-w-0">
-      <h2 class="text-base font-bold text-[#0D1B3E]">📊 {% trans "Pro Feature Demand Radar" %}</h2>
+      <h2 class="text-base font-bold text-[#0D1B3E]">{% trans "Pro Feature Demand Radar" %}</h2>
       <p class="text-xs text-[#4A5568]">
         {% trans "Locked Pro features clicked by tenant users across workspaces." %}
       </p>
@@ -371,7 +452,7 @@
         {% for row in demand_leaderboard %}
         <li class="py-2.5 flex flex-wrap items-center justify-between gap-2 text-sm min-w-0">
           <span class="font-mono font-semibold text-[#0D1B3E] min-w-0 break-all">{{ row.feature_key }}</span>
-          <div class="flex flex-wrap items-center gap-2 shrink-0 text-xs font-mono tabular-nums">
+          <div class="flex flex-wrap items-center gap-2 shrink-0 text-xs tabular-nums">
             <span class="px-2 py-0.5 rounded bg-[#E6F8F7] text-[#0A7B79] border border-[#12B3B0]/40 font-bold">
               {{ row.clicks }} {% trans "clicks" %}
             </span>
@@ -388,29 +469,29 @@
     </div>
 
     <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3 min-w-0">
-      <h2 class="text-base font-bold text-slate-900">🧱 {% trans "Recent Prompt Firewall Alerts" %}</h2>
-      <p class="text-xs text-slate-600">
+      <h2 class="text-base font-bold text-[#0D1B3E]">{% trans "Recent Prompt Firewall Alerts" %}</h2>
+      <p class="text-xs text-[#4A5568]">
         {% trans "Heuristic prompt-injection detections logged across AI endpoints." %}
       </p>
       {% if abuse_logs %}
       <div class="space-y-2.5 max-h-80 overflow-y-auto pr-1">
         {% for log in abuse_logs %}
-        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs space-y-1">
+        <div class="p-3 rounded-xl border border-slate-200 bg-[#F7FAFC] text-xs space-y-1">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="font-bold text-slate-900">
+            <span class="font-bold text-[#0D1B3E]">
               {{ log.endpoint }} · {% if log.organization %}{{ log.organization.name }}{% else %}—{% endif %}
             </span>
-            <span class="text-slate-600 font-mono">{{ log.created_at|date:"Y-m-d H:i" }}</span>
+            <span class="text-[#4A5568] tabular-nums">{{ log.created_at|date:"Y-m-d H:i" }}</span>
           </div>
           <div class="font-mono text-rose-800 break-words">{{ log.matched_rules|join:", " }}</div>
           {% if log.excerpt %}
-          <p class="text-slate-700 break-words">{{ log.excerpt }}</p>
+          <p class="text-[#4A5568] break-words">{{ log.excerpt }}</p>
           {% endif %}
         </div>
         {% endfor %}
       </div>
       {% else %}
-      <p class="text-sm text-slate-500 py-4">{% trans "No prompt firewall alerts recorded." %}</p>
+      <p class="text-sm text-[#4A5568] py-4">{% trans "No prompt firewall alerts recorded." %}</p>
       {% endif %}
     </div>
   </div>
