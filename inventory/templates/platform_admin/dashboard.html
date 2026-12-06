@@ -49,6 +49,18 @@
           🔓 {% trans "Turnstile: Disabled" %}
         {% endif %}
       </span>
+      <a href="{% url 'inventory:platform_admin_feedback_list' %}"
+         id="platformFeedbackLink"
+         class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-[#F7FAFC] text-[#0D1B3E] text-sm font-bold transition-colors">
+        <span aria-hidden="true">💬</span>
+        <span>{% trans "Feedback" %}</span>
+        {% if open_feedback_count > 0 %}
+        <span id="platformOpenFeedbackBadge"
+              class="px-2 py-0.5 rounded-full text-xs font-black bg-amber-100 text-amber-900 border border-amber-300 tabular-nums">
+          {{ open_feedback_count }}
+        </span>
+        {% endif %}
+      </a>
       <a href="{% url 'inventory:platform_admin_plans' %}"
          class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] text-sm font-extrabold transition-colors shadow-xs">
         📦 {% trans "Manage Plans" %}

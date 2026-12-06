@@ -1470,3 +1470,26 @@ Implement [`docs/prds/PRD-saas-google-tag-manager.md`](file:///C:/Users/Jose/.ge
    - Translate GTM strings and compile `.mo`, replace `tests/test_google_analytics.py` with comprehensive `tests/test_google_tag_manager.py`, sync `ci.yml` (`Gate 3b-2b`, `Gate 6a`, `Gate 6b`), and pass all CLI quality gates.
 5. **Tier 2 Post-Implementation Audit & Merge Readiness Packet (`.agents/skills/post-impl-audit/SKILL.md`):**
    - Complete fresh `code-reviewer` + live `browser` critique across `1440×900`, `390×844`, `360×800`, and `320×711` on `/`, `/register/`, `/login/`, `/privacy/`, `/terms/`, and `/platform-admin/`, resolve any findings, clean up audit artifacts, and present Merge Readiness Packet for user approval.
+
+---
+
+## Phase 60V: Subscriber Feedback — Email Reply-To Shortcut (`subscriber_feedback_feature`)
+
+### Overview
+Implement [`docs/prds/PRD-subscriber-feedback.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/subscriber_feedback_feature/docs/prds/PRD-subscriber-feedback.md) (`SPEC.md` item 79) on `subscriber_feedback_feature`, enabling any authenticated SaaS subscriber (Owner, Manager, or Assistant) to submit bug/friction/idea feedback from a lightweight native `<dialog>` with silent diagnostic context, DB-first persistence, `SAAS_SUPPORT_EMAIL` `Reply-To` email dispatch (plus Owner fallback contact), and `/platform-admin/feedback/` triage while staying completely hidden/disabled in `storefront` mode.
+
+### Implementation Sequence
+1. **Domain Model, Migration `0045` & Django Admin (`inventory/models.py`, `inventory/migrations/0045_subscriberfeedback.py`, `inventory/admin.py`):**
+   - Add `FeedbackCategory` (`bug`, `friction`, `idea`), `FeedbackStatus` (`open`, `resolved`), and `SubscriberFeedback` with silent diagnostic snapshot fields, submitter contact snapshot, `email_sent` flag, `admin_notes`, resolution audit fields, and composite indexes (`idx_sub_feedback_status_dt`, `idx_sub_feedback_org_dt`).
+   - Generate forward Migration `0045_subscriberfeedback` and register `SubscriberFeedbackAdmin` on `manager_admin_site`.
+2. **Feedback Service (`inventory/services/feedback_service.py`):**
+   - Implement `consume_feedback_rate_limit()` (`5 / 15 min` per user), `sanitize_page_url()`, `sanitize_viewport()`, `build_whatsapp_url()`, `resolve_owner_contact()`, `submit_subscriber_feedback()` (validating inputs, resolving server-side tenant/plan/role/commit/contact snapshot, persisting DB row *before* calling email dispatch), and `send_feedback_support_email()` targeting `settings.SAAS_SUPPORT_EMAIL` with `reply_to=[submitter_email]` and single-line header-safe subjects.
+3. **Views & Routing (`inventory/views_feedback.py`, `inventory/views_platform_admin.py`, `inventory/urls.py`):**
+   - Add `POST /api/feedback/` (`submit_feedback_view`, `@login_required`, `@require_POST`, `404` when `not IS_SAAS_MODE`, `429` on rate limit, `400` on validation error, `201` on success).
+   - Add `GET /platform-admin/feedback/` (`platform_admin_feedback_list_view`, `@platform_admin_required`, single `.aggregate()` counts, bulk Owner contact lookup with 0 N+1 queries, `Paginator`), `POST /platform-admin/feedback/<int:feedback_id>/update/` (`platform_admin_feedback_update_view`), and `open_feedback_count` on `platform_admin_dashboard_view`.
+4. **Templates & Mobile-First UI (`inventory/templates/inventory/base.html`, `inventory/templates/platform_admin/dashboard.html`, `inventory/templates/platform_admin/feedback_list.html`):**
+   - Read `gemini-frontend-design` first.
+   - Add SaaS-gated triggers (`#nav-feedback-btn`, `#mobile-link-feedback`, `#footer-feedback-btn`) and native `<dialog id="subscriberFeedbackModal">` in `base.html` (`text-base sm:text-sm`, 3 tap chips, live char count, async `fetch` POST, inline `role="alert"`/`role="status"` confirmation banner).
+   - Add `💬 Feedback` header CTA + open badge to `platform_admin/dashboard.html` and build OPPO A74 `360×800` / `320×711` safe `platform_admin/feedback_list.html`.
+5. **Bilingual Translations, Automated Tests, Changelog & Tier 2 Audit (`locale/es/LC_MESSAGES/django.po`, `tests/test_subscriber_feedback.py`, `CHANGELOG.md`):**
+   - Add Spanish translations and run `compile_locales`, write `tests/test_subscriber_feedback.py`, update `CHANGELOG.md`, pass all CLI quality gates (`ruff`, `check`, `makemigrations --check --dry-run`, `compile_locales`, full `manage.py test`), and complete Tier 2 `post-impl-audit` (`code-reviewer` + 4-viewport live `browser` critique) before requesting merge approval.

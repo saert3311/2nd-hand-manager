@@ -1,0 +1,231 @@
+{% load i18n %}
+<!-- SaaS Subscriber Feedback Modal -->
+<dialog id="subscriberFeedbackModal"
+        aria-labelledby="subscriberFeedbackTitle"
+        closedby="any"
+        data-feedback-url="{% url 'inventory:submit_feedback' %}"
+        data-csrf-token="{{ csrf_token }}"
+        class="m-auto w-[calc(100%-1.5rem)] max-w-md rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl">
+  <div class="p-4 sm:p-6 space-y-4">
+    <div class="flex items-start justify-between gap-3">
+      <div class="min-w-0">
+        <h2 id="subscriberFeedbackTitle" class="text-lg sm:text-xl font-bold text-[#0D1B3E] break-words">
+          💬 {% trans "Send Feedback" %}
+        </h2>
+        <p class="text-xs sm:text-sm text-[#4A5568] mt-1 leading-relaxed">
+          {% trans "Report a bug, workflow snag, or idea. Your page context is included automatically." %}
+        </p>
+      </div>
+      <form method="dialog">
+        <button type="submit"
+                value="close"
+                aria-label="{% trans 'Close dialog' %}"
+                class="min-w-[40px] min-h-[40px] rounded-xl text-[#4A5568] hover:text-[#0D1B3E] hover:bg-[#F7FAFC] inline-flex items-center justify-center text-lg transition-colors">
+          ✕
+        </button>
+      </form>
+    </div>
+
+    <form id="subscriberFeedbackForm" data-no-loading class="space-y-4">
+      <fieldset class="space-y-2 min-w-0">
+        <legend class="text-xs font-bold text-[#0D1B3E]">
+          {% trans "What is this about?" %}
+        </legend>
+        <div class="flex flex-wrap gap-2">
+          <label class="cursor-pointer min-w-0">
+            <input type="radio" name="category" value="bug" checked class="sr-only peer">
+            <span class="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl border border-slate-300 bg-[#F7FAFC] text-xs sm:text-sm font-semibold text-[#0D1B3E] hover:bg-slate-100 peer-checked:bg-[#0D1B3E] peer-checked:text-white peer-checked:border-[#0D1B3E] peer-focus-visible:ring-2 peer-focus-visible:ring-[#12B3B0] transition-colors">
+              🐞 {% trans "Bug / Error" %}
+            </span>
+          </label>
+          <label class="cursor-pointer min-w-0">
+            <input type="radio" name="category" value="friction" class="sr-only peer">
+            <span class="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl border border-slate-300 bg-[#F7FAFC] text-xs sm:text-sm font-semibold text-[#0D1B3E] hover:bg-slate-100 peer-checked:bg-[#0D1B3E] peer-checked:text-white peer-checked:border-[#0D1B3E] peer-focus-visible:ring-2 peer-focus-visible:ring-[#12B3B0] transition-colors">
+              ⚡ {% trans "Workflow Friction" %}
+            </span>
+          </label>
+          <label class="cursor-pointer min-w-0">
+            <input type="radio" name="category" value="idea" class="sr-only peer">
+            <span class="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl border border-slate-300 bg-[#F7FAFC] text-xs sm:text-sm font-semibold text-[#0D1B3E] hover:bg-slate-100 peer-checked:bg-[#0D1B3E] peer-checked:text-white peer-checked:border-[#0D1B3E] peer-focus-visible:ring-2 peer-focus-visible:ring-[#12B3B0] transition-colors">
+              💡 {% trans "Idea / Suggestion" %}
+            </span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <label for="subscriberFeedbackMessage" class="text-xs font-bold text-[#0D1B3E]">
+            {% trans "Details" %}
+          </label>
+          <span id="subscriberFeedbackCharCount" class="text-xs text-[#4A5568] tabular-nums">0 / 2000</span>
+        </div>
+        <textarea id="subscriberFeedbackMessage"
+                  name="message"
+                  rows="4"
+                  maxlength="2000"
+                  required
+                  placeholder="{% trans 'Tell us what happened or what would save you time...' %}"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm text-[#0D1B3E] bg-[#F7FAFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#12B3B0]"></textarea>
+      </div>
+
+      <div id="subscriberFeedbackAlert"
+           role="status"
+           aria-live="polite"
+           class="hidden p-3 rounded-xl text-xs sm:text-sm font-medium break-words"></div>
+
+      <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+        <button type="button"
+                id="subscriberFeedbackCancelBtn"
+                class="px-4 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-[#F7FAFC] text-sm font-semibold text-[#4A5568] transition-colors">
+          {% trans "Close" %}
+        </button>
+        <button type="submit"
+                id="subscriberFeedbackSubmitBtn"
+                class="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] font-extrabold text-sm transition-colors">
+          {% trans "Send Feedback" %}
+        </button>
+      </div>
+    </form>
+  </div>
+</dialog>
+<script>
+  (function() {
+    const modal = document.getElementById('subscriberFeedbackModal');
+    const form = document.getElementById('subscriberFeedbackForm');
+    if (!modal || !form) return;
+
+    const msgEl = document.getElementById('subscriberFeedbackMessage');
+    const countEl = document.getElementById('subscriberFeedbackCharCount');
+    const alertEl = document.getElementById('subscriberFeedbackAlert');
+    const submitBtn = document.getElementById('subscriberFeedbackSubmitBtn');
+    const cancelBtn = document.getElementById('subscriberFeedbackCancelBtn');
+    const feedbackUrl = modal.getAttribute('data-feedback-url') || '';
+    const defaultSubmitText = submitBtn ? submitBtn.textContent.trim() : "{% trans 'Send Feedback' %}";
+
+    function updateCharCount() {
+      if (!msgEl || !countEl) return;
+      countEl.textContent = String(msgEl.value.length) + ' / 2000';
+    }
+
+    function showBanner(text, isError) {
+      if (!alertEl) return;
+      alertEl.textContent = text;
+      alertEl.setAttribute('role', isError ? 'alert' : 'status');
+      alertEl.className = isError
+        ? 'p-3 rounded-xl text-xs sm:text-sm font-medium break-words bg-rose-50 text-rose-800 border border-rose-200'
+        : 'p-3 rounded-xl text-xs sm:text-sm font-medium break-words bg-[#E6F8F7] text-[#0D1B3E] border border-[#12B3B0]/50';
+    }
+
+    function hideBanner() {
+      if (!alertEl) return;
+      alertEl.className = 'hidden p-3 rounded-xl text-xs sm:text-sm font-medium break-words';
+      alertEl.textContent = '';
+    }
+
+    if (window.AppFeedback && typeof window.AppFeedback.enableDialogOutsideClose === 'function') {
+      window.AppFeedback.enableDialogOutsideClose(modal);
+    }
+
+    if (msgEl) {
+      msgEl.addEventListener('input', updateCharCount);
+    }
+
+    if (cancelBtn) {
+      cancelBtn.addEventListener('click', function() {
+        modal.close();
+      });
+    }
+
+    document.addEventListener('click', function(e) {
+      const trigger = e.target.closest('[data-open-feedback-modal]');
+      if (!trigger) return;
+      e.preventDefault();
+      if (window.AppFeedback && typeof window.AppFeedback.closeMobileMenu === 'function') {
+        window.AppFeedback.closeMobileMenu();
+      }
+      hideBanner();
+      updateCharCount();
+      if (typeof modal.showModal === 'function') {
+        modal.showModal();
+      } else {
+        modal.setAttribute('open', '');
+      }
+      if (msgEl) {
+        msgEl.focus();
+      }
+    });
+
+    let inFlight = false;
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      if (inFlight || !feedbackUrl) return;
+
+      const checkedRadio = form.querySelector('input[name="category"]:checked');
+      const category = checkedRadio ? checkedRadio.value : 'bug';
+      const message = msgEl ? msgEl.value.trim() : '';
+      if (message.length < 5) {
+        showBanner("{% trans 'Please write at least 5 characters so we can understand the issue.' %}", true);
+        if (msgEl) msgEl.focus();
+        return;
+      }
+
+      inFlight = true;
+      hideBanner();
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "{% trans 'Sending...' %}";
+      }
+
+      const csrfToken = window.AppFeedback && typeof window.AppFeedback.getCsrfToken === 'function'
+        ? window.AppFeedback.getCsrfToken(modal.getAttribute('data-csrf-token') || '')
+        : (modal.getAttribute('data-csrf-token') || '');
+
+      fetch(feedbackUrl, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': csrfToken,
+          'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify({
+          category: category,
+          message: message,
+          page_url: window.location.pathname + window.location.search,
+          viewport: String(window.innerWidth) + 'x' + String(window.innerHeight)
+        })
+      })
+        .then(function(resp) {
+          return resp.json().catch(function() { return {}; }).then(function(data) {
+            return { ok: resp.ok, status: resp.status, data: data };
+          });
+        })
+        .then(function(result) {
+          if (result.ok && result.data && result.data.ok) {
+            if (msgEl) msgEl.value = '';
+            updateCharCount();
+            showBanner(
+              result.data.message || "{% trans 'Thanks! Your feedback was sent to our support team.' %}",
+              false
+            );
+          } else {
+            showBanner(
+              (result.data && result.data.error) || "{% trans 'Could not send feedback. Please try again.' %}",
+              true
+            );
+          }
+        })
+        .catch(function() {
+          showBanner("{% trans 'Network error while sending feedback. Please try again.' %}", true);
+        })
+        .finally(function() {
+          inFlight = false;
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = defaultSubmitText;
+          }
+        });
+    });
+  })();
+</script>

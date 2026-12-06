@@ -3,10 +3,13 @@ import secrets
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Count, Q, Sum
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
@@ -15,6 +18,8 @@ from .models import (
     DEFAULT_CREDIT_WEIGHTS,
     AICreditLedger,
     FeatureDemandEvent,
+    FeedbackCategory,
+    FeedbackStatus,
     Organization,
     OrganizationApprovalStatus,
     OrganizationFeatureOverride,
@@ -25,6 +30,7 @@ from .models import (
     ProductImage,
     ProductStatus,
     PromptAbuseLog,
+    SubscriberFeedback,
     Subscription,
     SubscriptionStatus,
     UserProfile,
@@ -37,6 +43,11 @@ from .services.entitlements_service import (
     get_feature_override,
     get_or_create_subscription,
     grant_credits,
+)
+from .services.feedback_service import (
+    FEEDBACK_MAX_LENGTH,
+    build_whatsapp_url,
+    resolve_owner_contacts_map,
 )
 from .services.marketing_service import (
     reset_gtm_settings_to_env,
@@ -151,6 +162,7 @@ def platform_admin_dashboard_view(request):
             "turnstile_status": get_turnstile_config_status(),
             "meta_pixel_config": resolve_meta_pixel_config(),
             "gtm_config": resolve_gtm_config(),
+            "open_feedback_count": SubscriberFeedback.objects.filter(status=FeedbackStatus.OPEN).count(),
         },
     )
 
@@ -659,4 +671,104 @@ def platform_admin_update_gtm_view(request):
         ),
         msg_disabled=_("Google Tag Manager tracking disabled cleanly."),
     )
+
+
+VALID_FEEDBACK_STATUS_FILTERS = {FeedbackStatus.OPEN, FeedbackStatus.RESOLVED, "all"}
+VALID_FEEDBACK_CATEGORY_FILTERS = {"all", *FeedbackCategory.values}
+
+
+@platform_admin_required
+def platform_admin_feedback_list_view(request):
+    """
+    Platform Superadmin triage inbox (/platform-admin/feedback/) for SaaS subscriber
+    bug, friction, and idea reports with bulk Owner fallback contact resolution.
+    """
+    raw_status = request.GET.get("status", FeedbackStatus.OPEN).strip().lower()
+    status_filter = raw_status if raw_status in VALID_FEEDBACK_STATUS_FILTERS else FeedbackStatus.OPEN
+
+    raw_category = request.GET.get("category", "all").strip().lower()
+    category_filter = raw_category if raw_category in VALID_FEEDBACK_CATEGORY_FILTERS else "all"
+
+    counts = SubscriberFeedback.objects.aggregate(
+        total=Count("id"),
+        open=Count("id", filter=Q(status=FeedbackStatus.OPEN)),
+        resolved=Count("id", filter=Q(status=FeedbackStatus.RESOLVED)),
+    )
+
+    qs = SubscriberFeedback.objects.select_related("organization", "user", "resolved_by").order_by("-created_at", "-id")
+    if status_filter != "all":
+        qs = qs.filter(status=status_filter)
+    if category_filter != "all":
+        qs = qs.filter(category=category_filter)
+
+    paginator = Paginator(qs, 25)
+    page_obj = paginator.get_page(request.GET.get("page"))
+
+    page_items = list(page_obj.object_list)
+    org_ids = [item.organization_id for item in page_items if item.organization_id]
+    owner_map = resolve_owner_contacts_map(org_ids)
+
+    feedback_rows = []
+    for item in page_items:
+        owner_info = owner_map.get(item.organization_id) if item.organization_id else None
+        owner_fallback = None
+        if owner_info and owner_info.get("user_id") != item.user_id:
+            owner_fallback = owner_info
+        feedback_rows.append(
+            {
+                "item": item,
+                "whatsapp_url": build_whatsapp_url(item.submitter_phone),
+                "owner_fallback": owner_fallback,
+            }
+        )
+
+    return render(
+        request,
+        "platform_admin/feedback_list.html",
+        {
+            "feedback_rows": feedback_rows,
+            "page_obj": page_obj,
+            "counts": counts,
+            "status_filter": status_filter,
+            "category_filter": category_filter,
+            "category_choices": FeedbackCategory.choices,
+            "feedback_notes_max_length": FEEDBACK_MAX_LENGTH,
+        },
+    )
+
+
+@platform_admin_required
+@require_POST
+def platform_admin_feedback_update_view(request, feedback_id):
+    """Update internal admin notes and/or Open/Resolved status on a SubscriberFeedback entry."""
+    feedback = get_object_or_404(SubscriberFeedback, pk=feedback_id)
+    action = (request.POST.get("action") or "save").strip().lower()
+    admin_notes = (request.POST.get("admin_notes") or "").strip()[:FEEDBACK_MAX_LENGTH]
+
+    feedback.admin_notes = admin_notes
+    if action == "resolve":
+        feedback.status = FeedbackStatus.RESOLVED
+        feedback.resolved_at = timezone.now()
+        feedback.resolved_by = request.user
+        feedback.save(update_fields=["admin_notes", "status", "resolved_at", "resolved_by", "updated_at"])
+        messages.success(request, _("Feedback #%(id)s marked as resolved.") % {"id": feedback.pk})
+    elif action == "reopen":
+        feedback.status = FeedbackStatus.OPEN
+        feedback.resolved_at = None
+        feedback.resolved_by = None
+        feedback.save(update_fields=["admin_notes", "status", "resolved_at", "resolved_by", "updated_at"])
+        messages.success(request, _("Feedback #%(id)s reopened.") % {"id": feedback.pk})
+    else:
+        feedback.save(update_fields=["admin_notes", "updated_at"])
+        messages.success(request, _("Saved internal notes for feedback #%(id)s.") % {"id": feedback.pk})
+
+    raw_status = (request.POST.get("status_filter") or FeedbackStatus.OPEN).strip().lower()
+    status_filter = raw_status if raw_status in VALID_FEEDBACK_STATUS_FILTERS else FeedbackStatus.OPEN
+    raw_category = (request.POST.get("category_filter") or "all").strip().lower()
+    category_filter = raw_category if raw_category in VALID_FEEDBACK_CATEGORY_FILTERS else "all"
+
+    redirect_url = (
+        f"{reverse('inventory:platform_admin_feedback_list')}?status={status_filter}&category={category_filter}"
+    )
+    return redirect(redirect_url)
 

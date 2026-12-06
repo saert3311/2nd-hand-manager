@@ -3508,3 +3508,144 @@ class PlatformAnalyticsSettings(models.Model):
         """Fetch or create the singleton PlatformAnalyticsSettings record."""
         settings_obj, _created = cls.objects.get_or_create(singleton_key="default")
         return settings_obj
+
+
+class FeedbackCategory(models.TextChoices):
+    BUG = "bug", _("Bug / Error")
+    FRICTION = "friction", _("Workflow Friction")
+    IDEA = "idea", _("Idea / Suggestion")
+
+
+class FeedbackStatus(models.TextChoices):
+    OPEN = "open", _("Open")
+    RESOLVED = "resolved", _("Resolved")
+
+
+class SubscriberFeedback(models.Model):
+    """SaaS subscriber bug, friction, or feature feedback with silent diagnostic context."""
+
+    organization = models.ForeignKey(
+        Organization,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="feedback_entries",
+        verbose_name=_("Organization"),
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="feedback_entries",
+        verbose_name=_("User"),
+    )
+    category = models.CharField(
+        max_length=20,
+        choices=FeedbackCategory.choices,
+        default=FeedbackCategory.BUG,
+        db_index=True,
+        verbose_name=_("Category"),
+    )
+    message = models.TextField(
+        max_length=2000,
+        verbose_name=_("Message"),
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=FeedbackStatus.choices,
+        default=FeedbackStatus.OPEN,
+        db_index=True,
+        verbose_name=_("Status"),
+    )
+    page_url = models.CharField(
+        max_length=500,
+        blank=True,
+        default="",
+        verbose_name=_("Page URL"),
+    )
+    plan_code = models.CharField(
+        max_length=60,
+        blank=True,
+        default="",
+        verbose_name=_("Plan Code"),
+    )
+    user_role = models.CharField(
+        max_length=32,
+        blank=True,
+        default="",
+        verbose_name=_("User Role"),
+    )
+    viewport = models.CharField(
+        max_length=32,
+        blank=True,
+        default="",
+        verbose_name=_("Viewport"),
+    )
+    user_agent = models.CharField(
+        max_length=300,
+        blank=True,
+        default="",
+        verbose_name=_("User Agent"),
+    )
+    build_commit = models.CharField(
+        max_length=40,
+        blank=True,
+        default="",
+        verbose_name=_("Build Commit"),
+    )
+    submitter_email = models.EmailField(
+        blank=True,
+        default="",
+        verbose_name=_("Submitter Email"),
+    )
+    submitter_phone = models.CharField(
+        max_length=32,
+        blank=True,
+        default="",
+        verbose_name=_("Submitter Phone"),
+    )
+    email_sent = models.BooleanField(
+        default=False,
+        verbose_name=_("Alert Email Sent"),
+    )
+    admin_notes = models.TextField(
+        blank=True,
+        default="",
+        max_length=2000,
+        verbose_name=_("Admin Notes"),
+    )
+    resolved_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name=_("Resolved At"),
+    )
+    resolved_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="resolved_feedback_entries",
+        verbose_name=_("Resolved By"),
+    )
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+        db_index=True,
+        verbose_name=_("Created At"),
+    )
+    updated_at = models.DateTimeField(
+        auto_now=True,
+        verbose_name=_("Updated At"),
+    )
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = _("Subscriber Feedback")
+        verbose_name_plural = _("Subscriber Feedback")
+        indexes = [
+            models.Index(fields=["status", "-created_at"], name="idx_sub_feedback_status_dt"),
+            models.Index(fields=["organization", "-created_at"], name="idx_sub_feedback_org_dt"),
+        ]
+
+    def __str__(self):
+        return f"[{self.category}] #{self.pk} ({self.status})"
