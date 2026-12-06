@@ -16,6 +16,8 @@ from django.urls import reverse
 from inventory.models import (
     Category,
     ComplianceVerdict,
+    FeedbackCategory,
+    FeedbackStatus,
     MarketplaceSite,
     Organization,
     OrganizationFeatureOverride,
@@ -29,6 +31,7 @@ from inventory.models import (
     ProductStatusLog,
     Provider,
     ProviderType,
+    SubscriberFeedback,
 )
 from inventory.services.entitlements_service import get_or_create_subscription
 from tests.helpers import (
@@ -219,6 +222,21 @@ class MobileOverflowAuditTests(StaticLiveServerTestCase):
             role=OrganizationRole.OWNER,
             is_active=True,
         )
+        SubscriberFeedback.objects.create(
+            organization=self.org,
+            user=long_staff,
+            category=FeedbackCategory.BUG,
+            message="Camera preview froze on OPPO A74 after rotating image in mobile intake.",
+            status=FeedbackStatus.OPEN,
+            page_url="/intake/?status=awaiting_info&filter=very_long_query_parameter_value",
+            plan_code="free-trial",
+            user_role=OrganizationRole.ASSISTANT,
+            viewport="320x711",
+            build_commit="e3fc298",
+            submitter_email=long_staff.email,
+            submitter_phone="+34 699 888 777",
+            email_sent=True,
+        )
 
     def _assert_routes_no_overflow(self, page, routes, lang_code):
         failures = []
@@ -341,6 +359,7 @@ class MobileOverflowAuditTests(StaticLiveServerTestCase):
         ]
         superadmin_routes = [
             ("platform_admin", reverse("inventory:platform_admin_dashboard")),
+            ("platform_admin_feedback", reverse("inventory:platform_admin_feedback_list")),
             ("platform_admin_org_detail", reverse("inventory:platform_admin_org_detail", kwargs={"org_id": self.org.pk})),
             ("platform_admin_plans", reverse("inventory:platform_admin_plans")),
             ("platform_admin_plan_create", reverse("inventory:platform_admin_plan_create")),

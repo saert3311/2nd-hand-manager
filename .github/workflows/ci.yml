@@ -202,6 +202,7 @@ jobs:
             tests.test_unified_plan_quota \
             tests.test_keyword_stage1_policy \
             tests.test_plan_toggles_and_landing_copy \
+            tests.test_subscriber_feedback \
             tests.test_deployment_safety
 
   docker-build-and-smoke-test:
@@ -453,10 +454,10 @@ jobs:
             exit 1
           fi
 
-          if ! echo "$RESPONSE_STAFF" | grep -qiE 'rel=["'\'']manifest["'\'']|/sw\.js|GTM-CI000001'; then
-            echo "PASS: Unauthenticated login portal (/panel/) omits manifest, /sw.js registration, and SaaS GTM."
+          if ! echo "$RESPONSE_STAFF" | grep -qiE 'rel=["'\'']manifest["'\'']|/sw\.js|GTM-CI000001|subscriberFeedbackModal'; then
+            echo "PASS: Unauthenticated login portal (/panel/) omits manifest, /sw.js registration, SaaS GTM, and feedback modal."
           else
-            echo "ERROR: Unauthenticated login portal unexpectedly rendered manifest, /sw.js, or SaaS GTM."
+            echo "ERROR: Unauthenticated login portal unexpectedly rendered manifest, /sw.js, SaaS GTM, or feedback modal."
             exit 1
           fi
 
@@ -540,10 +541,10 @@ jobs:
             exit 1
           fi
 
-          if ! echo "$RESPONSE_SAAS" | grep -qE "heroTabInventory|100 créditos de IA|GTM-PGBXBVXJ|googletagmanager\.com/gtag/js|footer-build-(time|sha|env)|WebP|Plan Equipo|un toque|1 toque"; then
-            echo "PASS: Retired tabs/credit math, legacy Team/1-tap/WebP copy, storefront GTM, gtag.js, and superadmin footer metadata omitted from SaaS root."
+          if ! echo "$RESPONSE_SAAS" | grep -qE "heroTabInventory|100 créditos de IA|GTM-PGBXBVXJ|googletagmanager\.com/gtag/js|footer-build-(time|sha|env)|WebP|Plan Equipo|un toque|1 toque|subscriberFeedbackModal"; then
+            echo "PASS: Retired tabs/credit math, legacy Team/1-tap/WebP copy, storefront GTM, gtag.js, superadmin footer, and feedback modal omitted from SaaS root."
           else
-            echo "ERROR: Legacy UI/copy, Team/1-tap/WebP jargon, storefront GTM, gtag.js, or superadmin footer leaked on SaaS root response."
+            echo "ERROR: Legacy UI/copy, Team/1-tap/WebP jargon, storefront GTM, gtag.js, superadmin footer, or feedback modal leaked on SaaS root response."
             exit 1
           fi
 
@@ -595,10 +596,10 @@ jobs:
             STATUS_PUB=$(echo "$BODY_PUB" | tail -n1)
             if [ "$STATUS_PUB" -eq 200 ] && \
                echo "$BODY_PUB" | grep -q "googletagmanager.com/ns.html?id=GTM-CI000001" && \
-               ! echo "$BODY_PUB" | grep -q "GTM-PGBXBVXJ"; then
-              echo "PASS: Public SaaS route ${public_saas} responded HTTP 200 with isolated SaaS GTM."
+               ! echo "$BODY_PUB" | grep -qE "GTM-PGBXBVXJ|subscriberFeedbackModal"; then
+              echo "PASS: Public SaaS route ${public_saas} responded HTTP 200 with isolated SaaS GTM and no feedback modal."
             else
-              echo "ERROR: Public SaaS route ${public_saas} failed status $STATUS_PUB or SaaS GTM check."
+              echo "ERROR: Public SaaS route ${public_saas} failed status $STATUS_PUB, SaaS GTM, or feedback modal isolation check."
               exit 1
             fi
           done
@@ -612,7 +613,7 @@ jobs:
             exit 1
           fi
 
-          for protected_saas in /dashboard/ /intake/ /account/ /platform-admin/ /platform-admin/plans/; do
+          for protected_saas in /dashboard/ /intake/ /account/ /platform-admin/ /platform-admin/plans/ /platform-admin/feedback/; do
             STATUS_PROT=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:8001${protected_saas}")
             if [ "$STATUS_PROT" -eq 302 ]; then
               echo "PASS: Protected SaaS route ${protected_saas} requires authentication (HTTP 302)."
