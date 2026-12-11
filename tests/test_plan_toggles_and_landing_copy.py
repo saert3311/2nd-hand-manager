@@ -378,19 +378,21 @@ class PlanTogglesAndLandingCopyTests(TestCase):
         self.assertEqual(resp_en.status_code, 200)
         html_en = resp_en.content.decode("utf-8")
 
+        self.assertIn("Basic", html_en)
         self.assertIn("Business Plan", html_en)
         self.assertNotIn("Team Plan", html_en)
         self.assertIn("Pro and Business", html_en)
         self.assertNotIn("Pro and Team", html_en)
         self.assertNotIn("1-tap", html_en.lower())
         self.assertNotIn("one tap", html_en.lower())
-        self.assertIn("Ready to copy &amp; paste in your favorite Marketplace", html_en)
-        self.assertIn("Anti-bot · Copy & paste", html_en)
+        self.assertIn("Ready to copy and paste into any Marketplace", html_en)
+        self.assertIn("Zero automated bots, zero risk of account blocks", html_en)
 
-        # Pro preview card has Web Push Notifications in Not included; Business has it in Included
+        # Pro preview card omits Web Push Notifications; Business highlights it
         pro_block = html_en[html_en.index("Pro Plan") : html_en.index("Business Plan")]
         business_block = html_en[html_en.index("Business Plan") :]
-        self.assertRegex(pro_block, r"Not included:</span>\s*<span[^>]*>Web Push Notifications</span>")
+        self.assertNotIn("Not included:", pro_block)
+        self.assertNotIn("Web Push Notifications", pro_block)
         self.assertRegex(business_block, r"Included:</span>\s*<span[^>]*>Web Push Notifications</span>")
 
         # Neither new backend toggle leaks onto public landing plan cards
@@ -398,7 +400,7 @@ class PlanTogglesAndLandingCopyTests(TestCase):
         self.assertNotIn("Product Lifecycle Log", html_en)
         pro_keys = {r["key"]: r["enabled"] for r in resp_en.context["preview_pro_feature_rows"]}
         biz_keys = {r["key"]: r["enabled"] for r in resp_en.context["preview_team_feature_rows"]}
-        self.assertFalse(pro_keys["push_notifications"])
+        self.assertNotIn("push_notifications", pro_keys)
         self.assertTrue(biz_keys["push_notifications"])
         self.assertNotIn("initial_policy_check", pro_keys)
         self.assertNotIn("product_audit_log", pro_keys)
@@ -409,12 +411,39 @@ class PlanTogglesAndLandingCopyTests(TestCase):
         resp_es = self.client.get("/", HTTP_ACCEPT_LANGUAGE="es")
         self.assertEqual(resp_es.status_code, 200)
         html_es = resp_es.content.decode("utf-8")
+        self.assertIn("Básico", html_es)
         self.assertIn("Plan Negocios", html_es)
         self.assertNotIn("Plan Equipo", html_es)
         self.assertIn("Pro y Negocios", html_es)
         self.assertNotIn("un toque", html_es.lower())
         self.assertNotIn("1 toque", html_es.lower())
         self.assertIn("Listo para copiar y pegar en tu Marketplace favorito", html_es)
-        self.assertIn("Anti-bots · Copia y pega", html_es)
+        self.assertIn("Sin bots automáticos, sin riesgo de bloqueos", html_es)
         self.assertNotIn("Comprobación inicial de cláusulas", html_es)
         self.assertNotIn("Historial de cambios del producto", html_es)
+
+    def test_migration_0046_rename_basic_plan_copy_idempotency(self):
+        mig_0046 = import_module("inventory.migrations.0046_rename_basic_plan_copy")
+        self.free_plan.name = "Free Trial"
+        self.free_plan.name_es = "Prueba Gratis"
+        self.free_plan.description = mig_0046.OLD_DESC_EN
+        self.free_plan.description_es = mig_0046.OLD_DESC_ES
+        self.free_plan.monthly_price_eur = "12.00"
+        self.free_plan.save()
+
+        mig_0046.apply_rename_basic_plan_copy(apps, connection.schema_editor())
+        self.free_plan.refresh_from_db()
+        self.assertEqual(self.free_plan.name, "Basic")
+        self.assertEqual(self.free_plan.name_es, "Básico")
+        self.assertEqual(self.free_plan.description, mig_0046.NEW_DESC_EN)
+        self.assertEqual(self.free_plan.description_es, mig_0046.NEW_DESC_ES)
+        self.assertEqual(str(self.free_plan.monthly_price_eur), "12.00")
+
+        # Customized Superadmin labels are preserved on repeat runs
+        self.free_plan.name = "Basic Custom"
+        self.free_plan.name_es = "Básico Personalizado"
+        self.free_plan.save(update_fields=["name", "name_es"])
+        mig_0046.apply_rename_basic_plan_copy(apps, connection.schema_editor())
+        self.free_plan.refresh_from_db()
+        self.assertEqual(self.free_plan.name, "Basic Custom")
+        self.assertEqual(self.free_plan.name_es, "Básico Personalizado")

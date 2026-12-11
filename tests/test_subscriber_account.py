@@ -93,7 +93,7 @@ class SubscriberAccountDashboardTests(TestCase):
             resp_en = self.client.get(reverse("inventory:account_dashboard"), HTTP_ACCEPT_LANGUAGE="en")
             self.assertEqual(resp_en.status_code, 200)
             self.assertContains(resp_en, "Vintage Valencia")
-            self.assertContains(resp_en, "Free Trial")
+            self.assertContains(resp_en, "Basic")
             self.assertContains(resp_en, 'id="accountProfileForm"')
             self.assertContains(resp_en, 'id="accountEmailForm"')
             self.assertContains(resp_en, 'id="accountPasswordForm"')

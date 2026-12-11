@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{ SAAS_BRAND_NAME|default:"Rápido Pack" }} — {% trans "AI Second-Hand Inventory & Listing SaaS" %}</title>
-  <meta name="description" content="{% trans 'Prepare ready-to-sell listings with AI from your phone, keep your stock organized, and copy and paste straight into your favorite Marketplace under your control.' %}">
+  <title>{{ SAAS_BRAND_NAME|default:"Rápido Pack" }} | {% trans "AI Second-Hand Inventory and Marketplace Listings" %}</title>
+  <meta name="description" content="{% trans 'AI listing copy and structured stock control for professional resellers. Copy, paste, and sell without bots or account blocks.' %}">
   <meta name="theme-color" content="#0D1B3E">
   <link rel="icon" href="{% static 'inventory/icons/favicon.ico' %}" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="{% static 'inventory/icons/favicon-32x32.png' %}">
@@ -21,29 +21,21 @@
     h1, h2, h3, .font-display {
       font-family: 'Outfit', system-ui, -apple-system, sans-serif;
     }
-    details > summary {
-      list-style: none;
-    }
-    details > summary::-webkit-details-marker {
-      display: none;
-    }
-    details[open] .faq-chevron {
-      transform: rotate(180deg);
+    .hero-surface {
+      background-color: #0D1B3E;
+      background-image: radial-gradient(ellipse 75% 60% at 50% 0%, rgba(18, 179, 176, 0.22), transparent 72%);
     }
     @media (prefers-reduced-motion: reduce) {
       html {
         scroll-behavior: auto;
       }
-      .faq-chevron {
+      #landingHeader {
         transition: none !important;
       }
     }
   </style>
   {% include "saas/_meta_pixel.html" %}
   {% include "saas/_gtm_head.html" %}
-  {% if TURNSTILE_ENABLED %}
-  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-  {% endif %}
 </head>
 <body class="min-h-full flex flex-col bg-white text-[#0D1B3E] antialiased">
   {% include "saas/_gtm_body.html" %}
@@ -53,58 +45,53 @@
     {% trans "Skip to main content" %}
   </a>
 
-  <!-- Compact Single-Row SaaS Header (Zero wrapping down to 320x711) -->
-  <header class="border-b border-slate-200 bg-white/95 backdrop-blur sticky top-0 z-30">
+  <!-- Single-Row Sticky Header (Seamless dark navy at y=0, crisp white on scroll) -->
+  <header id="landingHeader"
+          class="bg-[#0D1B3E] border-b border-transparent sticky top-0 z-30 transition-[background-color,border-color,box-shadow] duration-200">
     <div class="max-w-6xl mx-auto px-2 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-1 sm:gap-3">
-      <a href="{% url 'saas_landing' %}" class="flex items-center min-w-0 shrink-0" aria-label="{{ SAAS_BRAND_NAME|default:'Rápido Pack' }}">
+      <a href="{% url 'saas_landing' %}"
+         class="inline-flex items-center bg-white rounded-xl px-1.5 sm:px-2.5 py-1 shadow-sm min-w-0 shrink-0"
+         aria-label="{{ SAAS_BRAND_NAME|default:'Rápido Pack' }}">
         <img src="{% static 'inventory/img/logo-full.png' %}"
              alt="{{ SAAS_BRAND_NAME|default:'Rápido Pack' }}"
-             class="hidden sm:block h-9 w-auto object-contain">
+             class="hidden sm:block h-7 md:h-8 w-auto object-contain">
         <img src="{% static 'inventory/img/logo-mark.png' %}"
              alt="{{ SAAS_BRAND_NAME|default:'Rápido Pack' }}"
-             class="block sm:hidden h-7 w-7 object-contain shrink-0">
+             class="block sm:hidden h-6 w-6 object-contain shrink-0">
       </a>
 
       <nav id="landingSectionNav"
-           class="hidden lg:flex items-center gap-1 xl:gap-1.5 min-w-0"
+           class="hidden lg:flex items-center gap-1.5 min-w-0"
            aria-label="{% trans 'Page sections' %}">
         <a href="#como-funciona"
            data-scrollspy-link="como-funciona"
-           class="px-2.5 xl:px-3 py-1.5 rounded-lg text-xs xl:text-sm font-semibold border border-transparent text-[#4A5568] hover:text-[#0D1B3E] hover:bg-[#F7FAFC] transition-colors whitespace-nowrap">
+           class="px-3 py-1.5 rounded-lg text-sm font-semibold border border-transparent text-slate-200 hover:text-white hover:bg-white/10 transition-colors whitespace-nowrap">
           {% trans "How it works" %}
-        </a>
-        <a href="#volumeGrowthSection"
-           data-scrollspy-link="volumeGrowthSection"
-           class="px-2.5 xl:px-3 py-1.5 rounded-lg text-xs xl:text-sm font-semibold border border-transparent text-[#4A5568] hover:text-[#0D1B3E] hover:bg-[#F7FAFC] transition-colors whitespace-nowrap">
-          {% trans "Your volume" %}
         </a>
         {% if plans %}
         <a href="#planes"
            data-scrollspy-link="planes"
-           class="px-2.5 xl:px-3 py-1.5 rounded-lg text-xs xl:text-sm font-semibold border border-transparent text-[#4A5568] hover:text-[#0D1B3E] hover:bg-[#F7FAFC] transition-colors whitespace-nowrap">
+           class="px-3 py-1.5 rounded-lg text-sm font-semibold border border-transparent text-slate-200 hover:text-white hover:bg-white/10 transition-colors whitespace-nowrap">
           {% trans "Plans" %}
         </a>
         {% endif %}
-        <a href="#preguntas"
-           data-scrollspy-link="preguntas"
-           class="px-2.5 xl:px-3 py-1.5 rounded-lg text-xs xl:text-sm font-semibold border border-transparent text-[#4A5568] hover:text-[#0D1B3E] hover:bg-[#F7FAFC] transition-colors whitespace-nowrap">
-          {% trans "FAQ" %}
-        </a>
       </nav>
 
-      <nav class="flex items-center gap-1 sm:gap-2 xl:gap-3 shrink-0" aria-label="{% trans 'SaaS navigation' %}">
+      <nav class="flex items-center gap-1 sm:gap-2.5 shrink-0" aria-label="{% trans 'SaaS navigation' %}">
         <form action="{% url 'set_language' %}" method="post" class="inline-flex items-center shrink-0">
           {% csrf_token %}
           <input name="next" type="hidden" value="{{ request.get_full_path }}">
           {% get_current_language as CURRENT_LANG %}
-          <div class="flex items-center bg-[#F7FAFC] rounded-lg p-0.5 text-xs font-bold border border-slate-200">
+          <div id="headerLangWrap" class="flex items-center bg-white/10 rounded-lg p-0.5 text-[13px] sm:text-sm font-bold border border-white/15">
             <button type="submit" name="language" value="en"
-                    class="px-1.5 sm:px-2 py-1 rounded-md transition-colors min-h-[34px] {% if CURRENT_LANG == 'en' %}bg-white text-[#0D1B3E] shadow-sm{% else %}text-[#4A5568] hover:text-[#0D1B3E]{% endif %}"
+                    data-lang-active="{% if CURRENT_LANG == 'en' %}true{% else %}false{% endif %}"
+                    class="px-1.5 sm:px-2 py-1 rounded-md transition-colors min-h-[34px] {% if CURRENT_LANG == 'en' %}bg-white text-[#0D1B3E] shadow-sm{% else %}text-slate-200 hover:text-white{% endif %}"
                     title="English">
               EN
             </button>
             <button type="submit" name="language" value="es"
-                    class="px-1.5 sm:px-2 py-1 rounded-md transition-colors min-h-[34px] {% if CURRENT_LANG == 'es' %}bg-white text-[#0D1B3E] shadow-sm{% else %}text-[#4A5568] hover:text-[#0D1B3E]{% endif %}"
+                    data-lang-active="{% if CURRENT_LANG == 'es' %}true{% else %}false{% endif %}"
+                    class="px-1.5 sm:px-2 py-1 rounded-md transition-colors min-h-[34px] {% if CURRENT_LANG == 'es' %}bg-white text-[#0D1B3E] shadow-sm{% else %}text-slate-200 hover:text-white{% endif %}"
                     title="Español">
               ES
             </button>
@@ -113,20 +100,22 @@
 
         {% if user.is_authenticated %}
           <a href="{% url 'inventory:dashboard' %}"
-             class="px-3 sm:px-4 py-2 rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] font-extrabold text-xs sm:text-sm transition-colors min-h-[40px] sm:min-h-[42px] inline-flex items-center whitespace-nowrap">
+             class="px-3 sm:px-4 py-2 rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] font-extrabold text-[13px] sm:text-sm transition-colors min-h-[40px] sm:min-h-[42px] inline-flex items-center whitespace-nowrap">
             {% trans "Go to Workspace" %}
           </a>
         {% else %}
           <a href="{% url 'inventory:login' %}"
-             class="px-1.5 sm:px-3.5 py-2 rounded-xl sm:border sm:border-[#0D1B3E]/25 text-[#0D1B3E] hover:bg-[#F7FAFC] font-semibold text-xs sm:text-sm transition-colors min-h-[40px] sm:min-h-[42px] inline-flex items-center whitespace-nowrap">
+             id="navSignInLink"
+             class="px-2 sm:px-3.5 py-2 rounded-xl sm:border sm:border-white/25 text-slate-100 hover:text-white hover:bg-white/10 font-semibold text-[13px] sm:text-sm transition-colors min-h-[40px] sm:min-h-[42px] inline-flex items-center whitespace-nowrap">
             <span class="sm:hidden">{% trans "Log in" %}</span>
             <span class="hidden sm:inline">{% trans "Sign In" %}</span>
           </a>
-          <a href="#registro"
-             id="navStartFreeBtn"
-             data-meta-cta="header_start_free"
-             class="px-2.5 sm:px-4 py-2 rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] font-extrabold text-xs sm:text-sm shadow-sm transition-colors min-h-[40px] sm:min-h-[42px] inline-flex items-center whitespace-nowrap">
-            {% trans "Start Free" %}
+          <a href="{% url 'inventory:register' %}"
+             id="navStartTrialBtn"
+             data-meta-cta="header_start_trial"
+             class="px-2 sm:px-4 py-2 rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] font-extrabold text-[13px] sm:text-sm shadow-sm transition-colors min-h-[40px] sm:min-h-[42px] inline-flex items-center whitespace-nowrap">
+            <span class="sm:hidden">{% trans "Try now" %}</span>
+            <span class="hidden sm:inline">{% trans "Start Trial" %}</span>
           </a>
         {% endif %}
       </nav>
@@ -135,396 +124,211 @@
 
   <main id="main-content" class="flex-1">
 
-    <!-- 1. Hero Section with Before -> After Phone Showcase -->
-    <section class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pt-7 pb-10 sm:pt-12 sm:pb-14">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-        <div class="lg:col-span-7 min-w-0">
-          <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#0D1B3E] leading-[1.08] break-words">
-            {% trans "Control your inventory, create real AI listings, and sell on Marketplaces without bots or account blocks." %}
-          </h1>
+    <!-- 1. Full-Bleed Deep Navy Typographic Hero -->
+    <section class="hero-surface text-white pt-12 pb-16 sm:pt-20 sm:pb-24 lg:pt-24 lg:pb-28">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <h1 class="font-display font-extrabold text-white tracking-[-0.035em] leading-[1.04] text-[clamp(2.125rem,6vw,4.5rem)] break-words">
+          {% trans "Turn item photos into ready-to-sell Marketplace listings." %}
+        </h1>
 
-          <p class="mt-4 text-base sm:text-lg text-[#4A5568] leading-relaxed max-w-2xl">
-            {% trans "Snap your items from your phone, let AI turn photos and brief notes into complete, ready-to-publish listings, and launch whenever you want under your control." %}
-          </p>
+        <p class="mt-5 text-base sm:text-lg text-slate-200 leading-relaxed max-w-2xl mx-auto">
+          {% trans "AI listing copy and structured stock control for professional resellers. Copy, paste, and sell without bots or account blocks." %}
+        </p>
 
-          <div class="mt-6 flex flex-wrap items-center gap-3">
-            <a href="#registro"
-               id="ctaStartFree"
-               data-meta-cta="hero_start_free"
-               class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] font-extrabold text-base shadow-sm transition-colors min-h-[48px] inline-flex items-center justify-center text-center">
-              {% trans "Start my free trial now" %}
-            </a>
-          </div>
-
-          <p class="mt-3 text-xs sm:text-sm font-semibold text-[#0D1B3E] break-words">
-            {% trans "No credit card · 1-minute setup · Zero bots, zero risk of account blocks" %}
-          </p>
-          <p class="mt-1 text-xs sm:text-sm text-[#4A5568] break-words">
-            {% blocktrans with name=default_plan.display_name|default_if_none:"Free Trial" items=default_plan.max_active_products|default_if_none:50 listings=default_plan.estimated_monthly_ai_listings|default_if_none:50 %}{{ name }} includes {{ items }} active products and up to ~{{ listings }} AI listings/month.{% endblocktrans %}
-          </p>
+        <div class="mt-8">
+          <a href="{% url 'inventory:register' %}"
+             id="ctaStartTrial"
+             data-meta-cta="hero_start_trial"
+             class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] font-extrabold text-base shadow-sm transition-colors min-h-[52px] inline-flex items-center justify-center text-center">
+            {% trans "Start 14-day trial" %}
+          </a>
         </div>
 
-        <!-- Before -> After AI Smartphone Mockup -->
-        <div class="lg:col-span-5 min-w-0">
-          <div id="heroPhoneMockup"
-               class="max-w-[360px] w-full mx-auto rounded-[2rem] border-[6px] border-[#0D1B3E] bg-white shadow-xl overflow-hidden">
-            <!-- Phone Top Chrome -->
-            <div class="bg-[#0D1B3E] text-white px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
-              <span class="font-bold tracking-tight flex items-center gap-2 min-w-0">
-                <span class="w-5 h-5 rounded-md bg-white inline-flex items-center justify-center shrink-0">
-                  <img src="{% static 'inventory/img/logo-mark.png' %}" alt="" aria-hidden="true" class="w-4 h-4 object-contain">
-                </span>
-                <span class="truncate">{{ SAAS_BRAND_NAME|default:"Rápido Pack" }}</span>
-              </span>
-              <span class="font-bold text-[#3FE8A3] tabular-nums shrink-0">
-                ✨ ~{{ default_plan.estimated_monthly_ai_listings|default_if_none:50 }} / {% trans "mo" %}
-              </span>
-            </div>
-
-            <!-- Before -> After Header Strip -->
-            <div class="bg-[#F7FAFC] border-b border-slate-200 px-3.5 py-2 flex items-center justify-between gap-2 text-xs font-bold text-[#0D1B3E]">
-              <span>✨ {% trans "Before → After AI" %}</span>
-              <span class="text-[#0A7B79] font-semibold shrink-0">{% trans "Anti-bot · Copy & paste" %}</span>
-            </div>
-
-            <!-- Real Before -> After Input/Output Showcase -->
-            <div id="mockupPanelAi" class="p-3.5 space-y-2.5 bg-[#F7FAFC]">
-              <!-- Raw Seller Input (Before) -->
-              <div class="rounded-xl bg-white border border-slate-200 p-2.5">
-                <div class="flex items-center justify-between gap-2 text-xs font-bold text-[#4A5568] mb-1">
-                  <span>📷 {% trans "Your quick input" %}</span>
-                  <span class="text-[#0A7B79] shrink-0">{% trans "3 photos" %}</span>
-                </div>
-                <p class="text-xs text-[#0D1B3E] font-medium bg-[#F7FAFC] rounded-lg px-2.5 py-1.5 border border-slate-200 break-words">
-                  "bosch 12v funciona bien 2 bat + cargador"
-                </p>
-              </div>
-
-              <!-- Structured AI Output (After) -->
-              <div class="rounded-xl bg-white border border-[#12B3B0]/50 p-3 space-y-2">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-xs font-bold text-[#0A7B79]">✨ {% trans "AI Listing Ready" %}</span>
-                  <span class="text-xs font-extrabold text-[#0D1B3E] tabular-nums shrink-0">65 €</span>
-                </div>
-                <div class="text-xs sm:text-sm font-extrabold text-[#0D1B3E] leading-snug break-words">
-                  {% trans "Bosch GSR 12V-15 Professional Cordless Drill + 2 Batteries & Case" %}
-                </div>
-                <p class="text-xs text-[#4A5568] leading-relaxed break-words">
-                  {% trans "Tested and working 100%. Includes 2 lithium batteries, fast charger, and original hard case. Clean chuck, ready for immediate pickup or shipping." %}
-                </p>
-                <div class="pt-1.5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100">
-                  <span class="text-xs font-semibold text-[#4A5568]">{% trans "Ready kit + photos" %}</span>
-                  <span class="px-2.5 py-1 rounded-lg bg-[#3FE8A3] text-[#0D1B3E] text-xs font-extrabold">
-                    {% trans "Ready to copy & paste" %}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 2. 3-Step Visual Product Tour (Replaces redundant Benefits + How It Works) -->
-    <section id="como-funciona" class="scroll-mt-20 border-t border-slate-200 bg-[#F7FAFC] py-12 sm:py-16">
-      <div class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8">
-        <div class="max-w-2xl">
-          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-[#0D1B3E]">
-            {% trans "From your phone to Marketplaces" %}
-          </h2>
-          <p class="mt-2 text-sm sm:text-base text-[#4A5568] leading-relaxed">
-            {% trans "A lightweight, direct workflow to go from unorganized items to clean, trackable listings without prompt juggling." %}
-          </p>
-        </div>
-
-        <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
-          <!-- Step 1: Mobile Photo Intake -->
-          <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 flex flex-col justify-between min-w-0">
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-4">
-                <span class="w-8 h-8 rounded-full bg-[#0D1B3E] text-[#3FE8A3] font-display font-extrabold text-sm flex items-center justify-center tabular-nums">1</span>
-                <span class="text-xs font-bold text-[#0A7B79]">{% trans "Instant AI" %}</span>
-              </div>
-              <h3 class="font-display text-lg font-bold text-[#0D1B3E]">
-                {% trans "Snap photos & let AI draft from the real item" %}
-              </h3>
-              <p class="mt-2 text-sm text-[#4A5568] leading-relaxed">
-                {% trans "Shoot or upload up to 10 photos with built-in crop and rotate. Add a brief condition note and our AI inspects the actual photos to write structured titles and copy." %}
-              </p>
-            </div>
-            <div class="mt-5 pt-4 border-t border-slate-100 text-xs text-[#4A5568] space-y-1.5">
-              <div class="font-semibold text-[#0D1B3E]">📷 {% trans "Mobile camera, lighter photos ready fast" %}</div>
-              <div>✓ {% trans "Auto-reads brands, models & visible accessories" %}</div>
-            </div>
-          </article>
-
-          <!-- Step 2: Real Stock Control -->
-          <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 flex flex-col justify-between min-w-0">
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-4">
-                <span class="w-8 h-8 rounded-full bg-[#0D1B3E] text-[#3FE8A3] font-display font-extrabold text-sm flex items-center justify-center tabular-nums">2</span>
-                <span class="text-xs font-bold text-[#0A7B79]">{% trans "Mobile + PC synced" %}</span>
-              </div>
-              <h3 class="font-display text-lg font-bold text-[#0D1B3E]">
-                {% trans "Keep your stock under real control" %}
-              </h3>
-              <p class="mt-2 text-sm text-[#4A5568] leading-relaxed">
-                {% trans "Stop running your sales blind. Every item lives in your private workspace organized by lifecycle status so you always know what is drafted, priced, ready, or sold." %}
-              </p>
-            </div>
-            <div class="mt-5 pt-4 border-t border-slate-100 text-xs text-[#4A5568] space-y-1.5">
-              <div class="font-semibold text-[#0D1B3E]">📊 {% trans "Statuses: Draft · Ready · Published · Sold" %}</div>
-              <div>✓ {% trans "Search by title, note, date, or channel" %}</div>
-            </div>
-          </article>
-
-          <!-- Step 3: Ready to Copy & Paste in Your Favorite Marketplace -->
-          <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 flex flex-col justify-between min-w-0">
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-4">
-                <span class="w-8 h-8 rounded-full bg-[#0D1B3E] text-[#3FE8A3] font-display font-extrabold text-sm flex items-center justify-center tabular-nums">3</span>
-                <span class="text-xs font-bold text-[#0A7B79]">{% trans "Anti-bot · Copy & paste" %}</span>
-              </div>
-              <h3 class="font-display text-lg font-bold text-[#0D1B3E]">
-                {% trans "Everything ready to launch on any Marketplace" %}
-              </h3>
-              <p class="mt-2 text-sm text-[#4A5568] leading-relaxed">
-                {% trans "Open your prepared item, copy the ready title and description with optimized photos, paste straight into your favorite Marketplace, and save the live URL to track sales." %}
-              </p>
-            </div>
-            <div class="mt-5 pt-4 border-t border-slate-100 text-xs text-[#4A5568] space-y-1.5">
-              <div class="font-semibold text-[#0D1B3E]">🔗 {% trans "Ready to copy & paste + live URL & status tracking" %}</div>
-              <div>✓ {% trans "No automated bots: publish safely without risking blocks" %}</div>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. Dark Navy Unified Volume & Capability Growth Switcher (Hidden on mobile < 768px) -->
-    <section id="volumeGrowthSection" class="hidden md:block scroll-mt-20 bg-[#0D1B3E] text-white py-12 sm:py-16">
-      <div class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8">
-        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
-          <div class="max-w-2xl min-w-0">
-            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white leading-tight">
-              {% trans "How many items do you move per month?" %}
-            </h2>
-            <p class="mt-2 text-sm sm:text-base text-slate-300 leading-relaxed">
-              {% trans "See the plan capacity that matches your monthly pace and explore the Pro and Business capabilities built into the platform as your volume grows." %}
-            </p>
-          </div>
-
-          <!-- Unified 3-Tier Volume Selector -->
-          <div role="tablist"
-               id="volumeModeTabs"
-               aria-label="{% trans 'Monthly seller volume tiers' %}"
-               class="inline-flex bg-[#162A5A] p-1 rounded-xl border border-slate-700/80 shrink-0 self-start lg:self-auto max-w-full overflow-x-auto">
-            <button type="button"
-                    id="volTabLow"
-                    role="tab"
-                    aria-selected="false"
-                    aria-controls="volPanelLow"
-                    data-vol-target="low"
-                    class="px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-200 hover:text-white transition-colors min-h-[42px] whitespace-nowrap">
-              &lt; 15 / {% trans "mo" %}
-            </button>
-            <button type="button"
-                    id="volTabMid"
-                    role="tab"
-                    aria-selected="true"
-                    aria-controls="volPanelMid"
-                    data-vol-target="mid"
-                    class="px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-[#3FE8A3] text-[#0D1B3E] shadow-sm transition-colors min-h-[42px] whitespace-nowrap">
-              15–50 / {% trans "mo" %}
-            </button>
-            <button type="button"
-                    id="volTabHigh"
-                    role="tab"
-                    aria-selected="false"
-                    aria-controls="volPanelHigh"
-                    data-vol-target="high"
-                    class="px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-200 hover:text-white transition-colors min-h-[42px] whitespace-nowrap">
-              50+ / {% trans "Shop" %}
-            </button>
-          </div>
-        </div>
-
-        <!-- Tab Panels (Pre-rendered cleanly for bilingual SEO, accessibility, and zero layout shift) -->
-        <div id="volumeEstimatorPanel" class="mt-7">
-          <!-- Low Tier (< 15/mo) -->
-          <div id="volPanelLow" role="tabpanel" aria-labelledby="volTabLow" class="hidden rounded-2xl bg-[#162A5A] border border-slate-700/80 p-5 sm:p-7">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              <div class="lg:col-span-5 space-y-2 min-w-0">
-                <div class="text-xs font-bold uppercase tracking-wider text-[#3FE8A3]">{% trans "Occasional seller · Start Free" %}</div>
-                <div class="font-display text-2xl sm:text-3xl font-extrabold text-white tabular-nums">{% trans "Up to ~15 AI listings / month" %}</div>
-                <p class="text-sm text-slate-300 leading-relaxed">
-                  {% trans "About 2 hours saved every month turning drawer finds and spare electronics into clean Marketplace listings from your phone." %}
-                </p>
-              </div>
-              <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-slate-200 min-w-0">
-                <div class="rounded-xl bg-[#0D1B3E]/70 border border-slate-700/70 p-4">
-                  <div class="font-bold text-white mb-1">📷 {% trans "Included today (Free)" %}</div>
-                  <p class="text-xs text-slate-300 leading-relaxed">{% trans "Photo intake (up to 10/item), AI identification, listing copywriting, status dashboard, and ready copy-paste listings." %}</p>
-                </div>
-                <div class="rounded-xl bg-[#0D1B3E]/70 border border-slate-700/70 p-4">
-                  <div class="font-bold text-white mb-1">📱 {% trans "Zero desktop required" %}</div>
-                  <p class="text-xs text-slate-300 leading-relaxed">{% trans "Runs on your smartphone browser cleanly, with desktop sync waiting if you want to review in bulk." %}</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Mid Tier (15-50/mo — Default Active) -->
-          <div id="volPanelMid" role="tabpanel" aria-labelledby="volTabMid" class="rounded-2xl bg-[#162A5A] border border-[#12B3B0]/50 p-5 sm:p-7">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              <div class="lg:col-span-5 space-y-2 min-w-0">
-                <div class="text-xs font-bold uppercase tracking-wider text-[#3FE8A3]">{% trans "Active reseller · Covered by Free Trial" %}</div>
-                <div class="font-display text-2xl sm:text-3xl font-extrabold text-white tabular-nums">{% trans "Up to ~50 AI listings / month" %}</div>
-                <p class="text-sm text-slate-300 leading-relaxed">
-                  {% trans "Save 5 to 8 hours per month. Your free launch allowance covers up to ~50 complete AI listings (photo identification + sales copy)." %}
-                </p>
-              </div>
-              <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-slate-200 min-w-0">
-                <div class="rounded-xl bg-[#0D1B3E]/70 border border-slate-700/70 p-4">
-                  <div class="font-bold text-white mb-1">📋 {% trans "Full staging workflow today" %}</div>
-                  <p class="text-xs text-slate-300 leading-relaxed">{% trans "Keep 50 active items tracked simultaneously across Draft, Price Pending, Ready, Published, and Sold channels." %}</p>
-                </div>
-                <div class="rounded-xl bg-[#0D1B3E]/70 border border-slate-700/70 p-4">
-                  <div class="font-bold text-white mb-1">🛡️ {% trans "Built-in Pro headroom (Coming Soon)" %}</div>
-                  <p class="text-xs text-slate-300 leading-relaxed">{% trans "Unlock AI pricing comps, custom descriptions for major marketplaces, ClauseGuard policy verification, and out-of-sync link alerts." %}</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- High Tier (50+ / Shop) -->
-          <div id="volPanelHigh" role="tabpanel" aria-labelledby="volTabHigh" class="hidden rounded-2xl bg-[#162A5A] border border-slate-700/80 p-5 sm:p-7">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              <div class="lg:col-span-5 space-y-2 min-w-0">
-                <div class="text-xs font-bold uppercase tracking-wider text-[#3FE8A3]">{% trans "High-volume flipper & Shop · Grow when ready" %}</div>
-                <div class="font-display text-2xl sm:text-3xl font-extrabold text-white tabular-nums">{% trans "50–1,000+ AI listings / month" %}</div>
-                <p class="text-sm text-slate-300 leading-relaxed">
-                  {% trans "Cut listing prep time by 12+ hours per month while managing liquidation pallets, suppliers, and assistants in one shared catalog." %}
-                </p>
-              </div>
-              <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-slate-200 min-w-0">
-                <div class="rounded-xl bg-[#0D1B3E]/70 border border-slate-700/70 p-4">
-                  <div class="font-bold text-white mb-1">📦 {% trans "Pallets, Providers & Team seats" %}</div>
-                  <p class="text-xs text-slate-300 leading-relaxed">{% trans "Track pallet cost vs. estimated ROI, assign supplier origins, and collaborate with Assistants via mobile clarification threads." %}</p>
-                </div>
-                <div class="rounded-xl bg-[#0D1B3E]/70 border border-slate-700/70 p-4">
-                  <div class="font-bold text-white mb-1">🚀 {% trans "Next rollout: More Marketplaces & Webstore" %}</div>
-                  <p class="text-xs text-slate-300 leading-relaxed">{% trans "Unlock AI web research on exact model codes, multi-marketplace workflows, and your own web store synced directly with your inventory." %}</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <p class="mt-5 text-xs sm:text-sm text-slate-300">
-          {% trans "Sign up today and lock in" %}
-          <strong class="text-[#3FE8A3] font-extrabold">{% trans "special launch terms" %}</strong>
-          {% trans "when we activate custom marketplace workflows, AI web research, web stores, and advanced plans." %}
+        <p class="mt-4 text-sm font-medium text-slate-300 break-words">
+          {% trans "14-day trial on Basic · Card required · Cancel anytime" %}
         </p>
       </div>
     </section>
 
-    <!-- 4. Dynamic Plans & Transparent Credit Explainer (Respects Phase 60D DB Visibility) -->
-    {% if plans %}
-    <section id="planes" class="scroll-mt-20 border-t border-slate-200 bg-[#F7FAFC] py-12 sm:py-16">
+    <!-- 2. 3-Step Workflow -->
+    <section id="como-funciona" class="scroll-mt-20 border-t border-slate-200 bg-white py-14 sm:py-20">
       <div class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
-          <div class="max-w-2xl">
-            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-[#0D1B3E]">
-              {% if public_plan_count == 1 %}{% trans "Start free, zero friction" %}{% else %}{% trans "Simple, transparent plans" %}{% endif %}
-            </h2>
-            <p class="mt-1.5 text-sm sm:text-base text-[#4A5568]">
-              {% trans "Start with a lightweight, direct tool for your mobile catalog and AI copywriting today, and scale smoothly when Pro and Business tiers open." %}
-            </p>
-          </div>
+        <div class="max-w-2xl">
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-[#0D1B3E] tracking-[-0.02em]">
+            {% trans "From your phone to Marketplaces in three steps" %}
+          </h2>
+          <p class="mt-2 text-base text-[#4A5568] leading-relaxed">
+            {% trans "One direct workflow to turn incoming stock into structured, trackable listings." %}
+          </p>
         </div>
 
-        <!-- Plans Grid (Merges active DB plans with launch-phase Coming Soon preview cards when 1 plan is published) -->
-        <div class="{% if public_plan_count == 2 %}max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6{% else %}grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6{% endif %}">
+        <div class="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
+          <article class="bg-[#F7FAFC] rounded-2xl border border-slate-200 p-6 flex flex-col justify-between min-w-0">
+            <div>
+              <span class="w-8 h-8 rounded-full bg-[#0D1B3E] text-[#3FE8A3] font-display font-extrabold text-sm inline-flex items-center justify-center tabular-nums">1</span>
+              <h3 class="mt-4 font-display text-base font-bold text-[#0D1B3E]">
+                {% trans "Capture photos and generate listing copy" %}
+              </h3>
+              <p class="mt-2 text-sm text-[#4A5568] leading-relaxed">
+                {% trans "Shoot or upload up to 10 photos with built-in crop and rotate. Add a brief condition note and AI inspects the actual item to write structured titles and copy." %}
+              </p>
+            </div>
+            <p class="mt-5 pt-4 border-t border-slate-200 text-sm font-semibold text-[#0D1B3E]">
+              {% trans "Reads brands, models, and visible accessories" %}
+            </p>
+          </article>
+
+          <article class="bg-[#F7FAFC] rounded-2xl border border-slate-200 p-6 flex flex-col justify-between min-w-0">
+            <div>
+              <span class="w-8 h-8 rounded-full bg-[#0D1B3E] text-[#3FE8A3] font-display font-extrabold text-sm inline-flex items-center justify-center tabular-nums">2</span>
+              <h3 class="mt-4 font-display text-base font-bold text-[#0D1B3E]">
+                {% trans "Track every item through your stock pipeline" %}
+              </h3>
+              <p class="mt-2 text-sm text-[#4A5568] leading-relaxed">
+                {% trans "Keep every item organized in your private synced workspace by lifecycle status so you always know what is drafted, priced, ready, or sold." %}
+              </p>
+            </div>
+            <p class="mt-5 pt-4 border-t border-slate-200 text-sm font-semibold text-[#0D1B3E]">
+              {% trans "Statuses: Draft, Ready, Published, and Sold" %}
+            </p>
+          </article>
+
+          <article class="bg-[#F7FAFC] rounded-2xl border border-slate-200 p-6 flex flex-col justify-between min-w-0">
+            <div>
+              <span class="w-8 h-8 rounded-full bg-[#0D1B3E] text-[#3FE8A3] font-display font-extrabold text-sm inline-flex items-center justify-center tabular-nums">3</span>
+              <h3 class="mt-4 font-display text-base font-bold text-[#0D1B3E]">
+                {% trans "Copy and paste safely into any Marketplace" %}
+              </h3>
+              <p class="mt-2 text-sm text-[#4A5568] leading-relaxed">
+                {% trans "Open your prepared item, copy the title and description with optimized photos, paste straight into your favorite Marketplace, and save the live URL." %}
+              </p>
+            </div>
+            <p class="mt-5 pt-4 border-t border-slate-200 text-sm font-semibold text-[#0D1B3E]">
+              {% trans "Zero automated bots, zero risk of account blocks" %}
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Simplified Plans -->
+    {% if plans %}
+    <section id="planes" class="scroll-mt-20 border-t border-slate-200 bg-[#F7FAFC] py-14 sm:py-20">
+      <div class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-[#0D1B3E] tracking-[-0.02em]">
+            {% trans "Plans built for serious resale operations" %}
+          </h2>
+          <p class="mt-2 text-base text-[#4A5568] leading-relaxed">
+            {% trans "Start with a 14-day trial on Basic. Pro and Business launch next as upfront paid plans without a trial." %}
+          </p>
+        </div>
+
+        <div class="mt-10 {% if public_plan_count == 2 %}max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6{% else %}grid grid-cols-1 md:grid-cols-3 gap-6{% endif %}">
           {% for plan in plans %}
-          <div class="rounded-2xl border {% if plan.is_default %}border-[#12B3B0] ring-1 ring-[#12B3B0] bg-white{% else %}border-slate-200 bg-white{% endif %} p-5 sm:p-6 flex flex-col md:grid md:row-span-5 md:grid-rows-subgrid md:gap-y-0 min-w-0 shadow-sm">
-            <div class="flex items-center justify-between gap-2 self-start">
-              <h3 class="font-display text-xl font-bold text-[#0D1B3E] min-w-0 break-words">{{ plan.display_name }}</h3>
+          <div class="rounded-2xl border {% if plan.is_default %}border-[#12B3B0] ring-1 ring-[#12B3B0]{% else %}border-slate-200{% endif %} bg-white p-6 flex flex-col md:grid md:row-span-5 md:grid-rows-subgrid md:gap-y-0 min-w-0 shadow-sm">
+            <div class="self-start">
+              <h3 class="font-display text-base font-bold text-[#0D1B3E] break-words">{{ plan.display_name }}</h3>
               {% if plan.is_default %}
-              <span class="text-xs font-extrabold text-[#0D1B3E] bg-[#3FE8A3]/35 px-2.5 py-0.5 rounded-full shrink-0">{% trans "Available now" %}</span>
+              <p class="mt-1 text-sm font-semibold text-[#0A7B79]">{% trans "14-day trial · Card required" %}</p>
+              {% else %}
+              <p class="mt-1 text-sm font-semibold text-[#4A5568]">{% trans "Paid upfront · No trial" %}</p>
               {% endif %}
             </div>
-            <div class="mt-3 min-h-[48px] flex items-baseline gap-1 font-display text-3xl font-extrabold text-[#0D1B3E] tabular-nums">
-              <span>{{ plan.monthly_price_eur }} €</span>
-              <span class="text-sm font-medium text-[#4A5568]">/ {% trans "month" %}</span>
+
+            <div class="mt-4">
+              <div class="flex items-baseline gap-1.5 font-display text-2xl sm:text-3xl font-extrabold text-[#0D1B3E] tabular-nums">
+                <span>{{ plan.monthly_price_eur }} €</span>
+                <span class="text-sm font-medium text-[#4A5568]">/ {% trans "month" %}</span>
+              </div>
+              {% if plan.is_default %}
+              <p class="mt-1 text-sm text-[#4A5568]">{% trans "Cancel anytime during trial" %}</p>
+              {% endif %}
             </div>
+
             {% if plan.display_description %}
-            <p class="mt-2 text-sm text-[#4A5568] leading-relaxed break-words">
+            <p class="mt-3 text-sm text-[#4A5568] leading-relaxed break-words">
               {{ plan.display_description }}
             </p>
             {% else %}
-            <div class="hidden md:block mt-2" aria-hidden="true"></div>
+            <div class="hidden md:block mt-3" aria-hidden="true"></div>
             {% endif %}
+
             <div class="min-w-0 flex-1">
               {% if plan.feature_rows %}
               {% include "saas/_plan_feature_list.html" with feature_rows=plan.feature_rows %}
               {% endif %}
             </div>
-            <div class="mt-5 self-end">
-              <a href="#registro"
+
+            <div class="mt-6 self-end">
+              <a href="{% url 'inventory:register' %}"
                  data-meta-cta="plan_{{ plan.code }}"
-                 class="w-full py-2.5 px-4 rounded-xl text-center font-extrabold text-sm transition-colors min-h-[44px] inline-flex items-center justify-center {% if plan.is_default %}bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E]{% else %}border border-[#0D1B3E]/25 hover:bg-[#F7FAFC] text-[#0D1B3E]{% endif %}">
-                {% if public_plan_count == 1 %}{% trans "Start Free" %}{% else %}{% trans "Get Started" %}{% endif %}
+                 class="w-full py-3 px-4 rounded-xl text-center font-extrabold text-base transition-colors min-h-[48px] inline-flex items-center justify-center {% if plan.is_default %}bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] shadow-sm{% else %}border border-[#0D1B3E]/25 hover:bg-[#F7FAFC] text-[#0D1B3E]{% endif %}">
+                {% if plan.is_default %}{% trans "Start 14-day trial" %}{% else %}{% trans "Subscribe now" %}{% endif %}
               </a>
             </div>
           </div>
           {% endfor %}
 
-          {% if public_plan_count == 1 %}
-          <!-- Growth Tier Preview 1: Pro (No EUR prices anchored at launch) -->
-          <div class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 flex flex-col md:grid md:row-span-5 md:grid-rows-subgrid md:gap-y-0 min-w-0">
-            <div class="flex items-center justify-between gap-2 self-start">
-              <h3 class="font-display text-xl font-bold text-[#0D1B3E] min-w-0 break-words">{% trans "Pro Plan" %}</h3>
-              <span class="text-xs font-bold text-[#0A7B79] bg-[#E6F8F7] border border-[#12B3B0]/35 px-2.5 py-0.5 rounded-full shrink-0">{% trans "Coming Soon" %}</span>
+          {% if public_plan_count == 1 and plans.0.is_default %}
+          <!-- Pro Plan (Paid upfront, available next) -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-6 flex flex-col md:grid md:row-span-5 md:grid-rows-subgrid md:gap-y-0 min-w-0">
+            <div class="self-start">
+              <h3 class="font-display text-base font-bold text-[#0D1B3E] break-words">{% trans "Pro Plan" %}</h3>
+              <p class="mt-1 text-sm font-semibold text-[#0A7B79]">{% trans "Available next" %}</p>
             </div>
-            <div class="mt-3 min-h-[48px] flex items-center text-base font-extrabold text-[#0A7B79]">
-              {% trans "Launch pricing coming soon" %}
+
+            <div class="mt-4">
+              <div class="font-display text-2xl sm:text-3xl font-extrabold text-[#0D1B3E]">
+                {% trans "Paid upfront · No trial" %}
+              </div>
+              <p class="mt-1 text-sm text-[#4A5568]">{% trans "Launch pricing announced soon" %}</p>
             </div>
-            <p class="mt-2 text-sm text-[#4A5568] leading-relaxed break-words">
-              {% trans "Built for solo high-frequency resellers needing pricing benchmarks, tailored marketplace copy, and policy checks." %}
+
+            <p class="mt-3 text-sm text-[#4A5568] leading-relaxed break-words">
+              {% trans "Built for high-frequency solo resellers needing pricing benchmarks, tailored marketplace copy, and policy checks." %}
             </p>
+
             <div class="min-w-0 flex-1">
               {% include "saas/_plan_feature_list.html" with feature_rows=preview_pro_feature_rows %}
             </div>
-            <div class="mt-5 self-end">
-              <a href="#registro"
+
+            <div class="mt-6 self-end">
+              <a href="{% url 'inventory:register' %}"
                  data-meta-cta="plan_pro_notify"
-                 class="w-full py-2.5 px-4 rounded-xl text-center font-bold text-sm border border-[#0D1B3E]/25 hover:bg-[#F7FAFC] text-[#0D1B3E] transition-colors min-h-[44px] inline-flex items-center justify-center">
-                {% trans "Notify me at launch" %}
+                 class="w-full py-2.5 px-2 text-center font-semibold text-sm text-[#0A7B79] hover:text-[#0D1B3E] underline transition-colors min-h-[44px] inline-flex items-center justify-center">
+                {% trans "Start with Basic" %}
               </a>
             </div>
           </div>
 
-          <!-- Growth Tier Preview 2: Business / Shop (No EUR prices anchored at launch) -->
-          <div class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 flex flex-col md:grid md:row-span-5 md:grid-rows-subgrid md:gap-y-0 min-w-0">
-            <div class="flex items-center justify-between gap-2 self-start">
-              <h3 class="font-display text-xl font-bold text-[#0D1B3E] min-w-0 break-words">{% trans "Business Plan" %}</h3>
-              <span class="text-xs font-bold text-[#0A7B79] bg-[#E6F8F7] border border-[#12B3B0]/35 px-2.5 py-0.5 rounded-full shrink-0">{% trans "Coming Soon" %}</span>
+          <!-- Business Plan (Paid upfront, available next) -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-6 flex flex-col md:grid md:row-span-5 md:grid-rows-subgrid md:gap-y-0 min-w-0">
+            <div class="self-start">
+              <h3 class="font-display text-base font-bold text-[#0D1B3E] break-words">{% trans "Business Plan" %}</h3>
+              <p class="mt-1 text-sm font-semibold text-[#0A7B79]">{% trans "Available next" %}</p>
             </div>
-            <div class="mt-3 min-h-[48px] flex items-center text-base font-extrabold text-[#0A7B79]">
-              {% trans "Launch pricing coming soon" %}
+
+            <div class="mt-4">
+              <div class="font-display text-2xl sm:text-3xl font-extrabold text-[#0D1B3E]">
+                {% trans "Paid upfront · No trial" %}
+              </div>
+              <p class="mt-1 text-sm text-[#4A5568]">{% trans "Launch pricing announced soon" %}</p>
             </div>
-            <p class="mt-2 text-sm text-[#4A5568] leading-relaxed break-words">
-              {% trans "Built for liquidation flippers and multi-person secondhand shops scaling operations." %}
+
+            <p class="mt-3 text-sm text-[#4A5568] leading-relaxed break-words">
+              {% trans "Built for liquidation operations and multi-person secondhand shops scaling catalog throughput." %}
             </p>
+
             <div class="min-w-0 flex-1">
               {% include "saas/_plan_feature_list.html" with feature_rows=preview_team_feature_rows %}
             </div>
-            <div class="mt-5 self-end">
-              <a href="#registro"
+
+            <div class="mt-6 self-end">
+              <a href="{% url 'inventory:register' %}"
                  data-meta-cta="plan_team_early_access"
-                 class="w-full py-2.5 px-4 rounded-xl text-center font-bold text-sm border border-[#0D1B3E]/25 hover:bg-[#F7FAFC] text-[#0D1B3E] transition-colors min-h-[44px] inline-flex items-center justify-center">
-                {% trans "Request early shop access" %}
+                 class="w-full py-2.5 px-2 text-center font-semibold text-sm text-[#0A7B79] hover:text-[#0D1B3E] underline transition-colors min-h-[44px] inline-flex items-center justify-center">
+                {% trans "Start with Basic" %}
               </a>
             </div>
           </div>
@@ -534,224 +338,10 @@
     </section>
     {% endif %}
 
-    <!-- 5. Inline Frictionless Registration Section -->
-    <section id="registro" class="scroll-mt-20 border-t border-slate-200 bg-white py-12 sm:py-16">
-      <div class="max-w-xl mx-auto px-3 sm:px-6 lg:px-8">
-        <div class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-8 shadow-sm min-w-0">
-          <div class="text-center mb-6">
-            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-[#0D1B3E]">
-              {% trans "Activate your free access today" %}
-            </h2>
-            <p class="mt-1.5 text-sm text-[#4A5568]">
-              {% trans "Set up your private inventory panel in less than 1 minute and publish your first items right away." %}
-            </p>
-          </div>
-
-          {% if user.is_authenticated %}
-            <div class="text-center space-y-4 py-4">
-              <p class="text-sm text-[#4A5568]">
-                {% trans "You are already signed in and ready to manage your inventory." %}
-              </p>
-              <a href="{% url 'inventory:dashboard' %}"
-                 class="w-full py-3.5 px-4 min-h-[48px] bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] font-extrabold rounded-xl shadow-sm transition-colors text-base inline-flex items-center justify-center">
-                {% trans "Go to Workspace" %}
-              </a>
-            </div>
-          {% else %}
-            {% if registration_form.non_field_errors %}
-              {% for error in registration_form.non_field_errors %}
-              <div role="alert" class="p-3.5 mb-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm font-semibold">
-                {{ error }}
-              </div>
-              {% endfor %}
-            {% endif %}
-
-            <form method="post" action="{% url 'inventory:register' %}" id="landingRegisterForm" class="space-y-4">
-              {% csrf_token %}
-              <input type="hidden" name="source" value="landing">
-
-              <div>
-                <label for="id_full_name" class="block text-xs sm:text-sm font-semibold text-[#0D1B3E] mb-1.5">
-                  {% trans "Name" %} <span aria-hidden="true" class="text-rose-600">*</span>
-                </label>
-                <input type="text"
-                       name="full_name"
-                       id="id_full_name"
-                       value="{{ registration_form.full_name.value|default:'' }}"
-                       autocomplete="name"
-                       enterkeyhint="next"
-                       maxlength="150"
-                       required
-                       aria-invalid="{% if registration_form.full_name.errors %}true{% else %}false{% endif %}"
-                       {% if registration_form.full_name.errors %}aria-describedby="err_landing_full_name"{% endif %}
-                       class="w-full px-4 py-3 min-h-[48px] rounded-xl border border-slate-300 text-base sm:text-sm text-[#0D1B3E] focus:outline-none focus:ring-2 focus:ring-[#12B3B0] bg-[#F7FAFC] focus:bg-white"
-                       placeholder="{% trans 'e.g. Carlos Ruiz' %}">
-                {% if registration_form.full_name.errors %}
-                <p id="err_landing_full_name" role="alert" class="mt-1 text-xs sm:text-sm font-medium text-rose-700">
-                  {{ registration_form.full_name.errors.0 }}
-                </p>
-                {% endif %}
-              </div>
-
-              <div>
-                <label for="id_email" class="block text-xs sm:text-sm font-semibold text-[#0D1B3E] mb-1.5">
-                  {% trans "Email address" %} <span aria-hidden="true" class="text-rose-600">*</span>
-                </label>
-                <input type="email"
-                       name="email"
-                       id="id_email"
-                       value="{{ registration_form.email.value|default:'' }}"
-                       autocomplete="username"
-                       spellcheck="false"
-                       autocorrect="off"
-                       autocapitalize="none"
-                       enterkeyhint="next"
-                       maxlength="254"
-                       required
-                       aria-invalid="{% if registration_form.email.errors %}true{% else %}false{% endif %}"
-                       {% if registration_form.email.errors %}aria-describedby="err_landing_email"{% endif %}
-                       class="w-full px-4 py-3 min-h-[48px] rounded-xl border border-slate-300 text-base sm:text-sm text-[#0D1B3E] focus:outline-none focus:ring-2 focus:ring-[#12B3B0] bg-[#F7FAFC] focus:bg-white"
-                       placeholder="{% trans 'you@email.com' %}">
-                {% if registration_form.email.errors %}
-                <p id="err_landing_email" role="alert" class="mt-1 text-xs sm:text-sm font-medium text-rose-700">
-                  {{ registration_form.email.errors.0 }}
-                </p>
-                {% endif %}
-              </div>
-
-              <div>
-                <div class="flex items-center justify-between gap-2 mb-1.5">
-                  <label for="id_password" class="block text-xs sm:text-sm font-semibold text-[#0D1B3E]">
-                    {% trans "Password" %} <span aria-hidden="true" class="text-rose-600">*</span>
-                  </label>
-                  <button type="button"
-                          id="landingTogglePasswordBtn"
-                          aria-pressed="false"
-                          aria-controls="id_password"
-                          class="text-xs sm:text-sm font-semibold text-[#0A7B79] hover:text-[#0D1B3E] hover:underline px-2.5 py-1.5 rounded-md">
-                    {% trans "Show" %}
-                  </button>
-                </div>
-                <input type="password"
-                       name="password"
-                       id="id_password"
-                       autocomplete="new-password"
-                       enterkeyhint="next"
-                       minlength="8"
-                       required
-                       aria-invalid="{% if registration_form.password.errors %}true{% else %}false{% endif %}"
-                       aria-describedby="landingPasswordHelp{% if registration_form.password.errors %} err_landing_password{% endif %}"
-                       class="w-full px-4 py-3 min-h-[48px] rounded-xl border border-slate-300 text-base sm:text-sm text-[#0D1B3E] focus:outline-none focus:ring-2 focus:ring-[#12B3B0] bg-[#F7FAFC] focus:bg-white"
-                       placeholder="••••••••">
-                <p id="landingPasswordHelp" class="mt-1 text-xs text-[#4A5568]">
-                  {% trans "Minimum 8 characters." %}
-                </p>
-                {% if registration_form.password.errors %}
-                <p id="err_landing_password" role="alert" class="mt-1 text-xs sm:text-sm font-medium text-rose-700">
-                  {{ registration_form.password.errors.0 }}
-                </p>
-                {% endif %}
-              </div>
-
-              <div>
-                <label for="id_monthly_volume_tier" class="block text-xs sm:text-sm font-semibold text-[#0D1B3E] mb-1.5">
-                  {% trans "How many products do you usually manage per month?" %}
-                  <span class="font-normal text-[#4A5568]">({% trans "optional" %})</span>
-                </label>
-                {{ registration_form.monthly_volume_tier }}
-                {% if registration_form.monthly_volume_tier.errors %}
-                <p id="err_landing_monthly_volume_tier" role="alert" class="mt-1 text-xs sm:text-sm font-medium text-rose-700">
-                  {{ registration_form.monthly_volume_tier.errors.0 }}
-                </p>
-                {% endif %}
-              </div>
-
-              {% include "inventory/_turnstile_widget.html" with turnstile_action="register" %}
-
-              <button type="submit"
-                      id="landingRegisterSubmitBtn"
-                      class="w-full py-3.5 px-4 min-h-[48px] bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] font-extrabold rounded-xl shadow-sm transition-colors text-base">
-                {% trans "Create my free account" %}
-              </button>
-
-              <p class="text-xs text-[#4A5568] text-center leading-relaxed pt-1">
-                {% trans "By creating an account, you agree to our" %}
-                <a href="{% url 'saas_terms' %}" class="font-semibold text-[#0A7B79] hover:text-[#0D1B3E] underline">{% trans "Terms of Service" %}</a>
-                {% trans "and" %}
-                <a href="{% url 'saas_privacy' %}" class="font-semibold text-[#0A7B79] hover:text-[#0D1B3E] underline">{% trans "Privacy Policy" %}</a>.
-              </p>
-            </form>
-          {% endif %}
-        </div>
-      </div>
-    </section>
-
-    <!-- 6. Collapsed Sharp FAQs Section -->
-    <section id="preguntas" class="scroll-mt-20 border-t border-slate-200 bg-[#F7FAFC] py-12 sm:py-16">
-      <div class="max-w-3xl mx-auto px-3 sm:px-6 lg:px-8">
-        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-[#0D1B3E] text-center">
-          {% trans "Frequently Asked Questions" %}
-        </h2>
-
-        <div class="mt-7 space-y-3">
-          <details class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-            <summary class="flex items-center justify-between gap-3 cursor-pointer font-display font-bold text-base sm:text-lg text-[#0D1B3E] min-h-[44px]">
-              <span>{% trans "How does publishing to Marketplaces work in practice?" %}</span>
-              <span class="faq-chevron text-[#0A7B79] transition-transform shrink-0" aria-hidden="true">▾</span>
-            </summary>
-            <p class="mt-2.5 text-sm text-[#4A5568] leading-relaxed">
-              {% trans "Rápido Pack never connects automated bots or unattended bulk scripts to your profiles. Our platform prepares everything ready to use (SEO title, sales copy, and ready-to-upload photos) so you simply copy and paste into your favorite Marketplace from your own account with full protection for your ratings." %}
-            </p>
-          </details>
-
-          <details class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-            <summary class="flex items-center justify-between gap-3 cursor-pointer font-display font-bold text-base sm:text-lg text-[#0D1B3E] min-h-[44px]">
-              <span>{% trans "How much AI is included each month?" %}</span>
-              <span class="faq-chevron text-[#0A7B79] transition-transform shrink-0" aria-hidden="true">▾</span>
-            </summary>
-            <p class="mt-2.5 text-sm text-[#4A5568] leading-relaxed">
-              {% trans "Every plan includes a generous monthly AI allowance measured in complete listings (photo identification plus sales copy). Direct text edits, photo cropping, status updates, and exporting ready kits are always unlimited, and extra regenerations or deep web research draw from your same monthly allowance, which resets automatically every cycle." %}
-            </p>
-          </details>
-
-          <details class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-            <summary class="flex items-center justify-between gap-3 cursor-pointer font-display font-bold text-base sm:text-lg text-[#0D1B3E] min-h-[44px]">
-              <span>{% trans "Do I need to use a computer?" %}</span>
-              <span class="faq-chevron text-[#0A7B79] transition-transform shrink-0" aria-hidden="true">▾</span>
-            </summary>
-            <p class="mt-2.5 text-sm text-[#4A5568] leading-relaxed">
-              {% trans "It is not mandatory, and you can use both. The entire workflow (from snapping item photos and preparing AI listings to having everything ready to publish on Marketplaces) runs straight from your phone, and your catalog stays synced if you ever prefer editing on a desktop browser." %}
-            </p>
-          </details>
-
-          <details class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-            <summary class="flex items-center justify-between gap-3 cursor-pointer font-display font-bold text-base sm:text-lg text-[#0D1B3E] min-h-[44px]">
-              <span>{% trans "How is this AI different from using ChatGPT on my own?" %}</span>
-              <span class="faq-chevron text-[#0A7B79] transition-transform shrink-0" aria-hidden="true">▾</span>
-            </summary>
-            <p class="mt-2.5 text-sm text-[#4A5568] leading-relaxed">
-              {% trans "Our AI inspects your item photos directly, writes structured resale titles and descriptions tailored for secondhand buyers, and saves everything straight into your organized inventory with prices, statuses, and links, without copy-pasting prompts on every item." %}
-            </p>
-          </details>
-
-          <details class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-            <summary class="flex items-center justify-between gap-3 cursor-pointer font-display font-bold text-base sm:text-lg text-[#0D1B3E] min-h-[44px]">
-              <span>{% trans "What happens to my photos and data if I stop using the service?" %}</span>
-              <span class="faq-chevron text-[#0A7B79] transition-transform shrink-0" aria-hidden="true">▾</span>
-            </summary>
-            <p class="mt-2.5 text-sm text-[#4A5568] leading-relaxed">
-              {% trans "Your photos and catalog belong strictly to you inside an isolated tenant workspace. We never sell your inventory data, and you can request full account and media deletion anytime under our Privacy Policy via" %}
-              <a href="mailto:{{ SAAS_SUPPORT_EMAIL }}" class="font-semibold text-[#0A7B79] hover:text-[#0D1B3E] underline">{{ SAAS_SUPPORT_EMAIL }}</a>.
-            </p>
-          </details>
-        </div>
-      </div>
-    </section>
-
   </main>
 
   <footer class="border-t border-[#162A5A] bg-[#0D1B3E] text-slate-200 py-8">
-    <div class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs sm:text-sm">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-sm">
       <div class="flex flex-wrap items-center gap-3 min-w-0">
         <span class="inline-flex items-center bg-white rounded-xl px-3 py-1.5 shadow-sm shrink-0">
           <img src="{% static 'inventory/img/logo-full.png' %}"
@@ -759,7 +349,7 @@
                class="h-7 w-auto object-contain">
         </span>
         <span class="text-slate-300">
-          {% trans "Mobile inventory & AI Marketplace listings" %}
+          {% trans "Mobile inventory and AI Marketplace listings" %}
           <span class="mx-1.5 text-slate-500" aria-hidden="true">|</span>
           <a href="mailto:{{ SAAS_SUPPORT_EMAIL }}" class="text-white hover:text-[#3FE8A3] underline font-semibold break-all">{{ SAAS_SUPPORT_EMAIL }}</a>
         </span>
@@ -768,7 +358,7 @@
         <a href="{% url 'saas_privacy' %}" class="text-slate-200 hover:text-[#3FE8A3] underline font-medium">{% trans "Privacy Policy" %}</a>
         <a href="{% url 'saas_terms' %}" class="text-slate-200 hover:text-[#3FE8A3] underline font-medium">{% trans "Terms of Service" %}</a>
         <a href="{% url 'inventory:login' %}" class="text-white hover:text-[#3FE8A3] underline font-semibold">{% trans "Sign In" %}</a>
-        <a href="#registro" data-meta-cta="footer_create_account" class="text-[#3FE8A3] hover:text-white underline font-semibold">{% trans "Create Account" %}</a>
+        <a href="{% url 'inventory:register' %}" data-meta-cta="footer_start_trial" class="text-[#3FE8A3] hover:text-white underline font-semibold">{% trans "Start Trial" %}</a>
       </div>
     </div>
   </footer>
@@ -823,16 +413,6 @@
         });
       });
 
-      const landingRegisterForm = document.getElementById('landingRegisterForm');
-      if (landingRegisterForm) {
-        landingRegisterForm.addEventListener('focusin', function () {
-          trackLandingLeadOnce('inline_register_form_start');
-        }, { once: true });
-        landingRegisterForm.addEventListener('submit', function () {
-          trackLandingLeadOnce('inline_register_submit');
-        });
-      }
-
       const plansSection = document.getElementById('planes');
       if (plansSection && typeof window.IntersectionObserver === 'function') {
         const plansObserver = new window.IntersectionObserver(function (entries) {
@@ -844,131 +424,125 @@
         plansObserver.observe(plansSection);
       }
 
-      // 1. Accessible Tablist Arrow Navigation Helper
-      function bindTablistArrows(tabsList, onSelect) {
-        tabsList.forEach(function (entry, idx) {
-          if (!entry.tab) return;
-          entry.tab.addEventListener('keydown', function (e) {
-            if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-            e.preventDefault();
-            const delta = e.key === 'ArrowRight' ? 1 : -1;
-            const next = tabsList[(idx + delta + tabsList.length) % tabsList.length];
-            if (next && next.tab) {
-              onSelect(next.key);
-              next.tab.focus();
-            }
-          });
-        });
-      }
+      // 1. Sticky Header Surface Transition (Seamless Navy at y=0 -> Crisp White on scroll)
+      const headerEl = document.getElementById('landingHeader');
+      const langWrap = document.getElementById('headerLangWrap');
+      const signInLink = document.getElementById('navSignInLink');
+      const spyLinks = Array.from(document.querySelectorAll('[data-scrollspy-link]'));
+      let isScrolledHeader = null;
 
-      // 2. Unified Volume & Capability Switcher
-      const volTabs = [
-        { key: 'low', tab: document.getElementById('volTabLow'), panel: document.getElementById('volPanelLow') },
-        { key: 'mid', tab: document.getElementById('volTabMid'), panel: document.getElementById('volPanelMid') },
-        { key: 'high', tab: document.getElementById('volTabHigh'), panel: document.getElementById('volPanelHigh') },
-      ];
-      function selectVolumeTier(activeKey) {
-        volTabs.forEach(function (entry) {
-          if (!entry.tab || !entry.panel) return;
-          const selected = entry.key === activeKey;
-          entry.tab.setAttribute('aria-selected', selected ? 'true' : 'false');
-          ['bg-[#3FE8A3]', 'text-[#0D1B3E]', 'font-extrabold', 'shadow-sm'].forEach(function (cls) {
-            entry.tab.classList.toggle(cls, selected);
+      function syncHeaderSurface() {
+        if (!headerEl) return;
+        const scrolled = window.scrollY > 24;
+        if (isScrolledHeader === scrolled) return;
+        isScrolledHeader = scrolled;
+
+        headerEl.classList.toggle('bg-[#0D1B3E]', !scrolled);
+        headerEl.classList.toggle('border-transparent', !scrolled);
+        headerEl.classList.toggle('bg-white/95', scrolled);
+        headerEl.classList.toggle('backdrop-blur', scrolled);
+        headerEl.classList.toggle('border-slate-200', scrolled);
+        headerEl.classList.toggle('shadow-sm', scrolled);
+
+        if (langWrap) {
+          langWrap.classList.toggle('bg-white/10', !scrolled);
+          langWrap.classList.toggle('border-white/15', !scrolled);
+          langWrap.classList.toggle('bg-[#F7FAFC]', scrolled);
+          langWrap.classList.toggle('border-slate-200', scrolled);
+          langWrap.querySelectorAll('button[data-lang-active="false"]').forEach(function (btn) {
+            btn.classList.toggle('text-slate-200', !scrolled);
+            btn.classList.toggle('hover:text-white', !scrolled);
+            btn.classList.toggle('text-[#4A5568]', scrolled);
+            btn.classList.toggle('hover:text-[#0D1B3E]', scrolled);
           });
-          ['text-slate-200', 'hover:text-white', 'font-bold'].forEach(function (cls) {
-            entry.tab.classList.toggle(cls, !selected);
-          });
-          entry.panel.classList.toggle('hidden', !selected);
-        });
-        trackLandingViewOnce('volume_tier_' + activeKey);
-      }
-      volTabs.forEach(function (entry) {
-        if (entry.tab) {
-          entry.tab.addEventListener('click', function () { selectVolumeTier(entry.key); });
         }
-      });
-      bindTablistArrows(volTabs, selectVolumeTier);
 
-      // 3. Password Visibility Toggle
-      const toggleBtn = document.getElementById('landingTogglePasswordBtn');
-      const pwdInput = document.getElementById('id_password');
-      {% trans 'Hide' as hide_label %}
-      {% trans 'Show' as show_label %}
-      if (toggleBtn && pwdInput) {
-        toggleBtn.addEventListener('click', function () {
-          const show = pwdInput.type === 'password';
-          pwdInput.type = show ? 'text' : 'password';
-          toggleBtn.setAttribute('aria-pressed', show ? 'true' : 'false');
-          toggleBtn.textContent = show ? "{{ hide_label|escapejs }}" : "{{ show_label|escapejs }}";
-        });
+        if (signInLink) {
+          signInLink.classList.toggle('text-slate-100', !scrolled);
+          signInLink.classList.toggle('hover:text-white', !scrolled);
+          signInLink.classList.toggle('hover:bg-white/10', !scrolled);
+          signInLink.classList.toggle('sm:border-white/25', !scrolled);
+          signInLink.classList.toggle('text-[#0D1B3E]', scrolled);
+          signInLink.classList.toggle('hover:bg-[#F7FAFC]', scrolled);
+          signInLink.classList.toggle('sm:border-[#0D1B3E]/25', scrolled);
+        }
       }
 
-      {% if scroll_to_register %}
-      const regSection = document.getElementById('registro');
-      if (regSection && typeof regSection.scrollIntoView === 'function') {
-        regSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-      {% endif %}
-
-      // 4. Desktop Header Scrollspy Active Section Highlight
-      const spyEntries = Array.from(document.querySelectorAll('[data-scrollspy-link]')).map(function (link) {
+      // 2. Desktop Header Scrollspy Active Section Highlight
+      const spyEntries = spyLinks.map(function (link) {
         const id = link.getAttribute('data-scrollspy-link');
         return { id: id, link: link, section: id ? document.getElementById(id) : null };
       }).filter(function (entry) { return Boolean(entry.section); });
 
-      if (spyEntries.length) {
-        const activeSpyClasses = ['bg-[#E6F8F7]', 'text-[#0D1B3E]', 'border-[#12B3B0]/40', 'font-bold'];
-        const idleSpyClasses = ['text-[#4A5568]', 'border-transparent', 'font-semibold'];
-        let currentActiveId = undefined;
-        let spyTicking = false;
+      let spyTicking = false;
 
-        function setActiveSection(activeId) {
-          if (currentActiveId === activeId) return;
-          currentActiveId = activeId;
-          spyEntries.forEach(function (entry) {
-            const isCurrent = entry.id === activeId;
-            activeSpyClasses.forEach(function (cls) { entry.link.classList.toggle(cls, isCurrent); });
-            idleSpyClasses.forEach(function (cls) { entry.link.classList.toggle(cls, !isCurrent); });
-            if (isCurrent) {
-              entry.link.setAttribute('aria-current', 'location');
-            } else {
-              entry.link.removeAttribute('aria-current');
-            }
-          });
-        }
+      function applySpyClasses(link, isCurrent, scrolled) {
+        const lightActive = ['bg-[#E6F8F7]', 'text-[#0D1B3E]', 'border-[#12B3B0]/40', 'font-bold'];
+        const lightIdle = ['text-[#4A5568]', 'hover:text-[#0D1B3E]', 'hover:bg-[#F7FAFC]', 'border-transparent', 'font-semibold'];
+        const darkActive = ['bg-white/15', 'text-white', 'border-white/25', 'font-bold'];
+        const darkIdle = ['text-slate-200', 'hover:text-white', 'hover:bg-white/10', 'border-transparent', 'font-semibold'];
 
-        function updateActiveSection() {
-          spyTicking = false;
-          const docHeight = document.documentElement.scrollHeight;
-          if (window.innerHeight + window.scrollY >= docHeight - 40 && window.scrollY > 80) {
-            setActiveSection(spyEntries[spyEntries.length - 1].id);
-            return;
-          }
-          const triggerY = Math.max(120, Math.round(window.innerHeight * 0.28));
-          let matchedId = null;
-          for (let i = 0; i < spyEntries.length; i += 1) {
-            if (spyEntries[i].section.getBoundingClientRect().top <= triggerY) {
-              matchedId = spyEntries[i].id;
-            }
-          }
-          setActiveSection(matchedId);
-        }
-
-        function scheduleScrollspy() {
-          if (spyTicking) return;
-          spyTicking = true;
-          window.requestAnimationFrame(updateActiveSection);
-        }
-
-        spyEntries.forEach(function (entry) {
-          entry.link.addEventListener('click', function () {
-            setActiveSection(entry.id);
-          });
+        lightActive.concat(lightIdle, darkActive, darkIdle).forEach(function (cls) {
+          link.classList.remove(cls);
         });
-        window.addEventListener('scroll', scheduleScrollspy, { passive: true });
-        window.addEventListener('resize', scheduleScrollspy, { passive: true });
-        updateActiveSection();
+        const nextClasses = scrolled
+          ? (isCurrent ? lightActive : lightIdle)
+          : (isCurrent ? darkActive : darkIdle);
+        nextClasses.forEach(function (cls) {
+          link.classList.add(cls);
+        });
       }
+
+      function setActiveSection(activeId) {
+        const scrolled = Boolean(isScrolledHeader);
+        spyEntries.forEach(function (entry) {
+          const isCurrent = entry.id === activeId;
+          applySpyClasses(entry.link, isCurrent, scrolled);
+          if (isCurrent) {
+            entry.link.setAttribute('aria-current', 'location');
+          } else {
+            entry.link.removeAttribute('aria-current');
+          }
+        });
+      }
+
+      function updateActiveSection() {
+        spyTicking = false;
+        if (!spyEntries.length) return;
+        const docHeight = document.documentElement.scrollHeight;
+        if (window.innerHeight + window.scrollY >= docHeight - 40 && window.scrollY > 80) {
+          setActiveSection(spyEntries[spyEntries.length - 1].id);
+          return;
+        }
+        const triggerY = Math.max(120, Math.round(window.innerHeight * 0.28));
+        let matchedId = null;
+        for (let i = 0; i < spyEntries.length; i += 1) {
+          if (spyEntries[i].section.getBoundingClientRect().top <= triggerY) {
+            matchedId = spyEntries[i].id;
+          }
+        }
+        setActiveSection(matchedId);
+      }
+
+      function scheduleScrollUpdate() {
+        if (spyTicking) return;
+        spyTicking = true;
+        window.requestAnimationFrame(function () {
+          syncHeaderSurface();
+          updateActiveSection();
+        });
+      }
+
+      spyEntries.forEach(function (entry) {
+        entry.link.addEventListener('click', function () {
+          setActiveSection(entry.id);
+        });
+      });
+
+      window.addEventListener('scroll', scheduleScrollUpdate, { passive: true });
+      window.addEventListener('resize', scheduleScrollUpdate, { passive: true });
+      syncHeaderSurface();
+      updateActiveSection();
     })();
   </script>
 </body>

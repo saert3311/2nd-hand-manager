@@ -345,10 +345,10 @@ class PlanManagementTests(TestCase):
         GTM_CONTAINER_ID="",
     )
     def test_dynamic_saas_landing_reflects_live_public_plans_and_localization(self):
-        # Launch default shows only Free Trial (solo-pro & shop-team hidden)
+        # Launch default shows Basic (solo-pro & shop-team hidden)
         resp_en = self.client.get("/", HTTP_ACCEPT_LANGUAGE="en")
         self.assertEqual(resp_en.status_code, 200)
-        self.assertContains(resp_en, "Free Trial")
+        self.assertContains(resp_en, "Basic")
         self.assertNotContains(resp_en, "Solo Pro")
         self.assertNotContains(resp_en, "Shop &amp; Team")
 
@@ -366,7 +366,7 @@ class PlanManagementTests(TestCase):
         self.assertContains(resp_es, "Empieza gratis con catálogo real.")
         self.assertContains(resp_es, "60")
         self.assertContains(resp_es, "~70")
-        self.assertContains(resp_es, "hasta ~70 anuncios con IA/mes")
+        self.assertContains(resp_es, "Hasta ~70 anuncios con IA / mes")
         self.assertNotContains(resp_es, "140 créditos")
 
         # Enabling solo-pro privately keeps it off `/` while making it assignable in `/platform-admin/`
@@ -534,6 +534,8 @@ class PlanManagementTests(TestCase):
 
         landing_zero = self.client.get("/", HTTP_ACCEPT_LANGUAGE="en")
         self.assertEqual(landing_zero.status_code, 200)
-        self.assertContains(landing_zero, "Zero Sandbox includes 0 active products and up to ~0 AI listings/month.")
-        self.assertNotContains(landing_zero, "Simple, transparent plans")
-        self.assertNotContains(landing_zero, "Start free, zero friction")
+        self.assertEqual(landing_zero.context["default_plan"].name, "Zero Sandbox")
+        self.assertEqual(landing_zero.context["default_plan"].max_active_products, 0)
+        self.assertEqual(landing_zero.context["default_plan"].estimated_monthly_ai_listings, 0)
+        self.assertNotContains(landing_zero, "Plans built for serious resale operations")
+        self.assertNotContains(landing_zero, 'id="planes"')

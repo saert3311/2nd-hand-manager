@@ -285,18 +285,12 @@ class MobileOverflowAuditTests(StaticLiveServerTestCase):
             ) as (_context, page):
                 self._assert_routes_no_overflow(page, public_routes, lang_code)
                 page.goto(f"{self.live_server_url}{reverse('saas_landing')}", wait_until="domcontentloaded")
-                for vp_name, width, height in MOBILE_VIEWPORTS:
-                    page.set_viewport_size({"width": width, "height": height})
-                    page.wait_for_timeout(50)
-                    self.assertFalse(
-                        page.locator("#volumeGrowthSection").is_visible(),
-                        f"[{lang_code}] #volumeGrowthSection should be hidden on mobile {vp_name}",
+                for removed_id in ("#heroTabInventory", "#heroPhoneMockup", "#volumeGrowthSection", "#preguntas", "#registro"):
+                    self.assertEqual(
+                        page.locator(removed_id).count(),
+                        0,
+                        f"[{lang_code}] Retired {removed_id} must not render",
                     )
-                self.assertEqual(
-                    page.locator("#heroTabInventory").count(),
-                    0,
-                    f"[{lang_code}] Retired #heroTabInventory must not render",
-                )
                 for vp_label, vp_width, vp_height in (
                     ("768x1024", 768, 1024),
                     ("1024x900", 1024, 900),
@@ -304,14 +298,6 @@ class MobileOverflowAuditTests(StaticLiveServerTestCase):
                 ):
                     page.set_viewport_size({"width": vp_width, "height": vp_height})
                     page.wait_for_timeout(50)
-                    self.assertTrue(
-                        page.locator("#volumeGrowthSection").is_visible(),
-                        f"[{lang_code}] #volumeGrowthSection should be visible on desktop {vp_label}",
-                    )
-                    self.assertTrue(
-                        page.locator("#heroPhoneMockup").is_visible(),
-                        f"[{lang_code}] #heroPhoneMockup must remain visible on desktop {vp_label}",
-                    )
                     plan_metrics = page.evaluate("""() => {
                         const cards = Array.from(document.querySelectorAll('#planes .grid > div'));
                         return cards.map((card) => {

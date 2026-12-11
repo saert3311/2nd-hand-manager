@@ -85,11 +85,10 @@ def _send_verification_email(request, user, organization) -> None:
     )
 
 
-BASE_STARTER_FEATURE_LABELS: tuple[str, ...] = (
-    _lazy("AI photo identification & structured listing copy"),
-    _lazy("Mobile photos compressed & ready to upload"),
-    _lazy("Live stock pipeline (Draft, Ready, Published, Sold)"),
-    _lazy("Ready to copy & paste in your favorite Marketplace"),
+BASE_CORE_FEATURE_LABELS: tuple[str, ...] = (
+    _lazy("AI photo identification and structured listing copy"),
+    _lazy("Structured stock pipeline from Draft to Sold"),
+    _lazy("Ready to copy and paste into any Marketplace"),
 )
 
 LANDING_EXCLUDED_FEATURE_FLAGS: frozenset[str] = frozenset(
@@ -98,8 +97,11 @@ LANDING_EXCLUDED_FEATURE_FLAGS: frozenset[str] = frozenset(
 PREVIEW_PRO_ENABLED_FLAGS: frozenset[str] = frozenset(
     {"ai_pricing", "ai_policy_analyzer", "marketplace_sync"}
 )
-PREVIEW_TEAM_ENABLED_FLAGS: frozenset[str] = frozenset(
-    meta["key"] for meta in FEATURE_FLAG_META if meta["key"] not in LANDING_EXCLUDED_FEATURE_FLAGS
+PREVIEW_BUSINESS_HIGHLIGHT_FLAGS: tuple[str, ...] = (
+    "ai_web_search",
+    "inventory_pallets",
+    "team_assistants",
+    "push_notifications",
 )
 LANDING_FEATURE_ORDER: tuple[str, ...] = (
     "ai_pricing",
@@ -153,31 +155,19 @@ def _build_capacity_rows(
             "label": label,
             "enabled": True,
             "is_limit": True,
-            "starts_unavailable_group": False,
         }
         for key, label in (("limit_products", products_label), ("limit_ai_listings", listings_label))
     ]
 
 
 def _build_plan_feature_rows(
-    enabled_flags: dict[str, bool] | frozenset[str],
+    enabled_flags: dict[str, bool] | frozenset[str] | tuple[str, ...],
     *,
     capacity_rows: list[dict[str, object]],
     max_seats: int | None = None,
 ) -> list[dict[str, object]]:
-    """Builds uniform landing rows: capacity limits -> starter -> enabled flags -> disabled flags at bottom."""
-    enabled_rows: list[dict[str, object]] = list(capacity_rows)
-    enabled_rows.extend(
-        {
-            "key": f"starter_{idx}",
-            "label": label,
-            "enabled": True,
-            "is_limit": False,
-            "starts_unavailable_group": False,
-        }
-        for idx, label in enumerate(BASE_STARTER_FEATURE_LABELS)
-    )
-    disabled_rows: list[dict[str, object]] = []
+    """Builds concise included-only landing rows: capacity limits + enabled capabilities (or core starter rows)."""
+    rows: list[dict[str, object]] = list(capacity_rows)
     is_mapping = isinstance(enabled_flags, dict)
 
     ordered_keys = list(LANDING_FEATURE_ORDER) + [
@@ -185,33 +175,43 @@ def _build_plan_feature_rows(
         for meta in FEATURE_FLAG_META
         if meta["key"] not in LANDING_EXCLUDED_FEATURE_FLAGS and meta["key"] not in LANDING_FEATURE_ORDER
     ]
+    enabled_flag_rows: list[dict[str, object]] = []
     for key in ordered_keys:
         meta = _FEATURE_FLAG_META_BY_KEY.get(key)
         if not meta or key in LANDING_EXCLUDED_FEATURE_FLAGS:
             continue
         is_enabled = bool(enabled_flags.get(key)) if is_mapping else (key in enabled_flags)
+        if not is_enabled:
+            continue
         label = meta["label"]
-        if key == "team_assistants" and is_enabled and max_seats and max_seats > 1:
+        if key == "team_assistants" and max_seats and max_seats > 1:
             label = _("Team & Assistant Seats (up to %(seats)s seats)") % {"seats": max_seats}
-        row = {
-            "key": key,
-            "label": label,
-            "enabled": is_enabled,
-            "is_limit": False,
-            "starts_unavailable_group": False,
-        }
-        if is_enabled:
-            enabled_rows.append(row)
-        else:
-            disabled_rows.append(row)
+        enabled_flag_rows.append(
+            {
+                "key": key,
+                "label": label,
+                "enabled": True,
+                "is_limit": False,
+            }
+        )
 
-    if disabled_rows:
-        disabled_rows[0]["starts_unavailable_group"] = True
-    return enabled_rows + disabled_rows
+    if enabled_flag_rows:
+        rows.extend(enabled_flag_rows)
+    else:
+        rows.extend(
+            {
+                "key": f"core_{idx}",
+                "label": label,
+                "enabled": True,
+                "is_limit": False,
+            }
+            for idx, label in enumerate(BASE_CORE_FEATURE_LABELS)
+        )
+    return rows
 
 
 def _annotate_landing_plan(plan: Plan, active_lang: str) -> Plan:
-    """Attaches localized display text, estimated AI listings, and unified feature_rows."""
+    """Attaches localized display text, estimated AI listings, and simplified feature_rows."""
     flags = plan.feature_flags or {}
     plan.display_name = plan.get_localized_name(active_lang)
     plan.display_description = plan.get_localized_description(active_lang)
@@ -233,8 +233,8 @@ def _annotate_landing_plan(plan: Plan, active_lang: str) -> Plan:
     return plan
 
 
-def _build_landing_context(request, registration_form=None, *, scroll_to_register: bool = False) -> dict:
-    """Builds public SaaS landing context including active/public plans and inline signup form."""
+def _build_landing_context(request) -> dict:
+    """Builds public SaaS landing context including active/public plans."""
     active_lang = (get_language() or "en").lower()
     public_plans = [
         _annotate_landing_plan(plan, active_lang)
@@ -252,11 +252,9 @@ def _build_landing_context(request, registration_form=None, *, scroll_to_registe
             capacity_rows=_build_capacity_rows(qualitative_tier="pro"),
         ),
         "preview_team_feature_rows": _build_plan_feature_rows(
-            PREVIEW_TEAM_ENABLED_FLAGS,
+            PREVIEW_BUSINESS_HIGHLIGHT_FLAGS,
             capacity_rows=_build_capacity_rows(qualitative_tier="team"),
         ),
-        "registration_form": registration_form or SaaSRegistrationForm(request=request),
-        "scroll_to_register": scroll_to_register,
     }
 
 
@@ -287,7 +285,7 @@ def saas_terms_view(request):
 
 def register_view(request):
     """
-    Self-service SaaS registration view (/register/, supporting inline signup from `/`).
+    Self-service SaaS registration view (/register/).
     Creates an unverified `is_staff=False` Owner user, 1-seat `Organization`,
     default active `Subscription`, walk-in `Provider`, sets one-shot Meta Pixel
     CompleteRegistration flag, and dispatches verification email via Mailjet SMTP.
@@ -295,8 +293,6 @@ def register_view(request):
     _require_saas_mode()
     if request.user.is_authenticated:
         return redirect("inventory:dashboard")
-
-    is_landing_source = request.method == "POST" and request.POST.get("source") == "landing"
 
     if request.method == "POST":
         form = SaaSRegistrationForm(request.POST, request=request)
@@ -365,13 +361,6 @@ def register_view(request):
                 )
     else:
         form = SaaSRegistrationForm(request=request)
-
-    if is_landing_source:
-        return render(
-            request,
-            "saas/landing.html",
-            _build_landing_context(request, registration_form=form, scroll_to_register=True),
-        )
 
     return render(request, "saas/register.html", {"form": form})
 

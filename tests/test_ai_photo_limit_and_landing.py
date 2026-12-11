@@ -358,15 +358,15 @@ class Phase60KAIPhotoLimitTests(TestCase):
 class Phase60KSaaSLandingCopyTests(TestCase):
     @override_settings(ROOT_URLCONF="config.urls_saas", IS_SAAS_MODE=True, APP_MODE="saas")
     def test_landing_marketplaces_manual_copy_and_plan_cards_en_and_es(self):
-        # 1. Seeded DB alignment: web search moved from solo-pro -> shop-team; lightweight free-trial copy
-        free_trial = Plan.objects.get(code="free-trial")
+        # 1. Seeded DB alignment: web search moved from solo-pro -> shop-team; Basic 14-day trial copy
+        basic_plan = Plan.objects.get(code="free-trial")
         solo_pro = Plan.objects.get(code="solo-pro")
         shop_team = Plan.objects.get(code="shop-team")
 
-        self.assertIn("lightweight", free_trial.description.lower())
-        self.assertNotIn("basic", free_trial.description.lower())
-        self.assertIn("ligera y directa", free_trial.description_es.lower())
-        self.assertNotIn("básico", free_trial.description_es.lower())
+        self.assertEqual(basic_plan.name, "Basic")
+        self.assertEqual(basic_plan.name_es, "Básico")
+        self.assertIn("14-day trial", basic_plan.description.lower())
+        self.assertIn("prueba de 14 días", basic_plan.description_es.lower())
 
         self.assertFalse((solo_pro.feature_flags or {}).get("ai_web_search"))
         self.assertTrue((shop_team.feature_flags or {}).get("ai_web_search"))
@@ -377,8 +377,7 @@ class Phase60KSaaSLandingCopyTests(TestCase):
         sub.save(update_fields=["plan"])
         self.assertFalse(has_feature(pro_org, "ai_web_search"))
 
-        # 2. Landing EN checks: no Wallapop/Vinted, ready to copy & paste in your favorite Marketplace (no 'manual'/'by hand' framing),
-        #    Pro vs Business cards, Free Trial checks, FAQ #1 non-bot transparency
+        # 2. Landing EN checks: no Wallapop/Vinted, no 'free'/'no credit card', included-only plan rows
         resp_en = self.client.get("/", HTTP_ACCEPT_LANGUAGE="en")
         self.assertEqual(resp_en.status_code, 200)
         html_en = resp_en.content.decode("utf-8")
@@ -390,27 +389,26 @@ class Phase60KSaaSLandingCopyTests(TestCase):
         self.assertNotIn("by hand", html_en.lower())
         self.assertNotIn("1-tap", html_en.lower())
         self.assertNotIn("one tap", html_en.lower())
+        self.assertNotIn("no credit card", html_en.lower())
+        self.assertNotIn("free trial", html_en.lower())
         self.assertIn("Marketplaces", html_en)
-        self.assertIn("sell on Marketplaces without bots or account blocks", html_en)
-        self.assertIn("Ready to copy &amp; paste in your favorite Marketplace", html_en)
-        self.assertIn("so you simply copy and paste into your favorite Marketplace", html_en)
-        self.assertIn("AI photo identification &amp; structured listing copy", html_en)
-        self.assertIn("Mobile photos compressed &amp; ready to upload", html_en)
+        self.assertIn("sell without bots or account blocks", html_en)
+        self.assertIn("Ready to copy and paste into any Marketplace", html_en)
+        self.assertIn("AI photo identification and structured listing copy", html_en)
         self.assertNotIn("webp", html_en.lower())
         self.assertIn("tailored marketplace copy, and policy checks", html_en)
 
-        # Ensure Web Research & Web Push are disabled (Not included) on Pro card and enabled (Included) on Business card
+        # Ensure Pro card lists AI Pricing/Policy/Marketplace Sync while Business card highlights Web Research/Pallets/Team/Push
         pro_card_start = html_en.index("Pro Plan")
         business_card_start = html_en.index("Business Plan")
         pro_card_html = html_en[pro_card_start:business_card_start]
         business_card_html = html_en[business_card_start:]
-        self.assertIn("Not included:", pro_card_html)
-        self.assertIn("AI Web Research", pro_card_html)
+        self.assertNotIn("Not included:", pro_card_html)
+        self.assertNotIn("AI Web Research", pro_card_html)
         self.assertIn("Included:", business_card_html)
         self.assertIn("AI Web Research", business_card_html)
 
-        # 3. Landing ES checks: Spanish positioning, zero Wallapop/Vinted, zero 'manual'/'a mano'/'un toque',
-        #    Pro vs Business (Negocios) alignment
+        # 3. Landing ES checks: Spanish positioning, zero Wallapop/Vinted, zero 'gratis'/'sin tarjeta'
         resp_es = self.client.get("/", HTTP_ACCEPT_LANGUAGE="es")
         self.assertEqual(resp_es.status_code, 200)
         html_es = resp_es.content.decode("utf-8")
@@ -418,18 +416,18 @@ class Phase60KSaaSLandingCopyTests(TestCase):
         self.assertNotIn("vinted", html_es.lower())
         self.assertNotIn("un toque", html_es.lower())
         self.assertNotIn("1 toque", html_es.lower())
-        self.assertIn("Fotos desde el móvil ligeras y listas para subir", html_es)
+        self.assertNotIn("gratis", html_es.lower())
+        self.assertNotIn("sin tarjeta", html_es.lower())
         self.assertNotIn("webp", html_es.lower())
         self.assertNotIn("pegado manual", html_es.lower())
         self.assertNotIn(" a mano", html_es.lower())
         self.assertNotIn("manualmente", html_es.lower())
         self.assertNotIn("100 % manual", html_es.lower())
-        self.assertIn("Herramienta ligera y directa", html_es)
-        self.assertIn("vende en Marketplaces sin bots ni bloqueos", html_es)
+        self.assertIn("Prueba de 14 días en Básico", html_es)
+        self.assertIn("vende sin bots ni bloqueos", html_es)
         self.assertIn("Listo para copiar y pegar en tu Marketplace favorito", html_es)
         self.assertIn("Plan Negocios", html_es)
         self.assertNotIn("Plan Equipo", html_es)
-        self.assertIn("nunca conecta bots automáticos", html_es)
         self.assertIn("Identificación de fotos con IA y redacción estructurada de anuncios", html_es)
         self.assertIn("referencias de precio, textos por marketplace y control de políticas", html_es)
 
@@ -442,14 +440,14 @@ class Phase60KSaaSLandingCopyTests(TestCase):
         self.assertEqual(terms_es.status_code, 200)
         self.assertContains(terms_es, "Wallapop S.L.")
 
-        # 5. Multi-plan landing: publishing solo-pro renders feature_rows with free-trial ai_pricing=False and solo-pro ai_pricing=True
+        # 5. Multi-plan landing: publishing solo-pro renders feature_rows with free-trial core rows and solo-pro ai_pricing=True
         solo_pro.is_active = True
         solo_pro.is_public = True
         solo_pro.save(update_fields=["is_active", "is_public"])
         multi_en = self.client.get("/", HTTP_ACCEPT_LANGUAGE="en")
         self.assertEqual(multi_en.status_code, 200)
         annotated = {p.code: {r["key"]: r["enabled"] for r in p.feature_rows} for p in multi_en.context["plans"]}
-        self.assertFalse(annotated["free-trial"]["ai_pricing"])
-        self.assertTrue(annotated["free-trial"]["starter_0"])
+        self.assertNotIn("ai_pricing", annotated["free-trial"])
+        self.assertTrue(annotated["free-trial"]["core_0"])
         self.assertTrue(annotated["solo-pro"]["ai_pricing"])
-        self.assertFalse(annotated["solo-pro"]["ai_web_search"])
+        self.assertNotIn("ai_web_search", annotated["solo-pro"])

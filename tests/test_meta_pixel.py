@@ -72,8 +72,8 @@ class MetaPixelConfigAndLandingEventsTests(TestCase):
         self.assertContains(landing_resp, "fbq('track', 'PageView')")
         self.assertContains(landing_resp, "fbq('track', 'ViewContent'")
         self.assertContains(landing_resp, "fbq('track', 'Lead'")
-        self.assertContains(landing_resp, 'data-meta-cta="hero_start_free"')
-        self.assertContains(landing_resp, 'data-meta-cta="header_start_free"')
+        self.assertContains(landing_resp, 'data-meta-cta="hero_start_trial"')
+        self.assertContains(landing_resp, 'data-meta-cta="header_start_trial"')
 
         # 2. Setting .env META_PIXEL_ENABLED=False suppresses pixel everywhere cleanly
         with override_settings(META_PIXEL_ENABLED=False):

@@ -68,10 +68,10 @@ class InsufficientCreditsError(EntitlementError):
 DEFAULT_PLANS_SPEC: tuple[dict, ...] = (
     {
         "code": "free-trial",
-        "name": "Free Trial",
-        "name_es": "Prueba Gratis",
-        "description": "Lightweight, direct tool with 50 active products and up to ~50 AI listings per month.",
-        "description_es": "Herramienta ligera y directa con 50 productos activos y hasta ~50 anuncios con IA al mes.",
+        "name": "Basic",
+        "name_es": "Básico",
+        "description": "Essential workspace with 50 active products and up to ~50 AI listings per month. Includes a 14-day trial with card required.",
+        "description_es": "Espacio esencial con 50 productos activos y hasta ~50 anuncios con IA al mes. Incluye prueba de 14 días con tarjeta requerida.",
         "monthly_price_eur": Decimal("0.00"),
         "max_active_products": 50,
         "monthly_ai_credits": 100,

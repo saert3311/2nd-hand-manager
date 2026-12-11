@@ -1,7 +1,7 @@
 {% extends "inventory/base.html" %}
 {% load i18n static %}
 
-{% block title %}{% trans "Create Account" %} — {{ SAAS_BRAND_NAME|default:"Rápido Pack" }}{% endblock %}
+{% block title %}{% trans "Start Trial" %} | {{ SAAS_BRAND_NAME|default:"Rápido Pack" }}{% endblock %}
 
 {% block extra_head %}
 {% include "saas/_meta_pixel.html" %}
@@ -24,7 +24,7 @@
         {% trans "Create your workspace" %}
       </h1>
       <p class="text-sm text-[#4A5568] mt-1">
-        {% trans "Start with 50 active products and up to ~50 AI listings/month free." %}
+        {% trans "Start your 14-day Basic trial. Card required · Cancel anytime." %}
       </p>
     </div>
 
@@ -107,18 +107,6 @@
       </div>
 
       <div>
-        <label for="id_monthly_volume_tier" class="block text-xs sm:text-sm font-semibold text-[#0D1B3E] mb-1.5">
-          {% trans "How many products do you usually manage per month?" %} <span class="font-normal text-[#4A5568]">({% trans "optional" %})</span>
-        </label>
-        {{ form.monthly_volume_tier }}
-        {% if form.monthly_volume_tier.errors %}
-        <p id="err_monthly_volume_tier" role="alert" class="mt-1 text-xs sm:text-sm font-medium text-rose-700">
-          {{ form.monthly_volume_tier.errors.0 }}
-        </p>
-        {% endif %}
-      </div>
-
-      <div>
         <label for="id_email" class="block text-xs sm:text-sm font-semibold text-[#0D1B3E] mb-1.5">
           {% trans "Work Email" %} <span aria-hidden="true" class="text-rose-600">*</span>
         </label>
@@ -136,7 +124,7 @@
                aria-invalid="{% if form.email.errors %}true{% else %}false{% endif %}"
                {% if form.email.errors %}aria-describedby="err_email"{% endif %}
                class="w-full px-4 py-3 min-h-[48px] rounded-xl border border-slate-300 text-base sm:text-sm text-[#0D1B3E] focus:outline-none focus:ring-2 focus:ring-[#12B3B0] bg-[#F7FAFC] focus:bg-white"
-               placeholder="tu@tienda.es">
+               placeholder="{% trans 'you@company.com' %}">
         {% if form.email.errors %}
         <p id="err_email" role="alert" class="mt-1 text-xs sm:text-sm font-medium text-rose-700">
           {{ form.email.errors.0 }}
@@ -183,7 +171,7 @@
       <button type="submit"
               id="registerSubmitBtn"
               class="w-full py-3.5 px-4 min-h-[48px] bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] font-extrabold rounded-xl shadow-sm transition-colors text-base">
-        {% trans "Create Free Account" %}
+        {% trans "Start 14-day trial" %}
       </button>
 
       {% if IS_SAAS_MODE %}
