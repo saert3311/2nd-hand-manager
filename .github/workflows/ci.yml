@@ -2,10 +2,10 @@ name: CI/CD Quality Gates & Docker Build
 
 on:
   push:
-    branches: [ master, main ]
+    branches: [ master, main, staging ]
     tags: [ 'v*' ]
   pull_request:
-    branches: [ master, main ]
+    branches: [ master, main, staging ]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -526,8 +526,8 @@ jobs:
 
           RESPONSE_SAAS=$(curl -sS -L http://127.0.0.1:8001/)
           if echo "$RESPONSE_SAAS" | grep -q 'id="planes"' && \
-             echo "$RESPONSE_SAAS" | grep -q 'id="heroPhoneMockup"' && \
-             echo "$RESPONSE_SAAS" | grep -q 'id="registro"' && \
+             echo "$RESPONSE_SAAS" | grep -q 'id="ctaStartTrial"' && \
+             echo "$RESPONSE_SAAS" | grep -q "Prueba de 14 días en Básico" && \
              echo "$RESPONSE_SAAS" | grep -q "anuncios con IA" && \
              echo "$RESPONSE_SAAS" | grep -q "Plan Negocios" && \
              echo "$RESPONSE_SAAS" | grep -q "copiar y pegar" && \
@@ -535,17 +535,17 @@ jobs:
              echo "$RESPONSE_SAAS" | grep -q "googletagmanager.com/gtm.js" && \
              echo "$RESPONSE_SAAS" | grep -q "GTM-CI000001" && \
              echo "$RESPONSE_SAAS" | grep -q "googletagmanager.com/ns.html?id=GTM-CI000001"; then
-            echo "PASS: SaaS landing sections, Business/copy-paste copy, AI listings copy, Meta Pixel, and SaaS GTM verified."
+            echo "PASS: SaaS landing sections, trial hero CTA, Business/copy-paste copy, AI listings copy, Meta Pixel, and SaaS GTM verified."
           else
-            echo "ERROR: Expected SaaS landing markup, Business/copy-paste copy, Meta Pixel, or SaaS GTM missing from root response."
+            echo "ERROR: Expected SaaS landing markup, trial hero CTA, Business/copy-paste copy, Meta Pixel, or SaaS GTM missing from root response."
             docker logs saas-smoke-test | tail -n 50
             exit 1
           fi
 
-          if ! echo "$RESPONSE_SAAS" | grep -qE "heroTabInventory|100 créditos de IA|GTM-PGBXBVXJ|googletagmanager\.com/gtag/js|footer-build-(time|sha|env)|footer-app-mode|desktop-account-mode|mobile-account-mode|WebP|Plan Equipo|un toque|1 toque|subscriberFeedbackModal"; then
-            echo "PASS: Retired tabs/credit math, legacy Team/1-tap/WebP copy, storefront GTM, gtag.js, superadmin footer, and feedback modal omitted from SaaS root."
+          if ! echo "$RESPONSE_SAAS" | grep -qE 'heroPhoneMockup|volumeGrowthSection|id="preguntas"|id="registro"|Sin tarjeta|heroTabInventory|100 créditos de IA|GTM-PGBXBVXJ|googletagmanager\.com/gtag/js|footer-build-(time|sha|env)|footer-app-mode|desktop-account-mode|mobile-account-mode|WebP|Plan Equipo|un toque|1 toque|subscriberFeedbackModal'; then
+            echo "PASS: Retired landing sections, phone simulation, tabs/credit math, legacy Team/1-tap/WebP copy, storefront GTM, gtag.js, superadmin footer, and feedback modal omitted from SaaS root."
           else
-            echo "ERROR: Legacy UI/copy, Team/1-tap/WebP jargon, storefront GTM, gtag.js, superadmin footer, or feedback modal leaked on SaaS root response."
+            echo "ERROR: Retired landing sections, legacy UI/copy, Team/1-tap/WebP jargon, storefront GTM, gtag.js, superadmin footer, or feedback modal leaked on SaaS root response."
             exit 1
           fi
 
@@ -606,11 +606,12 @@ jobs:
           done
 
           RESPONSE_REGISTER=$(curl -sS -L http://127.0.0.1:8001/register/)
-          if echo "$RESPONSE_REGISTER" | grep -q "anuncios con IA" && \
-             echo "$RESPONSE_REGISTER" | grep -q "googletagmanager.com/ns.html?id=GTM-CI000001"; then
-            echo "PASS: SaaS /register/ renders simplified AI listings framing and GTM container."
+          if echo "$RESPONSE_REGISTER" | grep -q "prueba de 14 días en Básico" && \
+             echo "$RESPONSE_REGISTER" | grep -q "googletagmanager.com/ns.html?id=GTM-CI000001" && \
+             ! echo "$RESPONSE_REGISTER" | grep -qiE "id_monthly_volume_tier|gratis"; then
+            echo "PASS: SaaS /register/ renders 14-day Basic trial copy, GTM container, and omits volume tier and free copy."
           else
-            echo "ERROR: SaaS /register/ missing expected AI listings framing or GTM container."
+            echo "ERROR: SaaS /register/ missing expected 14-day Basic trial copy / GTM container or leaked retired fields/copy."
             exit 1
           fi
 
@@ -642,7 +643,7 @@ jobs:
     needs: [static-checks, quality-gates, postgres-integration, docker-build-and-smoke-test]
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    if: (github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v')) && github.event_name == 'push'
+    if: (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/staging' || startsWith(github.ref, 'refs/tags/v')) && github.event_name == 'push'
     permissions:
       contents: read
       packages: write
@@ -671,6 +672,7 @@ jobs:
           images: ghcr.io/${{ github.repository }}
           tags: |
             type=raw,value=latest,enable=${{ github.ref == 'refs/heads/master' }}
+            type=raw,value=staging,enable=${{ github.ref == 'refs/heads/staging' }}
             type=sha,format=short
             type=ref,event=tag
 
@@ -678,7 +680,7 @@ jobs:
         id: build_time
         run: echo "now=$(date -u +'%Y-%m-%d %H:%M UTC')" >> $GITHUB_OUTPUT
 
-      - name: Gate 7 - Build and Push Production Image to GHCR (Multi-Arch)
+      - name: Gate 7 - Build and Push Image to GHCR (Multi-Arch)
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
           context: .

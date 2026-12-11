@@ -150,6 +150,7 @@ class DeploymentSafetyTests(TestCase):
         content = workflow_path.read_text(encoding="utf-8")
 
         required_snippets = [
+            "branches: [ master, main, staging ]",
             "cancel-in-progress: ${{ github.event_name == 'pull_request' }}",
             "manage.py check --deploy --fail-level WARNING",
             "postgres:16-alpine",
@@ -160,9 +161,19 @@ class DeploymentSafetyTests(TestCase):
             "tests.test_subscriber_feedback",
             "/platform-admin/feedback/",
             "footer-app-mode",
+            "(github.ref == 'refs/heads/master' || github.ref == 'refs/heads/staging' || startsWith(github.ref, 'refs/tags/v')) && github.event_name == 'push'",
+            "type=raw,value=latest,enable=${{ github.ref == 'refs/heads/master' }}",
+            "type=raw,value=staging,enable=${{ github.ref == 'refs/heads/staging' }}",
+            'id="ctaStartTrial"',
+            "Prueba de 14 días en Básico",
+            "prueba de 14 días en Básico",
         ]
         for snippet in required_snippets:
             self.assertIn(snippet, content, f"Missing expected CI safety gate snippet: {snippet}")
+
+        self.assertEqual(content.count("branches: [ master, main, staging ]"), 2)
+        self.assertNotIn("grep -q 'id=\"heroPhoneMockup\"'", content)
+        self.assertNotIn("grep -q 'id=\"registro\"'", content)
 
         dependabot_path = Path(settings.BASE_DIR) / ".github" / "dependabot.yml"
         self.assertTrue(dependabot_path.exists(), f"Missing Dependabot configuration at {dependabot_path}")
