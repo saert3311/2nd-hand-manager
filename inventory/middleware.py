@@ -1,6 +1,10 @@
 from contextvars import ContextVar
 
 from django.conf import settings
+from django.http import JsonResponse
+from django.shortcuts import redirect
+from django.urls import reverse
+from django.utils.translation import gettext as _
 
 _current_user: ContextVar = ContextVar("current_user", default=None)
 _current_organization: ContextVar = ContextVar("current_organization", default=None)
@@ -109,8 +113,43 @@ class OrganizationContextMiddleware:
     and binds the active organization in a thread-safe ContextVar.
     """
 
+    PENDING_CHECKOUT_EXEMPT_PREFIXES = (
+        "/billing/",
+        "/account/",
+        "/logout/",
+        "/login/",
+        "/register/",
+        "/verify-email/",
+        "/password-reset/",
+        "/reset/",
+        "/i18n/",
+        "/privacy/",
+        "/terms/",
+        "/webhooks/",
+        "/api/feedback/",
+        "/platform-admin/",
+        "/admin/",
+    )
+
     def __init__(self, get_response):
         self.get_response = get_response
+
+    @classmethod
+    def _is_pending_checkout_exempt(cls, path: str) -> bool:
+        if path == "/" or CurrentUserMiddleware._is_stateless_request(path):
+            return True
+        return any(path.startswith(prefix) for prefix in cls.PENDING_CHECKOUT_EXEMPT_PREFIXES)
+
+    @staticmethod
+    def _is_api_or_json_request(request) -> bool:
+        path = request.path or ""
+        accept = (request.headers.get("Accept") or "").lower()
+        return (
+            path.startswith("/api/")
+            or path.endswith(("/identify/", "/generate-ai/", "/verify-compliance/"))
+            or request.headers.get("X-Requested-With") == "XMLHttpRequest"
+            or "application/json" in accept
+        )
 
     def __call__(self, request):
         if CurrentUserMiddleware._is_stateless_request(request.path):
@@ -125,6 +164,35 @@ class OrganizationContextMiddleware:
 
         token = _current_organization.set(organization)
         try:
+            if (
+                getattr(settings, "IS_SAAS_MODE", False)
+                and user
+                and getattr(user, "is_authenticated", False)
+                and organization is not None
+                and not organization.is_internal_store
+                and not self._is_pending_checkout_exempt(request.path)
+            ):
+                from inventory.models import Subscription, SubscriptionStatus
+                from inventory.permissions import is_platform_admin
+
+                if not is_platform_admin(user) and Subscription.objects.filter(
+                    organization=organization,
+                    status=SubscriptionStatus.PENDING_CHECKOUT,
+                ).exists():
+                    subscribe_url = reverse("inventory:billing_subscribe")
+                    if self._is_api_or_json_request(request):
+                        return JsonResponse(
+                            {
+                                "success": False,
+                                "error": str(
+                                    _("Please complete your subscription checkout to activate your workspace.")
+                                ),
+                                "billing_url": subscribe_url,
+                            },
+                            status=402,
+                        )
+                    return redirect(subscribe_url)
+
             response = self.get_response(request)
         finally:
             _current_organization.reset(token)

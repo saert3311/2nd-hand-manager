@@ -47,6 +47,13 @@ from .views_account import (
     account_resend_email_change_view,
     account_update_profile_view,
 )
+from .views_billing import (
+    billing_checkout_view,
+    billing_portal_view,
+    billing_subscribe_view,
+    billing_success_view,
+    stripe_webhook_view,
+)
 from .views_feedback import submit_feedback_view
 from .views_platform_admin import (
     platform_admin_add_member_view,
@@ -96,6 +103,11 @@ urlpatterns = [
         name="feature_demand_interest",
     ),
     path("api/feedback/", submit_feedback_view, name="submit_feedback"),
+    path("webhooks/stripe/", stripe_webhook_view, name="stripe_webhook"),
+    path("billing/subscribe/", billing_subscribe_view, name="billing_subscribe"),
+    path("billing/checkout/", billing_checkout_view, name="billing_checkout"),
+    path("billing/success/", billing_success_view, name="billing_success"),
+    path("billing/portal/", billing_portal_view, name="billing_portal"),
     path("login/", CustomLoginView.as_view(), name="login"),
     path("logout/", CustomLogoutView.as_view(), name="logout"),
     path("register/", register_view, name="register"),
