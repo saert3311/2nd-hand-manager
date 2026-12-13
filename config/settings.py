@@ -405,4 +405,11 @@ META_PIXEL_ENABLED = os.getenv('META_PIXEL_ENABLED', 'True').lower() in ('true',
 _raw_meta_pixel_id = os.getenv('META_PIXEL_ID', '').strip()
 META_PIXEL_ID = _raw_meta_pixel_id if re.fullmatch(r'[0-9]{5,25}', _raw_meta_pixel_id) else ''
 
+# Stripe Subscriptions & Trials (APP_MODE=saas)
+STRIPE_SECRET_KEY = os.getenv('STRIPE_SECRET_KEY', '').strip()
+STRIPE_PUBLISHABLE_KEY = os.getenv('STRIPE_PUBLISHABLE_KEY', '').strip()
+STRIPE_WEBHOOK_SECRET = os.getenv('STRIPE_WEBHOOK_SECRET', '').strip()
+STRIPE_IVA_TAX_RATE_ID = os.getenv('STRIPE_IVA_TAX_RATE_ID', '').strip()
+STRIPE_PORTAL_CONFIGURATION_ID = os.getenv('STRIPE_PORTAL_CONFIGURATION_ID', '').strip()
+
 
