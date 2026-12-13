@@ -378,7 +378,7 @@ class PlanTogglesAndLandingCopyTests(TestCase):
         self.assertEqual(resp_en.status_code, 200)
         html_en = resp_en.content.decode("utf-8")
 
-        self.assertIn("Basic", html_en)
+        self.assertIn("Essential", html_en)
         self.assertNotIn("Pro Plan", html_en)
         self.assertNotIn("Business Plan", html_en)
         self.assertNotIn("Team Plan", html_en)
@@ -393,7 +393,7 @@ class PlanTogglesAndLandingCopyTests(TestCase):
         resp_es = self.client.get("/", HTTP_ACCEPT_LANGUAGE="es")
         self.assertEqual(resp_es.status_code, 200)
         html_es = resp_es.content.decode("utf-8")
-        self.assertIn("Básico", html_es)
+        self.assertIn("Esencial", html_es)
         self.assertNotIn("Plan Pro", html_es)
         self.assertNotIn("Plan Negocios", html_es)
         self.assertNotIn("Plan Equipo", html_es)
@@ -456,3 +456,26 @@ class PlanTogglesAndLandingCopyTests(TestCase):
         self.free_plan.refresh_from_db()
         self.assertEqual(self.free_plan.name, "Basic Custom")
         self.assertEqual(self.free_plan.name_es, "Básico Personalizado")
+
+    def test_migration_0047_rename_essential_plan_idempotency(self):
+        mig_0047 = import_module("inventory.migrations.0047_rename_essential_plan")
+        for old_en, old_es in (("Basic", "Básico"), ("Free Trial", "Prueba Gratis")):
+            self.free_plan.name = old_en
+            self.free_plan.name_es = old_es
+            self.free_plan.monthly_price_eur = "12.00"
+            self.free_plan.save(update_fields=["name", "name_es", "monthly_price_eur"])
+
+            mig_0047.apply_rename_essential_plan(apps, connection.schema_editor())
+            self.free_plan.refresh_from_db()
+            self.assertEqual(self.free_plan.name, "Essential")
+            self.assertEqual(self.free_plan.name_es, "Esencial")
+            self.assertEqual(str(self.free_plan.monthly_price_eur), "12.00")
+
+        # Customized Superadmin labels are preserved on repeat runs
+        self.free_plan.name = "Essential Custom"
+        self.free_plan.name_es = "Esencial Personalizado"
+        self.free_plan.save(update_fields=["name", "name_es"])
+        mig_0047.apply_rename_essential_plan(apps, connection.schema_editor())
+        self.free_plan.refresh_from_db()
+        self.assertEqual(self.free_plan.name, "Essential Custom")
+        self.assertEqual(self.free_plan.name_es, "Esencial Personalizado")

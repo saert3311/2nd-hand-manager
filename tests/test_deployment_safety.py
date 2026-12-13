@@ -167,8 +167,8 @@ class DeploymentSafetyTests(TestCase):
             'id="basicPlanCard"',
             'id="ctaStartTrial"',
             "Controla tu inventario, crea anuncios con IA de verdad",
-            "Prueba de 14 días en Básico",
-            "prueba de 14 días en Básico",
+            "Prueba de 14 días en Esencial",
+            "prueba de 14 días en Esencial",
         ]
         for snippet in required_snippets:
             self.assertIn(snippet, content, f"Missing expected CI safety gate snippet: {snippet}")

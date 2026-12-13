@@ -358,13 +358,13 @@ class Phase60KAIPhotoLimitTests(TestCase):
 class Phase60KSaaSLandingCopyTests(TestCase):
     @override_settings(ROOT_URLCONF="config.urls_saas", IS_SAAS_MODE=True, APP_MODE="saas")
     def test_landing_marketplaces_manual_copy_and_plan_cards_en_and_es(self):
-        # 1. Seeded DB alignment: web search moved from solo-pro -> shop-team; Basic 14-day trial copy
+        # 1. Seeded DB alignment: web search moved from solo-pro -> shop-team; Essential 14-day trial copy
         basic_plan = Plan.objects.get(code="free-trial")
         solo_pro = Plan.objects.get(code="solo-pro")
         shop_team = Plan.objects.get(code="shop-team")
 
-        self.assertEqual(basic_plan.name, "Basic")
-        self.assertEqual(basic_plan.name_es, "Básico")
+        self.assertEqual(basic_plan.name, "Essential")
+        self.assertEqual(basic_plan.name_es, "Esencial")
         self.assertIn("14-day trial", basic_plan.description.lower())
         self.assertIn("prueba de 14 días", basic_plan.description_es.lower())
 
@@ -418,7 +418,7 @@ class Phase60KSaaSLandingCopyTests(TestCase):
         self.assertNotIn("plan pro", html_es.lower())
         self.assertNotIn("plan negocios", html_es.lower())
         self.assertNotIn("plan equipo", html_es.lower())
-        self.assertIn("Prueba de 14 días en Básico", html_es)
+        self.assertIn("Prueba de 14 días en Esencial", html_es)
         self.assertIn("vende en Marketplaces sin bots ni bloqueos", html_es)
         self.assertIn("Listo para copiar y pegar en tu Marketplace favorito", html_es)
         self.assertIn("Identificación de fotos con IA y redacción estructurada de anuncios", html_es)

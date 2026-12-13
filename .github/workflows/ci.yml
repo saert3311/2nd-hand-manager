@@ -529,7 +529,7 @@ jobs:
              echo "$RESPONSE_SAAS" | grep -q 'id="basicPlanCard"' && \
              echo "$RESPONSE_SAAS" | grep -q 'id="ctaStartTrial"' && \
              echo "$RESPONSE_SAAS" | grep -q "Controla tu inventario, crea anuncios con IA de verdad" && \
-             echo "$RESPONSE_SAAS" | grep -q "Prueba de 14 días en Básico" && \
+             echo "$RESPONSE_SAAS" | grep -q "Prueba de 14 días en Esencial" && \
              echo "$RESPONSE_SAAS" | grep -q "anuncios con IA" && \
              echo "$RESPONSE_SAAS" | grep -q "copiar y pegar" && \
              echo "$RESPONSE_SAAS" | grep -q "fbq('init', '123456789012345')" && \
@@ -607,7 +607,7 @@ jobs:
           done
 
           RESPONSE_REGISTER=$(curl -sS -L http://127.0.0.1:8001/register/)
-          if echo "$RESPONSE_REGISTER" | grep -q "prueba de 14 días en Básico" && \
+          if echo "$RESPONSE_REGISTER" | grep -q "prueba de 14 días en Esencial" && \
              echo "$RESPONSE_REGISTER" | grep -q "googletagmanager.com/ns.html?id=GTM-CI000001" && \
              ! echo "$RESPONSE_REGISTER" | grep -qiE "id_monthly_volume_tier|id_workspace_name|Correo Profesional|gratis"; then
             echo "PASS: SaaS /register/ renders 14-day Basic trial copy, GTM container, and omits volume tier, store name, work email label, and free copy."

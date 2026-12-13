@@ -345,10 +345,10 @@ class PlanManagementTests(TestCase):
         GTM_CONTAINER_ID="",
     )
     def test_dynamic_saas_landing_reflects_live_public_plans_and_localization(self):
-        # Launch default shows Basic (solo-pro & shop-team hidden)
+        # Launch default shows Essential (solo-pro & shop-team hidden)
         resp_en = self.client.get("/", HTTP_ACCEPT_LANGUAGE="en")
         self.assertEqual(resp_en.status_code, 200)
-        self.assertContains(resp_en, "Basic")
+        self.assertContains(resp_en, "Essential")
         self.assertNotContains(resp_en, "Solo Pro")
         self.assertNotContains(resp_en, "Shop &amp; Team")
 

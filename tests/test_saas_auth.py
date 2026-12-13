@@ -274,7 +274,7 @@ class SaaSAuthAndRoutingTests(TestCase):
             "Fotografía tus artículos desde el móvil, deja que la IA convierta fotos y notas breves en anuncios completos listos para publicar y lánzalos cuando tú quieras.",
         )
         self.assertContains(landing_es, "De tu móvil a Marketplaces en tres pasos")
-        self.assertContains(landing_es, "Prueba de 14 días en Básico · Tarjeta requerida · Cancela cuando quieras")
+        self.assertContains(landing_es, "Prueba de 14 días en Esencial · Tarjeta requerida · Cancela cuando quieras")
         self.assertContains(landing_es, "Un plan claro para vender en serio")
         self.assertContains(landing_es, 'id="basicPlanCard"')
         self.assertContains(landing_es, "Empezar prueba de 14 días")
@@ -306,7 +306,7 @@ class SaaSAuthAndRoutingTests(TestCase):
             HTTP_ACCEPT_LANGUAGE="es",
         )
         self.assertEqual(invalid_resp.status_code, 200)
-        self.assertContains(invalid_resp, "Empieza tu prueba de 14 días en Básico")
+        self.assertContains(invalid_resp, "Empieza tu prueba de 14 días en Esencial")
         self.assertContains(invalid_resp, "Marta Reventa")
 
         ok_resp = self.client.post(
@@ -545,7 +545,7 @@ class SaaSLandingRevampAndLegalTests(TestCase):
             resp_en,
             "Snap your items from your phone, let AI turn photos and brief notes into complete, ready-to-publish listings, and launch whenever you want.",
         )
-        self.assertContains(resp_en, "14-day trial on Basic · Card required · Cancel anytime")
+        self.assertContains(resp_en, "14-day trial on Essential · Card required · Cancel anytime")
         self.assertContains(resp_en, "One clear plan for professional resale")
         self.assertContains(resp_en, "What is included")
         self.assertNotContains(resp_en, "Pro Plan")
@@ -658,12 +658,12 @@ class SaaSLandingRevampAndLegalTests(TestCase):
                 "Team & Assistant Seats",
             )
 
-        # 1. Launch mode (single horizontal Basic plan, no Pro/Business preview cards): concise included-only bullets
+        # 1. Launch mode (single horizontal Essential plan, no Pro/Business preview cards): concise included-only bullets
         resp_en = self.client.get("/", HTTP_ACCEPT_LANGUAGE="en")
         self.assertEqual(resp_en.status_code, 200)
         plans = resp_en.context["plans"]
         self.assertEqual(len(plans), 1)
-        self.assertEqual(plans[0].display_name, "Basic")
+        self.assertEqual(plans[0].display_name, "Essential")
         self.assertNotIn("preview_pro_feature_rows", resp_en.context)
         self.assertNotIn("preview_team_feature_rows", resp_en.context)
         assert_included_only_rows(plans[0].feature_rows)
@@ -681,12 +681,12 @@ class SaaSLandingRevampAndLegalTests(TestCase):
             resp_en,
             "Snap your items from your phone, let AI turn photos and brief notes into complete, ready-to-publish listings, and launch whenever you want.",
         )
-        self.assertContains(resp_en, "14-day trial on Basic · Card required · Cancel anytime")
+        self.assertContains(resp_en, "14-day trial on Essential · Card required · Cancel anytime")
         self.assertContains(resp_en, "Zero automated bots, zero risk of account blocks")
 
         resp_es = self.client.get("/", HTTP_ACCEPT_LANGUAGE="es")
         self.assertEqual(resp_es.status_code, 200)
-        self.assertContains(resp_es, "Básico")
+        self.assertContains(resp_es, "Esencial")
         self.assertContains(resp_es, "Incluido:")
         self.assertNotContains(resp_es, "No incluido:")
         self.assertNotContains(resp_es, "Plan Pro")
@@ -739,10 +739,10 @@ class SaaSLandingRevampAndLegalTests(TestCase):
             set_plan_active(pro_plan, active=False)
 
         reg_en = self.client.get(reverse("inventory:register"), HTTP_ACCEPT_LANGUAGE="en")
-        self.assertContains(reg_en, "Start your 14-day Basic trial. Card required · Cancel anytime.")
+        self.assertContains(reg_en, "Start your 14-day Essential trial. Card required · Cancel anytime.")
         self.assertNotContains(reg_en, "free")
         reg_es = self.client.get(reverse("inventory:register"), HTTP_ACCEPT_LANGUAGE="es")
-        self.assertContains(reg_es, "Empieza tu prueba de 14 días en Básico. Tarjeta requerida · Cancela cuando quieras.")
+        self.assertContains(reg_es, "Empieza tu prueba de 14 días en Esencial. Tarjeta requerida · Cancela cuando quieras.")
         self.assertNotContains(reg_es, "gratis")
 
 
