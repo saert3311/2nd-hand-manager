@@ -113,8 +113,9 @@ class SaaSAuthAndRoutingTests(TestCase):
             ).exists()
         )
         sub = Subscription.objects.get(organization=org)
-        self.assertEqual(sub.plan.code, "free-trial")
-        self.assertEqual(sub.ai_credits_balance, 100)
+        self.assertEqual(sub.plan.code, "basic")
+        self.assertEqual(sub.status, "pending_checkout")
+        self.assertEqual(sub.ai_credits_balance, 0)
         self.assertTrue(
             Provider.objects.filter(organization=org, provider_type=ProviderType.WALK_IN).exists()
         )
@@ -145,11 +146,19 @@ class SaaSAuthAndRoutingTests(TestCase):
         user.refresh_from_db()
         self.assertTrue(user.is_active)
 
-        # Login succeeds into dashboard, blocked from Django Admin
+        # Login redirects to /billing/subscribe/ while PENDING_CHECKOUT, blocked from Django Admin
         self.client.force_login(user)
+        dash_pending = self.client.get(reverse("inventory:dashboard"))
+        self.assertRedirects(dash_pending, reverse("inventory:billing_subscribe"))
+        self.assertEqual(self.client.get("/admin/").status_code, 403)
+
+        # Once trial/active subscription completes, dashboard loads 200
+        sub.refresh_from_db()
+        sub.status = "trialing"
+        sub.ai_credits_balance = 20
+        sub.save(update_fields=["status", "ai_credits_balance"])
         dash = self.client.get(reverse("inventory:dashboard"))
         self.assertEqual(dash.status_code, 200)
-        self.assertEqual(self.client.get("/admin/").status_code, 403)
 
     @override_settings(
         ROOT_URLCONF="config.urls_saas",
@@ -181,6 +190,9 @@ class SaaSAuthAndRoutingTests(TestCase):
 
         org.approval_status = OrganizationApprovalStatus.APPROVED
         org.save(update_fields=["approval_status"])
+        sub = org.subscription
+        sub.status = "trialing"
+        sub.save(update_fields=["status"])
         self.assertEqual(self.client.get(reverse("inventory:dashboard")).status_code, 200)
 
     @override_settings(
@@ -542,15 +554,15 @@ class SaaSLandingRevampAndLegalTests(TestCase):
         from inventory.models import Plan
         from inventory.services.plan_service import set_plan_public
 
-        free_trial = Plan.objects.get(code="free-trial")
-        set_plan_public(free_trial, public=False)
+        basic = Plan.objects.get(code="basic")
+        set_plan_public(basic, public=False)
         try:
             resp_no_plans = self.client.get("/", HTTP_ACCEPT_LANGUAGE="es")
             self.assertEqual(resp_no_plans.status_code, 200)
             self.assertNotContains(resp_no_plans, 'data-scrollspy-link="planes"')
             self.assertContains(resp_no_plans, 'data-scrollspy-link="como-funciona"')
         finally:
-            set_plan_public(free_trial, public=True)
+            set_plan_public(basic, public=True)
 
     @override_settings(
         ROOT_URLCONF="config.urls_saas",
@@ -727,10 +739,10 @@ class SaaSLandingRevampAndLegalTests(TestCase):
             set_plan_active(pro_plan, active=False)
 
         reg_en = self.client.get(reverse("inventory:register"), HTTP_ACCEPT_LANGUAGE="en")
-        self.assertContains(reg_en, "Start your 14-day Basic trial. Card required · Cancel anytime.")
+        self.assertContains(reg_en, "Start your 14-day Basic trial (9.90 €/mo + 21% IVA after trial). Card required · Cancel anytime.")
         self.assertNotContains(reg_en, "free")
         reg_es = self.client.get(reverse("inventory:register"), HTTP_ACCEPT_LANGUAGE="es")
-        self.assertContains(reg_es, "Empieza tu prueba de 14 días en Básico. Tarjeta requerida · Cancela cuando quieras.")
+        self.assertContains(reg_es, "Empieza tu prueba de 14 días en Básico (9,90 €/mes + 21% IVA después). Tarjeta requerida · Cancela cuando quieras.")
         self.assertNotContains(reg_es, "gratis")
 
 

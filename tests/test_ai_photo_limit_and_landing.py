@@ -105,9 +105,9 @@ class Phase60KAIPhotoLimitTests(TestCase):
 
     def test_platform_admin_plan_and_org_override_views_manage_ai_photo_limit(self):
         self.client.force_login(self.superadmin)
-        free_trial = Plan.objects.get(code="free-trial")
+        basic_plan = Plan.objects.get(code="basic")
 
-        edit_url = reverse("inventory:platform_admin_plan_edit", kwargs={"plan_id": free_trial.pk})
+        edit_url = reverse("inventory:platform_admin_plan_edit", kwargs={"plan_id": basic_plan.pk})
         get_resp = self.client.get(edit_url)
         self.assertEqual(get_resp.status_code, 200)
         self.assertContains(get_resp, 'name="max_ai_photos_per_product"')
@@ -115,11 +115,11 @@ class Phase60KAIPhotoLimitTests(TestCase):
         post_resp = self.client.post(
             edit_url,
             {
-                "name": free_trial.name,
-                "name_es": free_trial.name_es,
-                "description": free_trial.description,
-                "description_es": free_trial.description_es,
-                "monthly_price_eur": "0.00",
+                "name": basic_plan.name,
+                "name_es": basic_plan.name_es,
+                "description": basic_plan.description,
+                "description_es": basic_plan.description_es,
+                "monthly_price_eur": "9.90",
                 "stripe_price_id": "",
                 "max_active_products": "50",
                 "monthly_ai_credits": "100",
@@ -135,8 +135,8 @@ class Phase60KAIPhotoLimitTests(TestCase):
             follow=True,
         )
         self.assertEqual(post_resp.status_code, 200)
-        free_trial.refresh_from_db()
-        self.assertEqual(free_trial.max_ai_photos_per_product, 5)
+        basic_plan.refresh_from_db()
+        self.assertEqual(basic_plan.max_ai_photos_per_product, 5)
         self.assertContains(post_resp, "5")
 
         override_url = reverse("inventory:platform_admin_update_entitlements", kwargs={"org_id": self.tenant_org.pk})
@@ -166,7 +166,7 @@ class Phase60KAIPhotoLimitTests(TestCase):
         )
         self.assertEqual(zero_override.status_code, 200)
         sub_after_zero = get_or_create_subscription(self.tenant_org)
-        self.assertEqual(sub_after_zero.plan_id, free_trial.pk)
+        self.assertEqual(sub_after_zero.plan_id, basic_plan.pk)
         self.assertEqual(sub_after_zero.status, "trialing")
         self.assertEqual(get_limit(self.tenant_org, "max_ai_photos_per_product"), 5)
 
@@ -198,8 +198,8 @@ class Phase60KAIPhotoLimitTests(TestCase):
             bad_edit = self.client.post(
                 edit_url,
                 {
-                    "name": free_trial.name,
-                    "monthly_price_eur": "0.00",
+                    "name": basic_plan.name,
+                    "monthly_price_eur": "9.90",
                     "max_active_products": "50",
                     "monthly_ai_credits": "100",
                     "max_photos_per_product": "10",
@@ -209,8 +209,8 @@ class Phase60KAIPhotoLimitTests(TestCase):
                 },
             )
             self.assertEqual(bad_edit.status_code, 200)
-            free_trial.refresh_from_db()
-            self.assertEqual(free_trial.max_ai_photos_per_product, 5)
+            basic_plan.refresh_from_db()
+            self.assertEqual(basic_plan.max_ai_photos_per_product, 5)
 
         create_url = reverse("inventory:platform_admin_plan_create")
         bad_create = self.client.post(
@@ -359,7 +359,7 @@ class Phase60KSaaSLandingCopyTests(TestCase):
     @override_settings(ROOT_URLCONF="config.urls_saas", IS_SAAS_MODE=True, APP_MODE="saas")
     def test_landing_marketplaces_manual_copy_and_plan_cards_en_and_es(self):
         # 1. Seeded DB alignment: web search moved from solo-pro -> shop-team; Basic 14-day trial copy
-        basic_plan = Plan.objects.get(code="free-trial")
+        basic_plan = Plan.objects.get(code="basic")
         solo_pro = Plan.objects.get(code="solo-pro")
         shop_team = Plan.objects.get(code="shop-team")
 
@@ -440,14 +440,14 @@ class Phase60KSaaSLandingCopyTests(TestCase):
         self.assertEqual(terms_es.status_code, 200)
         self.assertContains(terms_es, "Wallapop S.L.")
 
-        # 5. Multi-plan landing: publishing solo-pro renders feature_rows with free-trial core rows and solo-pro ai_pricing=True
+        # 5. Multi-plan landing: publishing solo-pro renders feature_rows with basic core rows and solo-pro ai_pricing=True
         solo_pro.is_active = True
         solo_pro.is_public = True
         solo_pro.save(update_fields=["is_active", "is_public"])
         multi_en = self.client.get("/", HTTP_ACCEPT_LANGUAGE="en")
         self.assertEqual(multi_en.status_code, 200)
         annotated = {p.code: {r["key"]: r["enabled"] for r in p.feature_rows} for p in multi_en.context["plans"]}
-        self.assertNotIn("ai_pricing", annotated["free-trial"])
-        self.assertTrue(annotated["free-trial"]["core_0"])
+        self.assertNotIn("ai_pricing", annotated["basic"])
+        self.assertTrue(annotated["basic"]["core_0"])
         self.assertTrue(annotated["solo-pro"]["ai_pricing"])
         self.assertNotIn("ai_web_search", annotated["solo-pro"])

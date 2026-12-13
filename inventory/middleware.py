@@ -172,13 +172,18 @@ class OrganizationContextMiddleware:
                 and not organization.is_internal_store
                 and not self._is_pending_checkout_exempt(request.path)
             ):
-                from inventory.models import Subscription, SubscriptionStatus
+                from inventory.models import OrganizationApprovalStatus, Subscription, SubscriptionStatus
                 from inventory.permissions import is_platform_admin
 
-                if not is_platform_admin(user) and Subscription.objects.filter(
-                    organization=organization,
-                    status=SubscriptionStatus.PENDING_CHECKOUT,
-                ).exists():
+                if (
+                    organization.is_active
+                    and organization.approval_status == OrganizationApprovalStatus.APPROVED
+                    and not is_platform_admin(user)
+                    and Subscription.objects.filter(
+                        organization=organization,
+                        status=SubscriptionStatus.PENDING_CHECKOUT,
+                    ).exists()
+                ):
                     subscribe_url = reverse("inventory:billing_subscribe")
                     if self._is_api_or_json_request(request):
                         return JsonResponse(

@@ -204,6 +204,7 @@ jobs:
             tests.test_keyword_stage1_policy \
             tests.test_plan_toggles_and_landing_copy \
             tests.test_subscriber_feedback \
+            tests.test_stripe_billing \
             tests.test_deployment_safety
 
   docker-build-and-smoke-test:
@@ -615,7 +616,7 @@ jobs:
             exit 1
           fi
 
-          for protected_saas in /dashboard/ /intake/ /account/ /platform-admin/ /platform-admin/plans/ /platform-admin/feedback/; do
+          for protected_saas in /dashboard/ /intake/ /account/ /billing/subscribe/ /platform-admin/ /platform-admin/plans/ /platform-admin/feedback/ /platform-admin/billing-lab/; do
             STATUS_PROT=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:8001${protected_saas}")
             if [ "$STATUS_PROT" -eq 302 ]; then
               echo "PASS: Protected SaaS route ${protected_saas} requires authentication (HTTP 302)."

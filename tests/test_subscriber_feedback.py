@@ -195,7 +195,7 @@ class SubscriberFeedbackIntegrationTests(TestCase):
         self.assertEqual(fb.category, FeedbackCategory.FRICTION)
         self.assertEqual(fb.status, FeedbackStatus.OPEN)
         self.assertEqual(fb.user_role, OrganizationRole.OWNER)
-        self.assertEqual(fb.plan_code, "free-trial")
+        self.assertEqual(fb.plan_code, "basic")
         self.assertEqual(fb.page_url, "/intake/?step=photos")
         self.assertEqual(fb.viewport, "360x800")
         self.assertEqual(fb.submitter_email, "fb_owner@shop.es")

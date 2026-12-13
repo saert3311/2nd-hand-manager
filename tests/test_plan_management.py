@@ -61,14 +61,18 @@ class PlanManagementTests(TestCase):
         get_or_create_subscription(cls.saas_org)
 
     def test_seeded_phased_rollout_defaults_and_non_clobbering_seed(self):
+        basic = Plan.objects.get(code="basic")
         free_trial = Plan.objects.get(code="free-trial")
         solo_pro = Plan.objects.get(code="solo-pro")
         shop_team = Plan.objects.get(code="shop-team")
         unlimited = Plan.objects.get(code="unlimited")
 
+        self.assertTrue(basic.is_active)
+        self.assertTrue(basic.is_public)
+        self.assertTrue(basic.is_default)
         self.assertTrue(free_trial.is_active)
-        self.assertTrue(free_trial.is_public)
-        self.assertTrue(free_trial.is_default)
+        self.assertFalse(free_trial.is_public)
+        self.assertFalse(free_trial.is_default)
 
         self.assertFalse(solo_pro.is_active)
         self.assertFalse(solo_pro.is_public)
@@ -80,16 +84,16 @@ class PlanManagementTests(TestCase):
         self.assertTrue(unlimited.is_unlimited)
 
         # Modify a canonical plan at runtime and ensure plain seed_default_plans preserves edits
-        free_trial.monthly_ai_credits = 150
-        free_trial.save(update_fields=["monthly_ai_credits"])
+        basic.monthly_ai_credits = 150
+        basic.save(update_fields=["monthly_ai_credits"])
         seed_default_plans()
-        free_trial.refresh_from_db()
-        self.assertEqual(free_trial.monthly_ai_credits, 150)
+        basic.refresh_from_db()
+        self.assertEqual(basic.monthly_ai_credits, 150)
 
         # Explicit --reset restores shipped defaults
         call_command("seed_saas_plans", reset=True, stdout=StringIO())
-        free_trial.refresh_from_db()
-        self.assertEqual(free_trial.monthly_ai_credits, 100)
+        basic.refresh_from_db()
+        self.assertEqual(basic.monthly_ai_credits, 100)
 
     def test_get_default_plan_honors_active_is_default_first(self):
         solo_pro = Plan.objects.get(code="solo-pro")
@@ -240,9 +244,11 @@ class PlanManagementTests(TestCase):
         self.assertEqual(cloned2.code, "vip-beta-copy-2")
 
     def test_disable_plan_force_migration_credits_and_default_promotion(self):
-        free_trial = Plan.objects.get(code="free-trial")
+        basic = Plan.objects.get(code="basic")
         solo_pro = Plan.objects.get(code="solo-pro")
         shop_team = Plan.objects.get(code="shop-team")
+        free_trial = Plan.objects.get(code="free-trial")
+        set_plan_active(free_trial, active=False)
         set_plan_active(solo_pro, active=True)
 
         self.client.force_login(self.superadmin)
@@ -257,24 +263,24 @@ class PlanManagementTests(TestCase):
         shop_team.refresh_from_db()
         self.assertFalse(shop_team.is_active)
 
-        # Attempting to disable free-trial (1 subscriber) without target_plan fails safely
+        # Attempting to disable basic (1 subscriber) without target_plan fails safely
         resp_missing_target = self.client.post(
-            reverse("inventory:platform_admin_plan_toggle_active", kwargs={"plan_id": free_trial.pk}),
+            reverse("inventory:platform_admin_plan_toggle_active", kwargs={"plan_id": basic.pk}),
             {"action": "disable"},
         )
         self.assertRedirects(resp_missing_target, reverse("inventory:platform_admin_plans"))
-        free_trial.refresh_from_db()
-        self.assertTrue(free_trial.is_active)
+        basic.refresh_from_db()
+        self.assertTrue(basic.is_active)
 
         # Invalid/inactive/unlimited/self migration targets also blocked
         unlimited = Plan.objects.get(code="unlimited")
-        for bad_target in (free_trial.pk, shop_team.pk, unlimited.pk):
+        for bad_target in (basic.pk, shop_team.pk, unlimited.pk):
             self.client.post(
-                reverse("inventory:platform_admin_plan_toggle_active", kwargs={"plan_id": free_trial.pk}),
+                reverse("inventory:platform_admin_plan_toggle_active", kwargs={"plan_id": basic.pk}),
                 {"action": "disable", "target_plan_id": str(bad_target)},
             )
-            free_trial.refresh_from_db()
-            self.assertTrue(free_trial.is_active)
+            basic.refresh_from_db()
+            self.assertTrue(basic.is_active)
 
         # Valid target without sync_credits preserves current credit balance and promotes default
         sub = Subscription.objects.get(organization=self.saas_org)
@@ -282,17 +288,17 @@ class PlanManagementTests(TestCase):
         sub.save(update_fields=["ai_credits_balance"])
 
         ok_resp = self.client.post(
-            reverse("inventory:platform_admin_plan_toggle_active", kwargs={"plan_id": free_trial.pk}),
+            reverse("inventory:platform_admin_plan_toggle_active", kwargs={"plan_id": basic.pk}),
             {"action": "disable", "target_plan_id": str(solo_pro.pk)},
         )
         self.assertRedirects(ok_resp, reverse("inventory:platform_admin_plans"))
-        free_trial.refresh_from_db()
+        basic.refresh_from_db()
         solo_pro.refresh_from_db()
         sub.refresh_from_db()
 
-        self.assertFalse(free_trial.is_active)
-        self.assertFalse(free_trial.is_public)
-        self.assertFalse(free_trial.is_default)
+        self.assertFalse(basic.is_active)
+        self.assertFalse(basic.is_public)
+        self.assertFalse(basic.is_default)
         self.assertTrue(solo_pro.is_default)
         self.assertEqual(sub.plan_id, solo_pro.pk)
         self.assertEqual(sub.ai_credits_balance, 77)
@@ -300,20 +306,20 @@ class PlanManagementTests(TestCase):
 
         # Guardrail: solo_pro is now last active non-unlimited plan -> cannot be disabled
         with self.assertRaises(PlanValidationError):
-            set_plan_active(solo_pro, active=False, target_plan=free_trial)
+            set_plan_active(solo_pro, active=False, target_plan=basic)
 
-        # Re-enable free-trial and test force-migration WITH sync_credits=1
-        set_plan_active(free_trial, active=True)
+        # Re-enable basic and test force-migration WITH sync_credits=1
+        set_plan_active(basic, active=True)
         resp_sync = self.client.post(
             reverse("inventory:platform_admin_plan_toggle_active", kwargs={"plan_id": solo_pro.pk}),
-            {"action": "disable", "target_plan_id": str(free_trial.pk), "sync_credits": "1"},
+            {"action": "disable", "target_plan_id": str(basic.pk), "sync_credits": "1"},
         )
         self.assertRedirects(resp_sync, reverse("inventory:platform_admin_plans"))
         sub.refresh_from_db()
-        free_trial.refresh_from_db()
-        self.assertEqual(sub.plan_id, free_trial.pk)
+        basic.refresh_from_db()
+        self.assertEqual(sub.plan_id, basic.pk)
         self.assertEqual(sub.ai_credits_balance, 100)
-        self.assertTrue(free_trial.is_default)
+        self.assertTrue(basic.is_default)
         self.assertTrue(
             AICreditLedger.objects.filter(
                 organization=self.saas_org,
@@ -352,18 +358,18 @@ class PlanManagementTests(TestCase):
         self.assertNotContains(resp_en, "Solo Pro")
         self.assertNotContains(resp_en, "Shop &amp; Team")
 
-        # Edit free-trial copy & caps -> reflected immediately on ES landing
-        free_trial = Plan.objects.get(code="free-trial")
-        free_trial.name_es = "Plan Inicial Rápido"
-        free_trial.description_es = "Empieza gratis con catálogo real."
-        free_trial.max_active_products = 60
-        free_trial.monthly_ai_credits = 140
-        free_trial.save()
+        # Edit basic copy & caps -> reflected immediately on ES landing
+        basic_plan = Plan.objects.get(code="basic")
+        basic_plan.name_es = "Plan Inicial Rápido"
+        basic_plan.description_es = "Empieza con catálogo real."
+        basic_plan.max_active_products = 60
+        basic_plan.monthly_ai_credits = 140
+        basic_plan.save()
 
         resp_es = self.client.get("/", HTTP_ACCEPT_LANGUAGE="es")
         self.assertEqual(resp_es.status_code, 200)
         self.assertContains(resp_es, "Plan Inicial Rápido")
-        self.assertContains(resp_es, "Empieza gratis con catálogo real.")
+        self.assertContains(resp_es, "Empieza con catálogo real.")
         self.assertContains(resp_es, "60")
         self.assertContains(resp_es, "~70")
         self.assertContains(resp_es, "Hasta ~70 anuncios con IA / mes")
@@ -388,7 +394,7 @@ class PlanManagementTests(TestCase):
         self.assertContains(resp_public, "Solo Pro")
 
     def test_non_default_disable_zero_sub_default_promotion_and_downward_multi_tenant_sync(self):
-        free_trial = Plan.objects.get(code="free-trial")
+        basic = Plan.objects.get(code="basic")
         solo_pro = Plan.objects.get(code="solo-pro")
         shop_team = Plan.objects.get(code="shop-team")
         set_plan_active(solo_pro, active=True)
@@ -406,7 +412,7 @@ class PlanManagementTests(TestCase):
         sub2.ai_credits_balance = 800
         sub2.save(update_fields=["plan", "ai_credits_balance"])
 
-        # Disabling non-default subscribed plan (shop-team -> solo-pro) preserves free-trial as is_default=True
+        # Disabling non-default subscribed plan (shop-team -> solo-pro) preserves basic as is_default=True
         res_non_default = set_plan_active(
             shop_team,
             active=False,
@@ -414,14 +420,14 @@ class PlanManagementTests(TestCase):
             sync_credits=True,
             acting_user=self.superadmin,
         )
-        free_trial.refresh_from_db()
+        basic.refresh_from_db()
         solo_pro.refresh_from_db()
         sub1.refresh_from_db()
         sub2.refresh_from_db()
 
         self.assertEqual(res_non_default["migrated_count"], 2)
         self.assertIsNone(res_non_default["new_default_plan"])
-        self.assertTrue(free_trial.is_default)
+        self.assertTrue(basic.is_default)
         self.assertFalse(solo_pro.is_default)
         self.assertEqual(sub1.plan_id, solo_pro.pk)
         self.assertEqual(sub2.plan_id, solo_pro.pk)
@@ -436,15 +442,15 @@ class PlanManagementTests(TestCase):
             ).exists()
         )
 
-        # Disabling current is_default=True plan (free-trial) with 0 subscribers auto-promotes solo-pro
-        self.assertEqual(free_trial.subscriptions.count(), 0)
-        res_zero_sub_default = set_plan_active(free_trial, active=False)
-        free_trial.refresh_from_db()
+        # Disabling current is_default=True plan (basic) with 0 subscribers auto-promotes solo-pro
+        self.assertEqual(basic.subscriptions.count(), 0)
+        res_zero_sub_default = set_plan_active(basic, active=False)
+        basic.refresh_from_db()
         solo_pro.refresh_from_db()
         self.assertEqual(res_zero_sub_default["migrated_count"], 0)
         self.assertEqual(res_zero_sub_default["new_default_plan"].pk, solo_pro.pk)
-        self.assertFalse(free_trial.is_active)
-        self.assertFalse(free_trial.is_default)
+        self.assertFalse(basic.is_active)
+        self.assertFalse(basic.is_default)
         self.assertTrue(solo_pro.is_default)
 
     @override_settings(
@@ -527,8 +533,8 @@ class PlanManagementTests(TestCase):
         )
 
         # Default plan with 0 products & 0 credits renders "0", NOT "50" / "100", on landing page
-        free_trial = Plan.objects.get(code="free-trial")
-        set_plan_public(free_trial, public=False)
+        basic = Plan.objects.get(code="basic")
+        set_plan_public(basic, public=False)
         set_plan_public(zero_plan, public=False)
         self.client.logout()
 
