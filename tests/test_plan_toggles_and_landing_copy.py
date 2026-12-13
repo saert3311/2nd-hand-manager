@@ -378,49 +378,64 @@ class PlanTogglesAndLandingCopyTests(TestCase):
         self.assertEqual(resp_en.status_code, 200)
         html_en = resp_en.content.decode("utf-8")
 
-        self.assertIn("Basic", html_en)
-        self.assertIn("Business Plan", html_en)
+        self.assertIn("Essential", html_en)
+        self.assertNotIn("Pro Plan", html_en)
+        self.assertNotIn("Business Plan", html_en)
         self.assertNotIn("Team Plan", html_en)
-        self.assertIn("Pro and Business", html_en)
-        self.assertNotIn("Pro and Team", html_en)
         self.assertNotIn("1-tap", html_en.lower())
         self.assertNotIn("one tap", html_en.lower())
         self.assertIn("Ready to copy and paste into any Marketplace", html_en)
         self.assertIn("Zero automated bots, zero risk of account blocks", html_en)
-
-        # Pro preview card omits Web Push Notifications; Business highlights it
-        pro_block = html_en[html_en.index("Pro Plan") : html_en.index("Business Plan")]
-        business_block = html_en[html_en.index("Business Plan") :]
-        self.assertNotIn("Not included:", pro_block)
-        self.assertNotIn("Web Push Notifications", pro_block)
-        self.assertRegex(business_block, r"Included:</span>\s*<span[^>]*>Web Push Notifications</span>")
-
-        # Neither new backend toggle leaks onto public landing plan cards
         self.assertNotIn("Initial Policy Clause Check", html_en)
         self.assertNotIn("Product Lifecycle Log", html_en)
-        pro_keys = {r["key"]: r["enabled"] for r in resp_en.context["preview_pro_feature_rows"]}
-        biz_keys = {r["key"]: r["enabled"] for r in resp_en.context["preview_team_feature_rows"]}
-        self.assertNotIn("push_notifications", pro_keys)
-        self.assertTrue(biz_keys["push_notifications"])
-        self.assertNotIn("initial_policy_check", pro_keys)
-        self.assertNotIn("product_audit_log", pro_keys)
-        self.assertNotIn("initial_policy_check", biz_keys)
-        self.assertNotIn("product_audit_log", biz_keys)
 
         # Spanish landing parity
         resp_es = self.client.get("/", HTTP_ACCEPT_LANGUAGE="es")
         self.assertEqual(resp_es.status_code, 200)
         html_es = resp_es.content.decode("utf-8")
-        self.assertIn("Básico", html_es)
-        self.assertIn("Plan Negocios", html_es)
+        self.assertIn("Esencial", html_es)
+        self.assertNotIn("Plan Pro", html_es)
+        self.assertNotIn("Plan Negocios", html_es)
         self.assertNotIn("Plan Equipo", html_es)
-        self.assertIn("Pro y Negocios", html_es)
         self.assertNotIn("un toque", html_es.lower())
         self.assertNotIn("1 toque", html_es.lower())
         self.assertIn("Listo para copiar y pegar en tu Marketplace favorito", html_es)
         self.assertIn("Sin bots automáticos, sin riesgo de bloqueos", html_es)
         self.assertNotIn("Comprobación inicial de cláusulas", html_es)
         self.assertNotIn("Historial de cambios del producto", html_es)
+
+        # When Pro & Business DB plans are published, Business renders Web Push while internal backend toggles stay hidden
+        from inventory.services.plan_service import set_plan_active, set_plan_public
+
+        set_plan_active(self.pro_plan, active=True)
+        set_plan_public(self.pro_plan, public=True)
+        set_plan_active(self.business_plan, active=True)
+        set_plan_public(self.business_plan, public=True)
+        try:
+            multi_en = self.client.get("/", HTTP_ACCEPT_LANGUAGE="en")
+            multi_html = multi_en.content.decode("utf-8")
+            self.assertIn("Business", multi_html)
+            self.assertNotIn("Initial Policy Clause Check", multi_html)
+            self.assertNotIn("Product Lifecycle Log", multi_html)
+            pro_db_keys = {
+                r["key"]: r["enabled"]
+                for r in next(p for p in multi_en.context["plans"] if p.code == "solo-pro").feature_rows
+            }
+            biz_db_keys = {
+                r["key"]: r["enabled"]
+                for r in next(p for p in multi_en.context["plans"] if p.code == "shop-team").feature_rows
+            }
+            self.assertNotIn("push_notifications", pro_db_keys)
+            self.assertTrue(biz_db_keys["push_notifications"])
+            self.assertNotIn("initial_policy_check", pro_db_keys)
+            self.assertNotIn("product_audit_log", pro_db_keys)
+            self.assertNotIn("initial_policy_check", biz_db_keys)
+            self.assertNotIn("product_audit_log", biz_db_keys)
+        finally:
+            set_plan_public(self.business_plan, public=False)
+            set_plan_active(self.business_plan, active=False)
+            set_plan_public(self.pro_plan, public=False)
+            set_plan_active(self.pro_plan, active=False)
 
     def test_migration_0046_rename_basic_plan_copy_idempotency(self):
         mig_0046 = import_module("inventory.migrations.0046_rename_basic_plan_copy")

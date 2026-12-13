@@ -527,26 +527,27 @@ jobs:
 
           RESPONSE_SAAS=$(curl -sS -L http://127.0.0.1:8001/)
           if echo "$RESPONSE_SAAS" | grep -q 'id="planes"' && \
+             echo "$RESPONSE_SAAS" | grep -q 'id="basicPlanCard"' && \
              echo "$RESPONSE_SAAS" | grep -q 'id="ctaStartTrial"' && \
-             echo "$RESPONSE_SAAS" | grep -q "Prueba de 14 días en Básico" && \
+             echo "$RESPONSE_SAAS" | grep -q "Controla tu inventario, crea anuncios con IA de verdad" && \
+             echo "$RESPONSE_SAAS" | grep -q "Prueba de 14 días en Esencial" && \
              echo "$RESPONSE_SAAS" | grep -q "anuncios con IA" && \
-             echo "$RESPONSE_SAAS" | grep -q "Plan Negocios" && \
              echo "$RESPONSE_SAAS" | grep -q "copiar y pegar" && \
              echo "$RESPONSE_SAAS" | grep -q "fbq('init', '123456789012345')" && \
              echo "$RESPONSE_SAAS" | grep -q "googletagmanager.com/gtm.js" && \
              echo "$RESPONSE_SAAS" | grep -q "GTM-CI000001" && \
              echo "$RESPONSE_SAAS" | grep -q "googletagmanager.com/ns.html?id=GTM-CI000001"; then
-            echo "PASS: SaaS landing sections, trial hero CTA, Business/copy-paste copy, AI listings copy, Meta Pixel, and SaaS GTM verified."
+            echo "PASS: SaaS landing sections, horizontal Essential card, trial hero CTA, copy-paste copy, AI listings copy, Meta Pixel, and SaaS GTM verified."
           else
-            echo "ERROR: Expected SaaS landing markup, trial hero CTA, Business/copy-paste copy, Meta Pixel, or SaaS GTM missing from root response."
+            echo "ERROR: Expected SaaS landing markup, horizontal Essential card, trial hero CTA, copy-paste copy, Meta Pixel, or SaaS GTM missing from root response."
             docker logs saas-smoke-test | tail -n 50
             exit 1
           fi
 
-          if ! echo "$RESPONSE_SAAS" | grep -qE 'heroPhoneMockup|volumeGrowthSection|id="preguntas"|id="registro"|Sin tarjeta|heroTabInventory|100 créditos de IA|GTM-PGBXBVXJ|googletagmanager\.com/gtag/js|footer-build-(time|sha|env)|footer-app-mode|desktop-account-mode|mobile-account-mode|WebP|Plan Equipo|un toque|1 toque|subscriberFeedbackModal'; then
-            echo "PASS: Retired landing sections, phone simulation, tabs/credit math, legacy Team/1-tap/WebP copy, storefront GTM, gtag.js, superadmin footer, and feedback modal omitted from SaaS root."
+          if ! echo "$RESPONSE_SAAS" | grep -qE 'landingSectionNav|Plan Pro|Plan Negocios|heroPhoneMockup|volumeGrowthSection|id="preguntas"|id="registro"|Sin tarjeta|heroTabInventory|100 créditos de IA|GTM-PGBXBVXJ|googletagmanager\.com/gtag/js|footer-build-(time|sha|env)|footer-app-mode|desktop-account-mode|mobile-account-mode|WebP|Plan Equipo|un toque|1 toque|subscriberFeedbackModal'; then
+            echo "PASS: Retired nav links, Pro/Business previews, phone simulation, tabs/credit math, legacy Team/1-tap/WebP copy, storefront GTM, gtag.js, superadmin footer, and feedback modal omitted from SaaS root."
           else
-            echo "ERROR: Retired landing sections, legacy UI/copy, Team/1-tap/WebP jargon, storefront GTM, gtag.js, superadmin footer, or feedback modal leaked on SaaS root response."
+            echo "ERROR: Retired nav links, Pro/Business previews, legacy UI/copy, Team/1-tap/WebP jargon, storefront GTM, gtag.js, superadmin footer, or feedback modal leaked on SaaS root response."
             exit 1
           fi
 
@@ -607,12 +608,12 @@ jobs:
           done
 
           RESPONSE_REGISTER=$(curl -sS -L http://127.0.0.1:8001/register/)
-          if echo "$RESPONSE_REGISTER" | grep -q "prueba de 14 días en Básico" && \
+          if echo "$RESPONSE_REGISTER" | grep -q "prueba de 14 días en Esencial" && \
              echo "$RESPONSE_REGISTER" | grep -q "googletagmanager.com/ns.html?id=GTM-CI000001" && \
-             ! echo "$RESPONSE_REGISTER" | grep -qiE "id_monthly_volume_tier|gratis"; then
-            echo "PASS: SaaS /register/ renders 14-day Basic trial copy, GTM container, and omits volume tier and free copy."
+             ! echo "$RESPONSE_REGISTER" | grep -qiE "id_monthly_volume_tier|id_workspace_name|Correo Profesional|gratis"; then
+            echo "PASS: SaaS /register/ renders 14-day Essential trial copy, GTM container, and omits volume tier, store name, work email label, and free copy."
           else
-            echo "ERROR: SaaS /register/ missing expected 14-day Basic trial copy / GTM container or leaked retired fields/copy."
+            echo "ERROR: SaaS /register/ missing expected 14-day Essential trial copy / GTM container or leaked retired fields/copy."
             exit 1
           fi
 

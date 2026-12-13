@@ -9255,3 +9255,33 @@ msgstr ""
 "__STRIPE_COUNT__ espacio(s) en este plan tienen suscripciones activas en "
 "Stripe. La deshabilitación está bloqueada salvo que confirmes desvincular la"
 " facturación de Stripe."
+
+msgid ""
+"Snap your items from your phone, let AI turn photos and brief notes into "
+"complete, ready-to-publish listings, and launch whenever you want."
+msgstr ""
+"Fotografía tus artículos desde el móvil, deja que la IA convierta fotos y "
+"notas breves en anuncios completos listos para publicar y lánzalos cuando tú"
+" quieras."
+
+msgid "One clear plan for professional resale"
+msgstr "Un plan claro para vender en serio"
+
+msgid "What is included"
+msgstr "Qué incluye"
+
+msgid "14-day trial on Essential · Card required · Cancel anytime"
+msgstr ""
+"Prueba de 14 días en Esencial · Tarjeta requerida · Cancela cuando quieras"
+
+msgid "Start with a 14-day trial on Essential. Card required, cancel anytime."
+msgstr ""
+"Empieza con 14 días de prueba en Esencial. Tarjeta requerida, cancela cuando"
+" quieras."
+
+msgid ""
+"Start with a 14-day trial on Essential. Upgrade to paid plans anytime "
+"without a trial."
+msgstr ""
+"Empieza con 14 días de prueba en Esencial. Cambia a planes de pago en "
+"cualquier momento sin prueba."

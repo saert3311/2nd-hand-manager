@@ -45,7 +45,7 @@ def seed_basic_and_grandfather_free_trial(apps, schema_editor):
         if legacy.display_order != 85:
             legacy.display_order = 85
             update_fields.append("display_order")
-        if legacy.monthly_price_eur == Decimal("0.00") and legacy.name in ("Free Trial", "Basic"):
+        if legacy.monthly_price_eur == Decimal("0.00") and legacy.name in ("Free Trial", "Basic", "Essential"):
             legacy.name = "Legacy Free Trial"
             legacy.name_es = "Prueba Gratis (Legacy)"
             update_fields.extend(["name", "name_es"])
@@ -55,8 +55,8 @@ def seed_basic_and_grandfather_free_trial(apps, schema_editor):
     basic_plan, created = Plan.objects.get_or_create(
         code="basic",
         defaults={
-            "name": "Basic",
-            "name_es": "Básico",
+            "name": "Essential",
+            "name_es": "Esencial",
             "description": (
                 "Essential workspace with 50 active products and up to ~50 AI listings per month. "
                 "Includes a 14-day trial with card required."
@@ -97,7 +97,7 @@ def seed_basic_and_grandfather_free_trial(apps, schema_editor):
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('inventory', '0046_rename_basic_plan_copy'),
+        ('inventory', '0047_rename_essential_plan'),
     ]
 
     operations = [

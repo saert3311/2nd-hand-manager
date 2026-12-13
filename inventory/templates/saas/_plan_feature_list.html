@@ -1,5 +1,5 @@
 {% load i18n %}
-<ul class="mt-4 pt-4 border-t border-slate-200 space-y-2.5 text-sm">
+<ul class="{% if horizontal %}mt-4 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-sm{% else %}mt-4 pt-4 border-t border-slate-200 space-y-2.5 text-sm{% endif %}">
   {% for row in feature_rows %}
   <li class="flex items-start gap-2.5 min-w-0">
     <span class="text-[#0A7B79] font-bold shrink-0" aria-hidden="true">✓</span>

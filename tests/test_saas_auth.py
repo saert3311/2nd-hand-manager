@@ -279,12 +279,16 @@ class SaaSAuthAndRoutingTests(TestCase):
         self.assertEqual(landing_es.status_code, 200)
         self.assertContains(
             landing_es,
-            "Convierte fotos de inventario en anuncios listos para publicar.",
+            "Controla tu inventario, crea anuncios con IA de verdad y vende en Marketplaces sin bots ni bloqueos.",
         )
         self.assertContains(landing_es, "De tu móvil a Marketplaces en tres pasos")
-        self.assertContains(landing_es, "Prueba de 14 días en Básico · Tarjeta requerida · Cancela cuando quieras")
-        self.assertContains(landing_es, "Planes diseñados para operaciones profesionales de reventa")
+        self.assertContains(landing_es, "Prueba de 14 días en Esencial · Tarjeta requerida · Cancela cuando quieras")
+        self.assertContains(landing_es, "Un plan claro para vender en serio")
         self.assertContains(landing_es, "Empezar prueba de 14 días")
+        self.assertContains(landing_es, 'id="basicPlanCard"')
+        self.assertNotContains(landing_es, 'id="landingSectionNav"')
+        self.assertNotContains(landing_es, "Plan Pro")
+        self.assertNotContains(landing_es, "Plan Negocios")
         self.assertNotContains(landing_es, "heroPhoneMockup")
         self.assertNotContains(landing_es, "volumeGrowthSection")
         self.assertNotContains(landing_es, 'id="preguntas"')
@@ -306,7 +310,9 @@ class SaaSAuthAndRoutingTests(TestCase):
             HTTP_ACCEPT_LANGUAGE="es",
         )
         self.assertEqual(invalid_resp.status_code, 200)
-        self.assertContains(invalid_resp, "Empieza tu prueba de 14 días en Básico")
+        self.assertContains(invalid_resp, "Empieza tu prueba de 14 días en Esencial")
+        self.assertNotContains(invalid_resp, 'id="id_workspace_name"')
+        self.assertNotContains(invalid_resp, "Correo Profesional")
         self.assertContains(invalid_resp, "Marta Reventa")
 
         ok_resp = self.client.post(
@@ -524,9 +530,12 @@ class SaaSLandingRevampAndLegalTests(TestCase):
         # Core simplified structure & trial positioning present in ES
         self.assertContains(resp_es, "50 productos activos")
         self.assertContains(resp_es, "Hasta ~50 anuncios con IA / mes")
-        self.assertContains(resp_es, "Precio de lanzamiento próximamente")
-        self.assertContains(resp_es, "Pago directo · Sin prueba")
         self.assertContains(resp_es, "Prueba de 14 días · Tarjeta requerida")
+        self.assertContains(resp_es, "Qué incluye")
+        self.assertContains(resp_es, 'id="basicPlanCard"')
+        self.assertNotContains(resp_es, 'id="landingSectionNav"')
+        self.assertNotContains(resp_es, "Plan Pro")
+        self.assertNotContains(resp_es, "Plan Negocios")
         self.assertContains(resp_es, 'href="/privacy/"')
         self.assertContains(resp_es, 'href="/terms/"')
         self.assertContains(resp_es, "soporte@rapidopack.es")
@@ -534,23 +543,20 @@ class SaaSLandingRevampAndLegalTests(TestCase):
 
         resp_en = self.client.get("/", HTTP_ACCEPT_LANGUAGE="en")
         self.assertEqual(resp_en.status_code, 200)
-        self.assertContains(resp_en, "Turn item photos into ready-to-sell Marketplace listings.")
-        self.assertContains(resp_en, "14-day trial on Basic · Card required · Cancel anytime")
-        self.assertContains(resp_en, "Paid upfront · No trial")
-        self.assertContains(resp_en, "Launch pricing announced soon")
+        self.assertContains(
+            resp_en,
+            "Control your inventory, create real AI listings, and sell on Marketplaces without bots or account blocks.",
+        )
+        self.assertContains(resp_en, "14-day trial on Essential · Card required · Cancel anytime")
         self.assertContains(resp_en, "Privacy Policy")
         self.assertContains(resp_en, "Terms of Service")
-        self.assertContains(resp_en, 'id="landingSectionNav"')
+        self.assertNotContains(resp_en, 'id="landingSectionNav"')
         for section_id in ("como-funciona", "planes"):
-            self.assertContains(resp_en, f'data-scrollspy-link="{section_id}"')
             self.assertContains(resp_en, f'id="{section_id}"')
         for removed_id in ("volumeGrowthSection", "preguntas"):
-            self.assertNotContains(resp_en, f'data-scrollspy-link="{removed_id}"')
             self.assertNotContains(resp_en, f'id="{removed_id}"')
-        self.assertContains(resp_es, "Cómo funciona")
-        self.assertContains(resp_es, "Planes")
 
-        # When all public plans are hidden, the Plans nav link is omitted (no dead anchor)
+        # When all public plans are hidden, the #planes section and #basicPlanCard are omitted
         from inventory.models import Plan
         from inventory.services.plan_service import set_plan_public
 
@@ -559,8 +565,8 @@ class SaaSLandingRevampAndLegalTests(TestCase):
         try:
             resp_no_plans = self.client.get("/", HTTP_ACCEPT_LANGUAGE="es")
             self.assertEqual(resp_no_plans.status_code, 200)
-            self.assertNotContains(resp_no_plans, 'data-scrollspy-link="planes"')
-            self.assertContains(resp_no_plans, 'data-scrollspy-link="como-funciona"')
+            self.assertNotContains(resp_no_plans, 'id="planes"')
+            self.assertNotContains(resp_no_plans, 'id="basicPlanCard"')
         finally:
             set_plan_public(basic, public=True)
 
@@ -617,8 +623,6 @@ class SaaSLandingRevampAndLegalTests(TestCase):
         from inventory.services.plan_service import set_plan_active, set_plan_public
         from inventory.views_saas import (
             BASE_CORE_FEATURE_LABELS,
-            PREVIEW_BUSINESS_HIGHLIGHT_FLAGS,
-            PREVIEW_PRO_ENABLED_FLAGS,
             _build_capacity_rows,
             _build_plan_feature_rows,
         )
@@ -652,45 +656,39 @@ class SaaSLandingRevampAndLegalTests(TestCase):
                 "Team & Assistant Seats",
             )
 
-        # 1. Launch mode (1 public Basic plan + Pro & Business preview cards): concise included-only bullets
+        # 1. Launch mode (single horizontal Essential plan, no Pro/Business preview cards): concise included-only bullets
         resp_en = self.client.get("/", HTTP_ACCEPT_LANGUAGE="en")
         self.assertEqual(resp_en.status_code, 200)
         plans = resp_en.context["plans"]
         self.assertEqual(len(plans), 1)
-        self.assertEqual(plans[0].display_name, "Basic")
+        self.assertEqual(plans[0].display_name, "Essential")
+        self.assertNotIn("preview_pro_feature_rows", resp_en.context)
+        self.assertNotIn("preview_team_feature_rows", resp_en.context)
         assert_included_only_rows(plans[0].feature_rows)
-        assert_included_only_rows(resp_en.context["preview_pro_feature_rows"])
-        assert_included_only_rows(resp_en.context["preview_team_feature_rows"])
         self.assertEqual(len(plans[0].feature_rows), 5)
-        self.assertEqual(
-            [r["key"] for r in resp_en.context["preview_pro_feature_rows"][2:]],
-            [k for k in ("ai_pricing", "ai_policy_analyzer", "marketplace_sync") if k in PREVIEW_PRO_ENABLED_FLAGS],
-        )
-        self.assertEqual(
-            {r["key"] for r in resp_en.context["preview_team_feature_rows"][2:]},
-            set(PREVIEW_BUSINESS_HIGHLIGHT_FLAGS),
-        )
         self.assertEqual(plans[0].feature_rows[0]["label"], "50 active products")
         self.assertEqual(plans[0].feature_rows[1]["label"], "Up to ~50 AI listings / month")
 
+        self.assertContains(resp_en, 'id="basicPlanCard"')
         self.assertContains(resp_en, "Included:")
         self.assertNotContains(resp_en, "Not included:")
         self.assertNotContains(resp_en, "✕")
-        self.assertContains(resp_en, "Higher active product capacity")
-        self.assertContains(resp_en, "High-volume shop catalog capacity")
+        self.assertNotContains(resp_en, "Pro Plan")
+        self.assertNotContains(resp_en, "Business Plan")
         self.assertContains(
             resp_en,
-            "AI listing copy and structured stock control for professional resellers. Copy, paste, and sell without bots or account blocks.",
+            "Snap your items from your phone, let AI turn photos and brief notes into complete, ready-to-publish listings, and launch whenever you want.",
         )
-        self.assertContains(resp_en, "14-day trial on Basic · Card required · Cancel anytime")
+        self.assertContains(resp_en, "14-day trial on Essential · Card required · Cancel anytime")
         self.assertContains(resp_en, "Zero automated bots, zero risk of account blocks")
 
         resp_es = self.client.get("/", HTTP_ACCEPT_LANGUAGE="es")
         self.assertEqual(resp_es.status_code, 200)
-        self.assertContains(resp_es, "Básico")
+        self.assertContains(resp_es, "Esencial")
         self.assertContains(resp_es, "Incluido:")
         self.assertNotContains(resp_es, "No incluido:")
-        self.assertContains(resp_es, "Mayor capacidad de productos activos")
+        self.assertNotContains(resp_es, "Plan Pro")
+        self.assertNotContains(resp_es, "Plan Negocios")
         self.assertContains(resp_es, "Sin bots automáticos, sin riesgo de bloqueos")
 
         # 2. Multi-plan mode (public_plan_count >= 2): DB plans render included-only bullets & seat counts
@@ -739,10 +737,10 @@ class SaaSLandingRevampAndLegalTests(TestCase):
             set_plan_active(pro_plan, active=False)
 
         reg_en = self.client.get(reverse("inventory:register"), HTTP_ACCEPT_LANGUAGE="en")
-        self.assertContains(reg_en, "Start your 14-day Basic trial (9.90 €/mo + 21% IVA after trial). Card required · Cancel anytime.")
+        self.assertContains(reg_en, "Start your 14-day Essential trial (9.90 €/mo + 21% IVA after trial). Card required · Cancel anytime.")
         self.assertNotContains(reg_en, "free")
         reg_es = self.client.get(reverse("inventory:register"), HTTP_ACCEPT_LANGUAGE="es")
-        self.assertContains(reg_es, "Empieza tu prueba de 14 días en Básico (9,90 €/mes + 21% IVA después). Tarjeta requerida · Cancela cuando quieras.")
+        self.assertContains(reg_es, "Empieza tu prueba de 14 días en Esencial (9,90 €/mes + 21% IVA después). Tarjeta requerida · Cancela cuando quieras.")
         self.assertNotContains(reg_es, "gratis")
 
 

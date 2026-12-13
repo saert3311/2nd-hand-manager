@@ -91,7 +91,9 @@ class StripeBillingWave1Tests(TestCase):
             default_credits=0,
         )
 
-    def test_migration_0047_seeds_basic_and_grandfathers_free_trial(self):
+    def test_migration_0048_seeds_essential_and_grandfathers_free_trial(self):
+        self.assertEqual(self.basic.name, "Essential")
+        self.assertEqual(self.basic.name_es, "Esencial")
         self.assertTrue(self.basic.is_default)
         self.assertTrue(self.basic.is_active)
         self.assertTrue(self.basic.is_public)
@@ -528,8 +530,8 @@ class StripeBillingWave1Tests(TestCase):
         edit_resp = self.client.post(
             reverse("inventory:platform_admin_plan_edit", kwargs={"plan_id": self.basic.pk}),
             {
-                "name": "Basic",
-                "name_es": "Básico",
+                "name": "Essential",
+                "name_es": "Esencial",
                 "description": self.basic.description,
                 "description_es": self.basic.description_es,
                 "monthly_price_eur": "9.90",

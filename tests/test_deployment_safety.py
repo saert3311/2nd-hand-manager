@@ -164,9 +164,11 @@ class DeploymentSafetyTests(TestCase):
             "(github.ref == 'refs/heads/master' || github.ref == 'refs/heads/staging' || startsWith(github.ref, 'refs/tags/v')) && github.event_name == 'push'",
             "type=raw,value=latest,enable=${{ github.ref == 'refs/heads/master' }}",
             "type=raw,value=staging,enable=${{ github.ref == 'refs/heads/staging' }}",
+            'id="basicPlanCard"',
             'id="ctaStartTrial"',
-            "Prueba de 14 días en Básico",
-            "prueba de 14 días en Básico",
+            "Controla tu inventario, crea anuncios con IA de verdad",
+            "Prueba de 14 días en Esencial",
+            "prueba de 14 días en Esencial",
         ]
         for snippet in required_snippets:
             self.assertIn(snippet, content, f"Missing expected CI safety gate snippet: {snippet}")
@@ -174,6 +176,7 @@ class DeploymentSafetyTests(TestCase):
         self.assertEqual(content.count("branches: [ master, main, staging ]"), 2)
         self.assertNotIn("grep -q 'id=\"heroPhoneMockup\"'", content)
         self.assertNotIn("grep -q 'id=\"registro\"'", content)
+        self.assertNotIn('grep -q "Plan Negocios"', content)
 
         dependabot_path = Path(settings.BASE_DIR) / ".github" / "dependabot.yml"
         self.assertTrue(dependabot_path.exists(), f"Missing Dependabot configuration at {dependabot_path}")
