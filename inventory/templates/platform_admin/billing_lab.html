@@ -1,0 +1,313 @@
+{% extends "inventory/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Billing Test Bench" %} — {{ SAAS_BRAND_NAME|default:"Rápido Pack" }}{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+    <div class="min-w-0">
+      <a href="{% url 'inventory:platform_admin_dashboard' %}"
+         class="text-xs sm:text-sm font-semibold text-[#0A7B79] hover:text-[#0D1B3E] inline-flex items-center gap-1 mb-1 transition-colors">
+        &larr; {% trans "Back to Platform Control Plane" %}
+      </a>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <h1 class="text-2xl sm:text-3xl font-black text-[#0D1B3E] tracking-tight break-words">
+          {% trans "Stripe Billing Test Bench" %}
+        </h1>
+        {% if stripe_config.mode == "sandbox" %}
+        <span id="stripeModeBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-[#E6F8F7] text-[#0A7B79] border border-[#12B3B0]">
+          {% trans "SANDBOX TEST MODE" %}
+        </span>
+        {% elif stripe_config.mode == "live" %}
+        <span id="stripeModeBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-900 border border-rose-300">
+          {% trans "LIVE MODE (SIMULATIONS LOCKED)" %}
+        </span>
+        {% else %}
+        <span id="stripeModeBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-slate-200 text-[#0D1B3E]">
+          {% trans "NOT CONFIGURED" %}
+        </span>
+        {% endif %}
+      </div>
+      <p class="text-sm text-[#4A5568] mt-1">
+        {% trans "Verify Stripe Price and 21% IVA Tax Rate parity, launch isolated Sandbox Checkout runs, and inspect received webhook events." %}
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2 shrink-0">
+      <a href="{% url 'inventory:platform_admin_plans' %}"
+         class="inline-flex items-center justify-center px-4 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-[#F7FAFC] text-[#0D1B3E] text-sm font-bold transition-colors">
+        {% trans "Manage Plans" %}
+      </a>
+    </div>
+  </div>
+
+  <!-- Environment Readiness Cards -->
+  <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <h2 class="text-base font-bold text-[#0D1B3E]">{% trans "Environment & Tax Readiness" %}</h2>
+      <form method="post" action="{% url 'inventory:platform_admin_billing_verify_plans' %}">
+        {% csrf_token %}
+        <button type="submit"
+                id="verifyStripeParityBtn"
+                {% if not stripe_config.is_configured %}disabled{% endif %}
+                class="px-4 py-2.5 min-h-[44px] rounded-xl bg-[#0D1B3E] hover:bg-[#162A5A] disabled:opacity-50 text-white text-xs sm:text-sm font-bold transition-colors">
+          {% trans "Verify Stripe Parity Now" %}
+        </button>
+      </form>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="rounded-xl border border-slate-200 bg-[#F7FAFC] p-3.5 min-w-0">
+        <div class="text-xs font-semibold text-[#4A5568]">STRIPE_SECRET_KEY</div>
+        <div class="mt-1 text-sm font-bold text-[#0D1B3E] font-mono break-all">
+          {% if stripe_config.has_secret_key %}{{ stripe_config.secret_key_preview }}{% else %}{% trans "Missing" %}{% endif %}
+        </div>
+      </div>
+      <div class="rounded-xl border border-slate-200 bg-[#F7FAFC] p-3.5 min-w-0">
+        <div class="text-xs font-semibold text-[#4A5568]">STRIPE_WEBHOOK_SECRET</div>
+        <div class="mt-1 text-sm font-bold {% if stripe_config.has_webhook_secret %}text-emerald-800{% else %}text-amber-800{% endif %}">
+          {% if stripe_config.has_webhook_secret %}{% trans "Configured" %}{% else %}{% trans "Missing" %}{% endif %}
+        </div>
+      </div>
+      <div class="rounded-xl border border-slate-200 bg-[#F7FAFC] p-3.5 min-w-0">
+        <div class="text-xs font-semibold text-[#4A5568]">STRIPE_IVA_TAX_RATE_ID (21%)</div>
+        <div class="mt-1 text-sm font-bold text-[#0D1B3E] font-mono break-all">
+          {% if stripe_config.has_iva_tax_rate %}{{ stripe_config.iva_tax_rate_id }}{% else %}{% trans "Missing" %}{% endif %}
+        </div>
+      </div>
+      <div class="rounded-xl border border-slate-200 bg-[#F7FAFC] p-3.5 min-w-0">
+        <div class="text-xs font-semibold text-[#4A5568]">STRIPE_PORTAL_CONFIGURATION_ID</div>
+        <div class="mt-1 text-sm font-bold text-[#0D1B3E] font-mono break-all">
+          {% if stripe_config.has_portal_configuration %}{{ stripe_config.portal_configuration_id }}{% else %}{% trans "Default Stripe Portal" %}{% endif %}
+        </div>
+      </div>
+    </div>
+
+    {% if parity_report %}
+    <div id="parityReportBox" class="rounded-xl border {% if parity_report.all_ok %}border-emerald-300 bg-emerald-50{% else %}border-amber-300 bg-amber-50{% endif %} p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-sm font-bold text-[#0D1B3E]">
+          {% trans "Live Stripe API Parity Result" %}
+        </span>
+        <span class="text-xs font-bold {% if parity_report.tax_rate.ok %}text-emerald-900{% else %}text-amber-900{% endif %}">
+          21% IVA: {{ parity_report.tax_rate.message }}
+        </span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-slate-300 text-[#0D1B3E]">
+              <th class="py-2 pr-3 font-bold">{% trans "Plan" %}</th>
+              <th class="py-2 pr-3 font-bold">{% trans "Price Check" %}</th>
+              <th class="py-2 font-bold">{% trans "Offer Coupon Check" %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in parity_report.plans %}
+            <tr class="border-b border-slate-200/80 last:border-b-0">
+              <td class="py-2 pr-3 font-semibold text-[#0D1B3E]">{{ row.name }} ({{ row.code }})</td>
+              <td class="py-2 pr-3 {% if row.price_ok %}text-emerald-900{% else %}text-rose-800{% endif %} font-medium">
+                {{ row.price_message }}
+              </td>
+              <td class="py-2 {% if row.coupon_ok %}text-emerald-900{% else %}text-rose-800{% endif %} font-medium">
+                {% if row.stripe_coupon_id %}{{ row.coupon_message }}{% else %}-{% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+  </section>
+
+  <!-- Sandbox Interactive Simulation Runner -->
+  <section id="sandboxRunnerSection" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div>
+        <h2 class="text-base font-bold text-[#0D1B3E]">{% trans "Sandbox Scratch Checkout & Portal Runner" %}</h2>
+        <p class="text-xs sm:text-sm text-[#4A5568]">
+          {% trans "Runs against an isolated scratch workspace (stripe-sandbox-lab) and is strictly locked to sk_test_ keys." %}
+        </p>
+      </div>
+      {% if sandbox_entitlements %}
+      <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-[#E6F8F7] text-[#0D1B3E] border border-[#12B3B0]/40 self-start sm:self-center">
+        {{ sandbox_entitlements.plan_name }} · {{ sandbox_entitlements.subscription_status|upper }} · {{ sandbox_entitlements.ai_credits_balance }} cr
+      </span>
+      {% endif %}
+    </div>
+
+    {% if not stripe_config.is_test_mode %}
+    <div class="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm font-semibold text-amber-950">
+      {% trans "Interactive Sandbox test buttons are locked because STRIPE_SECRET_KEY is not a Sandbox test key (sk_test_...)." %}
+    </div>
+    {% else %}
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <form method="post" action="{% url 'inventory:platform_admin_billing_test_checkout' %}" class="rounded-xl border border-slate-200 bg-[#F7FAFC] p-4 space-y-3 min-w-0">
+        {% csrf_token %}
+        <h3 class="text-sm font-bold text-[#0D1B3E]">{% trans "Launch Sandbox Checkout Session" %}</h3>
+        <div>
+          <label for="id_lab_plan_id" class="block text-xs font-semibold text-[#0D1B3E] mb-1">
+            {% trans "Select Plan" %}
+          </label>
+          <select id="id_lab_plan_id"
+                  name="plan_id"
+                  class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white text-base sm:text-sm font-semibold text-[#0D1B3E] focus:outline-none focus:ring-2 focus:ring-[#12B3B0]">
+            {% for p in plans %}
+            <option value="{{ p.pk }}">
+              {{ p.get_localized_name }} ({{ p.monthly_price_eur }} €/mo{% if p.trial_period_days > 0 %} · {{ p.trial_period_days }}d trial{% endif %})
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        <label for="id_simulate_repeat_email" class="flex items-start gap-2.5 cursor-pointer min-h-[44px]">
+          <input type="checkbox"
+                 id="id_simulate_repeat_email"
+                 name="simulate_repeat_email"
+                 value="1"
+                 class="mt-1 h-4 w-4 rounded border-slate-300 text-[#0D1B3E] focus:ring-[#12B3B0]">
+          <span class="text-xs sm:text-sm text-[#4A5568]">
+            {% trans "Simulate repeat email (skip trial and test direct payment even on Basic)" %}
+          </span>
+        </label>
+        <button type="submit"
+                id="launchSandboxCheckoutBtn"
+                class="w-full sm:w-auto px-5 py-2.5 min-h-[44px] rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] text-sm font-extrabold transition-colors">
+          {% trans "Launch Sandbox Checkout" %}
+        </button>
+      </form>
+
+      <div class="rounded-xl border border-slate-200 bg-[#F7FAFC] p-4 space-y-3 min-w-0 flex flex-col justify-between">
+        <div class="space-y-2">
+          <h3 class="text-sm font-bold text-[#0D1B3E]">{% trans "Portal, Reset & Stripe Test Cards" %}</h3>
+          <p class="text-xs text-[#4A5568] leading-relaxed">
+            {% trans "Use 4242 4242 4242 4242 for success, 4000 0000 0000 0341 for post-trial decline, or 4000 0027 6000 3184 for 3D Secure. To advance a 14-day trial in seconds, run a Stripe Dashboard Test Clock simulation or forward local events with Stripe CLI: stripe listen --forward-to localhost:8000/webhooks/stripe/" %}
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 pt-2">
+          <form method="post" action="{% url 'inventory:platform_admin_billing_test_portal' %}">
+            {% csrf_token %}
+            <button type="submit"
+                    id="launchSandboxPortalBtn"
+                    {% if not sandbox_sub or not sandbox_sub.stripe_customer_id %}disabled{% endif %}
+                    class="px-4 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-50 text-[#0D1B3E] text-xs sm:text-sm font-bold transition-colors">
+              {% trans "Open Sandbox Portal" %}
+            </button>
+          </form>
+          <form method="post" action="{% url 'inventory:platform_admin_billing_reset_sandbox' %}">
+            {% csrf_token %}
+            <button type="submit"
+                    id="resetSandboxBtn"
+                    class="px-4 py-2.5 min-h-[44px] rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-950 text-xs sm:text-sm font-bold transition-colors">
+              {% trans "Reset Scratch Workspace" %}
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </section>
+
+  <!-- Webhook Event Inspector -->
+  <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <h2 class="text-base font-bold text-[#0D1B3E]">{% trans "Webhook Event Inspector" %}</h2>
+      <form method="get" class="flex flex-wrap items-center gap-2">
+        <select name="status"
+                aria-label="{% trans 'Webhook status' %}"
+                class="px-3 py-2 min-h-[44px] rounded-xl border border-slate-300 bg-white text-base sm:text-sm text-[#0D1B3E] font-semibold">
+          <option value="all" {% if status_filter == 'all' %}selected{% endif %}>{% trans "All Statuses" %}</option>
+          {% for val, label in webhook_status_choices %}
+          <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <input type="text"
+               name="event_type"
+               value="{{ event_type_query }}"
+               placeholder="invoice.paid"
+               aria-label="{% trans 'Filter by event type' %}"
+               class="px-3 py-2 min-h-[44px] rounded-xl border border-slate-300 bg-[#F7FAFC] text-base sm:text-sm text-[#0D1B3E]">
+        <button type="submit"
+                class="px-4 py-2 min-h-[44px] rounded-xl bg-[#0D1B3E] hover:bg-[#162A5A] text-white text-xs sm:text-sm font-bold transition-colors">
+          {% trans "Filter" %}
+        </button>
+      </form>
+    </div>
+
+    {% if events_page.object_list %}
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs sm:text-sm border-collapse">
+        <thead>
+          <tr class="border-b border-slate-200 text-[#4A5568]">
+            <th class="py-2 pr-3 font-bold">{% trans "Received" %}</th>
+            <th class="py-2 pr-3 font-bold">{% trans "Event Type" %}</th>
+            <th class="py-2 pr-3 font-bold">{% trans "Status" %}</th>
+            <th class="py-2 pr-3 font-bold">{% trans "Workspace" %}</th>
+            <th class="py-2 font-bold">{% trans "Summary / Error" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for evt in events_page.object_list %}
+          <tr class="border-b border-slate-100 last:border-b-0 align-top">
+            <td class="py-2.5 pr-3 whitespace-nowrap tabular-nums text-[#4A5568]">
+              {{ evt.received_at|date:"Y-m-d H:i" }}
+            </td>
+            <td class="py-2.5 pr-3 font-mono font-semibold text-[#0D1B3E]">
+              {{ evt.event_type }}
+              <div class="text-xs text-[#4A5568]">{{ evt.event_id }}</div>
+            </td>
+            <td class="py-2.5 pr-3 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-full text-xs font-bold {% if evt.status == 'processed' %}bg-emerald-100 text-emerald-900{% elif evt.status == 'failed' %}bg-rose-100 text-rose-900{% else %}bg-slate-200 text-[#0D1B3E]{% endif %}">
+                {{ evt.get_status_display }}
+              </span>
+            </td>
+            <td class="py-2.5 pr-3 text-[#0D1B3E]">
+              {% if evt.organization %}
+              <a href="{% url 'inventory:platform_admin_org_detail' org_id=evt.organization_id %}" class="font-semibold text-[#0A7B79] hover:underline">
+                {{ evt.organization.name }}
+              </a>
+              {% else %}
+              <span class="text-[#4A5568]">-</span>
+              {% endif %}
+            </td>
+            <td class="py-2.5 font-mono text-xs text-[#4A5568] break-all">
+              {% if evt.error_message %}
+              <span class="text-rose-700 font-semibold">{{ evt.error_message }}</span>
+              {% else %}
+              {{ evt.payload_summary }}
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if events_page.has_other_pages %}
+    <div class="flex items-center justify-between pt-2 text-xs sm:text-sm">
+      <span class="text-[#4A5568] tabular-nums">
+        {% blocktrans with num=events_page.number total=events_page.paginator.num_pages %}Page {{ num }} of {{ total }}{% endblocktrans %}
+      </span>
+      <div class="flex items-center gap-2">
+        {% if events_page.has_previous %}
+        <a href="?status={{ status_filter }}&event_type={{ event_type_query|urlencode }}&page={{ events_page.previous_page_number }}"
+           class="px-3 py-2 min-h-[44px] inline-flex items-center rounded-xl border border-slate-300 bg-white font-semibold text-[#0D1B3E]">
+          {% trans "Previous" %}
+        </a>
+        {% endif %}
+        {% if events_page.has_next %}
+        <a href="?status={{ status_filter }}&event_type={{ event_type_query|urlencode }}&page={{ events_page.next_page_number }}"
+           class="px-3 py-2 min-h-[44px] inline-flex items-center rounded-xl border border-slate-300 bg-white font-semibold text-[#0D1B3E]">
+          {% trans "Next" %}
+        </a>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+    {% else %}
+    <p class="text-sm text-[#4A5568]">{% trans "No Stripe webhook events recorded yet." %}</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

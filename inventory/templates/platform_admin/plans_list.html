@@ -20,10 +20,18 @@
       </p>
     </div>
 
-    <a href="{% url 'inventory:platform_admin_plan_create' %}"
-       class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] text-sm font-extrabold shadow-xs transition-colors shrink-0">
-      + {% trans "Create Plan" %}
-    </a>
+    <div class="flex flex-wrap items-center gap-2 shrink-0">
+      {% if IS_SAAS_MODE %}
+      <a href="{% url 'inventory:platform_admin_billing_lab' %}"
+         class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-[#F7FAFC] text-[#0D1B3E] text-sm font-bold shadow-xs transition-colors shrink-0">
+        {% trans "Billing Test Bench" %}
+      </a>
+      {% endif %}
+      <a href="{% url 'inventory:platform_admin_plan_create' %}"
+         class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] text-sm font-extrabold shadow-xs transition-colors shrink-0">
+        + {% trans "Create Plan" %}
+      </a>
+    </div>
   </div>
 
   <!-- Plan KPIs -->
@@ -117,6 +125,20 @@
           {% if plan.is_unlimited %}
           <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#E6F8F7] text-[#0D1B3E] border border-[#12B3B0]/40">
             {% trans "Internal Unlimited" %}
+          </span>
+          {% elif plan.trial_period_days > 0 %}
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#E6F8F7] text-[#0A7B79] border border-[#12B3B0]/40 tabular-nums">
+            {% blocktrans with days=plan.trial_period_days credits=plan.effective_trial_ai_credits %}{{ days }}d trial · {{ credits }} cr{% endblocktrans %}
+          </span>
+          {% else %}
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-[#4A5568] border border-slate-200">
+            {% trans "Direct pay" %}
+          </span>
+          {% endif %}
+
+          {% if plan.stripe_coupon_id %}
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-900 border border-emerald-200 font-mono">
+            {{ plan.stripe_coupon_id }}
           </span>
           {% endif %}
         </div>
@@ -261,6 +283,18 @@
                   {% trans "Clone" %}
                 </button>
               </form>
+
+              {% if not plan.is_unlimited and card.subscriber_count > 0 %}
+              <button type="button"
+                      class="open-migrate-plan-modal px-3.5 py-2 min-h-[44px] rounded-xl border border-[#12B3B0] bg-[#E6F8F7] hover:bg-[#D1F2F0] text-[#0D1B3E] text-xs sm:text-sm font-bold inline-flex items-center justify-center transition-colors"
+                      data-plan-id="{{ plan.pk }}"
+                      data-plan-name="{{ card.localized_name }}"
+                      data-subscriber-count="{{ card.subscriber_count }}"
+                      data-stripe-count="{{ card.stripe_subscriber_count }}"
+                      data-action-url="{% url 'inventory:platform_admin_plan_migrate' plan_id=plan.pk %}">
+                {% trans "Migrate Workspaces" %}
+              </button>
+              {% endif %}
             </div>
           </details>
         </div>
@@ -378,6 +412,152 @@
         }
         if (syncCheckbox) {
           syncCheckbox.checked = false;
+        }
+
+        let firstAvailable = null;
+        Array.from(targetSelect.options).forEach(function(opt) {
+          const isSelf = opt.value === planId;
+          opt.hidden = isSelf;
+          opt.disabled = isSelf;
+          if (!isSelf && firstAvailable === null) {
+            firstAvailable = opt.value;
+          }
+        });
+        if (firstAvailable !== null) {
+          targetSelect.value = firstAvailable;
+        }
+        modal.showModal();
+      });
+    });
+
+    if (cancelBtn) {
+      cancelBtn.addEventListener('click', function() {
+        modal.close();
+      });
+    }
+  })();
+</script>
+
+<!-- Standalone Internal Plan Migration Dialog (keeps source plan active) -->
+<dialog id="migratePlanModal"
+        aria-labelledby="migratePlanModalTitle"
+        closedby="any"
+        class="m-auto w-[calc(100%-1.5rem)] max-w-md rounded-2xl border border-[#12B3B0] bg-white p-0 shadow-2xl">
+  <div class="p-5 sm:p-6 space-y-4">
+    <div class="flex items-start justify-between gap-3">
+      <h2 id="migratePlanModalTitle" class="text-lg font-bold text-[#0D1B3E] break-words">
+        {% trans "Migrate Workspaces to Another Plan" %}
+      </h2>
+      <form method="dialog">
+        <button type="submit"
+                value="close"
+                aria-label="{% trans 'Close dialog' %}"
+                class="min-w-[44px] min-h-[44px] rounded-xl text-[#4A5568] hover:text-[#0D1B3E] hover:bg-[#F7FAFC] focus:outline-none focus:ring-2 focus:ring-[#12B3B0] inline-flex items-center justify-center text-lg transition-colors">
+          ✕
+        </button>
+      </form>
+    </div>
+
+    <form id="migratePlanForm" method="post" action="" class="space-y-4">
+      {% csrf_token %}
+
+      <p id="migratePlanSummary" class="text-sm text-[#4A5568] leading-relaxed"></p>
+
+      <div id="migrateStripeGuardNotice"
+           class="hidden rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-3 space-y-2">
+        <p id="migrateStripeGuardText" class="text-xs text-rose-900 font-semibold leading-relaxed"></p>
+        <label for="id_migrate_detach_stripe" class="flex items-start gap-2.5 cursor-pointer min-h-[44px]">
+          <input type="checkbox"
+                 id="id_migrate_detach_stripe"
+                 name="detach_stripe"
+                 value="1"
+                 class="mt-1 h-4 w-4 rounded border-rose-400 text-rose-700 focus:ring-rose-500">
+          <span class="text-xs text-rose-950 font-medium">
+            {% trans "Detach active Stripe subscriptions and switch them to Manual billing before migrating locally." %}
+          </span>
+        </label>
+      </div>
+
+      <div>
+        <label for="id_migrate_target_plan_id" class="block text-xs sm:text-sm font-semibold text-[#0D1B3E] mb-1.5">
+          {% trans "Destination active plan" %}
+        </label>
+        <select id="id_migrate_target_plan_id"
+                name="target_plan_id"
+                required
+                class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white text-base sm:text-sm font-semibold text-[#0D1B3E] focus:outline-none focus:ring-2 focus:ring-[#12B3B0]">
+          {% for target in active_migration_targets %}
+          <option value="{{ target.pk }}">
+            {{ target.get_localized_name }} ({{ target.code }} · {{ target.max_active_products }} / {{ target.monthly_ai_credits }} cr)
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <label for="id_migrate_sync_credits" class="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-[#F7FAFC] p-3 cursor-pointer min-h-[44px]">
+        <input type="checkbox"
+               id="id_migrate_sync_credits"
+               name="sync_credits"
+               value="1"
+               class="mt-1 h-4 w-4 rounded border-slate-300 text-[#0D1B3E] focus:ring-[#12B3B0]">
+        <span class="text-xs sm:text-sm text-[#4A5568]">
+          {% trans "Also reset migrated workspaces' current AI credit balance to the destination plan allowance (logged in ledger)." %}
+        </span>
+      </label>
+
+      <div class="flex flex-wrap justify-end gap-2 pt-2">
+        <button type="button"
+                id="cancelMigratePlanBtn"
+                autofocus
+                class="px-4 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-[#F7FAFC] text-[#0D1B3E] text-sm font-semibold transition-colors">
+          {% trans "Cancel" %}
+        </button>
+        <button type="submit"
+                class="px-4 py-2.5 min-h-[44px] rounded-xl bg-[#0D1B3E] hover:bg-[#162A5A] text-white text-sm font-bold transition-colors">
+          {% trans "Migrate Workspaces" %}
+        </button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<script>
+  (function() {
+    const modal = document.getElementById('migratePlanModal');
+    const form = document.getElementById('migratePlanForm');
+    const summaryEl = document.getElementById('migratePlanSummary');
+    const stripeNotice = document.getElementById('migrateStripeGuardNotice');
+    const stripeText = document.getElementById('migrateStripeGuardText');
+    const detachCheckbox = document.getElementById('id_migrate_detach_stripe');
+    const targetSelect = document.getElementById('id_migrate_target_plan_id');
+    const syncCheckbox = document.getElementById('id_migrate_sync_credits');
+    const cancelBtn = document.getElementById('cancelMigratePlanBtn');
+    {% trans 'Move all __COUNT__ workspace(s) from __PLAN__ to another active plan without disabling __PLAN__.' as migrate_tpl %}
+    {% trans '__STRIPE_COUNT__ workspace(s) on this plan have active Stripe subscriptions. Local migration is blocked unless you confirm detaching Stripe billing.' as stripe_tpl %}
+    const migrateTpl = "{{ migrate_tpl|escapejs }}";
+    const stripeTpl = "{{ stripe_tpl|escapejs }}";
+
+    if (!modal || !form || !targetSelect) return;
+
+    if (window.AppFeedback && typeof window.AppFeedback.enableDialogOutsideClose === 'function') {
+      window.AppFeedback.enableDialogOutsideClose(modal);
+    }
+
+    document.querySelectorAll('.open-migrate-plan-modal').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        const planId = btn.getAttribute('data-plan-id');
+        const planName = btn.getAttribute('data-plan-name') || '';
+        const count = btn.getAttribute('data-subscriber-count') || '0';
+        const stripeCount = parseInt(btn.getAttribute('data-stripe-count') || '0', 10) || 0;
+        const actionUrl = btn.getAttribute('data-action-url') || '';
+
+        form.action = actionUrl;
+        summaryEl.textContent = migrateTpl.replaceAll('__PLAN__', planName).replace('__COUNT__', count);
+        if (syncCheckbox) syncCheckbox.checked = false;
+        if (detachCheckbox) detachCheckbox.checked = false;
+        if (stripeNotice && stripeText) {
+          stripeNotice.classList.toggle('hidden', stripeCount <= 0);
+          stripeText.textContent = stripeTpl.replace('__STRIPE_COUNT__', String(stripeCount));
         }
 
         let firstAvailable = null;

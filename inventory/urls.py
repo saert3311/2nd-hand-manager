@@ -69,10 +69,18 @@ from .views_platform_admin import (
     platform_admin_update_member_email_view,
     platform_admin_update_meta_pixel_view,
 )
+from .views_platform_billing import (
+    platform_admin_billing_lab_view,
+    platform_admin_billing_reset_sandbox_view,
+    platform_admin_billing_test_checkout_view,
+    platform_admin_billing_test_portal_view,
+    platform_admin_billing_verify_plans_view,
+)
 from .views_platform_plans import (
     platform_admin_plan_clone_view,
     platform_admin_plan_create_view,
     platform_admin_plan_edit_view,
+    platform_admin_plan_migrate_view,
     platform_admin_plan_set_default_view,
     platform_admin_plan_toggle_active_view,
     platform_admin_plan_toggle_public_view,
@@ -226,6 +234,36 @@ urlpatterns = [
         "platform-admin/plans/<int:plan_id>/clone/",
         platform_admin_plan_clone_view,
         name="platform_admin_plan_clone",
+    ),
+    path(
+        "platform-admin/plans/<int:plan_id>/migrate/",
+        platform_admin_plan_migrate_view,
+        name="platform_admin_plan_migrate",
+    ),
+    path(
+        "platform-admin/billing-lab/",
+        platform_admin_billing_lab_view,
+        name="platform_admin_billing_lab",
+    ),
+    path(
+        "platform-admin/billing-lab/verify-plans/",
+        platform_admin_billing_verify_plans_view,
+        name="platform_admin_billing_verify_plans",
+    ),
+    path(
+        "platform-admin/billing-lab/test-checkout/",
+        platform_admin_billing_test_checkout_view,
+        name="platform_admin_billing_test_checkout",
+    ),
+    path(
+        "platform-admin/billing-lab/test-portal/",
+        platform_admin_billing_test_portal_view,
+        name="platform_admin_billing_test_portal",
+    ),
+    path(
+        "platform-admin/billing-lab/reset-sandbox/",
+        platform_admin_billing_reset_sandbox_view,
+        name="platform_admin_billing_reset_sandbox",
     ),
     path("intake/", product_intake_view, name="intake"),
     path("intake/identify/", intake_identify_view, name="intake_identify"),
