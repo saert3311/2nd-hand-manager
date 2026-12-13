@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{{ SAAS_BRAND_NAME|default:"Rápido Pack" }} | {% trans "AI Second-Hand Inventory and Marketplace Listings" %}</title>
-  <meta name="description" content="{% trans 'AI listing copy and structured stock control for professional resellers. Copy, paste, and sell without bots or account blocks.' %}">
+  <meta name="description" content="{% trans 'Snap your items from your phone, let AI turn photos and brief notes into complete, ready-to-publish listings, and launch whenever you want.' %}">
   <meta name="theme-color" content="#0D1B3E">
   <link rel="icon" href="{% static 'inventory/icons/favicon.ico' %}" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="{% static 'inventory/icons/favicon-32x32.png' %}">
@@ -60,23 +60,6 @@
              class="block sm:hidden h-6 w-6 object-contain shrink-0">
       </a>
 
-      <nav id="landingSectionNav"
-           class="hidden lg:flex items-center gap-1.5 min-w-0"
-           aria-label="{% trans 'Page sections' %}">
-        <a href="#como-funciona"
-           data-scrollspy-link="como-funciona"
-           class="px-3 py-1.5 rounded-lg text-sm font-semibold border border-transparent text-slate-200 hover:text-white hover:bg-white/10 transition-colors whitespace-nowrap">
-          {% trans "How it works" %}
-        </a>
-        {% if plans %}
-        <a href="#planes"
-           data-scrollspy-link="planes"
-           class="px-3 py-1.5 rounded-lg text-sm font-semibold border border-transparent text-slate-200 hover:text-white hover:bg-white/10 transition-colors whitespace-nowrap">
-          {% trans "Plans" %}
-        </a>
-        {% endif %}
-      </nav>
-
       <nav class="flex items-center gap-1 sm:gap-2.5 shrink-0" aria-label="{% trans 'SaaS navigation' %}">
         <form action="{% url 'set_language' %}" method="post" class="inline-flex items-center shrink-0">
           {% csrf_token %}
@@ -127,12 +110,12 @@
     <!-- 1. Full-Bleed Deep Navy Typographic Hero -->
     <section class="hero-surface text-white pt-12 pb-16 sm:pt-20 sm:pb-24 lg:pt-24 lg:pb-28">
       <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <h1 class="font-display font-extrabold text-white tracking-[-0.035em] leading-[1.04] text-[clamp(2.125rem,6vw,4.5rem)] break-words">
-          {% trans "Turn item photos into ready-to-sell Marketplace listings." %}
+        <h1 class="font-display font-extrabold text-white tracking-[-0.03em] leading-[1.08] text-[clamp(1.875rem,4.5vw,3.5rem)] max-w-4xl mx-auto break-words">
+          {% trans "Control your inventory, create real AI listings, and sell on Marketplaces without bots or account blocks." %}
         </h1>
 
         <p class="mt-5 text-base sm:text-lg text-slate-200 leading-relaxed max-w-2xl mx-auto">
-          {% trans "AI listing copy and structured stock control for professional resellers. Copy, paste, and sell without bots or account blocks." %}
+          {% trans "Snap your items from your phone, let AI turn photos and brief notes into complete, ready-to-publish listings, and launch whenever you want." %}
         </p>
 
         <div class="mt-8">
@@ -211,19 +194,73 @@
       </div>
     </section>
 
-    <!-- 3. Simplified Plans -->
+    <!-- 3. Simplified Plan -->
     {% if plans %}
     <section id="planes" class="scroll-mt-20 border-t border-slate-200 bg-[#F7FAFC] py-14 sm:py-20">
       <div class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8">
         <div class="max-w-2xl">
           <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-[#0D1B3E] tracking-[-0.02em]">
-            {% trans "Plans built for serious resale operations" %}
+            {% if public_plan_count == 1 %}
+              {% trans "One clear plan for professional resale" %}
+            {% else %}
+              {% trans "Plans built for serious resale operations" %}
+            {% endif %}
           </h2>
           <p class="mt-2 text-base text-[#4A5568] leading-relaxed">
-            {% trans "Start with a 14-day trial on Basic. Pro and Business launch next as upfront paid plans without a trial." %}
+            {% if public_plan_count == 1 %}
+              {% trans "Start with a 14-day trial on Basic. Card required, cancel anytime." %}
+            {% else %}
+              {% trans "Start with a 14-day trial on Basic. Upgrade to paid plans anytime without a trial." %}
+            {% endif %}
           </p>
         </div>
 
+        {% if public_plan_count == 1 %}
+        {% with plan=plans.0 %}
+        <div id="basicPlanCard"
+             class="mt-10 max-w-5xl mx-auto rounded-2xl border {% if plan.is_default %}border-[#12B3B0] ring-1 ring-[#12B3B0]{% else %}border-slate-200{% endif %} bg-white p-6 sm:p-8 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-center min-w-0">
+          <div id="basicPlanSummary" class="md:col-span-5 flex flex-col justify-between min-w-0">
+            <div>
+              <h3 class="font-display text-base font-bold text-[#0D1B3E] break-words">{{ plan.display_name }}</h3>
+              {% if plan.is_default %}
+              <p class="mt-1 text-sm font-semibold text-[#0A7B79]">{% trans "14-day trial · Card required" %}</p>
+              {% else %}
+              <p class="mt-1 text-sm font-semibold text-[#4A5568]">{% trans "Paid upfront · No trial" %}</p>
+              {% endif %}
+
+              <div class="mt-4 flex items-baseline gap-1.5 font-display text-2xl sm:text-3xl font-extrabold text-[#0D1B3E] tabular-nums">
+                <span>{{ plan.monthly_price_eur }} €</span>
+                <span class="text-sm font-medium text-[#4A5568]">/ {% trans "month" %}</span>
+              </div>
+              {% if plan.is_default %}
+              <p class="mt-1 text-sm text-[#4A5568]">{% trans "Cancel anytime during trial" %}</p>
+              {% endif %}
+
+              {% if plan.display_description %}
+              <p class="mt-3 text-sm text-[#4A5568] leading-relaxed break-words">
+                {{ plan.display_description }}
+              </p>
+              {% endif %}
+            </div>
+
+            <div class="mt-6">
+              <a href="{% url 'inventory:register' %}"
+                 data-meta-cta="plan_{{ plan.code }}"
+                 class="w-full py-3 px-5 rounded-xl text-center font-extrabold text-base transition-colors min-h-[48px] inline-flex items-center justify-center {% if plan.is_default %}bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] shadow-sm{% else %}border border-[#0D1B3E]/25 hover:bg-[#F7FAFC] text-[#0D1B3E]{% endif %}">
+                {% if plan.is_default %}{% trans "Start 14-day trial" %}{% else %}{% trans "Subscribe now" %}{% endif %}
+              </a>
+            </div>
+          </div>
+
+          <div id="basicPlanFeatures" class="md:col-span-7 md:border-l md:border-slate-200 md:pl-8 min-w-0">
+            <p class="text-sm font-bold text-[#0D1B3E]">{% trans "What is included" %}</p>
+            {% if plan.feature_rows %}
+            {% include "saas/_plan_feature_list.html" with feature_rows=plan.feature_rows horizontal=True %}
+            {% endif %}
+          </div>
+        </div>
+        {% endwith %}
+        {% else %}
         <div class="mt-10 {% if public_plan_count == 2 %}max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6{% else %}grid grid-cols-1 md:grid-cols-3 gap-6{% endif %}">
           {% for plan in plans %}
           <div class="rounded-2xl border {% if plan.is_default %}border-[#12B3B0] ring-1 ring-[#12B3B0]{% else %}border-slate-200{% endif %} bg-white p-6 flex flex-col md:grid md:row-span-5 md:grid-rows-subgrid md:gap-y-0 min-w-0 shadow-sm">
@@ -269,71 +306,8 @@
             </div>
           </div>
           {% endfor %}
-
-          {% if public_plan_count == 1 and plans.0.is_default %}
-          <!-- Pro Plan (Paid upfront, available next) -->
-          <div class="rounded-2xl border border-slate-200 bg-white p-6 flex flex-col md:grid md:row-span-5 md:grid-rows-subgrid md:gap-y-0 min-w-0">
-            <div class="self-start">
-              <h3 class="font-display text-base font-bold text-[#0D1B3E] break-words">{% trans "Pro Plan" %}</h3>
-              <p class="mt-1 text-sm font-semibold text-[#0A7B79]">{% trans "Available next" %}</p>
-            </div>
-
-            <div class="mt-4">
-              <div class="font-display text-2xl sm:text-3xl font-extrabold text-[#0D1B3E]">
-                {% trans "Paid upfront · No trial" %}
-              </div>
-              <p class="mt-1 text-sm text-[#4A5568]">{% trans "Launch pricing announced soon" %}</p>
-            </div>
-
-            <p class="mt-3 text-sm text-[#4A5568] leading-relaxed break-words">
-              {% trans "Built for high-frequency solo resellers needing pricing benchmarks, tailored marketplace copy, and policy checks." %}
-            </p>
-
-            <div class="min-w-0 flex-1">
-              {% include "saas/_plan_feature_list.html" with feature_rows=preview_pro_feature_rows %}
-            </div>
-
-            <div class="mt-6 self-end">
-              <a href="{% url 'inventory:register' %}"
-                 data-meta-cta="plan_pro_notify"
-                 class="w-full py-2.5 px-2 text-center font-semibold text-sm text-[#0A7B79] hover:text-[#0D1B3E] underline transition-colors min-h-[44px] inline-flex items-center justify-center">
-                {% trans "Start with Basic" %}
-              </a>
-            </div>
-          </div>
-
-          <!-- Business Plan (Paid upfront, available next) -->
-          <div class="rounded-2xl border border-slate-200 bg-white p-6 flex flex-col md:grid md:row-span-5 md:grid-rows-subgrid md:gap-y-0 min-w-0">
-            <div class="self-start">
-              <h3 class="font-display text-base font-bold text-[#0D1B3E] break-words">{% trans "Business Plan" %}</h3>
-              <p class="mt-1 text-sm font-semibold text-[#0A7B79]">{% trans "Available next" %}</p>
-            </div>
-
-            <div class="mt-4">
-              <div class="font-display text-2xl sm:text-3xl font-extrabold text-[#0D1B3E]">
-                {% trans "Paid upfront · No trial" %}
-              </div>
-              <p class="mt-1 text-sm text-[#4A5568]">{% trans "Launch pricing announced soon" %}</p>
-            </div>
-
-            <p class="mt-3 text-sm text-[#4A5568] leading-relaxed break-words">
-              {% trans "Built for liquidation operations and multi-person secondhand shops scaling catalog throughput." %}
-            </p>
-
-            <div class="min-w-0 flex-1">
-              {% include "saas/_plan_feature_list.html" with feature_rows=preview_team_feature_rows %}
-            </div>
-
-            <div class="mt-6 self-end">
-              <a href="{% url 'inventory:register' %}"
-                 data-meta-cta="plan_team_early_access"
-                 class="w-full py-2.5 px-2 text-center font-semibold text-sm text-[#0A7B79] hover:text-[#0D1B3E] underline transition-colors min-h-[44px] inline-flex items-center justify-center">
-                {% trans "Start with Basic" %}
-              </a>
-            </div>
-          </div>
-          {% endif %}
         </div>
+        {% endif %}
       </div>
     </section>
     {% endif %}
@@ -428,10 +402,11 @@
       const headerEl = document.getElementById('landingHeader');
       const langWrap = document.getElementById('headerLangWrap');
       const signInLink = document.getElementById('navSignInLink');
-      const spyLinks = Array.from(document.querySelectorAll('[data-scrollspy-link]'));
       let isScrolledHeader = null;
+      let headerTicking = false;
 
       function syncHeaderSurface() {
+        headerTicking = false;
         if (!headerEl) return;
         const scrolled = window.scrollY > 24;
         if (isScrolledHeader === scrolled) return;
@@ -468,81 +443,15 @@
         }
       }
 
-      // 2. Desktop Header Scrollspy Active Section Highlight
-      const spyEntries = spyLinks.map(function (link) {
-        const id = link.getAttribute('data-scrollspy-link');
-        return { id: id, link: link, section: id ? document.getElementById(id) : null };
-      }).filter(function (entry) { return Boolean(entry.section); });
-
-      let spyTicking = false;
-
-      function applySpyClasses(link, isCurrent, scrolled) {
-        const lightActive = ['bg-[#E6F8F7]', 'text-[#0D1B3E]', 'border-[#12B3B0]/40', 'font-bold'];
-        const lightIdle = ['text-[#4A5568]', 'hover:text-[#0D1B3E]', 'hover:bg-[#F7FAFC]', 'border-transparent', 'font-semibold'];
-        const darkActive = ['bg-white/15', 'text-white', 'border-white/25', 'font-bold'];
-        const darkIdle = ['text-slate-200', 'hover:text-white', 'hover:bg-white/10', 'border-transparent', 'font-semibold'];
-
-        lightActive.concat(lightIdle, darkActive, darkIdle).forEach(function (cls) {
-          link.classList.remove(cls);
-        });
-        const nextClasses = scrolled
-          ? (isCurrent ? lightActive : lightIdle)
-          : (isCurrent ? darkActive : darkIdle);
-        nextClasses.forEach(function (cls) {
-          link.classList.add(cls);
-        });
+      function scheduleHeaderUpdate() {
+        if (headerTicking) return;
+        headerTicking = true;
+        window.requestAnimationFrame(syncHeaderSurface);
       }
 
-      function setActiveSection(activeId) {
-        const scrolled = Boolean(isScrolledHeader);
-        spyEntries.forEach(function (entry) {
-          const isCurrent = entry.id === activeId;
-          applySpyClasses(entry.link, isCurrent, scrolled);
-          if (isCurrent) {
-            entry.link.setAttribute('aria-current', 'location');
-          } else {
-            entry.link.removeAttribute('aria-current');
-          }
-        });
-      }
-
-      function updateActiveSection() {
-        spyTicking = false;
-        if (!spyEntries.length) return;
-        const docHeight = document.documentElement.scrollHeight;
-        if (window.innerHeight + window.scrollY >= docHeight - 40 && window.scrollY > 80) {
-          setActiveSection(spyEntries[spyEntries.length - 1].id);
-          return;
-        }
-        const triggerY = Math.max(120, Math.round(window.innerHeight * 0.28));
-        let matchedId = null;
-        for (let i = 0; i < spyEntries.length; i += 1) {
-          if (spyEntries[i].section.getBoundingClientRect().top <= triggerY) {
-            matchedId = spyEntries[i].id;
-          }
-        }
-        setActiveSection(matchedId);
-      }
-
-      function scheduleScrollUpdate() {
-        if (spyTicking) return;
-        spyTicking = true;
-        window.requestAnimationFrame(function () {
-          syncHeaderSurface();
-          updateActiveSection();
-        });
-      }
-
-      spyEntries.forEach(function (entry) {
-        entry.link.addEventListener('click', function () {
-          setActiveSection(entry.id);
-        });
-      });
-
-      window.addEventListener('scroll', scheduleScrollUpdate, { passive: true });
-      window.addEventListener('resize', scheduleScrollUpdate, { passive: true });
+      window.addEventListener('scroll', scheduleHeaderUpdate, { passive: true });
+      window.addEventListener('resize', scheduleHeaderUpdate, { passive: true });
       syncHeaderSurface();
-      updateActiveSection();
     })();
   </script>
 </body>

@@ -94,15 +94,6 @@ BASE_CORE_FEATURE_LABELS: tuple[str, ...] = (
 LANDING_EXCLUDED_FEATURE_FLAGS: frozenset[str] = frozenset(
     {"public_storefront", "initial_policy_check", "product_audit_log"}
 )
-PREVIEW_PRO_ENABLED_FLAGS: frozenset[str] = frozenset(
-    {"ai_pricing", "ai_policy_analyzer", "marketplace_sync"}
-)
-PREVIEW_BUSINESS_HIGHLIGHT_FLAGS: tuple[str, ...] = (
-    "ai_web_search",
-    "inventory_pallets",
-    "team_assistants",
-    "push_notifications",
-)
 LANDING_FEATURE_ORDER: tuple[str, ...] = (
     "ai_pricing",
     "ai_policy_analyzer",
@@ -115,39 +106,25 @@ LANDING_FEATURE_ORDER: tuple[str, ...] = (
 _FEATURE_FLAG_META_BY_KEY: dict[str, dict[str, str]] = {
     meta["key"]: meta for meta in FEATURE_FLAG_META
 }
-_QUALITATIVE_CAPACITY_LABELS: dict[str, tuple[object, object]] = {
-    "pro": (
-        _lazy("Higher active product capacity"),
-        _lazy("Higher monthly AI listings"),
-    ),
-    "team": (
-        _lazy("High-volume shop catalog capacity"),
-        _lazy("High-volume monthly AI listings"),
-    ),
-}
 
 
 def _build_capacity_rows(
     *,
     active_products: int | None = None,
     ai_listings: int | None = None,
-    qualitative_tier: str | None = None,
 ) -> list[dict[str, object]]:
     """Builds the top 2 bold capacity bullets for landing plan cards."""
-    if qualitative_tier in _QUALITATIVE_CAPACITY_LABELS:
-        products_label, listings_label = _QUALITATIVE_CAPACITY_LABELS[qualitative_tier]
+    products_label = (
+        _("Unlimited active products")
+        if active_products is None
+        else _("%(count)s active products") % {"count": active_products}
+    )
+    if ai_listings is None:
+        listings_label = _("Unlimited monthly AI listings")
+    elif ai_listings > 0:
+        listings_label = _("Up to ~%(count)s AI listings / month") % {"count": ai_listings}
     else:
-        products_label = (
-            _("Unlimited active products")
-            if active_products is None
-            else _("%(count)s active products") % {"count": active_products}
-        )
-        if ai_listings is None:
-            listings_label = _("Unlimited monthly AI listings")
-        elif ai_listings > 0:
-            listings_label = _("Up to ~%(count)s AI listings / month") % {"count": ai_listings}
-        else:
-            listings_label = _("0 AI listings / month")
+        listings_label = _("0 AI listings / month")
 
     return [
         {
@@ -161,14 +138,13 @@ def _build_capacity_rows(
 
 
 def _build_plan_feature_rows(
-    enabled_flags: dict[str, bool] | frozenset[str] | tuple[str, ...],
+    enabled_flags: dict[str, bool],
     *,
     capacity_rows: list[dict[str, object]],
     max_seats: int | None = None,
 ) -> list[dict[str, object]]:
     """Builds concise included-only landing rows: capacity limits + enabled capabilities (or core starter rows)."""
     rows: list[dict[str, object]] = list(capacity_rows)
-    is_mapping = isinstance(enabled_flags, dict)
 
     ordered_keys = list(LANDING_FEATURE_ORDER) + [
         meta["key"]
@@ -180,8 +156,7 @@ def _build_plan_feature_rows(
         meta = _FEATURE_FLAG_META_BY_KEY.get(key)
         if not meta or key in LANDING_EXCLUDED_FEATURE_FLAGS:
             continue
-        is_enabled = bool(enabled_flags.get(key)) if is_mapping else (key in enabled_flags)
-        if not is_enabled:
+        if not bool(enabled_flags.get(key)):
             continue
         label = meta["label"]
         if key == "team_assistants" and max_seats and max_seats > 1:
@@ -247,14 +222,6 @@ def _build_landing_context(request) -> dict:
         "plans": public_plans,
         "default_plan": default_plan,
         "public_plan_count": len(public_plans),
-        "preview_pro_feature_rows": _build_plan_feature_rows(
-            PREVIEW_PRO_ENABLED_FLAGS,
-            capacity_rows=_build_capacity_rows(qualitative_tier="pro"),
-        ),
-        "preview_team_feature_rows": _build_plan_feature_rows(
-            PREVIEW_BUSINESS_HIGHLIGHT_FLAGS,
-            capacity_rows=_build_capacity_rows(qualitative_tier="team"),
-        ),
     }
 
 

@@ -285,7 +285,7 @@ class MobileOverflowAuditTests(StaticLiveServerTestCase):
             ) as (_context, page):
                 self._assert_routes_no_overflow(page, public_routes, lang_code)
                 page.goto(f"{self.live_server_url}{reverse('saas_landing')}", wait_until="domcontentloaded")
-                for removed_id in ("#heroTabInventory", "#heroPhoneMockup", "#volumeGrowthSection", "#preguntas", "#registro"):
+                for removed_id in ("#landingSectionNav", "#heroTabInventory", "#heroPhoneMockup", "#volumeGrowthSection", "#preguntas", "#registro"):
                     self.assertEqual(
                         page.locator(removed_id).count(),
                         0,
@@ -298,29 +298,29 @@ class MobileOverflowAuditTests(StaticLiveServerTestCase):
                 ):
                     page.set_viewport_size({"width": vp_width, "height": vp_height})
                     page.wait_for_timeout(50)
-                    plan_metrics = page.evaluate("""() => {
-                        const cards = Array.from(document.querySelectorAll('#planes .grid > div'));
-                        return cards.map((card) => {
-                            const rect = card.getBoundingClientRect();
-                            const ul = card.querySelector('ul')?.getBoundingClientRect();
-                            const cta = card.querySelector('a[data-meta-cta]')?.getBoundingClientRect();
-                            return {
-                                top: rect.top,
-                                height: rect.height,
-                                ulTop: ul ? ul.top : null,
-                                ctaBottom: cta ? cta.bottom : null,
-                            };
-                        });
+                    horiz_metrics = page.evaluate("""() => {
+                        const card = document.querySelector('#basicPlanCard');
+                        const summary = document.querySelector('#basicPlanSummary')?.getBoundingClientRect();
+                        const features = document.querySelector('#basicPlanFeatures')?.getBoundingClientRect();
+                        const ulCols = document.querySelectorAll('#basicPlanFeatures ul li');
+                        return {
+                            cardVisible: Boolean(card),
+                            summaryRight: summary ? summary.right : null,
+                            featuresLeft: features ? features.left : null,
+                            summaryTop: summary ? summary.top : null,
+                            featuresTop: features ? features.top : null,
+                            featureCount: ulCols.length,
+                            colCount: new Set(Array.from(ulCols).map((el) => Math.round(el.getBoundingClientRect().left))).size,
+                        };
                     }""")
-                    self.assertEqual(len(plan_metrics), 3, f"[{lang_code}] Expected 3 plan cards, got {plan_metrics}")
-                    for key in ("top", "height", "ulTop", "ctaBottom"):
-                        vals = [m[key] for m in plan_metrics]
-                        self.assertTrue(all(v is not None for v in vals), f"[{lang_code}] Missing {key} @ {vp_label}: {plan_metrics}")
-                        self.assertLessEqual(
-                            max(vals) - min(vals),
-                            2.0,
-                            f"[{lang_code}] Plan card {key} misaligned @ {vp_label}: {vals}",
-                        )
+                    self.assertTrue(horiz_metrics["cardVisible"], f"[{lang_code}] Missing #basicPlanCard @ {vp_label}")
+                    self.assertEqual(horiz_metrics["featureCount"], 5, f"[{lang_code}] Expected 5 features @ {vp_label}")
+                    self.assertEqual(horiz_metrics["colCount"], 2, f"[{lang_code}] Expected 2 feature columns @ {vp_label}: {horiz_metrics}")
+                    self.assertGreaterEqual(
+                        horiz_metrics["featuresLeft"],
+                        horiz_metrics["summaryRight"] - 2.0,
+                        f"[{lang_code}] #basicPlanCard should lay out horizontally @ {vp_label}: {horiz_metrics}",
+                    )
                 # Exercise long-email branch on /verify-email/pending/ at 320x711
                 page.goto(f"{self.live_server_url}{reverse('inventory:register')}", wait_until="domcontentloaded")
                 page.locator("#id_full_name").fill("Mobile Audit Tester")

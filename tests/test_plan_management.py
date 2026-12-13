@@ -537,5 +537,5 @@ class PlanManagementTests(TestCase):
         self.assertEqual(landing_zero.context["default_plan"].name, "Zero Sandbox")
         self.assertEqual(landing_zero.context["default_plan"].max_active_products, 0)
         self.assertEqual(landing_zero.context["default_plan"].estimated_monthly_ai_listings, 0)
-        self.assertNotContains(landing_zero, "Plans built for serious resale operations")
+        self.assertNotContains(landing_zero, "One clear plan for professional resale")
         self.assertNotContains(landing_zero, 'id="planes"')

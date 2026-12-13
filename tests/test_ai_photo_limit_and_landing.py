@@ -377,7 +377,7 @@ class Phase60KSaaSLandingCopyTests(TestCase):
         sub.save(update_fields=["plan"])
         self.assertFalse(has_feature(pro_org, "ai_web_search"))
 
-        # 2. Landing EN checks: no Wallapop/Vinted, no 'free'/'no credit card', included-only plan rows
+        # 2. Landing EN checks: no Wallapop/Vinted, no 'free'/'no credit card', horizontal Basic card only
         resp_en = self.client.get("/", HTTP_ACCEPT_LANGUAGE="en")
         self.assertEqual(resp_en.status_code, 200)
         html_en = resp_en.content.decode("utf-8")
@@ -391,22 +391,14 @@ class Phase60KSaaSLandingCopyTests(TestCase):
         self.assertNotIn("one tap", html_en.lower())
         self.assertNotIn("no credit card", html_en.lower())
         self.assertNotIn("free trial", html_en.lower())
+        self.assertNotIn("pro plan", html_en.lower())
+        self.assertNotIn("business plan", html_en.lower())
+        self.assertIn("basicPlanCard", html_en)
         self.assertIn("Marketplaces", html_en)
-        self.assertIn("sell without bots or account blocks", html_en)
+        self.assertIn("sell on Marketplaces without bots or account blocks", html_en)
         self.assertIn("Ready to copy and paste into any Marketplace", html_en)
         self.assertIn("AI photo identification and structured listing copy", html_en)
         self.assertNotIn("webp", html_en.lower())
-        self.assertIn("tailored marketplace copy, and policy checks", html_en)
-
-        # Ensure Pro card lists AI Pricing/Policy/Marketplace Sync while Business card highlights Web Research/Pallets/Team/Push
-        pro_card_start = html_en.index("Pro Plan")
-        business_card_start = html_en.index("Business Plan")
-        pro_card_html = html_en[pro_card_start:business_card_start]
-        business_card_html = html_en[business_card_start:]
-        self.assertNotIn("Not included:", pro_card_html)
-        self.assertNotIn("AI Web Research", pro_card_html)
-        self.assertIn("Included:", business_card_html)
-        self.assertIn("AI Web Research", business_card_html)
 
         # 3. Landing ES checks: Spanish positioning, zero Wallapop/Vinted, zero 'gratis'/'sin tarjeta'
         resp_es = self.client.get("/", HTTP_ACCEPT_LANGUAGE="es")
@@ -423,13 +415,13 @@ class Phase60KSaaSLandingCopyTests(TestCase):
         self.assertNotIn(" a mano", html_es.lower())
         self.assertNotIn("manualmente", html_es.lower())
         self.assertNotIn("100 % manual", html_es.lower())
+        self.assertNotIn("plan pro", html_es.lower())
+        self.assertNotIn("plan negocios", html_es.lower())
+        self.assertNotIn("plan equipo", html_es.lower())
         self.assertIn("Prueba de 14 días en Básico", html_es)
-        self.assertIn("vende sin bots ni bloqueos", html_es)
+        self.assertIn("vende en Marketplaces sin bots ni bloqueos", html_es)
         self.assertIn("Listo para copiar y pegar en tu Marketplace favorito", html_es)
-        self.assertIn("Plan Negocios", html_es)
-        self.assertNotIn("Plan Equipo", html_es)
         self.assertIn("Identificación de fotos con IA y redacción estructurada de anuncios", html_es)
-        self.assertIn("referencias de precio, textos por marketplace y control de políticas", html_es)
 
         # 4. Shared legal footer hides Wallapop tagline; /terms/ retains legal non-affiliation disclaimer
         privacy_es = self.client.get(reverse("saas_privacy"), HTTP_ACCEPT_LANGUAGE="es")
