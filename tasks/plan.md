@@ -1493,3 +1493,38 @@ Implement [`docs/prds/PRD-subscriber-feedback.md`](file:///C:/Users/Jose/.gemini
    - Add `💬 Feedback` header CTA + open badge to `platform_admin/dashboard.html` and build OPPO A74 `360×800` / `320×711` safe `platform_admin/feedback_list.html`.
 5. **Bilingual Translations, Automated Tests, Changelog & Tier 2 Audit (`locale/es/LC_MESSAGES/django.po`, `tests/test_subscriber_feedback.py`, `CHANGELOG.md`):**
    - Add Spanish translations and run `compile_locales`, write `tests/test_subscriber_feedback.py`, update `CHANGELOG.md`, pass all CLI quality gates (`ruff`, `check`, `makemigrations --check --dry-run`, `compile_locales`, full `manage.py test`), and complete Tier 2 `post-impl-audit` (`code-reviewer` + 4-viewport live `browser` critique) before requesting merge approval.
+
+---
+
+## Phase 61: Stripe Subscriptions, Basic Free Trials, Internal Plan Migration & Sandbox Billing Test Bench (Wave 1) (`stripe_subscription_trials_setup`)
+
+### Overview
+Implement [`docs/prds/PRD-stripe-subscriptions-wave1.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/stripe_subscription_trials_setup/docs/prds/PRD-stripe-subscriptions-wave1.md) (`SPEC.md` item 80) on `stripe_subscription_trials_setup` (branched on top of `simplify_saas_landing_page`), delivering self-service Stripe-hosted Checkout subscriptions, a parameterized card-upfront **Basic (€9.90/mo + 21% IVA)** 14-day trial with 20 non-recharging trial AI credits, repeat-trial email-hash anti-abuse (`TrialRedemption`), idempotent webhook lifecycle (`StripeWebhookEvent`), a `PENDING_CHECKOUT` onboarding gate, standalone Platform Admin **Migrate Workspaces**, and a Sandbox-locked `/platform-admin/billing-lab/` Test Bench—while remaining completely disabled in `APP_MODE=storefront` with zero `storefront/` edits.
+
+### Architecture Seams & Implementation Sequence
+1. **Dependencies & Config Seam (`requirements.txt`, `config/settings.py`, `.env.example`):**
+   - Add `stripe>=11.0.0,<15.0.0` (exact pin verified against PyPI / environment install) and expose `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_IVA_TAX_RATE_ID`, and `STRIPE_PORTAL_CONFIGURATION_ID` in `config/settings.py` + `.env.example`.
+2. **Domain Schema, Migration `0047` & Django Admin (`inventory/models.py`, `inventory/migrations/0047_stripe_subscriptions_and_trials.py`, `inventory/admin.py`):**
+   - Extend `Plan` (`trial_period_days`, `trial_ai_credits`, `stripe_coupon_id`, `promo_badge_en`, `promo_badge_es`), `SubscriptionStatus` (`PENDING_CHECKOUT`), and `Subscription` (`trial_end`, `cancel_at_period_end`, `has_used_trial`, `last_paid_invoice_id`).
+   - Add `TrialRedemption` (permanent `email_hash` ledger) and `StripeWebhookEvent` (`event_id` unique, `StripeWebhookStatus`, sanitized `payload_summary`, composite index `idx_stripe_evt_status_dt`).
+   - Migration `0047` grandfathers `free-trial` (`is_default=False, is_public=False`, zero credit recharge) and creates/seeds paid `basic` (`€9.90/mo`, `trial_period_days=14`, `trial_ai_credits=20`, `is_default=True, is_active=True, is_public=True`).
+   - Register `TrialRedemptionAdmin` and `StripeWebhookEventAdmin` on `manager_admin_site`.
+3. **Plan Service, Standalone Migration & Entitlements (`inventory/services/plan_service.py`, `inventory/services/entitlements_service.py`):**
+   - Support new trial & offer fields in `create_plan()` / `update_plan()` / `clone_plan()`.
+   - Add `migrate_plan_workspaces()` (non-disabling source plan, optional credit sync, hard guard against silent local-only overwrites of active `billing_provider=STRIPE` subscriptions unless explicitly detached).
+   - Update `DEFAULT_PLANS_SPEC` and `get_or_create_subscription()` / `get_entitlement_snapshot()` for `basic`, `PENDING_CHECKOUT` (0 credits), `trial_end`, `cancel_at_period_end`, and `has_used_trial`.
+4. **Stripe Billing, Anti-Abuse & Idempotent Webhooks (`inventory/services/stripe_service.py`):**
+   - Canonical email normalization (`canonicalize_email`, `hash_trial_email`), `is_trial_eligible()`, `record_trial_redemption()`.
+   - `create_checkout_session()` (card upfront, 21% IVA `default_tax_rates`, `billing_address_collection="required"`, `tax_id_collection={"enabled": True}`, mutually exclusive `discounts` coupon vs. `allow_promotion_codes=True`, bilingual `locale`).
+   - `create_portal_session()`, `sync_checkout_session()`, `verify_plans_against_stripe()`, and `process_stripe_webhook()` handling `checkout.session.completed`, `invoice.paid` (with €0 trial-invoice guard + `last_paid_invoice_id` idempotency), `invoice.payment_failed`, `customer.subscription.updated`, `customer.subscription.deleted`, and `customer.subscription.trial_will_end` reminder email.
+5. **Views, `PENDING_CHECKOUT` Gate & Routing (`inventory/views_billing.py`, `inventory/views_saas.py`, `inventory/views.py`, `inventory/permissions.py`, `inventory/urls.py`):**
+   - Public webhook `POST /webhooks/stripe/` (`@csrf_exempt`, `@require_POST`, `404` when `not IS_SAAS_MODE`).
+   - Subscriber routes `/billing/subscribe/`, `POST /billing/checkout/`, `/billing/success/`, `POST /billing/portal/`.
+   - Registration (`register_view`) provisions `PENDING_CHECKOUT` + `0` AI credits when `default_plan.monthly_price_eur > 0`, and workspace gate redirects `PENDING_CHECKOUT` tenants on operational views to `/billing/subscribe/` (HTTP `402` JSON on AI endpoints).
+6. **Platform Admin & Subscriber UI (`views_platform_plans.py`, `views_platform_billing.py`, templates):**
+   - Read `gemini-frontend-design` before editing templates.
+   - Extend `plan_form.html` & `plans_list.html` with trial/offer fields (`|unlocalize`) and standalone `<dialog id="migratePlanModal">`.
+   - Build `platform_admin/billing_lab.html` (`/platform-admin/billing-lab/`) with `SANDBOX` vs. `LIVE` indicator, readiness checks, Stripe Price/Coupon parity verifier, `sk_test_`-locked scratch Checkout/Portal/Reset tools, and Webhook Inspector.
+   - Build `saas/billing_subscribe.html` and update `landing.html`, `register.html`, `account.html`, `_paywall_modal.html`, and `base.html` with `+ 21% IVA` disclosures, offer badges, repeat-trial notices, trial countdown banner, and Customer Portal controls—all OPPO A74 `360×800` & `320×711` compliant.
+7. **Localization, Comprehensive Tests, Changelog & Tier 2 Post-Impl Audit:**
+   - Complete `locale/es/LC_MESSAGES/django.po` + `compile_locales`, author `tests/test_stripe_billing.py`, update any legacy `free-trial` test fixtures affected by `basic` default plan, update `CHANGELOG.md`, pass all CLI quality gates, and execute `.agents/skills/post-impl-audit/SKILL.md` Tier 2 before requesting merge approval.
