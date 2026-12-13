@@ -88,10 +88,20 @@ def seed_basic_and_grandfather_free_trial(apps, schema_editor):
     )
     if created:
         Plan.objects.filter(is_default=True).exclude(pk=basic_plan.pk).update(is_default=False)
-    elif not Plan.objects.filter(is_default=True, is_active=True, is_unlimited=False).exists():
-        basic_plan.is_default = True
-        basic_plan.is_active = True
-        basic_plan.save(update_fields=["is_default", "is_active"])
+    else:
+        patch_fields = []
+        if basic_plan.name == "Basic":
+            basic_plan.name = "Essential"
+            patch_fields.append("name")
+        if basic_plan.name_es == "Básico":
+            basic_plan.name_es = "Esencial"
+            patch_fields.append("name_es")
+        if not Plan.objects.filter(is_default=True, is_active=True, is_unlimited=False).exists():
+            basic_plan.is_default = True
+            basic_plan.is_active = True
+            patch_fields.extend(["is_default", "is_active"])
+        if patch_fields:
+            basic_plan.save(update_fields=patch_fields)
 
 
 class Migration(migrations.Migration):
