@@ -32,7 +32,7 @@ from inventory.services.entitlements_service import (
     get_or_create_subscription,
     has_feature,
 )
-from inventory.services.plan_service import PlanValidationError, migrate_plan_workspaces
+from inventory.services.plan_service import PlanValidationError, migrate_plan_workspaces, set_plan_active
 from inventory.services.stripe_service import (
     canonicalize_email,
     create_checkout_session,
@@ -651,3 +651,367 @@ class StripeBillingWave1Tests(TestCase):
         sql = " ".join(q["sql"] for q in ctx.captured_queries).lower()
         self.assertNotIn("inventory_trialredemption", sql)
         self.assertNotIn("inventory_stripewebhookevent", sql)
+
+    @override_settings(ROOT_URLCONF="config.urls_saas", IS_SAAS_MODE=True)
+    def test_portal_upgrade_price_id_overrides_stale_metadata_plan_code(self):
+        sub = Subscription.objects.get(organization=self.org)
+        sub.plan = self.basic
+        sub.billing_provider = BillingProvider.STRIPE
+        sub.stripe_customer_id = "cus_upgrade_1"
+        sub.stripe_subscription_id = "sub_upgrade_1"
+        sub.stripe_price_id = "price_basic_test_990"
+        sub.status = SubscriptionStatus.ACTIVE
+        sub.ai_credits_balance = 42
+        sub.save()
+
+        sub_updated_event = {
+            "id": "evt_portal_upg_1",
+            "type": "customer.subscription.updated",
+            "data": {
+                "object": {
+                    "id": "sub_upgrade_1",
+                    "customer": "cus_upgrade_1",
+                    "status": "active",
+                    "metadata": {"organization_id": str(self.org.pk), "plan_code": "basic"},
+                    "items": {"data": [{"price": {"id": "price_pro_test_1900"}}]},
+                }
+            },
+        }
+        with (
+            override_settings(STRIPE_SECRET_KEY="sk_test_123", STRIPE_WEBHOOK_SECRET="whsec_123"),
+            patch("inventory.services.stripe_service.stripe.Webhook.construct_event", return_value=sub_updated_event),
+        ):
+            r1 = self.client.post(
+                reverse("inventory:stripe_webhook"),
+                data=b"{}",
+                content_type="application/json",
+                HTTP_STRIPE_SIGNATURE="t=1,v1=sig",
+            )
+            self.assertEqual(r1.status_code, 200)
+
+        sub.refresh_from_db()
+        self.assertEqual(sub.plan.code, "solo-pro")
+        self.assertEqual(sub.stripe_price_id, "price_pro_test_1900")
+
+        paid_event = {
+            "id": "evt_portal_inv_1",
+            "type": "invoice.paid",
+            "data": {
+                "object": {
+                    "id": "in_portal_upg_1",
+                    "customer": "cus_upgrade_1",
+                    "subscription": "sub_upgrade_1",
+                    "amount_paid": 1900,
+                    "currency": "eur",
+                    "billing_reason": "subscription_update",
+                }
+            },
+        }
+        with (
+            override_settings(STRIPE_SECRET_KEY="sk_test_123", STRIPE_WEBHOOK_SECRET="whsec_123"),
+            patch("inventory.services.stripe_service.stripe.Webhook.construct_event", return_value=paid_event),
+            patch(
+                "inventory.services.stripe_service.stripe.Subscription.retrieve",
+                return_value={
+                    "id": "sub_upgrade_1",
+                    "customer": "cus_upgrade_1",
+                    "status": "active",
+                    "metadata": {"plan_code": "basic"},
+                    "items": {"data": [{"price": {"id": "price_pro_test_1900"}}]},
+                },
+            ),
+        ):
+            r2 = self.client.post(
+                reverse("inventory:stripe_webhook"),
+                data=b"{}",
+                content_type="application/json",
+                HTTP_STRIPE_SIGNATURE="t=1,v1=sig",
+            )
+            self.assertEqual(r2.status_code, 200)
+
+        sub.refresh_from_db()
+        self.assertEqual(sub.plan.code, "solo-pro")
+        self.assertEqual(sub.ai_credits_balance, 500)
+
+    @override_settings(ROOT_URLCONF="config.urls_saas", IS_SAAS_MODE=True)
+    def test_existing_stripe_subscriber_routes_plan_switches_through_portal(self):
+        sub = Subscription.objects.get(organization=self.org)
+        sub.plan = self.basic
+        sub.billing_provider = BillingProvider.STRIPE
+        sub.stripe_customer_id = "cus_portal_route_1"
+        sub.stripe_subscription_id = "sub_portal_route_1"
+        sub.stripe_price_id = "price_basic_test_990"
+        sub.status = SubscriptionStatus.ACTIVE
+        sub.save()
+
+        self.client.force_login(self.owner)
+        with override_settings(STRIPE_SECRET_KEY="sk_test_123"):
+            page = self.client.get(reverse("inventory:billing_subscribe"))
+            self.assertEqual(page.status_code, 200)
+            self.assertContains(page, 'id="portalSwitchBtn-solo-pro"')
+            self.assertNotContains(page, 'id="checkoutBtn-solo-pro"')
+
+            with (
+                patch(
+                    "inventory.services.stripe_service.stripe.Subscription.retrieve",
+                    return_value={"id": "sub_portal_route_1", "items": {"data": [{"id": "si_123"}]}},
+                ),
+                patch(
+                    "inventory.services.stripe_service.stripe.billing_portal.Session.create",
+                    return_value={"id": "bps_switch_1", "url": "https://billing.stripe.com/session/bps_switch_1"},
+                ) as mock_portal,
+                patch("inventory.services.stripe_service.stripe.checkout.Session.create") as mock_checkout,
+            ):
+                resp = self.client.post(
+                    reverse("inventory:billing_checkout"),
+                    {"plan_id": str(self.pro.pk)},
+                )
+                self.assertEqual(resp.status_code, 303)
+                self.assertEqual(resp["Location"], "https://billing.stripe.com/session/bps_switch_1")
+                mock_portal.assert_called_once()
+                mock_checkout.assert_not_called()
+
+    @override_settings(ROOT_URLCONF="config.urls_saas", IS_SAAS_MODE=True)
+    def test_stale_subscription_webhooks_do_not_overwrite_newer_active_subscription(self):
+        sub = Subscription.objects.get(organization=self.org)
+        sub.plan = self.pro
+        sub.billing_provider = BillingProvider.STRIPE
+        sub.stripe_customer_id = "cus_stale_guard"
+        sub.stripe_subscription_id = "sub_new_live"
+        sub.stripe_price_id = "price_pro_test_1900"
+        sub.status = SubscriptionStatus.ACTIVE
+        sub.ai_credits_balance = 250
+        sub.save()
+
+        stale_events = [
+            {
+                "id": "evt_stale_del",
+                "type": "customer.subscription.deleted",
+                "data": {"object": {"id": "sub_old_dead", "customer": "cus_stale_guard", "status": "canceled"}},
+            },
+            {
+                "id": "evt_stale_fail",
+                "type": "invoice.payment_failed",
+                "data": {
+                    "object": {
+                        "id": "in_old_fail",
+                        "customer": "cus_stale_guard",
+                        "subscription": "sub_old_dead",
+                    }
+                },
+            },
+            {
+                "id": "evt_stale_upd",
+                "type": "customer.subscription.updated",
+                "data": {
+                    "object": {
+                        "id": "sub_old_dead",
+                        "customer": "cus_stale_guard",
+                        "status": "past_due",
+                        "items": {"data": [{"price": {"id": "price_basic_test_990"}}]},
+                    }
+                },
+            },
+        ]
+        with override_settings(STRIPE_SECRET_KEY="sk_test_123", STRIPE_WEBHOOK_SECRET="whsec_123"):
+            for evt in stale_events:
+                with patch("inventory.services.stripe_service.stripe.Webhook.construct_event", return_value=evt):
+                    resp = self.client.post(
+                        reverse("inventory:stripe_webhook"),
+                        data=b"{}",
+                        content_type="application/json",
+                        HTTP_STRIPE_SIGNATURE="t=1,v1=sig",
+                    )
+                    self.assertEqual(resp.status_code, 200)
+
+        sub.refresh_from_db()
+        self.assertEqual(sub.status, SubscriptionStatus.ACTIVE)
+        self.assertEqual(sub.plan.code, "solo-pro")
+        self.assertEqual(sub.stripe_subscription_id, "sub_new_live")
+        self.assertEqual(sub.ai_credits_balance, 250)
+
+    @override_settings(ROOT_URLCONF="config.urls_saas", IS_SAAS_MODE=True)
+    def test_assistant_cannot_invoke_checkout_or_portal_and_sees_manager_notice(self):
+        assistant = User.objects.create_user(
+            username="assist@shop.es",
+            email="assist@shop.es",
+            password="Assist!Password1",
+        )
+        OrganizationMembership.objects.create(
+            organization=self.org,
+            user=assistant,
+            role=OrganizationRole.ASSISTANT,
+            is_active=True,
+        )
+        sub = Subscription.objects.get(organization=self.org)
+        sub.stripe_customer_id = "cus_assist_1"
+        sub.status = SubscriptionStatus.ACTIVE
+        sub.save()
+
+        self.client.force_login(assistant)
+        with override_settings(STRIPE_SECRET_KEY="sk_test_123"):
+            self.assertEqual(
+                self.client.post(reverse("inventory:billing_checkout"), {"plan_id": str(self.basic.pk)}).status_code,
+                403,
+            )
+            self.assertEqual(self.client.post(reverse("inventory:billing_portal")).status_code, 403)
+
+            sub_page = self.client.get(reverse("inventory:billing_subscribe"))
+            self.assertEqual(sub_page.status_code, 200)
+            self.assertContains(sub_page, 'id="billingManagerOnlyNotice"')
+            self.assertNotContains(sub_page, 'id="checkoutBtn-basic"')
+
+            acc_page = self.client.get(reverse("inventory:account_dashboard"))
+            self.assertEqual(acc_page.status_code, 200)
+            self.assertNotContains(acc_page, 'id="manageBillingPortalBtn"')
+            self.assertNotContains(acc_page, 'id="upgradePlanBtn"')
+
+    @override_settings(ROOT_URLCONF="config.urls_saas", IS_SAAS_MODE=True)
+    def test_out_of_order_zero_trial_invoice_stripe_error_retries_instead_of_unlocking(self):
+        sub = Subscription.objects.get(organization=self.org)
+        sub.plan = self.basic
+        sub.stripe_customer_id = "cus_ooo_err"
+        sub.stripe_subscription_id = ""
+        sub.status = SubscriptionStatus.PENDING_CHECKOUT
+        sub.ai_credits_balance = 0
+        sub.save()
+
+        evt = {
+            "id": "evt_ooo_err_1",
+            "type": "invoice.paid",
+            "data": {
+                "object": {
+                    "id": "in_ooo_zero",
+                    "customer": "cus_ooo_err",
+                    "subscription": "sub_ooo_1",
+                    "amount_paid": 0,
+                    "currency": "eur",
+                    "billing_reason": "subscription_create",
+                }
+            },
+        }
+        with (
+            override_settings(STRIPE_SECRET_KEY="sk_test_123", STRIPE_WEBHOOK_SECRET="whsec_123"),
+            patch("inventory.services.stripe_service.stripe.Webhook.construct_event", return_value=evt),
+            patch(
+                "inventory.services.stripe_service.stripe.Subscription.retrieve",
+                side_effect=stripe.APIConnectionError("transient outage"),
+            ),
+        ):
+            resp = self.client.post(
+                reverse("inventory:stripe_webhook"),
+                data=b"{}",
+                content_type="application/json",
+                HTTP_STRIPE_SIGNATURE="t=1,v1=sig",
+            )
+            self.assertEqual(resp.status_code, 500)
+
+        sub.refresh_from_db()
+        self.assertEqual(sub.status, SubscriptionStatus.PENDING_CHECKOUT)
+        self.assertEqual(sub.ai_credits_balance, 0)
+        evt_row = StripeWebhookEvent.objects.get(event_id="evt_ooo_err_1")
+        self.assertEqual(evt_row.status, StripeWebhookStatus.FAILED)
+
+    @override_settings(ROOT_URLCONF="config.urls_saas", IS_SAAS_MODE=True)
+    def test_direct_pay_billing_success_grants_credits_immediately_and_dedups_invoice(self):
+        sub = Subscription.objects.get(organization=self.org)
+        sub.plan = self.basic
+        sub.status = SubscriptionStatus.PENDING_CHECKOUT
+        sub.ai_credits_balance = 0
+        sub.save()
+
+        self.client.force_login(self.owner)
+        session_payload = {
+            "id": "cs_direct_1",
+            "customer": "cus_direct_1",
+            "metadata": {"organization_id": str(self.org.pk), "plan_code": "solo-pro"},
+            "customer_details": {"email": "owner@shop.es"},
+            "subscription": {
+                "id": "sub_direct_1",
+                "customer": "cus_direct_1",
+                "status": "active",
+                "metadata": {"plan_code": "solo-pro"},
+                "items": {"data": [{"price": {"id": "price_pro_test_1900"}}]},
+                "latest_invoice": {
+                    "id": "in_direct_1",
+                    "status": "paid",
+                    "amount_paid": 2299,
+                },
+            },
+        }
+        with (
+            override_settings(STRIPE_SECRET_KEY="sk_test_123", STRIPE_WEBHOOK_SECRET="whsec_123"),
+            patch("inventory.services.stripe_service.stripe.checkout.Session.retrieve", return_value=session_payload),
+        ):
+            resp = self.client.get(reverse("inventory:billing_success") + "?session_id=cs_direct_1")
+            self.assertEqual(resp.status_code, 302)
+
+            sub.refresh_from_db()
+            self.assertEqual(sub.status, SubscriptionStatus.ACTIVE)
+            self.assertEqual(sub.plan.code, "solo-pro")
+            self.assertEqual(sub.ai_credits_balance, 500)
+            self.assertEqual(sub.last_paid_invoice_id, "in_direct_1")
+
+            # Subsequent invoice.paid webhook for the exact same invoice must deduplicate
+            paid_evt = {
+                "id": "evt_dup_inv_1",
+                "type": "invoice.paid",
+                "data": {
+                    "object": {
+                        "id": "in_direct_1",
+                        "customer": "cus_direct_1",
+                        "subscription": "sub_direct_1",
+                        "amount_paid": 2299,
+                        "currency": "eur",
+                    }
+                },
+            }
+            with patch("inventory.services.stripe_service.stripe.Webhook.construct_event", return_value=paid_evt):
+                wh_resp = self.client.post(
+                    reverse("inventory:stripe_webhook"),
+                    data=b"{}",
+                    content_type="application/json",
+                    HTTP_STRIPE_SIGNATURE="t=1,v1=sig",
+                )
+                self.assertEqual(wh_resp.status_code, 200)
+            self.assertEqual(
+                AICreditLedger.objects.filter(organization=self.org, action_key="stripe_cycle_reset").count(),
+                1,
+            )
+
+    def test_set_plan_active_false_enforces_stripe_drift_guard(self):
+        sub = Subscription.objects.get(organization=self.org)
+        sub.plan = self.basic
+        sub.billing_provider = BillingProvider.STRIPE
+        sub.stripe_subscription_id = "sub_guard_disable"
+        sub.status = SubscriptionStatus.ACTIVE
+        sub.save()
+
+        with self.assertRaises(PlanValidationError):
+            set_plan_active(self.basic, active=False, target_plan=self.pro, acting_user=self.superadmin)
+        self.basic.refresh_from_db()
+        self.assertTrue(self.basic.is_active)
+
+        result = set_plan_active(
+            self.basic,
+            active=False,
+            target_plan=self.pro,
+            sync_credits=True,
+            detach_stripe=True,
+            acting_user=self.superadmin,
+        )
+        self.assertEqual(result["migrated_count"], 1)
+        sub.refresh_from_db()
+        self.assertEqual(sub.plan.code, "solo-pro")
+        self.assertEqual(sub.billing_provider, BillingProvider.MANUAL)
+        self.assertIsNone(sub.stripe_subscription_id)
+
+    @override_settings(ROOT_URLCONF="config.urls_saas", IS_SAAS_MODE=True)
+    def test_billing_subscribe_spanish_translates_iva_subtitle(self):
+        self.client.force_login(self.owner)
+        self.client.cookies["django_language"] = "es"
+        with override_settings(STRIPE_SECRET_KEY="sk_test_123"):
+            resp = self.client.get(reverse("inventory:billing_subscribe"), HTTP_ACCEPT_LANGUAGE="es")
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "Pago seguro con Stripe")
+        self.assertNotContains(resp, "Secure checkout powered by Stripe")

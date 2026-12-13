@@ -38,7 +38,7 @@
       {% trans "Recording your early-access interest..." %}
     </p>
     <form method="dialog" class="flex flex-wrap justify-end gap-2 pt-1">
-      {% if IS_SAAS_MODE %}
+      {% if IS_SAAS_MODE and can_manage %}
       <a href="{% url 'inventory:billing_subscribe' %}"
          id="paywallUpgradeBtn"
          class="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] font-extrabold text-sm inline-flex items-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#12B3B0]">

@@ -357,6 +357,7 @@ def platform_admin_plan_toggle_active_view(request, plan_id):
             return redirect("inventory:platform_admin_plans")
 
     sync_credits = request.POST.get("sync_credits") == "1"
+    detach_stripe = request.POST.get("detach_stripe") == "1"
 
     try:
         result = set_plan_active(
@@ -364,6 +365,7 @@ def platform_admin_plan_toggle_active_view(request, plan_id):
             active=(action == "enable"),
             target_plan=target_plan,
             sync_credits=sync_credits,
+            detach_stripe=detach_stripe,
             acting_user=request.user,
         )
     except PlanValidationError as exc:

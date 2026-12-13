@@ -12,8 +12,8 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
 from .middleware import resolve_user_organization
-from .models import Plan, SubscriptionStatus, get_default_organization
-from .permissions import is_platform_admin, require_active_organization
+from .models import BillingProvider, Plan, SubscriptionStatus, get_default_organization
+from .permissions import is_manager, is_platform_admin, manager_required, require_active_organization
 from .services.entitlements_service import get_entitlement_snapshot, get_or_create_subscription
 from .services.stripe_service import (
     StripeBillingError,
@@ -108,6 +108,12 @@ def billing_subscribe_view(request):
             }
         )
 
+    has_active_stripe_sub = (
+        sub.billing_provider == BillingProvider.STRIPE
+        and bool(sub.stripe_subscription_id)
+        and sub.status in (SubscriptionStatus.TRIALING, SubscriptionStatus.ACTIVE, SubscriptionStatus.PAST_DUE)
+    )
+
     return render(
         request,
         "saas/billing_subscribe.html",
@@ -120,14 +126,16 @@ def billing_subscribe_view(request):
             "canceled": request.GET.get("canceled") == "1",
             "stripe_configured": is_stripe_configured(),
             "any_trial_ineligible": any_trial_ineligible,
+            "can_manage": is_manager(request.user, organization=org),
+            "has_active_stripe_sub": has_active_stripe_sub,
         },
     )
 
 
-@login_required
+@manager_required
 @require_POST
 def billing_checkout_view(request):
-    """Creates a Stripe Checkout Session for the chosen plan and redirects (303) to Stripe."""
+    """Creates a Stripe Checkout Session (or Portal upgrade flow if already Stripe-subscribed)."""
     _require_saas_mode()
     org = _resolve_billing_org(request)
 
@@ -145,6 +153,27 @@ def billing_checkout_view(request):
     if plan is None:
         messages.error(request, _("Please select an active subscription plan."))
         return redirect("inventory:billing_subscribe")
+
+    sub = get_or_create_subscription(org)
+    has_active_stripe_sub = (
+        sub.billing_provider == BillingProvider.STRIPE
+        and bool(sub.stripe_subscription_id)
+        and sub.status in (SubscriptionStatus.TRIALING, SubscriptionStatus.ACTIVE, SubscriptionStatus.PAST_DUE)
+    )
+    if has_active_stripe_sub:
+        return_url = request.build_absolute_uri(reverse("inventory:account_dashboard"))
+        try:
+            session = create_portal_session(
+                organization=org,
+                return_url=return_url,
+                target_plan=plan,
+            )
+        except StripeBillingError as exc:
+            messages.error(request, str(exc))
+            return redirect("inventory:billing_subscribe")
+        response = HttpResponseRedirect(session["url"])
+        response.status_code = 303
+        return response
 
     success_url = request.build_absolute_uri(reverse("inventory:billing_success")) + "?session_id={CHECKOUT_SESSION_ID}"
     cancel_url = request.build_absolute_uri(reverse("inventory:billing_subscribe")) + "?canceled=1"
@@ -204,7 +233,7 @@ def billing_success_view(request):
     return redirect("inventory:account_dashboard")
 
 
-@login_required
+@manager_required
 @require_POST
 def billing_portal_view(request):
     """Launches Stripe Billing Customer Portal for payment method updates, invoices, and cancellation."""

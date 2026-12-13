@@ -13,6 +13,7 @@ from inventory.models import (
     OrganizationRole,
     Plan,
     Subscription,
+    SubscriptionStatus,
     get_default_organization,
 )
 from inventory.services.entitlements_service import (
@@ -284,8 +285,9 @@ class PlanManagementTests(TestCase):
 
         # Valid target without sync_credits preserves current credit balance and promotes default
         sub = Subscription.objects.get(organization=self.saas_org)
+        sub.status = SubscriptionStatus.ACTIVE
         sub.ai_credits_balance = 77
-        sub.save(update_fields=["ai_credits_balance"])
+        sub.save(update_fields=["status", "ai_credits_balance"])
 
         ok_resp = self.client.post(
             reverse("inventory:platform_admin_plan_toggle_active", kwargs={"plan_id": basic.pk}),

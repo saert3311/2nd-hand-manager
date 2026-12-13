@@ -134,7 +134,7 @@
       </div>
       {% if sandbox_entitlements %}
       <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-[#E6F8F7] text-[#0D1B3E] border border-[#12B3B0]/40 self-start sm:self-center">
-        {{ sandbox_entitlements.plan_name }} · {{ sandbox_entitlements.subscription_status|upper }} · {{ sandbox_entitlements.ai_credits_balance }} cr
+        {{ sandbox_entitlements.plan_localized_name|default:sandbox_entitlements.plan_name }} · {{ sandbox_entitlements.subscription_status|upper }} · {{ sandbox_entitlements.ai_credits_balance }} cr
       </span>
       {% endif %}
     </div>
@@ -157,7 +157,7 @@
                   class="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white text-base sm:text-sm font-semibold text-[#0D1B3E] focus:outline-none focus:ring-2 focus:ring-[#12B3B0]">
             {% for p in plans %}
             <option value="{{ p.pk }}">
-              {{ p.get_localized_name }} ({{ p.monthly_price_eur }} €/mo{% if p.trial_period_days > 0 %} · {{ p.trial_period_days }}d trial{% endif %})
+              {{ p.get_localized_name }} ({% blocktrans with price=p.monthly_price_eur %}{{ price }} €/mo{% endblocktrans %}{% if p.trial_period_days > 0 %} · {% blocktrans with days=p.trial_period_days %}{{ days }}d trial{% endblocktrans %}{% endif %})
             </option>
             {% endfor %}
           </select>

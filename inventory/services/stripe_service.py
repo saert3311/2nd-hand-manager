@@ -432,12 +432,12 @@ def _extract_stripe_sub_price_and_periods(stripe_sub) -> tuple[str | None, datet
 
 
 def _resolve_plan_for_stripe(plan_code: str | None = None, price_id: str | None = None) -> Plan | None:
-    if plan_code:
-        found = Plan.objects.filter(code=str(plan_code).strip()).first()
+    if price_id:
+        found = Plan.objects.filter(stripe_price_id=str(price_id).strip()).order_by("id").first()
         if found is not None:
             return found
-    if price_id:
-        return Plan.objects.filter(stripe_price_id=str(price_id).strip()).order_by("id").first()
+    if plan_code:
+        return Plan.objects.filter(code=str(plan_code).strip()).first()
     return None
 
 
@@ -447,10 +447,13 @@ def sync_subscription_from_stripe(
     *,
     target_plan: Plan | None = None,
     checkout_email: str = "",
+    allow_replace_subscription: bool = False,
+    latest_invoice=None,
 ) -> Subscription:
     """
     Idempotently synchronizes a `Subscription` row from an authoritative Stripe Subscription object.
-    Grants capped `trial_ai_credits` exactly once on first `TRIALING` entry without recharging.
+    Grants capped `trial_ai_credits` exactly once on first `TRIALING` entry without recharging,
+    and unlocks `monthly_ai_credits` once per paid invoice when `latest_invoice` is already paid.
     """
     stripe_sub_id = str(_obj_get(stripe_sub, "id", "") or "")
     stripe_customer_id = str(_obj_get(stripe_sub, "customer", "") or "")
@@ -467,6 +470,14 @@ def sync_subscription_from_stripe(
     sub = get_or_create_subscription(organization)
     with transaction.atomic():
         locked_sub = Subscription.objects.select_for_update().select_related("plan").get(pk=sub.pk)
+        if (
+            not allow_replace_subscription
+            and locked_sub.stripe_subscription_id
+            and stripe_sub_id
+            and locked_sub.stripe_subscription_id != stripe_sub_id
+        ):
+            return locked_sub
+
         if resolved_plan is not None:
             locked_sub.plan = resolved_plan
         locked_sub.billing_provider = BillingProvider.STRIPE
@@ -508,6 +519,28 @@ def sync_subscription_from_stripe(
                         "stripe_subscription_id": stripe_sub_id,
                     },
                 )
+        elif mapped_status == SubscriptionStatus.ACTIVE and latest_invoice is not None and not isinstance(latest_invoice, str):
+            inv_id = str(_obj_get(latest_invoice, "id", "") or "")
+            inv_status = str(_obj_get(latest_invoice, "status", "") or "").lower()
+            amount_paid = int(_obj_get(latest_invoice, "amount_paid", 0) or 0)
+            if inv_status == "paid" and amount_paid > 0 and (not inv_id or locked_sub.last_paid_invoice_id != inv_id):
+                new_balance = int(locked_sub.plan.monthly_ai_credits)
+                old_balance = int(locked_sub.ai_credits_balance)
+                locked_sub.ai_credits_balance = new_balance
+                locked_sub.ai_credits_used_period = 0
+                if inv_id:
+                    locked_sub.last_paid_invoice_id = inv_id
+                AICreditLedger.objects.create(
+                    organization=organization,
+                    action_key="stripe_cycle_reset",
+                    delta=new_balance - old_balance,
+                    balance_after=new_balance,
+                    metadata={
+                        "invoice_id": inv_id,
+                        "plan_code": locked_sub.plan.code,
+                        "amount_paid": amount_paid,
+                    },
+                )
         elif mapped_status == SubscriptionStatus.CANCELED:
             locked_sub.ai_credits_balance = 0
 
@@ -537,7 +570,7 @@ def sync_checkout_session_by_id(session_id: str, *, organization: Organization) 
     try:
         session = stripe.checkout.Session.retrieve(
             clean_id,
-            expand=["subscription"],
+            expand=["subscription", "subscription.latest_invoice"],
             api_key=secret_key,
         )
     except stripe.StripeError as exc:
@@ -557,12 +590,25 @@ def sync_checkout_session_by_id(session_id: str, *, organization: Organization) 
     stripe_sub = _obj_get(session, "subscription")
     if isinstance(stripe_sub, str) and stripe_sub:
         try:
-            stripe_sub = stripe.Subscription.retrieve(stripe_sub, api_key=secret_key)
+            stripe_sub = stripe.Subscription.retrieve(
+                stripe_sub,
+                expand=["latest_invoice"],
+                api_key=secret_key,
+            )
         except stripe.StripeError as exc:
             logger.warning("Failed retrieving Stripe subscription %s on success redirect: %s", stripe_sub, exc)
             return None
     if stripe_sub is None:
         return None
+
+    latest_invoice = _obj_get(stripe_sub, "latest_invoice")
+    raw_sub_status = str(_obj_get(stripe_sub, "status", "") or "").lower()
+    if isinstance(latest_invoice, str) and latest_invoice and raw_sub_status == "active":
+        try:
+            latest_invoice = stripe.Invoice.retrieve(latest_invoice, api_key=secret_key)
+        except stripe.StripeError as exc:
+            logger.warning("Failed retrieving latest invoice %s on checkout sync: %s", latest_invoice, exc)
+            latest_invoice = None
 
     plan_code = _nested_get(session, "metadata", "plan_code")
     target_plan = _resolve_plan_for_stripe(plan_code)
@@ -572,6 +618,8 @@ def sync_checkout_session_by_id(session_id: str, *, organization: Organization) 
         stripe_sub,
         target_plan=target_plan,
         checkout_email=checkout_email,
+        allow_replace_subscription=True,
+        latest_invoice=latest_invoice,
     )
 
 
@@ -661,6 +709,8 @@ def _handle_checkout_completed(obj, secret_key: str) -> tuple[Organization | Non
         stripe_sub,
         target_plan=target_plan,
         checkout_email=checkout_email,
+        allow_replace_subscription=True,
+        latest_invoice=_obj_get(stripe_sub, "latest_invoice"),
     )
     summary["synced_status"] = synced.status
     return org, summary
@@ -697,16 +747,16 @@ def _handle_invoice_paid(obj, secret_key: str) -> tuple[Organization | None, dic
         return None, summary
 
     sub = get_or_create_subscription(org)
+    if sub.stripe_subscription_id and sub_id and sub.stripe_subscription_id != sub_id:
+        summary["note"] = "stale_subscription_ignored"
+        return org, summary
     if invoice_id and sub.last_paid_invoice_id == invoice_id:
         summary["dedup"] = "already_applied"
         return org, summary
 
     stripe_sub = None
     if sub_id:
-        try:
-            stripe_sub = stripe.Subscription.retrieve(sub_id, api_key=secret_key)
-        except stripe.StripeError:
-            stripe_sub = None
+        stripe_sub = stripe.Subscription.retrieve(sub_id, api_key=secret_key)
 
     stripe_sub_status = str(_obj_get(stripe_sub, "status", "") or "").lower()
     is_zero_trial_invoice = amount_paid <= 0 and (
@@ -715,6 +765,9 @@ def _handle_invoice_paid(obj, secret_key: str) -> tuple[Organization | None, dic
 
     with transaction.atomic():
         locked_sub = Subscription.objects.select_for_update().select_related("plan").get(pk=sub.pk)
+        if locked_sub.stripe_subscription_id and sub_id and locked_sub.stripe_subscription_id != sub_id:
+            summary["note"] = "stale_subscription_ignored"
+            return org, summary
         if invoice_id and locked_sub.last_paid_invoice_id == invoice_id:
             summary["dedup"] = "already_applied"
             return org, summary
@@ -789,6 +842,9 @@ def _handle_invoice_payment_failed(obj) -> tuple[Organization | None, dict]:
     with transaction.atomic():
         locked_sub = Subscription.objects.select_for_update().filter(organization=org).first()
         if locked_sub is not None:
+            if locked_sub.stripe_subscription_id and sub_id and locked_sub.stripe_subscription_id != sub_id:
+                summary["note"] = "stale_subscription_ignored"
+                return org, summary
             locked_sub.status = SubscriptionStatus.PAST_DUE
             locked_sub.save(update_fields=["status", "updated_at"])
     return org, summary
@@ -806,6 +862,10 @@ def _handle_subscription_updated(obj) -> tuple[Organization | None, dict]:
     }
     if org is None:
         return None, summary
+    existing = Subscription.objects.filter(organization=org).first()
+    if existing is not None and existing.stripe_subscription_id and sub_id and existing.stripe_subscription_id != sub_id:
+        summary["note"] = "stale_subscription_ignored"
+        return org, summary
     synced = sync_subscription_from_stripe(org, obj)
     summary["plan_code"] = synced.plan.code
     summary["synced_status"] = synced.status
@@ -828,6 +888,9 @@ def _handle_subscription_deleted(obj) -> tuple[Organization | None, dict]:
     with transaction.atomic():
         locked_sub = Subscription.objects.select_for_update().filter(organization=org).first()
         if locked_sub is not None:
+            if locked_sub.stripe_subscription_id and sub_id and locked_sub.stripe_subscription_id != sub_id:
+                summary["note"] = "stale_subscription_ignored"
+                return org, summary
             locked_sub.status = SubscriptionStatus.CANCELED
             locked_sub.cancel_at_period_end = False
             locked_sub.ai_credits_balance = 0

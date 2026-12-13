@@ -25,6 +25,20 @@
       background-color: #0D1B3E;
       background-image: radial-gradient(ellipse 75% 60% at 50% 0%, rgba(18, 179, 176, 0.22), transparent 72%);
     }
+    #landingHeader.is-scrolled #headerLangWrap {
+      background-color: #F1F5F9;
+      border-color: #CBD5E1;
+    }
+    #landingHeader.is-scrolled #headerLangWrap button[data-lang-active="false"] {
+      color: #1E293B !important;
+    }
+    #landingHeader.is-scrolled #headerLangWrap button[data-lang-active="false"]:hover {
+      color: #0D1B3E !important;
+    }
+    #landingHeader.is-scrolled #headerLangWrap button[data-lang-active="true"] {
+      background-color: #0D1B3E !important;
+      color: #FFFFFF !important;
+    }
     @media (prefers-reduced-motion: reduce) {
       html {
         scroll-behavior: auto;
@@ -82,20 +96,22 @@
           {% csrf_token %}
           <input name="next" type="hidden" value="{{ request.get_full_path }}">
           {% get_current_language as CURRENT_LANG %}
+          {% with CURRENT_LANG|slice:":2"|lower as LANG_SHORT %}
           <div id="headerLangWrap" class="flex items-center bg-white/10 rounded-lg p-0.5 text-[13px] sm:text-sm font-bold border border-white/15">
             <button type="submit" name="language" value="en"
-                    data-lang-active="{% if CURRENT_LANG == 'en' %}true{% else %}false{% endif %}"
-                    class="px-1.5 sm:px-2 py-1 rounded-md transition-colors min-h-[34px] {% if CURRENT_LANG == 'en' %}bg-white text-[#0D1B3E] shadow-sm{% else %}text-slate-200 hover:text-white{% endif %}"
+                    data-lang-active="{% if LANG_SHORT == 'en' %}true{% else %}false{% endif %}"
+                    class="px-1.5 sm:px-2 py-1 rounded-md transition-colors min-h-[34px] {% if LANG_SHORT == 'en' %}bg-white text-[#0D1B3E] shadow-sm{% else %}text-slate-200 hover:text-white{% endif %}"
                     title="English">
               EN
             </button>
             <button type="submit" name="language" value="es"
-                    data-lang-active="{% if CURRENT_LANG == 'es' %}true{% else %}false{% endif %}"
-                    class="px-1.5 sm:px-2 py-1 rounded-md transition-colors min-h-[34px] {% if CURRENT_LANG == 'es' %}bg-white text-[#0D1B3E] shadow-sm{% else %}text-slate-200 hover:text-white{% endif %}"
+                    data-lang-active="{% if LANG_SHORT == 'es' %}true{% else %}false{% endif %}"
+                    class="px-1.5 sm:px-2 py-1 rounded-md transition-colors min-h-[34px] {% if LANG_SHORT == 'es' %}bg-white text-[#0D1B3E] shadow-sm{% else %}text-slate-200 hover:text-white{% endif %}"
                     title="Español">
               ES
             </button>
           </div>
+          {% endwith %}
         </form>
 
         {% if user.is_authenticated %}
@@ -265,7 +281,7 @@
               {% endif %}
             </div>
 
-            <div class="mt-6 self-end">
+            <div class="mt-6 w-full md:self-end">
               <a href="{% url 'inventory:register' %}"
                  data-meta-cta="plan_{{ plan.code }}"
                  class="w-full py-3 px-4 rounded-xl text-center font-extrabold text-base transition-colors min-h-[48px] inline-flex items-center justify-center {% if plan.is_default %}bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] shadow-sm{% else %}border border-[#0D1B3E]/25 hover:bg-[#F7FAFC] text-[#0D1B3E]{% endif %}">
@@ -298,7 +314,7 @@
               {% include "saas/_plan_feature_list.html" with feature_rows=preview_pro_feature_rows %}
             </div>
 
-            <div class="mt-6 self-end">
+            <div class="mt-6 w-full md:self-end">
               <a href="{% url 'inventory:register' %}"
                  data-meta-cta="plan_pro_notify"
                  class="w-full py-2.5 px-2 text-center font-semibold text-sm text-[#0A7B79] hover:text-[#0D1B3E] underline transition-colors min-h-[44px] inline-flex items-center justify-center">
@@ -329,7 +345,7 @@
               {% include "saas/_plan_feature_list.html" with feature_rows=preview_team_feature_rows %}
             </div>
 
-            <div class="mt-6 self-end">
+            <div class="mt-6 w-full md:self-end">
               <a href="{% url 'inventory:register' %}"
                  data-meta-cta="plan_team_early_access"
                  class="w-full py-2.5 px-2 text-center font-semibold text-sm text-[#0A7B79] hover:text-[#0D1B3E] underline transition-colors min-h-[44px] inline-flex items-center justify-center">
@@ -442,6 +458,7 @@
         if (isScrolledHeader === scrolled) return;
         isScrolledHeader = scrolled;
 
+        headerEl.classList.toggle('is-scrolled', scrolled);
         headerEl.classList.toggle('bg-[#0D1B3E]', !scrolled);
         headerEl.classList.toggle('border-transparent', !scrolled);
         headerEl.classList.toggle('bg-white/95', scrolled);

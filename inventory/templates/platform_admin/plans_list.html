@@ -214,10 +214,12 @@
               {% if card.can_disable %}
                 {% if card.subscriber_count > 0 %}
                 <button type="button"
+                        id="disablePlanBtn-{{ plan.code }}"
                         class="open-disable-plan-modal px-3.5 py-2 min-h-[44px] rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs sm:text-sm font-bold inline-flex items-center justify-center transition-colors"
                         data-plan-id="{{ plan.pk }}"
                         data-plan-name="{{ card.localized_name }}"
                         data-subscriber-count="{{ card.subscriber_count }}"
+                        data-stripe-count="{{ card.stripe_subscriber_count }}"
                         data-is-default="{% if plan.is_default %}1{% else %}0{% endif %}"
                         data-action-url="{% url 'inventory:platform_admin_plan_toggle_active' plan_id=plan.pk %}">
                   {% trans "Disable & Migrate" %}
@@ -336,6 +338,21 @@
         {% trans "This is currently the Default Signup Plan. New registrations and this banner will automatically switch to the destination plan." %}
       </div>
 
+      <div id="disableStripeGuardNotice"
+           class="hidden rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-3 space-y-2">
+        <p id="disableStripeGuardText" class="text-xs text-rose-900 font-semibold leading-relaxed"></p>
+        <label for="id_disable_detach_stripe" class="flex items-start gap-2.5 cursor-pointer min-h-[44px]">
+          <input type="checkbox"
+                 id="id_disable_detach_stripe"
+                 name="detach_stripe"
+                 value="1"
+                 class="mt-1 h-4 w-4 rounded border-rose-400 text-rose-700 focus:ring-rose-500">
+          <span class="text-xs text-rose-950 font-medium">
+            {% trans "Detach active Stripe subscriptions and switch them to Manual billing before disabling." %}
+          </span>
+        </label>
+      </div>
+
       <div>
         <label for="id_target_plan_id" class="block text-xs sm:text-sm font-semibold text-[#0D1B3E] mb-1.5">
           {% trans "Migrate active subscribers to" %}
@@ -385,11 +402,16 @@
     const form = document.getElementById('disablePlanForm');
     const summaryEl = document.getElementById('disablePlanSummary');
     const defaultNoticeEl = document.getElementById('disablePlanDefaultNotice');
+    const stripeNoticeEl = document.getElementById('disableStripeGuardNotice');
+    const stripeTextEl = document.getElementById('disableStripeGuardText');
+    const detachCheckbox = document.getElementById('id_disable_detach_stripe');
     const targetSelect = document.getElementById('id_target_plan_id');
     const syncCheckbox = document.getElementById('id_sync_credits');
     const cancelBtn = document.getElementById('cancelDisablePlanBtn');
     {% trans 'Plan __PLAN__ currently has __COUNT__ active workspace(s). Pick an active destination plan to migrate them onto before disabling.' as summary_tpl %}
+    {% trans '__STRIPE_COUNT__ workspace(s) on this plan have active Stripe subscriptions. Disabling is blocked unless you confirm detaching Stripe billing.' as disable_stripe_tpl %}
     const summaryTpl = "{{ summary_tpl|escapejs }}";
+    const disableStripeTpl = "{{ disable_stripe_tpl|escapejs }}";
 
     if (!modal || !form || !targetSelect) return;
 
@@ -402,6 +424,7 @@
         const planId = btn.getAttribute('data-plan-id');
         const planName = btn.getAttribute('data-plan-name') || '';
         const count = btn.getAttribute('data-subscriber-count') || '0';
+        const stripeCount = parseInt(btn.getAttribute('data-stripe-count') || '0', 10) || 0;
         const isDefault = btn.getAttribute('data-is-default') === '1';
         const actionUrl = btn.getAttribute('data-action-url') || '';
 
@@ -409,6 +432,11 @@
         summaryEl.textContent = summaryTpl.replace('__PLAN__', planName).replace('__COUNT__', count);
         if (defaultNoticeEl) {
           defaultNoticeEl.classList.toggle('hidden', !isDefault);
+        }
+        if (detachCheckbox) detachCheckbox.checked = false;
+        if (stripeNoticeEl && stripeTextEl) {
+          stripeNoticeEl.classList.toggle('hidden', stripeCount <= 0);
+          stripeTextEl.textContent = disableStripeTpl.replace('__STRIPE_COUNT__', String(stripeCount));
         }
         if (syncCheckbox) {
           syncCheckbox.checked = false;
@@ -426,7 +454,11 @@
         if (firstAvailable !== null) {
           targetSelect.value = firstAvailable;
         }
-        modal.showModal();
+        if (typeof modal.showModal === 'function') {
+          modal.showModal();
+        } else {
+          modal.setAttribute('open', 'open');
+        }
       });
     });
 

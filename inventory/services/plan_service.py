@@ -378,12 +378,94 @@ def update_plan(
     return plan
 
 
+def _migrate_subscriptions_in_tx(
+    subs: list[Subscription],
+    *,
+    source_plan: Plan,
+    target_plan: Plan,
+    sync_credits: bool = False,
+    detach_stripe: bool = False,
+    acting=None,
+) -> tuple[int, int]:
+    """
+    Shared atomic helper that moves `subs` from `source_plan` to `target_plan`.
+    Blocks silent overwrites on active Stripe-billed subscriptions unless `detach_stripe=True`.
+    """
+    if not subs:
+        return 0, 0
+
+    active_stripe_subs = [
+        sub
+        for sub in subs
+        if sub.billing_provider == BillingProvider.STRIPE
+        and sub.status in (SubscriptionStatus.TRIALING, SubscriptionStatus.ACTIVE, SubscriptionStatus.PAST_DUE)
+        and bool(sub.stripe_subscription_id)
+    ]
+    if active_stripe_subs and not detach_stripe:
+        raise PlanValidationError(
+            _(
+                "%(count)d workspace(s) have active Stripe subscriptions. "
+                "Migrate them in Stripe or confirm detaching Stripe billing before local migration."
+            )
+            % {"count": len(active_stripe_subs)}
+        )
+
+    now = timezone.now()
+    update_cols = ["plan", "updated_at"]
+    detached_count = 0
+    if active_stripe_subs and detach_stripe:
+        update_cols.extend(["billing_provider", "stripe_subscription_id", "stripe_price_id"])
+    if sync_credits:
+        update_cols.append("ai_credits_balance")
+
+    ledger_rows: list[AICreditLedger] = []
+    for sub in subs:
+        was_stripe_detached = sub in active_stripe_subs and detach_stripe
+        if was_stripe_detached:
+            sub.billing_provider = BillingProvider.MANUAL
+            sub.stripe_subscription_id = None
+            sub.stripe_price_id = None
+            detached_count += 1
+
+        sub.plan = target_plan
+        sub.updated_at = now
+
+        if sync_credits:
+            old_balance = int(sub.ai_credits_balance)
+            new_balance = (
+                target_plan.effective_trial_ai_credits
+                if sub.status == SubscriptionStatus.TRIALING
+                else int(target_plan.monthly_ai_credits)
+            )
+            sub.ai_credits_balance = new_balance
+            ledger_rows.append(
+                AICreditLedger(
+                    organization=sub.organization,
+                    user=acting,
+                    action_key="plan_migration_sync",
+                    delta=new_balance - old_balance,
+                    balance_after=new_balance,
+                    metadata={
+                        "from_plan": source_plan.code,
+                        "to_plan": target_plan.code,
+                        "detached_stripe": was_stripe_detached,
+                    },
+                )
+            )
+
+    Subscription.objects.bulk_update(subs, update_cols)
+    if ledger_rows:
+        AICreditLedger.objects.bulk_create(ledger_rows)
+    return len(subs), detached_count
+
+
 def set_plan_active(
     plan: Plan,
     *,
     active: bool,
     target_plan: Plan | None = None,
     sync_credits: bool = False,
+    detach_stripe: bool = False,
     acting_user=None,
 ) -> dict:
     """
@@ -421,6 +503,7 @@ def set_plan_active(
         )
 
         locked_target = None
+        migrated_count = 0
         if subs:
             if target_plan is None:
                 raise PlanValidationError(
@@ -432,34 +515,14 @@ def set_plan_active(
             if locked_target is None or not locked_target.is_active or locked_target.is_unlimited:
                 raise PlanValidationError(_("Destination migration plan must be an active SaaS plan."))
 
-            now = timezone.now()
-            update_cols = ["plan", "updated_at"]
-            ledger_rows: list[AICreditLedger] = []
-            if sync_credits:
-                update_cols.append("ai_credits_balance")
-                new_balance = int(locked_target.monthly_ai_credits)
-            for sub in subs:
-                sub.plan = locked_target
-                sub.updated_at = now
-                if sync_credits:
-                    old_balance = int(sub.ai_credits_balance)
-                    sub.ai_credits_balance = new_balance
-                    ledger_rows.append(
-                        AICreditLedger(
-                            organization=sub.organization,
-                            user=acting,
-                            action_key="plan_migration_sync",
-                            delta=new_balance - old_balance,
-                            balance_after=new_balance,
-                            metadata={
-                                "from_plan": locked_plan.code,
-                                "to_plan": locked_target.code,
-                            },
-                        )
-                    )
-            Subscription.objects.bulk_update(subs, update_cols)
-            if ledger_rows:
-                AICreditLedger.objects.bulk_create(ledger_rows)
+            migrated_count, _detached = _migrate_subscriptions_in_tx(
+                subs,
+                source_plan=locked_plan,
+                target_plan=locked_target,
+                sync_credits=sync_credits,
+                detach_stripe=detach_stripe,
+                acting=acting,
+            )
 
         new_default_plan = None
         if locked_plan.is_default:
@@ -479,7 +542,7 @@ def set_plan_active(
 
         return {
             "plan": locked_plan,
-            "migrated_count": len(subs),
+            "migrated_count": migrated_count,
             "new_default_plan": new_default_plan,
         }
 
@@ -603,80 +666,18 @@ def migrate_plan_workspaces(
             subs_qs = subs_qs.filter(organization_id__in=clean_ids)
 
         subs = list(subs_qs)
-        if not subs:
-            return {
-                "source_plan": locked_source,
-                "target_plan": locked_target,
-                "migrated_count": 0,
-                "detached_stripe_count": 0,
-            }
-
-        active_stripe_subs = [
-            sub
-            for sub in subs
-            if sub.billing_provider == BillingProvider.STRIPE
-            and sub.status in (SubscriptionStatus.TRIALING, SubscriptionStatus.ACTIVE, SubscriptionStatus.PAST_DUE)
-            and bool(sub.stripe_subscription_id)
-        ]
-        if active_stripe_subs and not detach_stripe:
-            raise PlanValidationError(
-                _(
-                    "%(count)d workspace(s) have active Stripe subscriptions. "
-                    "Migrate them in Stripe or confirm detaching Stripe billing before local migration."
-                )
-                % {"count": len(active_stripe_subs)}
-            )
-
-        now = timezone.now()
-        update_cols = ["plan", "updated_at"]
-        detached_count = 0
-        if active_stripe_subs and detach_stripe:
-            update_cols.extend(["billing_provider", "stripe_subscription_id", "stripe_price_id"])
-        if sync_credits:
-            update_cols.append("ai_credits_balance")
-
-        ledger_rows: list[AICreditLedger] = []
-        for sub in subs:
-            was_stripe_detached = sub in active_stripe_subs and detach_stripe
-            if was_stripe_detached:
-                sub.billing_provider = BillingProvider.MANUAL
-                sub.stripe_subscription_id = None
-                sub.stripe_price_id = None
-                detached_count += 1
-
-            sub.plan = locked_target
-            sub.updated_at = now
-
-            if sync_credits:
-                old_balance = int(sub.ai_credits_balance)
-                new_balance = (
-                    locked_target.effective_trial_ai_credits
-                    if sub.status == SubscriptionStatus.TRIALING
-                    else int(locked_target.monthly_ai_credits)
-                )
-                sub.ai_credits_balance = new_balance
-                ledger_rows.append(
-                    AICreditLedger(
-                        organization=sub.organization,
-                        user=acting,
-                        action_key="plan_migration_sync",
-                        delta=new_balance - old_balance,
-                        balance_after=new_balance,
-                        metadata={
-                            "from_plan": locked_source.code,
-                            "to_plan": locked_target.code,
-                            "detached_stripe": was_stripe_detached,
-                        },
-                    )
-                )
-
-        Subscription.objects.bulk_update(subs, update_cols)
-        if ledger_rows:
-            AICreditLedger.objects.bulk_create(ledger_rows)
+        migrated_count, detached_count = _migrate_subscriptions_in_tx(
+            subs,
+            source_plan=locked_source,
+            target_plan=locked_target,
+            sync_credits=sync_credits,
+            detach_stripe=detach_stripe,
+            acting=acting,
+        )
 
         return {
             "source_plan": locked_source,
             "target_plan": locked_target,
-            "migrated_count": len(subs),
+            "migrated_count": migrated_count,
             "detached_stripe_count": detached_count,
         }

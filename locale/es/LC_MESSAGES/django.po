@@ -9003,10 +9003,10 @@ msgid "Sanitized Payload Summary"
 msgstr "Resumen de Carga Sanitizado"
 
 msgid ""
-"Secure checkout powered by Stripe. All prices exclude 21% Spanish IVA. "
+"Secure checkout powered by Stripe. All prices exclude 21%% Spanish IVA. "
 "Invoices and NIF/CIF tax details are collected cleanly at checkout."
 msgstr ""
-"Pago seguro con Stripe. Todos los precios no incluyen el 21% de IVA español."
+"Pago seguro con Stripe. Todos los precios no incluyen el 21%% de IVA español."
 " Las facturas y el NIF/CIF se recogen directamente en el pago."
 
 msgid "Select Plan"
@@ -9169,10 +9169,10 @@ msgid "Verify Stripe Parity Now"
 msgstr "Comprobar Paridad con Stripe"
 
 msgid ""
-"Verify Stripe Price and 21% IVA Tax Rate parity, launch isolated Sandbox "
+"Verify Stripe Price and 21%% IVA Tax Rate parity, launch isolated Sandbox "
 "Checkout runs, and inspect received webhook events."
 msgstr ""
-"Comprueba la paridad de precios y del IVA del 21% en Stripe, lanza pruebas "
+"Comprueba la paridad de precios y del IVA del 21%% en Stripe, lanza pruebas "
 "aisladas de Checkout en Sandbox e inspecciona los webhooks recibidos."
 
 msgid "Webhook Event Inspector"
@@ -9221,3 +9221,37 @@ msgstr "ej. Oferta de lanzamiento: 20% dto."
 
 msgid "shortly"
 msgstr "en breve"
+
+msgid ""
+"Ask your workspace Owner or Manager to complete or change the Stripe "
+"subscription."
+msgstr ""
+"Pide al Propietario o Gestor de tu espacio de trabajo que complete o cambie "
+"la suscripción de Stripe."
+
+msgid "Owner or Manager required"
+msgstr "Requiere Propietario o Gestor"
+
+msgid "Switch to %(plan_name)s in Portal"
+msgstr "Cambiar a %(plan_name)s en el Portal"
+
+msgid "%(price)s €/mo"
+msgstr "%(price)s €/mes"
+
+msgid "%(days)sd trial"
+msgstr "%(days)s días de prueba"
+
+msgid ""
+"Detach active Stripe subscriptions and switch them to Manual billing before "
+"disabling."
+msgstr ""
+"Desvincular las suscripciones activas de Stripe y pasarlas a facturación "
+"manual antes de deshabilitar."
+
+msgid ""
+"__STRIPE_COUNT__ workspace(s) on this plan have active Stripe subscriptions."
+" Disabling is blocked unless you confirm detaching Stripe billing."
+msgstr ""
+"__STRIPE_COUNT__ espacio(s) en este plan tienen suscripciones activas en "
+"Stripe. La deshabilitación está bloqueada salvo que confirmes desvincular la"
+" facturación de Stripe."

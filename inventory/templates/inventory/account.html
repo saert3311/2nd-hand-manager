@@ -71,7 +71,7 @@
         </div>
         <h2 class="text-xl sm:text-2xl font-extrabold text-[#0D1B3E] mt-0.5 break-words">
           {% if entitlements %}
-            {{ entitlements.plan_name }}
+            {{ entitlements.plan_localized_name|default:entitlements.plan_name }}
           {% else %}
             {{ SAAS_BRAND_NAME|default:"Rápido Pack" }}
           {% endif %}
@@ -92,7 +92,7 @@
           {{ entitlements.subscription_status|upper }}
         </span>
         {% endif %}
-        {% if IS_SAAS_MODE and entitlements and not entitlements.is_unlimited %}
+        {% if IS_SAAS_MODE and entitlements and not entitlements.is_unlimited and can_manage %}
           {% if entitlements.has_stripe_customer %}
           <form method="post" action="{% url 'inventory:billing_portal' %}">
             {% csrf_token %}
