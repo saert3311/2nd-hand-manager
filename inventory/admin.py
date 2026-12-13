@@ -46,8 +46,10 @@ from .models import (
     PushSubscription,
     SaleChannelType,
     StorefrontConfiguration,
+    StripeWebhookEvent,
     SubscriberFeedback,
     Subscription,
+    TrialRedemption,
     UserProfile,
 )
 from .permissions import ROLE_ASSISTANT, ROLE_MANAGER, is_assistant, is_manager
@@ -1722,6 +1724,9 @@ class PlanAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
         "name",
         "name_es",
         "monthly_price_eur",
+        "trial_period_days",
+        "trial_ai_credits",
+        "stripe_coupon_id",
         "max_active_products",
         "monthly_ai_credits",
         "max_photos_per_product",
@@ -1734,7 +1739,7 @@ class PlanAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
         "is_public",
     )
     list_filter = ("is_default", "is_unlimited", "is_active", "is_public")
-    search_fields = ("code", "name", "name_es", "stripe_price_id")
+    search_fields = ("code", "name", "name_es", "stripe_price_id", "stripe_coupon_id")
     readonly_fields = ("created_at", "updated_at")
     ordering = ("display_order", "monthly_price_eur", "id")
 
@@ -1748,6 +1753,9 @@ class SubscriptionAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
         "billing_provider",
         "ai_credits_balance",
         "ai_credits_used_period",
+        "trial_end",
+        "cancel_at_period_end",
+        "has_used_trial",
         "current_period_end",
     )
     list_filter = ("status", "billing_provider", "plan")
@@ -1867,4 +1875,39 @@ class SubscriberFeedbackAdmin(SuperuserOnlyAdminMixin, admin.ModelAdmin):
             obj.resolved_at = None
             obj.resolved_by = None
         super().save_model(request, obj, form, change)
+
+
+@admin.register(TrialRedemption, site=admin_site)
+class TrialRedemptionAdmin(ReadOnlySuperuserAdminMixin, admin.ModelAdmin):
+    list_display = ("id", "plan_code", "email_hash", "organization", "stripe_customer_id", "redeemed_at")
+    list_filter = ("plan_code", "redeemed_at")
+    search_fields = ("email_hash", "organization__name", "stripe_customer_id", "stripe_subscription_id")
+    readonly_fields = (
+        "email_hash",
+        "organization",
+        "plan_code",
+        "stripe_customer_id",
+        "stripe_subscription_id",
+        "redeemed_at",
+    )
+    ordering = ("-redeemed_at",)
+
+
+@admin.register(StripeWebhookEvent, site=admin_site)
+class StripeWebhookEventAdmin(ReadOnlySuperuserAdminMixin, admin.ModelAdmin):
+    list_display = ("event_id", "event_type", "status", "livemode", "organization", "received_at", "processed_at")
+    list_filter = ("status", "livemode", "event_type", "received_at")
+    search_fields = ("event_id", "event_type", "organization__name", "error_message")
+    readonly_fields = (
+        "event_id",
+        "event_type",
+        "livemode",
+        "status",
+        "organization",
+        "payload_summary",
+        "error_message",
+        "received_at",
+        "processed_at",
+    )
+    ordering = ("-received_at",)
 

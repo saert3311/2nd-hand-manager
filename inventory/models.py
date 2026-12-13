@@ -2962,6 +2962,7 @@ class PromptAbuseLog(models.Model):
 
 
 class SubscriptionStatus(models.TextChoices):
+    PENDING_CHECKOUT = "pending_checkout", _("Pending Checkout")
     TRIALING = "trialing", _("Trialing")
     ACTIVE = "active", _("Active")
     PAST_DUE = "past_due", _("Past Due")
@@ -3032,6 +3033,39 @@ class Plan(models.Model):
         blank=True,
         default="",
         verbose_name=_("Stripe Price ID"),
+    )
+    trial_period_days = models.PositiveSmallIntegerField(
+        default=0,
+        verbose_name=_("Trial Period (Days)"),
+        help_text=_("Free trial duration in days when subscribing via Stripe (0 = direct pay, no trial)."),
+    )
+    trial_ai_credits = models.PositiveIntegerField(
+        null=True,
+        blank=True,
+        verbose_name=_("Trial AI Credits"),
+        help_text=_(
+            "Capped non-recharging AI credits granted during a free trial. "
+            "Leave blank to inherit monthly AI credits."
+        ),
+    )
+    stripe_coupon_id = models.CharField(
+        max_length=120,
+        blank=True,
+        default="",
+        verbose_name=_("Stripe Offer Coupon ID"),
+        help_text=_("Optional Stripe Coupon ID automatically applied to new Checkout sessions for this plan."),
+    )
+    promo_badge_en = models.CharField(
+        max_length=60,
+        blank=True,
+        default="",
+        verbose_name=_("Offer Badge (EN)"),
+    )
+    promo_badge_es = models.CharField(
+        max_length=60,
+        blank=True,
+        default="",
+        verbose_name=_("Offer Badge (ES)"),
     )
     max_active_products = models.PositiveIntegerField(
         default=50,
@@ -3111,6 +3145,19 @@ class Plan(models.Model):
             return self.description_es.strip()
         return self.description
 
+    @property
+    def effective_trial_ai_credits(self) -> int:
+        """Returns the non-recharging AI credit cap granted during a free trial."""
+        if self.trial_ai_credits is not None:
+            return int(self.trial_ai_credits)
+        return int(self.monthly_ai_credits)
+
+    def get_localized_promo_badge(self, lang: str | None = None) -> str:
+        active_lang = (lang or get_language() or "en").lower()
+        if active_lang.startswith("es") and (self.promo_badge_es or "").strip():
+            return self.promo_badge_es.strip()
+        return (self.promo_badge_en or "").strip()
+
 
 class Subscription(models.Model):
     organization = models.OneToOneField(
@@ -3166,6 +3213,25 @@ class Subscription(models.Model):
         null=True,
         blank=True,
         verbose_name=_("Current Period End"),
+    )
+    trial_end = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name=_("Trial End"),
+    )
+    cancel_at_period_end = models.BooleanField(
+        default=False,
+        verbose_name=_("Cancel at Period End"),
+    )
+    has_used_trial = models.BooleanField(
+        default=False,
+        verbose_name=_("Has Used Trial"),
+    )
+    last_paid_invoice_id = models.CharField(
+        max_length=120,
+        blank=True,
+        default="",
+        verbose_name=_("Last Paid Invoice ID"),
     )
     ai_credits_balance = models.IntegerField(
         default=100,
@@ -3649,3 +3715,128 @@ class SubscriberFeedback(models.Model):
 
     def __str__(self):
         return f"[{self.category}] #{self.pk} ({self.status})"
+
+
+class StripeWebhookStatus(models.TextChoices):
+    RECEIVED = "received", _("Received")
+    PROCESSED = "processed", _("Processed")
+    IGNORED = "ignored", _("Ignored")
+    FAILED = "failed", _("Failed")
+
+
+class TrialRedemption(models.Model):
+    """Permanent anti-abuse ledger tracking canonical normalized email hashes that used a free trial."""
+
+    email_hash = models.CharField(
+        max_length=64,
+        unique=True,
+        db_index=True,
+        verbose_name=_("Normalized Email Hash"),
+    )
+    organization = models.ForeignKey(
+        Organization,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="trial_redemptions",
+        verbose_name=_("Organization"),
+    )
+    plan_code = models.CharField(
+        max_length=50,
+        blank=True,
+        default="",
+        verbose_name=_("Plan Code"),
+    )
+    stripe_customer_id = models.CharField(
+        max_length=120,
+        blank=True,
+        default="",
+        verbose_name=_("Stripe Customer ID"),
+    )
+    stripe_subscription_id = models.CharField(
+        max_length=120,
+        blank=True,
+        default="",
+        verbose_name=_("Stripe Subscription ID"),
+    )
+    redeemed_at = models.DateTimeField(
+        auto_now_add=True,
+        db_index=True,
+        verbose_name=_("Redeemed At"),
+    )
+
+    class Meta:
+        ordering = ["-redeemed_at"]
+        verbose_name = _("Trial Redemption")
+        verbose_name_plural = _("Trial Redemptions")
+
+    def __str__(self):
+        return f"{self.plan_code or 'trial'} ({self.email_hash[:12]}...)"
+
+
+class StripeWebhookEvent(models.Model):
+    """Idempotent Stripe webhook log and Platform Admin diagnostic inspector entry."""
+
+    event_id = models.CharField(
+        max_length=120,
+        unique=True,
+        db_index=True,
+        verbose_name=_("Stripe Event ID"),
+    )
+    event_type = models.CharField(
+        max_length=100,
+        db_index=True,
+        verbose_name=_("Event Type"),
+    )
+    livemode = models.BooleanField(
+        default=False,
+        db_index=True,
+        verbose_name=_("Live Mode"),
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=StripeWebhookStatus.choices,
+        default=StripeWebhookStatus.RECEIVED,
+        db_index=True,
+        verbose_name=_("Processing Status"),
+    )
+    organization = models.ForeignKey(
+        Organization,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="stripe_webhook_events",
+        verbose_name=_("Organization"),
+    )
+    payload_summary = models.JSONField(
+        default=dict,
+        blank=True,
+        verbose_name=_("Sanitized Payload Summary"),
+    )
+    error_message = models.TextField(
+        blank=True,
+        default="",
+        max_length=2000,
+        verbose_name=_("Error Message"),
+    )
+    received_at = models.DateTimeField(
+        auto_now_add=True,
+        db_index=True,
+        verbose_name=_("Received At"),
+    )
+    processed_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name=_("Processed At"),
+    )
+
+    class Meta:
+        ordering = ["-received_at"]
+        verbose_name = _("Stripe Webhook Event")
+        verbose_name_plural = _("Stripe Webhook Events")
+        indexes = [
+            models.Index(fields=["status", "-received_at"], name="idx_stripe_evt_status_dt"),
+        ]
+
+    def __str__(self):
+        return f"{self.event_type} ({self.event_id}) [{self.status}]"
