@@ -228,20 +228,25 @@
           {% for plan in plans %}
           <div class="rounded-2xl border {% if plan.is_default %}border-[#12B3B0] ring-1 ring-[#12B3B0]{% else %}border-slate-200{% endif %} bg-white p-6 flex flex-col md:grid md:row-span-5 md:grid-rows-subgrid md:gap-y-0 min-w-0 shadow-sm">
             <div class="self-start">
+              {% if plan.promo_badge %}
+              <p class="mb-1.5 text-xs font-extrabold text-emerald-800">{{ plan.promo_badge }}</p>
+              {% endif %}
               <h3 class="font-display text-base font-bold text-[#0D1B3E] break-words">{{ plan.display_name }}</h3>
-              {% if plan.is_default %}
-              <p class="mt-1 text-sm font-semibold text-[#0A7B79]">{% trans "14-day trial · Card required" %}</p>
+              {% if plan.trial_period_days > 0 %}
+              <p class="mt-1 text-sm font-semibold text-[#0A7B79]">
+                {% blocktrans with days=plan.trial_period_days %}{{ days }}-day trial · Card required{% endblocktrans %}
+              </p>
               {% else %}
               <p class="mt-1 text-sm font-semibold text-[#4A5568]">{% trans "Paid upfront · No trial" %}</p>
               {% endif %}
             </div>
 
             <div class="mt-4">
-              <div class="flex items-baseline gap-1.5 font-display text-2xl sm:text-3xl font-extrabold text-[#0D1B3E] tabular-nums">
+              <div class="flex flex-wrap items-baseline gap-1.5 font-display text-2xl sm:text-3xl font-extrabold text-[#0D1B3E] tabular-nums">
                 <span>{{ plan.monthly_price_eur }} €</span>
-                <span class="text-sm font-medium text-[#4A5568]">/ {% trans "month" %}</span>
+                <span class="text-sm font-medium text-[#4A5568]">/ {% trans "month" %} + 21% IVA</span>
               </div>
-              {% if plan.is_default %}
+              {% if plan.trial_period_days > 0 %}
               <p class="mt-1 text-sm text-[#4A5568]">{% trans "Cancel anytime during trial" %}</p>
               {% endif %}
             </div>
@@ -264,7 +269,7 @@
               <a href="{% url 'inventory:register' %}"
                  data-meta-cta="plan_{{ plan.code }}"
                  class="w-full py-3 px-4 rounded-xl text-center font-extrabold text-base transition-colors min-h-[48px] inline-flex items-center justify-center {% if plan.is_default %}bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] shadow-sm{% else %}border border-[#0D1B3E]/25 hover:bg-[#F7FAFC] text-[#0D1B3E]{% endif %}">
-                {% if plan.is_default %}{% trans "Start 14-day trial" %}{% else %}{% trans "Subscribe now" %}{% endif %}
+                {% if plan.trial_period_days > 0 %}{% blocktrans with days=plan.trial_period_days %}Start {{ days }}-day trial{% endblocktrans %}{% else %}{% trans "Subscribe now" %}{% endif %}
               </a>
             </div>
           </div>

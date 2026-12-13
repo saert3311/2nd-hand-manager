@@ -24,7 +24,11 @@
         {% trans "Create your workspace" %}
       </h1>
       <p class="text-sm text-[#4A5568] mt-1">
-        {% trans "Start your 14-day Basic trial. Card required · Cancel anytime." %}
+        {% if default_plan and default_plan.trial_period_days > 0 %}
+          {% blocktrans with days=default_plan.trial_period_days name=default_plan.get_localized_name price=default_plan.monthly_price_eur %}Start your {{ days }}-day {{ name }} trial ({{ price }} €/mo + 21% IVA after trial). Card required · Cancel anytime.{% endblocktrans %}
+        {% else %}
+          {% trans "Create your workspace and activate your subscription." %}
+        {% endif %}
       </p>
     </div>
 
@@ -171,7 +175,11 @@
       <button type="submit"
               id="registerSubmitBtn"
               class="w-full py-3.5 px-4 min-h-[48px] bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] font-extrabold rounded-xl shadow-sm transition-colors text-base">
-        {% trans "Start 14-day trial" %}
+        {% if default_plan and default_plan.trial_period_days > 0 %}
+          {% blocktrans with days=default_plan.trial_period_days %}Start {{ days }}-day trial{% endblocktrans %}
+        {% else %}
+          {% trans "Create workspace" %}
+        {% endif %}
       </button>
 
       {% if IS_SAAS_MODE %}
