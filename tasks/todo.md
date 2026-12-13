@@ -5440,4 +5440,4 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 #### Task 334: Phase 61 Tier 2 Post-Implementation Audit & Step 6 Merge Readiness Packet
 **Description:** Execute `.agents/skills/post-impl-audit/SKILL.md` Tier 2 audit (fresh `code-reviewer` subagent with parent-prepared diff bundle + live `browser` viewport critique across `1440×900` above/below fold, `390×844`, `360×800`, `320×711` on `/`, `/register/`, `/billing/subscribe/`, `/account/`, `/platform-admin/plans/`, `/platform-admin/billing-lab/` in EN & ES), fix all blocking findings, clean up disposable audit state/daemon, and present Step 6 Merge Readiness Packet for explicit user merge approval.
 **Acceptance criteria:**
-- [ ] Tier 2 `code-reviewer` and 4-viewport live `browser` audit pass with zero unresolved `Critical`/`Required`/`Must fix` findings.
+- [x] Tier 2 `code-reviewer` and 4-viewport live `browser` audit pass with zero unresolved `Critical`/`Required`/`Must fix` findings.
