@@ -1,5 +1,6 @@
 from datetime import timedelta
 from decimal import Decimal
+from math import ceil
 
 from django.db import transaction
 from django.db.models import F, Value
@@ -67,12 +68,14 @@ class InsufficientCreditsError(EntitlementError):
 
 DEFAULT_PLANS_SPEC: tuple[dict, ...] = (
     {
-        "code": "free-trial",
+        "code": "basic",
         "name": "Essential",
         "name_es": "Esencial",
         "description": "Essential workspace with 50 active products and up to ~50 AI listings per month. Includes a 14-day trial with card required.",
         "description_es": "Espacio esencial con 50 productos activos y hasta ~50 anuncios con IA al mes. Incluye prueba de 14 días con tarjeta requerida.",
-        "monthly_price_eur": Decimal("0.00"),
+        "monthly_price_eur": Decimal("9.90"),
+        "trial_period_days": 14,
+        "trial_ai_credits": 20,
         "max_active_products": 50,
         "monthly_ai_credits": 100,
         "max_photos_per_product": 10,
@@ -98,12 +101,47 @@ DEFAULT_PLANS_SPEC: tuple[dict, ...] = (
         "credit_weights": dict(DEFAULT_CREDIT_WEIGHTS),
     },
     {
+        "code": "free-trial",
+        "name": "Legacy Free Trial",
+        "name_es": "Prueba Gratis (Legacy)",
+        "description": "Legacy non-recharging starter workspace.",
+        "description_es": "Espacio inicial heredado sin recarga de créditos.",
+        "monthly_price_eur": Decimal("0.00"),
+        "trial_period_days": 0,
+        "trial_ai_credits": None,
+        "max_active_products": 50,
+        "monthly_ai_credits": 100,
+        "max_photos_per_product": 10,
+        "max_ai_photos_per_product": 3,
+        "max_seats": 1,
+        "display_order": 85,
+        "is_default": False,
+        "is_unlimited": False,
+        "is_active": True,
+        "is_public": False,
+        "feature_flags": {
+            "ai_pricing": False,
+            "ai_web_search": False,
+            "ai_policy_analyzer": False,
+            "initial_policy_check": False,
+            "product_audit_log": False,
+            "inventory_pallets": False,
+            "marketplace_sync": False,
+            "team_assistants": False,
+            "public_storefront": False,
+            "push_notifications": False,
+        },
+        "credit_weights": dict(DEFAULT_CREDIT_WEIGHTS),
+    },
+    {
         "code": "solo-pro",
         "name": "Solo Pro",
         "name_es": "Solo Pro",
         "description": "Pro workspace for solo resellers with AI pricing, custom marketplace descriptions, and ClauseGuard.",
         "description_es": "Espacio Pro para revendedores con precios IA, descripciones por marketplace y ClauseGuard.",
         "monthly_price_eur": Decimal("19.00"),
+        "trial_period_days": 0,
+        "trial_ai_credits": None,
         "max_active_products": 250,
         "monthly_ai_credits": 500,
         "max_photos_per_product": 10,
@@ -135,6 +173,8 @@ DEFAULT_PLANS_SPEC: tuple[dict, ...] = (
         "description": "Multi-seat shop plan adding AI web research, Pallets & Suppliers ROI, and Assistant accounts.",
         "description_es": "Plan multi-usuario con búsqueda web IA, Lotes, Proveedores ROI y cuentas de Asistente.",
         "monthly_price_eur": Decimal("49.00"),
+        "trial_period_days": 0,
+        "trial_ai_credits": None,
         "max_active_products": 1000,
         "monthly_ai_credits": 2000,
         "max_photos_per_product": 10,
@@ -166,6 +206,8 @@ DEFAULT_PLANS_SPEC: tuple[dict, ...] = (
         "description": "Unrestricted internal store plan for Tenant #1 (Rápido Pack).",
         "description_es": "Plan interno sin restricciones para Tenant #1 (Rápido Pack).",
         "monthly_price_eur": Decimal("0.00"),
+        "trial_period_days": 0,
+        "trial_ai_credits": None,
         "max_active_products": 0,
         "monthly_ai_credits": 999999,
         "max_photos_per_product": 10,
@@ -240,17 +282,27 @@ def get_default_plan(is_internal_store: bool = False) -> Plan:
     if fallback_active is not None:
         return fallback_active
 
+    basic_plan = Plan.objects.filter(code="basic").first()
+    if basic_plan is not None:
+        return basic_plan
+
     free_trial = Plan.objects.filter(code="free-trial").first()
     if free_trial is not None:
         return free_trial
 
-    return seed_default_plans()["free-trial"]
+    return seed_default_plans()["basic"]
 
 
-def get_or_create_subscription(organization: Organization) -> Subscription:
+def get_or_create_subscription(
+    organization: Organization,
+    *,
+    default_status: str | None = None,
+    default_billing_provider: str | None = None,
+    default_credits: int | None = None,
+) -> Subscription:
     """
     Fetches the organization's `Subscription`, provisioning the default plan
-    (`unlimited` for Tenant #1, `free-trial` for SaaS workspaces) if missing.
+    (`unlimited` for Tenant #1, `basic` / designated default for SaaS workspaces) if missing.
     """
     if organization is None:
         organization = get_default_organization()
@@ -261,15 +313,26 @@ def get_or_create_subscription(organization: Organization) -> Subscription:
 
     plan = get_default_plan(is_internal_store=bool(organization.is_internal_store))
     now = timezone.now()
+    resolved_status = (
+        default_status
+        if default_status is not None
+        else (SubscriptionStatus.ACTIVE if organization.is_internal_store else SubscriptionStatus.TRIALING)
+    )
+    resolved_provider = (
+        default_billing_provider if default_billing_provider is not None else BillingProvider.MANUAL
+    )
+    resolved_credits = (
+        int(default_credits) if default_credits is not None else int(plan.monthly_ai_credits)
+    )
     sub, _created = Subscription.objects.get_or_create(
         organization=organization,
         defaults={
             "plan": plan,
-            "status": SubscriptionStatus.ACTIVE if organization.is_internal_store else SubscriptionStatus.TRIALING,
-            "billing_provider": BillingProvider.MANUAL,
+            "status": resolved_status,
+            "billing_provider": resolved_provider,
             "current_period_start": now,
             "current_period_end": None if organization.is_internal_store else now + timedelta(days=30),
-            "ai_credits_balance": plan.monthly_ai_credits,
+            "ai_credits_balance": resolved_credits,
         },
     )
     return Subscription.objects.select_related("plan").get(pk=sub.pk)
@@ -688,10 +751,29 @@ def get_entitlement_snapshot(organization: Organization) -> dict:
         monthly_ai_credits=monthly_credits,
     )
 
+    trial_days_remaining = None
+    if sub.status == SubscriptionStatus.TRIALING and sub.trial_end is not None:
+        seconds_left = (sub.trial_end - timezone.now()).total_seconds()
+        trial_days_remaining = max(0, int(ceil(seconds_left / 86400))) if seconds_left > 0 else 0
+
     return {
         "plan_code": sub.plan.code,
         "plan_name": sub.plan.name,
+        "plan_localized_name": sub.plan.get_localized_name(),
+        "monthly_price_eur": sub.plan.monthly_price_eur,
+        "trial_period_days": int(sub.plan.trial_period_days),
+        "trial_ai_credits": sub.plan.trial_ai_credits,
+        "promo_badge": sub.plan.get_localized_promo_badge(),
         "subscription_status": sub.status,
+        "billing_provider": sub.billing_provider,
+        "is_pending_checkout": sub.status == SubscriptionStatus.PENDING_CHECKOUT,
+        "is_past_due": sub.status == SubscriptionStatus.PAST_DUE,
+        "is_canceled": sub.status in (SubscriptionStatus.CANCELED, SubscriptionStatus.PAUSED),
+        "has_stripe_customer": bool(sub.stripe_customer_id),
+        "trial_end": sub.trial_end,
+        "trial_days_remaining": trial_days_remaining,
+        "cancel_at_period_end": bool(sub.cancel_at_period_end),
+        "has_used_trial": bool(sub.has_used_trial),
         "current_period_end": sub.current_period_end,
         "is_unlimited": is_unlimited_organization(organization, sub) and max_products is None and unlimited_credits,
         "unlimited_credits": unlimited_credits,

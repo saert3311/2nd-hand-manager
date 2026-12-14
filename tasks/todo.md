@@ -5367,3 +5367,77 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 **Description:** Run `.agents/skills/post-impl-audit/SKILL.md` Tier 2 audit (fresh `code-reviewer` subagent + live `browser` critique across `1440×900` above/below fold, `390×844`, `360×800`, `320×711` on `/dashboard/`, `/intake/`, `/platform-admin/`, `/platform-admin/feedback/` in EN & ES), fix all blocking findings, clean up disposable audit data/daemon, and present Step 6 Merge Readiness Packet for user approval.
 **Acceptance criteria:**
 - [x] Tier 2 `code-reviewer` + 4-viewport live `browser` audit passes with zero unresolved `Critical`/`Required`/`Must fix` findings.
+
+---
+
+### Phase 61: Stripe Subscriptions, Basic Free Trials, Internal Plan Migration & Sandbox Billing Test Bench (Wave 1)
+
+#### Task 324: Stripe SDK Dependency, Settings & `.env.example` Configuration Seam
+**Description:** Install and pin the official `stripe` Python SDK in `requirements.txt` and `.venv`, wire `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_IVA_TAX_RATE_ID`, and `STRIPE_PORTAL_CONFIGURATION_ID` in `config/settings.py`, and document safe placeholder entries in `.env.example`.
+**Acceptance criteria:**
+- [x] `import stripe` succeeds in `.venv\Scripts\python.exe` and `requirements.txt` pins `stripe`.
+- [x] `config/settings.py` reads all 5 `STRIPE_*` variables cleanly with empty-string defaults and zero secret exposure.
+**Verify:** `.venv\Scripts\python.exe -c "import stripe; print(stripe.__version__)"` and `.venv\Scripts\python.exe manage.py check`.
+
+#### Task 325: Domain Models, Migration `0047` & Django Admin (`Plan`, `Subscription`, `TrialRedemption`, `StripeWebhookEvent`)
+**Description:** Extend `Plan` (`trial_period_days`, `trial_ai_credits`, `stripe_coupon_id`, `promo_badge_en`, `promo_badge_es`, helpers), `SubscriptionStatus` (`PENDING_CHECKOUT`), and `Subscription` (`trial_end`, `cancel_at_period_end`, `has_used_trial`, `last_paid_invoice_id`), create `TrialRedemption` and `StripeWebhookEvent` (`StripeWebhookStatus`, composite index), author forward idempotent Migration `0047_stripe_subscriptions_and_trials` (grandfathering `free-trial` and seeding paid `basic` €9.90 / 14d / 20 credits as default), and register `TrialRedemptionAdmin` + `StripeWebhookEventAdmin` on `manager_admin_site`.
+**Acceptance criteria:**
+- [x] `migrate` and `makemigrations --check --dry-run` succeed cleanly on fresh and pre-existing databases.
+- [x] Existing `free-trial` plans are grandfathered (`is_default=False, is_public=False`) while `basic` (`€9.90`, `trial_period_days=14`, `trial_ai_credits=20`) is active, public, and default.
+**Verify:** `.venv\Scripts\python.exe manage.py migrate` and `.venv\Scripts\python.exe manage.py makemigrations --check --dry-run`.
+
+#### Task 326: Plan Service, Standalone Internal Plan Migration & Entitlements Alignment
+**Description:** Update `inventory/services/plan_service.py` (`create_plan`, `update_plan`, `clone_plan`) for `trial_period_days` (`0..90`), `trial_ai_credits`, `stripe_coupon_id`, and `promo_badge_en/es`; implement standalone `migrate_plan_workspaces()` (non-disabling source plan, optional credit sync, mandatory guard against silently overwriting active `billing_provider=STRIPE` subscriptions unless `detach_stripe=True`); and align `inventory/services/entitlements_service.py` (`DEFAULT_PLANS_SPEC`, `get_or_create_subscription`, `get_entitlement_snapshot`).
+**Acceptance criteria:**
+- [x] `migrate_plan_workspaces()` moves selected or all workspaces atomically and blocks un-detached active Stripe tenants with `PlanValidationError`.
+- [x] `get_entitlement_snapshot()` exposes `trial_end`, `cancel_at_period_end`, `has_used_trial`, `is_pending_checkout`, and `billing_provider`.
+**Verify:** `.venv\Scripts\python.exe manage.py test tests.test_plan_management tests.test_entitlements_credits`.
+
+#### Task 327: Stripe Billing, Trial Anti-Abuse & Idempotent Webhook Service (`inventory/services/stripe_service.py`)
+**Description:** Implement `is_stripe_configured()`, `is_stripe_test_mode()`, `canonicalize_email()`, `hash_trial_email()`, `is_trial_eligible()`, `record_trial_redemption()`, `create_checkout_session()` (card upfront, 21% IVA `default_tax_rates`, `tax_id_collection`, `billing_address_collection`, mutually exclusive `discounts` vs. `allow_promotion_codes`), `create_portal_session()`, `sync_checkout_session()`, `verify_plans_against_stripe()`, and idempotent `process_stripe_webhook()` handling `checkout.session.completed`, `invoice.paid` (ignoring €0 trial invoices for monthly credit unlocks), `invoice.payment_failed`, `customer.subscription.updated`, `customer.subscription.deleted`, and `customer.subscription.trial_will_end`.
+**Acceptance criteria:**
+- [x] Gmail `+tag`/dot variants and email changes cannot claim a second Basic trial.
+- [x] Webhook replay (`event_id` duplicate or `last_paid_invoice_id` duplicate) is strictly idempotent, and €0 trial start invoices never grant full `monthly_ai_credits`.
+**Verify:** `.venv\Scripts\python.exe manage.py test tests.test_stripe_billing`.
+
+#### Task 328: Subscriber Billing Views, `PENDING_CHECKOUT` Onboarding Gate & Webhook Endpoint
+**Description:** Create `inventory/views_billing.py` (`stripe_webhook_view`, `billing_subscribe_view`, `billing_checkout_view`, `billing_success_view`, `billing_portal_view`), update `register_view()` in `inventory/views_saas.py` so new SaaS signups start in `PENDING_CHECKOUT` (`0` AI credits) when `default_plan.monthly_price_eur > 0`, enforce the `PENDING_CHECKOUT` workspace gate on operational routes and AI JSON endpoints (returning HTTP `402` JSON / redirect to `/billing/subscribe/` while leaving billing, account, legal, and logout open), and register routes in `inventory/urls.py` (`404` when `not IS_SAAS_MODE`).
+**Acceptance criteria:**
+- [x] Verified new SaaS users with `PENDING_CHECKOUT` cannot access `/dashboard/`, `/intake/`, or AI endpoints until Stripe Checkout finishes, and `APP_MODE=storefront` returns `404` on all `/billing/*` and `/webhooks/stripe/` routes with 0 extra DB queries.
+**Verify:** `.venv\Scripts\python.exe manage.py test tests.test_stripe_billing tests.test_saas_auth`.
+
+#### Task 329: Platform Admin Plan Trial/Offer Form, Standalone Migration Modal & Sandbox Billing Test Bench
+**Description:** Read `gemini-frontend-design` first. Update `views_platform_plans.py`, `plan_form.html`, and `plans_list.html` to edit trial/offer attributes (`|unlocalize`) and trigger standalone **Migrate Workspaces** (`<dialog id="migratePlanModal">` -> `POST /platform-admin/plans/<plan_id>/migrate/`); create `inventory/views_platform_billing.py` and `inventory/templates/platform_admin/billing_lab.html` (`/platform-admin/billing-lab/`, Parity Check, Webhook Inspector, and `sk_test_`-locked scratch workspace Test Checkout/Portal/Reset); and link from `platform_admin/dashboard.html` and `plans_list.html`.
+**Acceptance criteria:**
+- [x] All Platform Admin billing/migration routes enforce `@platform_admin_required` (`403` otherwise), and interactive Sandbox simulation endpoints return `403` unless `is_stripe_test_mode()` is `True`.
+- [x] Plan form, migration modal, and Billing Lab render cleanly on `1440×900`, `390×844`, `360×800`, and `320×711` with zero horizontal overflow.
+**Verify:** `.venv\Scripts\python.exe manage.py test tests.test_stripe_billing tests.test_plan_management`.
+
+#### Task 330: Subscriber & Landing UI Updates (`billing_subscribe.html`, `landing.html`, `register.html`, `account.html`, `_paywall_modal.html`)
+**Description:** Read `gemini-frontend-design` first. Build `inventory/templates/saas/billing_subscribe.html` (showing active public plans with `+ 21% IVA`, offer badges, repeat-trial direct-pay notice, and Checkout launch buttons); update `landing.html` and `register.html` with explicit `+ 21% IVA` and offer badge support; add trial countdown banner, `cancel_at_period_end` / `past_due` notices, **"Manage Billing & Invoices"** Portal button, and **"Upgrade Plan"** CTA on `inventory/templates/inventory/account.html`; and wire `_paywall_modal.html` upgrade CTA to `/billing/subscribe/` in `IS_SAAS_MODE`. Ensure zero edits to `storefront/`.
+**Acceptance criteria:**
+- [x] Every price display includes explicit `+ 21% IVA` disclosure and OPPO A74 `360×800` / `320×711` layout has zero overflow or clipped controls.
+**Verify:** `.venv\Scripts\python.exe manage.py test tests.test_stripe_billing tests.test_subscriber_account tests.test_mobile_overflow_audit`.
+
+#### Task 331: Spanish Translations & Locale Compilation
+**Description:** Wrap all new strings in Python (`gettext` / `gettext_lazy`) and templates (`{% trans %}` / `{% blocktrans %}`), add complete idiomatic Spanish translations to `locale/es/LC_MESSAGES/django.po`, and compile `.mo` catalogs with `manage.py compile_locales`.
+**Acceptance criteria:**
+- [x] Zero untranslated or fuzzy billing/trial/migration/lab strings remain in `locale/es/LC_MESSAGES/django.po`, and `compile_locales` completes cleanly.
+**Verify:** `.venv\Scripts\python.exe manage.py compile_locales` and `.venv\Scripts\python.exe manage.py test tests.test_i18n`.
+
+#### Task 332: Comprehensive Automated Test Suite (`tests/test_stripe_billing.py`) & Existing Test Alignment
+**Description:** Create `tests/test_stripe_billing.py` covering mocked Stripe Checkout/Portal API calls, 21% IVA tax rate & NIF/CIF params, coupon vs. promo-code mutual exclusivity, canonical email-hash repeat-trial blocking, webhook signature verification + idempotency + €0 trial invoice guard + paid cycle credit reset + `past_due`/`canceled`/`trial_will_end`, `PENDING_CHECKOUT` workspace gating, standalone Internal Plan Migration + `STRIPE` drift guard, Sandbox-only lock on `/platform-admin/billing-lab/`, `IS_SAAS_MODE=False` isolation, and EN/ES UI assertions; align any existing SaaS tests expecting old `free-trial` default behavior.
+**Acceptance criteria:**
+- [x] All tests in `tests/test_stripe_billing.py` and existing SaaS/plan/account/mobile suites pass 100% with mocked Stripe SDK calls (zero live network calls in unit tests).
+**Verify:** `.venv\Scripts\python.exe manage.py test tests.test_stripe_billing`.
+
+#### Task 333: Changelog, Task Tracking & Full CLI Quality Gates
+**Description:** Document Phase 61 in `CHANGELOG.md`, check off completed tasks in `tasks/todo.md`, and run all mandatory quality gates (`ruff check .`, `manage.py check`, `manage.py makemigrations --check --dry-run`, `manage.py compile_locales`, full `manage.py test`).
+**Acceptance criteria:**
+- [x] 100% of `ruff check .`, `manage.py check`, `makemigrations --check --dry-run`, `compile_locales`, and full `manage.py test` pass with zero errors or warnings.
+**Verify:** `.venv\Scripts\ruff.exe check .`, `.venv\Scripts\python.exe manage.py check`, `.venv\Scripts\python.exe manage.py makemigrations --check --dry-run`, `.venv\Scripts\python.exe manage.py compile_locales`, `.venv\Scripts\python.exe manage.py test`.
+
+#### Task 334: Phase 61 Tier 2 Post-Implementation Audit & Step 6 Merge Readiness Packet
+**Description:** Execute `.agents/skills/post-impl-audit/SKILL.md` Tier 2 audit (fresh `code-reviewer` subagent with parent-prepared diff bundle + live `browser` viewport critique across `1440×900` above/below fold, `390×844`, `360×800`, `320×711` on `/`, `/register/`, `/billing/subscribe/`, `/account/`, `/platform-admin/plans/`, `/platform-admin/billing-lab/` in EN & ES), fix all blocking findings, clean up disposable audit state/daemon, and present Step 6 Merge Readiness Packet for explicit user merge approval.
+**Acceptance criteria:**
+- [x] Tier 2 `code-reviewer` and 4-viewport live `browser` audit pass with zero unresolved `Critical`/`Required`/`Must fix` findings.

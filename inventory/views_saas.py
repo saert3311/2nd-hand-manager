@@ -1,4 +1,5 @@
 import logging
+from decimal import Decimal
 
 from django.conf import settings
 from django.contrib import messages
@@ -29,12 +30,14 @@ from .forms import (
 from .middleware import resolve_user_organization
 from .models import (
     CANONICAL_FEATURE_FLAGS,
+    BillingProvider,
     FeatureDemandEvent,
     Organization,
     OrganizationApprovalStatus,
     OrganizationMembership,
     OrganizationRole,
     Plan,
+    SubscriptionStatus,
     UserProfile,
 )
 from .permissions import require_active_organization
@@ -186,10 +189,12 @@ def _build_plan_feature_rows(
 
 
 def _annotate_landing_plan(plan: Plan, active_lang: str) -> Plan:
-    """Attaches localized display text, estimated AI listings, and simplified feature_rows."""
+    """Attaches localized display text, promo badge, trial credits, and simplified feature_rows."""
     flags = plan.feature_flags or {}
     plan.display_name = plan.get_localized_name(active_lang)
     plan.display_description = plan.get_localized_description(active_lang)
+    plan.promo_badge = plan.get_localized_promo_badge(active_lang)
+    plan.effective_trial_credits = plan.effective_trial_ai_credits
     metrics = compute_ai_listing_metrics(
         plan.monthly_ai_credits,
         plan.monthly_ai_credits,
@@ -304,7 +309,16 @@ def register_view(request):
                         role=OrganizationRole.OWNER,
                         is_active=True,
                     )
-                    get_or_create_subscription(organization)
+                    default_plan = get_default_plan(is_internal_store=False)
+                    if Decimal(default_plan.monthly_price_eur or 0) > Decimal("0.00"):
+                        get_or_create_subscription(
+                            organization,
+                            default_status=SubscriptionStatus.PENDING_CHECKOUT,
+                            default_billing_provider=BillingProvider.STRIPE,
+                            default_credits=0,
+                        )
+                    else:
+                        get_or_create_subscription(organization)
                     ensure_walkin_provider(organization)
                     _send_verification_email(request, user, organization)
 
@@ -329,7 +343,15 @@ def register_view(request):
     else:
         form = SaaSRegistrationForm(request=request)
 
-    return render(request, "saas/register.html", {"form": form})
+    default_plan = get_default_plan(is_internal_store=False)
+    return render(
+        request,
+        "saas/register.html",
+        {
+            "form": form,
+            "default_plan": default_plan,
+        },
+    )
 
 
 def verify_email_pending_view(request):

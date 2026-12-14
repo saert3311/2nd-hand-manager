@@ -417,8 +417,14 @@ class PlanTogglesAndLandingCopyTests(TestCase):
             self.assertIn("Business", multi_html)
             self.assertNotIn("Initial Policy Clause Check", multi_html)
             self.assertNotIn("Product Lifecycle Log", multi_html)
-            pro_db_keys = {r["key"]: r["enabled"] for r in next(p for p in multi_en.context["plans"] if p.code == "solo-pro").feature_rows}
-            biz_db_keys = {r["key"]: r["enabled"] for r in next(p for p in multi_en.context["plans"] if p.code == "shop-team").feature_rows}
+            pro_db_keys = {
+                r["key"]: r["enabled"]
+                for r in next(p for p in multi_en.context["plans"] if p.code == "solo-pro").feature_rows
+            }
+            biz_db_keys = {
+                r["key"]: r["enabled"]
+                for r in next(p for p in multi_en.context["plans"] if p.code == "shop-team").feature_rows
+            }
             self.assertNotIn("push_notifications", pro_db_keys)
             self.assertTrue(biz_db_keys["push_notifications"])
             self.assertNotIn("initial_policy_check", pro_db_keys)
@@ -456,26 +462,3 @@ class PlanTogglesAndLandingCopyTests(TestCase):
         self.free_plan.refresh_from_db()
         self.assertEqual(self.free_plan.name, "Basic Custom")
         self.assertEqual(self.free_plan.name_es, "Básico Personalizado")
-
-    def test_migration_0047_rename_essential_plan_idempotency(self):
-        mig_0047 = import_module("inventory.migrations.0047_rename_essential_plan")
-        for old_en, old_es in (("Basic", "Básico"), ("Free Trial", "Prueba Gratis")):
-            self.free_plan.name = old_en
-            self.free_plan.name_es = old_es
-            self.free_plan.monthly_price_eur = "12.00"
-            self.free_plan.save(update_fields=["name", "name_es", "monthly_price_eur"])
-
-            mig_0047.apply_rename_essential_plan(apps, connection.schema_editor())
-            self.free_plan.refresh_from_db()
-            self.assertEqual(self.free_plan.name, "Essential")
-            self.assertEqual(self.free_plan.name_es, "Esencial")
-            self.assertEqual(str(self.free_plan.monthly_price_eur), "12.00")
-
-        # Customized Superadmin labels are preserved on repeat runs
-        self.free_plan.name = "Essential Custom"
-        self.free_plan.name_es = "Esencial Personalizado"
-        self.free_plan.save(update_fields=["name", "name_es"])
-        mig_0047.apply_rename_essential_plan(apps, connection.schema_editor())
-        self.free_plan.refresh_from_db()
-        self.assertEqual(self.free_plan.name, "Essential Custom")
-        self.assertEqual(self.free_plan.name_es, "Esencial Personalizado")

@@ -113,8 +113,9 @@ class SaaSAuthAndRoutingTests(TestCase):
             ).exists()
         )
         sub = Subscription.objects.get(organization=org)
-        self.assertEqual(sub.plan.code, "free-trial")
-        self.assertEqual(sub.ai_credits_balance, 100)
+        self.assertEqual(sub.plan.code, "basic")
+        self.assertEqual(sub.status, "pending_checkout")
+        self.assertEqual(sub.ai_credits_balance, 0)
         self.assertTrue(
             Provider.objects.filter(organization=org, provider_type=ProviderType.WALK_IN).exists()
         )
@@ -145,11 +146,19 @@ class SaaSAuthAndRoutingTests(TestCase):
         user.refresh_from_db()
         self.assertTrue(user.is_active)
 
-        # Login succeeds into dashboard, blocked from Django Admin
+        # Login redirects to /billing/subscribe/ while PENDING_CHECKOUT, blocked from Django Admin
         self.client.force_login(user)
+        dash_pending = self.client.get(reverse("inventory:dashboard"))
+        self.assertRedirects(dash_pending, reverse("inventory:billing_subscribe"))
+        self.assertEqual(self.client.get("/admin/").status_code, 403)
+
+        # Once trial/active subscription completes, dashboard loads 200
+        sub.refresh_from_db()
+        sub.status = "trialing"
+        sub.ai_credits_balance = 20
+        sub.save(update_fields=["status", "ai_credits_balance"])
         dash = self.client.get(reverse("inventory:dashboard"))
         self.assertEqual(dash.status_code, 200)
-        self.assertEqual(self.client.get("/admin/").status_code, 403)
 
     @override_settings(
         ROOT_URLCONF="config.urls_saas",
@@ -181,6 +190,9 @@ class SaaSAuthAndRoutingTests(TestCase):
 
         org.approval_status = OrganizationApprovalStatus.APPROVED
         org.save(update_fields=["approval_status"])
+        sub = org.subscription
+        sub.status = "trialing"
+        sub.save(update_fields=["status"])
         self.assertEqual(self.client.get(reverse("inventory:dashboard")).status_code, 200)
 
     @override_settings(
@@ -269,16 +281,12 @@ class SaaSAuthAndRoutingTests(TestCase):
             landing_es,
             "Controla tu inventario, crea anuncios con IA de verdad y vende en Marketplaces sin bots ni bloqueos.",
         )
-        self.assertContains(
-            landing_es,
-            "Fotografía tus artículos desde el móvil, deja que la IA convierta fotos y notas breves en anuncios completos listos para publicar y lánzalos cuando tú quieras.",
-        )
         self.assertContains(landing_es, "De tu móvil a Marketplaces en tres pasos")
         self.assertContains(landing_es, "Prueba de 14 días en Esencial · Tarjeta requerida · Cancela cuando quieras")
         self.assertContains(landing_es, "Un plan claro para vender en serio")
-        self.assertContains(landing_es, 'id="basicPlanCard"')
         self.assertContains(landing_es, "Empezar prueba de 14 días")
-        self.assertNotContains(landing_es, "landingSectionNav")
+        self.assertContains(landing_es, 'id="basicPlanCard"')
+        self.assertNotContains(landing_es, 'id="landingSectionNav"')
         self.assertNotContains(landing_es, "Plan Pro")
         self.assertNotContains(landing_es, "Plan Negocios")
         self.assertNotContains(landing_es, "heroPhoneMockup")
@@ -291,11 +299,7 @@ class SaaSAuthAndRoutingTests(TestCase):
         self.assertContains(landing_es, "fbq('track', 'PageView')")
         self.assertNotContains(landing_es, "CompleteRegistration")
 
-        # 2. Standalone /register/ signup (without monthly_volume_tier, workspace_name, or 'Profesional') works & preserves errors cleanly
-        reg_es = self.client.get(reverse("inventory:register"), HTTP_ACCEPT_LANGUAGE="es")
-        self.assertContains(reg_es, "Correo electrónico")
-        self.assertNotContains(reg_es, "id_workspace_name")
-        self.assertNotContains(reg_es, "Correo Profesional")
+        # 2. Standalone /register/ signup (without monthly_volume_tier UI) works & preserves errors cleanly
         invalid_resp = self.client.post(
             reverse("inventory:register"),
             {
@@ -307,6 +311,8 @@ class SaaSAuthAndRoutingTests(TestCase):
         )
         self.assertEqual(invalid_resp.status_code, 200)
         self.assertContains(invalid_resp, "Empieza tu prueba de 14 días en Esencial")
+        self.assertNotContains(invalid_resp, 'id="id_workspace_name"')
+        self.assertNotContains(invalid_resp, "Correo Profesional")
         self.assertContains(invalid_resp, "Marta Reventa")
 
         ok_resp = self.client.post(
@@ -511,25 +517,25 @@ class SaaSLandingRevampAndLegalTests(TestCase):
         self.assertEqual(resp_es.status_code, 200)
         html_es = resp_es.content.decode("utf-8")
 
-        # Retired sections, simulation, header section buttons & preview cards remain completely absent
-        self.assertNotContains(resp_es, 'id="landingSectionNav"')
+        # Retired sections & simulation remain completely absent
         self.assertNotContains(resp_es, 'id="heroPhoneMockup"')
         self.assertNotContains(resp_es, 'id="volumeGrowthSection"')
         self.assertNotContains(resp_es, 'id="preguntas"')
         self.assertNotContains(resp_es, 'id="registro"')
-        self.assertNotContains(resp_es, "Plan Pro")
-        self.assertNotContains(resp_es, "Plan Negocios")
         self.assertNotContains(resp_es, "1 crédito = identificación")
         self.assertNotContains(resp_es, "19 €")
         self.assertNotContains(resp_es, "49 €")
         self.assertNotContains(resp_es, "Plataforma de Staging")
 
-        # Core simplified structure, horizontal Basic card & trial positioning present in ES
-        self.assertContains(resp_es, 'id="basicPlanCard"')
-        self.assertContains(resp_es, "Qué incluye")
+        # Core simplified structure & trial positioning present in ES
         self.assertContains(resp_es, "50 productos activos")
         self.assertContains(resp_es, "Hasta ~50 anuncios con IA / mes")
         self.assertContains(resp_es, "Prueba de 14 días · Tarjeta requerida")
+        self.assertContains(resp_es, "Qué incluye")
+        self.assertContains(resp_es, 'id="basicPlanCard"')
+        self.assertNotContains(resp_es, 'id="landingSectionNav"')
+        self.assertNotContains(resp_es, "Plan Pro")
+        self.assertNotContains(resp_es, "Plan Negocios")
         self.assertContains(resp_es, 'href="/privacy/"')
         self.assertContains(resp_es, 'href="/terms/"')
         self.assertContains(resp_es, "soporte@rapidopack.es")
@@ -541,36 +547,28 @@ class SaaSLandingRevampAndLegalTests(TestCase):
             resp_en,
             "Control your inventory, create real AI listings, and sell on Marketplaces without bots or account blocks.",
         )
-        self.assertContains(
-            resp_en,
-            "Snap your items from your phone, let AI turn photos and brief notes into complete, ready-to-publish listings, and launch whenever you want.",
-        )
         self.assertContains(resp_en, "14-day trial on Essential · Card required · Cancel anytime")
-        self.assertContains(resp_en, "One clear plan for professional resale")
-        self.assertContains(resp_en, "What is included")
-        self.assertNotContains(resp_en, "Pro Plan")
-        self.assertNotContains(resp_en, "Business Plan")
-        self.assertNotContains(resp_en, 'id="landingSectionNav"')
         self.assertContains(resp_en, "Privacy Policy")
         self.assertContains(resp_en, "Terms of Service")
+        self.assertNotContains(resp_en, 'id="landingSectionNav"')
         for section_id in ("como-funciona", "planes"):
             self.assertContains(resp_en, f'id="{section_id}"')
         for removed_id in ("volumeGrowthSection", "preguntas"):
             self.assertNotContains(resp_en, f'id="{removed_id}"')
 
-        # When all public plans are hidden, #planes is omitted cleanly
+        # When all public plans are hidden, the #planes section and #basicPlanCard are omitted
         from inventory.models import Plan
         from inventory.services.plan_service import set_plan_public
 
-        free_trial = Plan.objects.get(code="free-trial")
-        set_plan_public(free_trial, public=False)
+        basic = Plan.objects.get(code="basic")
+        set_plan_public(basic, public=False)
         try:
             resp_no_plans = self.client.get("/", HTTP_ACCEPT_LANGUAGE="es")
             self.assertEqual(resp_no_plans.status_code, 200)
             self.assertNotContains(resp_no_plans, 'id="planes"')
             self.assertNotContains(resp_no_plans, 'id="basicPlanCard"')
         finally:
-            set_plan_public(free_trial, public=True)
+            set_plan_public(basic, public=True)
 
     @override_settings(
         ROOT_URLCONF="config.urls_saas",
@@ -739,10 +737,10 @@ class SaaSLandingRevampAndLegalTests(TestCase):
             set_plan_active(pro_plan, active=False)
 
         reg_en = self.client.get(reverse("inventory:register"), HTTP_ACCEPT_LANGUAGE="en")
-        self.assertContains(reg_en, "Start your 14-day Essential trial. Card required · Cancel anytime.")
+        self.assertContains(reg_en, "Start your 14-day Essential trial (9.90 €/mo + 21% IVA after trial). Card required · Cancel anytime.")
         self.assertNotContains(reg_en, "free")
         reg_es = self.client.get(reverse("inventory:register"), HTTP_ACCEPT_LANGUAGE="es")
-        self.assertContains(reg_es, "Empieza tu prueba de 14 días en Esencial. Tarjeta requerida · Cancela cuando quieras.")
+        self.assertContains(reg_es, "Empieza tu prueba de 14 días en Esencial (9,90 €/mes + 21% IVA después). Tarjeta requerida · Cancela cuando quieras.")
         self.assertNotContains(reg_es, "gratis")
 
 

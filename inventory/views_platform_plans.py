@@ -1,11 +1,11 @@
 from django.contrib import messages
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import get_language
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
-from .models import DEFAULT_CREDIT_WEIGHTS, Plan
+from .models import DEFAULT_CREDIT_WEIGHTS, BillingProvider, Plan, SubscriptionStatus
 from .permissions import platform_admin_required
 from .services.plan_service import (
     CREDIT_WEIGHT_META,
@@ -13,6 +13,7 @@ from .services.plan_service import (
     PlanValidationError,
     clone_plan,
     create_plan,
+    migrate_plan_workspaces,
     set_default_plan,
     set_plan_active,
     set_plan_public,
@@ -68,6 +69,22 @@ def _extract_plan_form_payload(post_data, *, is_create: bool, existing_plan: Pla
     )
 
     raw_price = (post_data.get("monthly_price_eur") or "0.00").strip()
+    default_trial_days = str(existing_plan.trial_period_days) if existing_plan else "0"
+    default_trial_credits = (
+        ""
+        if (not existing_plan or existing_plan.trial_ai_credits is None)
+        else str(existing_plan.trial_ai_credits)
+    )
+    raw_trial_days = (
+        (post_data.get("trial_period_days") or "").strip()
+        if "trial_period_days" in post_data
+        else default_trial_days
+    )
+    raw_trial_credits = (
+        (post_data.get("trial_ai_credits") or "").strip()
+        if "trial_ai_credits" in post_data
+        else default_trial_credits
+    )
     service_kwargs: dict = {
         "name": post_data.get("name") or "",
         "name_es": post_data.get("name_es") or "",
@@ -75,6 +92,11 @@ def _extract_plan_form_payload(post_data, *, is_create: bool, existing_plan: Pla
         "description_es": post_data.get("description_es") or "",
         "monthly_price_eur": raw_price.replace(",", "."),
         "stripe_price_id": post_data.get("stripe_price_id") or "",
+        "trial_period_days": raw_trial_days or "0",
+        "trial_ai_credits": raw_trial_credits,
+        "stripe_coupon_id": post_data.get("stripe_coupon_id") or "",
+        "promo_badge_en": post_data.get("promo_badge_en") or "",
+        "promo_badge_es": post_data.get("promo_badge_es") or "",
         "max_active_products": (post_data.get("max_active_products") or "").strip(),
         "monthly_ai_credits": (post_data.get("monthly_ai_credits") or "").strip(),
         "max_photos_per_product": (post_data.get("max_photos_per_product") or "").strip(),
@@ -107,9 +129,23 @@ def _extract_plan_form_payload(post_data, *, is_create: bool, existing_plan: Pla
 def platform_admin_plans_list_view(request):
     """Superadmin directory of SaaS plans with rollout switches and subscriber migration modal."""
     plans = list(
-        Plan.objects.annotate(subscriber_count=Count("subscriptions", distinct=True)).order_by(
-            "display_order", "monthly_price_eur", "id"
-        )
+        Plan.objects.annotate(
+            subscriber_count=Count("subscriptions", distinct=True),
+            stripe_subscriber_count=Count(
+                "subscriptions",
+                filter=Q(
+                    subscriptions__billing_provider=BillingProvider.STRIPE,
+                    subscriptions__status__in=(
+                        SubscriptionStatus.TRIALING,
+                        SubscriptionStatus.ACTIVE,
+                        SubscriptionStatus.PAST_DUE,
+                    ),
+                )
+                & ~Q(subscriptions__stripe_subscription_id__isnull=True)
+                & ~Q(subscriptions__stripe_subscription_id=""),
+                distinct=True,
+            ),
+        ).order_by("display_order", "monthly_price_eur", "id")
     )
     active_non_unlimited = [p for p in plans if p.is_active and not p.is_unlimited]
     active_non_unlimited_count = len(active_non_unlimited)
@@ -144,6 +180,7 @@ def platform_admin_plans_list_view(request):
                 "localized_name": plan.get_localized_name(active_lang),
                 "localized_description": plan.get_localized_description(active_lang),
                 "subscriber_count": int(plan.subscriber_count),
+                "stripe_subscriber_count": int(plan.stripe_subscriber_count),
                 "enabled_flags": enabled_flags,
                 "weight_items": weight_items,
                 "can_disable": (not plan.is_unlimited) and active_non_unlimited_count > 1,
@@ -201,6 +238,11 @@ def platform_admin_plan_create_view(request):
         "description_es": "",
         "monthly_price_eur": "0.00",
         "stripe_price_id": "",
+        "trial_period_days": "0",
+        "trial_ai_credits": "",
+        "stripe_coupon_id": "",
+        "promo_badge_en": "",
+        "promo_badge_es": "",
         "max_active_products": "50",
         "monthly_ai_credits": "100",
         "max_photos_per_product": "10",
@@ -264,6 +306,11 @@ def platform_admin_plan_edit_view(request, plan_id):
         "description_es": plan.description_es,
         "monthly_price_eur": plan.monthly_price_eur,
         "stripe_price_id": plan.stripe_price_id,
+        "trial_period_days": plan.trial_period_days,
+        "trial_ai_credits": "" if plan.trial_ai_credits is None else plan.trial_ai_credits,
+        "stripe_coupon_id": plan.stripe_coupon_id,
+        "promo_badge_en": plan.promo_badge_en,
+        "promo_badge_es": plan.promo_badge_es,
         "max_active_products": plan.max_active_products,
         "monthly_ai_credits": plan.monthly_ai_credits,
         "max_photos_per_product": plan.max_photos_per_product,
@@ -310,6 +357,7 @@ def platform_admin_plan_toggle_active_view(request, plan_id):
             return redirect("inventory:platform_admin_plans")
 
     sync_credits = request.POST.get("sync_credits") == "1"
+    detach_stripe = request.POST.get("detach_stripe") == "1"
 
     try:
         result = set_plan_active(
@@ -317,6 +365,7 @@ def platform_admin_plan_toggle_active_view(request, plan_id):
             active=(action == "enable"),
             target_plan=target_plan,
             sync_credits=sync_credits,
+            detach_stripe=detach_stripe,
             acting_user=request.user,
         )
     except PlanValidationError as exc:
@@ -403,3 +452,57 @@ def platform_admin_plan_clone_view(request, plan_id):
         % {"source": plan.name, "clone": cloned.code},
     )
     return redirect("inventory:platform_admin_plan_edit", plan_id=cloned.pk)
+
+
+@platform_admin_required
+@require_POST
+def platform_admin_plan_migrate_view(request, plan_id):
+    """Standalone workspace migration between active plans without disabling the source plan."""
+    source_plan = get_object_or_404(Plan, pk=plan_id)
+    target_plan_id = (request.POST.get("target_plan_id") or "").strip()
+    if not target_plan_id:
+        messages.error(request, _("Select an active destination plan for migration."))
+        return redirect("inventory:platform_admin_plans")
+    try:
+        target_plan = Plan.objects.filter(pk=int(target_plan_id)).first()
+    except ValueError:
+        messages.error(request, _("Invalid destination migration plan selected."))
+        return redirect("inventory:platform_admin_plans")
+
+    sync_credits = request.POST.get("sync_credits") == "1"
+    detach_stripe = request.POST.get("detach_stripe") == "1"
+
+    try:
+        result = migrate_plan_workspaces(
+            source_plan,
+            target_plan,
+            sync_credits=sync_credits,
+            detach_stripe=detach_stripe,
+            acting_user=request.user,
+        )
+    except PlanValidationError as exc:
+        messages.error(request, str(exc))
+        return redirect("inventory:platform_admin_plans")
+
+    migrated_count = result["migrated_count"]
+    detached_count = result["detached_stripe_count"]
+    if migrated_count == 0:
+        messages.info(request, _("No workspaces were assigned to '%(plan)s'.") % {"plan": source_plan.name})
+    elif detached_count > 0:
+        messages.success(
+            request,
+            _("Migrated %(count)d workspace(s) from '%(source)s' to '%(target)s' (detached %(detached)d Stripe subscription(s)).")
+            % {
+                "count": migrated_count,
+                "source": source_plan.name,
+                "target": target_plan.name,
+                "detached": detached_count,
+            },
+        )
+    else:
+        messages.success(
+            request,
+            _("Migrated %(count)d workspace(s) from '%(source)s' to '%(target)s'.")
+            % {"count": migrated_count, "source": source_plan.name, "target": target_plan.name},
+        )
+    return redirect("inventory:platform_admin_plans")

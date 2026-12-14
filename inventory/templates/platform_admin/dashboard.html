@@ -24,6 +24,17 @@
         </svg>
         <span>{% trans "Manage Plans" %}</span>
       </a>
+      {% if IS_SAAS_MODE %}
+      <a href="{% url 'inventory:platform_admin_billing_lab' %}"
+         id="platformBillingLabLink"
+         class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-[#F7FAFC] text-[#0D1B3E] text-sm font-bold transition-colors">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="2" y="5" width="20" height="14" rx="2" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2 10h20" />
+        </svg>
+        <span>{% trans "Billing Lab" %}</span>
+      </a>
+      {% endif %}
       <a href="{% url 'inventory:platform_admin_feedback_list' %}"
          id="platformFeedbackLink"
          class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-[#F7FAFC] text-[#0D1B3E] text-sm font-bold transition-colors">

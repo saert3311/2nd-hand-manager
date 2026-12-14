@@ -204,6 +204,7 @@ jobs:
             tests.test_keyword_stage1_policy \
             tests.test_plan_toggles_and_landing_copy \
             tests.test_subscriber_feedback \
+            tests.test_stripe_billing \
             tests.test_deployment_safety
 
   docker-build-and-smoke-test:
@@ -536,9 +537,9 @@ jobs:
              echo "$RESPONSE_SAAS" | grep -q "googletagmanager.com/gtm.js" && \
              echo "$RESPONSE_SAAS" | grep -q "GTM-CI000001" && \
              echo "$RESPONSE_SAAS" | grep -q "googletagmanager.com/ns.html?id=GTM-CI000001"; then
-            echo "PASS: SaaS landing sections, horizontal Basic card, trial hero CTA, copy-paste copy, AI listings copy, Meta Pixel, and SaaS GTM verified."
+            echo "PASS: SaaS landing sections, horizontal Essential card, trial hero CTA, copy-paste copy, AI listings copy, Meta Pixel, and SaaS GTM verified."
           else
-            echo "ERROR: Expected SaaS landing markup, horizontal Basic card, trial hero CTA, copy-paste copy, Meta Pixel, or SaaS GTM missing from root response."
+            echo "ERROR: Expected SaaS landing markup, horizontal Essential card, trial hero CTA, copy-paste copy, Meta Pixel, or SaaS GTM missing from root response."
             docker logs saas-smoke-test | tail -n 50
             exit 1
           fi
@@ -610,13 +611,13 @@ jobs:
           if echo "$RESPONSE_REGISTER" | grep -q "prueba de 14 días en Esencial" && \
              echo "$RESPONSE_REGISTER" | grep -q "googletagmanager.com/ns.html?id=GTM-CI000001" && \
              ! echo "$RESPONSE_REGISTER" | grep -qiE "id_monthly_volume_tier|id_workspace_name|Correo Profesional|gratis"; then
-            echo "PASS: SaaS /register/ renders 14-day Basic trial copy, GTM container, and omits volume tier, store name, work email label, and free copy."
+            echo "PASS: SaaS /register/ renders 14-day Essential trial copy, GTM container, and omits volume tier, store name, work email label, and free copy."
           else
-            echo "ERROR: SaaS /register/ missing expected 14-day Basic trial copy / GTM container or leaked retired fields/copy."
+            echo "ERROR: SaaS /register/ missing expected 14-day Essential trial copy / GTM container or leaked retired fields/copy."
             exit 1
           fi
 
-          for protected_saas in /dashboard/ /intake/ /account/ /platform-admin/ /platform-admin/plans/ /platform-admin/feedback/; do
+          for protected_saas in /dashboard/ /intake/ /account/ /billing/subscribe/ /platform-admin/ /platform-admin/plans/ /platform-admin/feedback/ /platform-admin/billing-lab/; do
             STATUS_PROT=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:8001${protected_saas}")
             if [ "$STATUS_PROT" -eq 302 ]; then
               echo "PASS: Protected SaaS route ${protected_saas} requires authentication (HTTP 302)."

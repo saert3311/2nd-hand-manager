@@ -151,6 +151,20 @@
   </div>
   {% endif %}
 
+  {% if user.is_authenticated and IS_SAAS_MODE and org_entitlements and org_entitlements.is_past_due %}
+  <div id="billingPastDueBanner" role="alert" class="max-w-4xl mx-auto px-4 mt-3 w-full">
+    <div class="p-3 rounded-lg text-xs sm:text-sm font-semibold flex flex-wrap items-center justify-between gap-2 shadow-sm bg-rose-50 text-rose-900 border border-rose-300">
+      <span class="min-w-0 flex-1 break-words">
+        {% trans "Payment failed on your latest invoice. Update your card in Account & Billing to restore workspace access." %}
+      </span>
+      <a href="{% url 'inventory:account_dashboard' %}"
+         class="px-3 py-1.5 min-h-[44px] inline-flex items-center rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold transition-colors shrink-0">
+        {% trans "Fix Payment" %}
+      </a>
+    </div>
+  </div>
+  {% endif %}
+
   <!-- Main Content Body -->
   <main id="main-content" tabindex="-1" class="flex-grow max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 w-full focus:outline-none">
     {% block content %}{% endblock %}

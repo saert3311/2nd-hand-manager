@@ -54,7 +54,8 @@ class EntitlementsAndCreditsTests(TestCase):
         )
 
     def test_default_plans_and_tenant_one_seeded_correctly(self):
-        self.assertTrue(Plan.objects.filter(code="free-trial", is_default=True).exists())
+        self.assertTrue(Plan.objects.filter(code="basic", is_default=True).exists())
+        self.assertTrue(Plan.objects.filter(code="free-trial", is_default=False, is_public=False).exists())
         self.assertTrue(Plan.objects.filter(code="solo-pro").exists())
         self.assertTrue(Plan.objects.filter(code="shop-team").exists())
         self.assertTrue(Plan.objects.filter(code="unlimited", is_unlimited=True).exists())
@@ -66,7 +67,7 @@ class EntitlementsAndCreditsTests(TestCase):
         self.assertIsNone(get_limit(self.org_default, "max_active_products"))
 
         sub_trial = get_or_create_subscription(self.org_trial)
-        self.assertEqual(sub_trial.plan.code, "free-trial")
+        self.assertEqual(sub_trial.plan.code, "basic")
         self.assertEqual(get_limit(self.org_trial, "max_active_products"), 50)
         self.assertEqual(get_limit(self.org_trial, "monthly_ai_credits"), 100)
         self.assertEqual(sub_trial.ai_credits_balance, 100)
@@ -76,8 +77,8 @@ class EntitlementsAndCreditsTests(TestCase):
     def test_seed_saas_plans_management_command_is_idempotent(self):
         out = StringIO()
         call_command("seed_saas_plans", stdout=out)
-        self.assertIn("free-trial", out.getvalue())
-        self.assertEqual(Plan.objects.count(), 4)
+        self.assertIn("basic", out.getvalue())
+        self.assertEqual(Plan.objects.count(), 5)
 
     def test_overrides_take_precedence_over_plan_flags_limits_and_weights(self):
         get_or_create_subscription(self.org_trial)

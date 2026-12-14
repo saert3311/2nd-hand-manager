@@ -37,11 +37,18 @@
        class="p-3 rounded-xl bg-[#E6F8F7] border border-[#12B3B0]/40 text-[#0D1B3E] text-xs sm:text-sm font-medium">
       {% trans "Recording your early-access interest..." %}
     </p>
-    <form method="dialog" class="flex justify-end pt-1">
+    <form method="dialog" class="flex flex-wrap justify-end gap-2 pt-1">
+      {% if IS_SAAS_MODE and can_manage %}
+      <a href="{% url 'inventory:billing_subscribe' %}"
+         id="paywallUpgradeBtn"
+         class="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] font-extrabold text-sm inline-flex items-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#12B3B0]">
+        {% trans "Upgrade Plan" %}
+      </a>
+      {% endif %}
       <button type="submit"
               value="close"
               autofocus
-              class="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] font-extrabold text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#12B3B0]">
+              class="px-5 py-2.5 min-h-[44px] rounded-xl {% if IS_SAAS_MODE %}border border-slate-300 bg-white hover:bg-[#F7FAFC]{% else %}bg-[#3FE8A3] hover:bg-[#2BD993]{% endif %} text-[#0D1B3E] font-extrabold text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#12B3B0]">
         {% trans "Got it" %}
       </button>
     </form>

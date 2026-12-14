@@ -8558,6 +8558,704 @@ msgstr "Probar"
 msgid "Start with Basic"
 msgstr "Empezar con Básico"
 
+msgid "you@company.com"
+msgstr "tu@tienda.es"
+
+msgid "%(brand)s — Your %(plan)s free trial ends soon"
+msgstr "%(brand)s — Tu prueba de %(plan)s termina pronto"
+
+msgid ""
+"%(count)d workspace(s) have active Stripe subscriptions. Migrate them in "
+"Stripe or confirm detaching Stripe billing before local migration."
+msgstr ""
+"%(count)d espacio(s) tienen suscripciones activas en Stripe. Migralos en "
+"Stripe o confirma desvincular la facturación de Stripe antes de migrar "
+"localmente."
+
+msgid ""
+"%(days)s day(s) left (ends %(end)s). Trial AI credits do not recharge; full "
+"monthly credits unlock after your first %(price)s € + 21%% IVA invoice."
+msgstr ""
+"Quedan %(days)s día(s) (termina el %(end)s). Los créditos IA de prueba no se"
+" recargan; la capacidad mensual completa se desbloquea tras tu primera "
+"factura de %(price)s € + 21%% IVA."
+
+msgid "%(days)s-day free trial · %(credits)s trial AI credits · Card required"
+msgstr ""
+"Prueba de %(days)s días · %(credits)s créditos IA de prueba · Tarjeta "
+"requerida"
+
+msgid "%(days)s-day trial · Card required"
+msgstr "Prueba de %(days)s días · Tarjeta requerida"
+
+msgid "%(days)sd trial · %(credits)s cr"
+msgstr "Prueba %(days)sd · %(credits)s cr"
+
+msgid "0 = direct pay (no trial). Default Basic trial is 14 days."
+msgstr ""
+"0 = pago directo (sin prueba). La prueba por defecto de Básico es de 14 "
+"días."
+
+msgid ""
+"0 € due today. Full monthly AI allowance unlocks after the %(days)s-day "
+"trial when your first invoice is paid."
+msgstr ""
+"0 € hoy. La capacidad mensual completa de IA se desbloquea tras la prueba de"
+" %(days)s días al pagarse tu primera factura."
+
+msgid ""
+"A free trial has already been redeemed for this email or workspace, so new "
+"subscriptions start immediately as a paid plan."
+msgstr ""
+"Ya se ha utilizado una prueba previa con este correo o espacio, por lo que "
+"las nuevas suscripciones comienzan directamente como plan de pago."
+
+msgid "Activate Plan"
+msgstr "Activar Plan"
+
+msgid "Activate your workspace"
+msgstr "Activa tu espacio de trabajo"
+
+msgid "All active plans and the 21% IVA Tax Rate match Stripe."
+msgstr ""
+"Todos los planes activos y el tipo de IVA del 21% coinciden con Stripe."
+
+msgid ""
+"Also reset migrated workspaces' current AI credit balance to the destination"
+" plan allowance (logged in ledger)."
+msgstr ""
+"Restablecer también el saldo actual de créditos IA de los espacios migrados "
+"a la capacidad del plan de destino (registrado en historial)."
+
+msgid "Back to Account"
+msgstr "Volver a Mi Cuenta"
+
+msgid "Billing Lab"
+msgstr "Laboratorio de Cobros"
+
+msgid "Billing Provider"
+msgstr "Proveedor de Facturación"
+
+msgid "Billing Test Bench"
+msgstr "Banco de Pruebas de Cobros"
+
+msgid "Blank = full monthly allowance"
+msgstr "En blanco = capacidad mensual completa"
+
+msgid "Cancel at Period End"
+msgstr "Cancelar al Fin del Periodo"
+
+msgid "Canceled"
+msgstr "Cancelada"
+
+msgid ""
+"Capped non-recharging AI credits granted during a free trial. Leave blank to"
+" inherit monthly AI credits."
+msgstr ""
+"Créditos IA limitados sin recarga otorgados durante la prueba. Déjalo vacío "
+"para heredar los créditos mensuales."
+
+msgid "Checkout coming soon"
+msgstr "Pago disponible próximamente"
+
+msgid "Checkout completed. Confirming your subscription status with Stripe."
+msgstr "Pago completado. Confirmando el estado de tu suscripción con Stripe."
+
+msgid ""
+"Checkout was canceled. No charge was made. Select a plan whenever you are "
+"ready to continue."
+msgstr ""
+"El pago fue cancelado. No se realizó ningún cargo. Selecciona un plan cuando"
+" estés listo para continuar."
+
+msgid "Choose Your Plan"
+msgstr "Elige tu Plan"
+
+msgid "Choose or upgrade your plan"
+msgstr "Elige o mejora tu plan"
+
+msgid "Configured"
+msgstr "Configurado"
+
+msgid "Coupon exists in Stripe but is no longer valid."
+msgstr "El cupón existe en Stripe pero ya no es válido."
+
+msgid "Create workspace"
+msgstr "Crear espacio"
+
+msgid "Create your workspace and activate your subscription."
+msgstr "Crea tu espacio de trabajo y activa tu suscripción."
+
+msgid "Currency is '%(cur)s' (expected 'eur')"
+msgstr "La moneda es '%(cur)s' (se esperaba 'eur')"
+
+msgid "Current Active Plan"
+msgstr "Plan Activo Actual"
+
+msgid "Default Stripe Portal"
+msgstr "Portal de Stripe por defecto"
+
+msgid "Destination active plan"
+msgstr "Plan activo de destino"
+
+msgid "Destination migration plan must be different from the source plan."
+msgstr "El plan de destino debe ser distinto del plan de origen."
+
+msgid ""
+"Detach active Stripe subscriptions and switch them to Manual billing before "
+"migrating locally."
+msgstr ""
+"Desvincular suscripciones activas de Stripe y pasarlas a facturación manual "
+"antes de migrar localmente."
+
+msgid "Direct paid subscription · Trial already redeemed"
+msgstr "Suscripción de pago directo · Prueba ya utilizada"
+
+msgid "Direct pay"
+msgstr "Pago directo"
+
+msgid "Environment & Tax Readiness"
+msgstr "Estado del Entorno e Impuestos"
+
+msgid "Event Type"
+msgstr "Tipo de Evento"
+
+msgid "Filter by event type"
+msgstr "Filtrar por tipo de evento"
+
+msgid "Fix Payment"
+msgstr "Actualizar Pago"
+
+msgid "Free Trial & Promotional Offers"
+msgstr "Prueba y Ofertas Promocionales"
+
+msgid "Free trial active:"
+msgstr "Prueba activa:"
+
+msgid ""
+"Free trial duration in days when subscribing via Stripe (0 = direct pay, no "
+"trial)."
+msgstr ""
+"Duración de la prueba en días al suscribirse con Stripe (0 = pago directo, "
+"sin prueba)."
+
+msgid "Has Used Trial"
+msgstr "Ha Usado Prueba"
+
+msgid ""
+"Hello %(name)s,\n"
+"\n"
+"Your %(plan)s free trial for %(workspace)s ends on %(end_date)s.\n"
+"Your saved payment method will then be charged %(price)s € + 21%% IVA/month and your full monthly AI allowance will unlock.\n"
+"\n"
+"Manage or cancel anytime from your account:\n"
+"%(url)s\n"
+msgstr ""
+"Hola %(name)s,\n"
+"\n"
+"Tu prueba de %(plan)s para %(workspace)s termina el %(end_date)s.\n"
+"A continuación se cobrará a tu método de pago %(price)s € + 21%% IVA/mes y se desbloqueará tu capacidad mensual completa de IA.\n"
+"\n"
+"Gestiona o cancela en cualquier momento desde tu cuenta:\n"
+"%(url)s\n"
+
+msgid "Ignored"
+msgstr "Ignorado"
+
+msgid ""
+"Interactive Sandbox test buttons are locked because STRIPE_SECRET_KEY is not"
+" a Sandbox test key (sk_test_...)."
+msgstr ""
+"Los botones interactivos de Sandbox están bloqueados porque "
+"STRIPE_SECRET_KEY no es una clave de prueba (sk_test_...)."
+
+msgid ""
+"Interactive billing simulations are locked to Stripe Sandbox (sk_test_...) "
+"keys."
+msgstr ""
+"Las simulaciones interactivas de cobro están bloqueadas exclusivamente para "
+"claves Sandbox de Stripe (sk_test_...)."
+
+msgid "Interval is '%(iv)s' (expected 'month')"
+msgstr "El intervalo es '%(iv)s' (se esperaba 'month')"
+
+msgid "Invalid Stripe webhook signature or payload."
+msgstr "Firma o carga útil del webhook de Stripe inválida."
+
+msgid "LIVE MODE (SIMULATIONS LOCKED)"
+msgstr "MODO PRODUCCIÓN (SIMULACIONES BLOQUEADAS)"
+
+msgid "Last Paid Invoice ID"
+msgstr "ID de Última Factura Pagada"
+
+msgid "Launch Sandbox Checkout"
+msgstr "Iniciar Checkout Sandbox"
+
+msgid "Launch Sandbox Checkout Session"
+msgstr "Iniciar Sesión de Checkout Sandbox"
+
+msgid "Live Mode"
+msgstr "Modo Producción"
+
+msgid "Live Stripe API Parity Result"
+msgstr "Resultado de Paridad con API de Stripe"
+
+msgid "Manage Billing & Invoices"
+msgstr "Gestionar Pagos y Facturas"
+
+msgid "Migrate Workspaces"
+msgstr "Migrar Espacios"
+
+msgid "Migrate Workspaces to Another Plan"
+msgstr "Migrar Espacios a Otro Plan"
+
+msgid ""
+"Migrated %(count)d workspace(s) from '%(source)s' to '%(target)s' (detached "
+"%(detached)d Stripe subscription(s))."
+msgstr ""
+"Migrados %(count)d espacio(s) de '%(source)s' a '%(target)s' (desvinculadas "
+"%(detached)d suscripción(es) de Stripe)."
+
+msgid "Migrated %(count)d workspace(s) from '%(source)s' to '%(target)s'."
+msgstr "Migrados %(count)d espacio(s) de '%(source)s' a '%(target)s'."
+
+msgid "Missing"
+msgstr "Falta"
+
+msgid "Missing Stripe Price ID."
+msgstr "Falta el Stripe Price ID."
+
+msgid ""
+"Move all __COUNT__ workspace(s) from __PLAN__ to another active plan without"
+" disabling __PLAN__."
+msgstr ""
+"Mover todos los __COUNT__ espacio(s) de __PLAN__ a otro plan activo sin "
+"desactivar __PLAN__."
+
+msgid "NOT CONFIGURED"
+msgstr "NO CONFIGURADO"
+
+msgid "No Stripe customer profile exists for this workspace yet."
+msgstr "Este espacio aún no tiene un perfil de cliente en Stripe."
+
+msgid "No Stripe webhook events recorded yet."
+msgstr "Aún no se han registrado eventos webhook de Stripe."
+
+msgid "No workspaces were assigned to '%(plan)s'."
+msgstr "No había espacios asignados a '%(plan)s'."
+
+msgid ""
+"Non-recharging trial credits (e.g. 20). Full monthly credits unlock on first"
+" payment."
+msgstr ""
+"Créditos de prueba sin recarga (ej. 20). La capacidad mensual completa se "
+"desbloquea con el primer pago."
+
+msgid "Normalized Email Hash"
+msgstr "Hash de Correo Normalizado"
+
+msgid "OK (%(amt).2f €/mo EUR)"
+msgstr "OK (%(amt).2f €/mes EUR)"
+
+msgid "OK (21% IVA tax-exclusive active)"
+msgstr "OK (IVA 21% no incluido activo)"
+
+msgid "Offer Badge (EN)"
+msgstr "Insignia de Oferta (EN)"
+
+msgid "Offer Badge (ES)"
+msgstr "Insignia de Oferta (ES)"
+
+msgid "Offer Badge (English)"
+msgstr "Insignia de Oferta (Inglés)"
+
+msgid "Offer Badge (Spanish)"
+msgstr "Insignia de Oferta (Español)"
+
+msgid "Offer Coupon Check"
+msgstr "Comprobación de Cupón"
+
+msgid ""
+"Online Stripe checkout is currently unavailable. Please contact support or "
+"try again shortly."
+msgstr ""
+"El pago online con Stripe no está disponible ahora mismo. Contacta con "
+"soporte o inténtalo en unos minutos."
+
+msgid "Open Sandbox Portal"
+msgstr "Abrir Portal Sandbox"
+
+msgid ""
+"Optional Stripe Coupon ID automatically applied to new Checkout sessions for"
+" this plan."
+msgstr ""
+"ID opcional de cupón de Stripe aplicado automáticamente al iniciar Checkout "
+"en este plan."
+
+msgid ""
+"Optional auto-applied coupon at Checkout (leave blank to allow promo codes)."
+msgstr ""
+"Cupón opcional aplicado automáticamente en Checkout (déjalo vacío para "
+"permitir códigos promocionales)."
+
+msgid "Past Due"
+msgstr "Pago Pendiente"
+
+msgid "Paused"
+msgstr "Pausada"
+
+msgid ""
+"Payment failed on your latest invoice. Update your card in Account & Billing"
+" to restore workspace access."
+msgstr ""
+"Falló el cobro de tu última factura. Actualiza tu tarjeta en Mi Cuenta y "
+"Pagos para restaurar el acceso."
+
+msgid ""
+"Payment failed on your latest invoice. Update your payment method in the "
+"billing portal to restore AI and workspace features."
+msgstr ""
+"Falló el cobro de tu última factura. Actualiza tu método de pago en el "
+"portal de facturación para restaurar las funciones de IA y del espacio."
+
+msgid "Pending Checkout"
+msgstr "Pago Pendiente de Activar"
+
+msgid "Percentage is %(pct)s%% (expected 21%%)"
+msgstr "El porcentaje es %(pct)s%% (se esperaba 21%%)"
+
+msgid "Plan '%(name)s' does not have a Stripe Price ID configured yet."
+msgstr "El plan '%(name)s' aún no tiene configurado un Stripe Price ID."
+
+msgid "Please complete your subscription checkout to activate your workspace."
+msgstr ""
+"Completa la activación de tu suscripción para usar tu espacio de trabajo."
+
+msgid "Please select an active subscription plan."
+msgstr "Selecciona un plan de suscripción activo."
+
+msgid "Portal, Reset & Stripe Test Cards"
+msgstr "Portal, Reinicio y Tarjetas de Prueba"
+
+msgid "Price Check"
+msgstr "Comprobación de Precio"
+
+msgid "Price is archived/inactive in Stripe"
+msgstr "El precio está archivado o inactivo en Stripe"
+
+msgid "Processed"
+msgstr "Procesado"
+
+msgid "Processed At"
+msgstr "Procesado en"
+
+msgid "Processing Status"
+msgstr "Estado de Procesamiento"
+
+msgid "Received"
+msgstr "Recibido"
+
+msgid "Received At"
+msgstr "Recibido en"
+
+msgid "Redeemed At"
+msgstr "Canjeado en"
+
+msgid "Reset Scratch Workspace"
+msgstr "Reiniciar Espacio Sandbox"
+
+msgid ""
+"Reset the Sandbox scratch workspace to Pending Checkout and cleared its "
+"trial redemption record."
+msgstr ""
+"Espacio Sandbox reiniciado a Pendiente de Pago y registro de prueba "
+"limpiado."
+
+msgid ""
+"Runs against an isolated scratch workspace (stripe-sandbox-lab) and is "
+"strictly locked to sk_test_ keys."
+msgstr ""
+"Se ejecuta sobre un espacio aislado de pruebas (stripe-sandbox-lab) y está "
+"bloqueado exclusivamente para claves sk_test_."
+
+msgid "SANDBOX TEST MODE"
+msgstr "MODO PRUEBAS SANDBOX"
+
+msgid "STRIPE_IVA_TAX_RATE_ID is empty (21% IVA will not be attached)."
+msgstr "STRIPE_IVA_TAX_RATE_ID está vacío (no se adjuntará el 21% de IVA)."
+
+msgid "STRIPE_WEBHOOK_SECRET is not configured."
+msgstr "STRIPE_WEBHOOK_SECRET no está configurado."
+
+msgid "Sandbox Checkout completed and synced to the scratch workspace."
+msgstr "Checkout Sandbox completado y sincronizado con el espacio de pruebas."
+
+msgid "Sandbox Checkout returned, sync notice: %(err)s"
+msgstr "Checkout Sandbox devuelto; aviso de sincronización: %(err)s"
+
+msgid "Sandbox Checkout was canceled."
+msgstr "El Checkout Sandbox fue cancelado."
+
+msgid "Sandbox Scratch Checkout & Portal Runner"
+msgstr "Lanzador de Checkout y Portal Sandbox"
+
+msgid "Sanitized Payload Summary"
+msgstr "Resumen de Carga Sanitizado"
+
+msgid ""
+"Secure checkout powered by Stripe. All prices exclude 21%% Spanish IVA. "
+"Invoices and NIF/CIF tax details are collected cleanly at checkout."
+msgstr ""
+"Pago seguro con Stripe. Todos los precios no incluyen el 21%% de IVA español."
+" Las facturas y el NIF/CIF se recogen directamente en el pago."
+
+msgid "Select Plan"
+msgstr "Seleccionar Plan"
+
+msgid "Select an active destination plan for migration."
+msgstr "Selecciona un plan activo de destino para la migración."
+
+msgid "Select an active plan to launch a Sandbox test checkout."
+msgstr ""
+"Selecciona un plan activo para iniciar un Checkout de prueba en Sandbox."
+
+msgid ""
+"Simulate repeat email (skip trial and test direct payment even on Basic)"
+msgstr ""
+"Simular correo repetido (omitir prueba y probar pago directo incluso en "
+"Básico)"
+
+msgid "Start %(days)s-day trial"
+msgstr "Empezar prueba de %(days)s días"
+
+msgid ""
+"Start your %(days)s-day %(name)s trial (%(price)s €/mo + 21%% IVA after "
+"trial). Card required · Cancel anytime."
+msgstr ""
+"Empieza tu prueba de %(days)s días en %(name)s (%(price)s €/mes + 21%% IVA "
+"después). Tarjeta requerida · Cancela cuando quieras."
+
+msgid "Stripe"
+msgstr "Stripe"
+
+msgid "Stripe Billing Test Bench"
+msgstr "Banco de Pruebas de Cobros Stripe"
+
+msgid "Stripe Checkout did not return a redirect URL."
+msgstr "Stripe Checkout no devolvió una URL de redirección."
+
+msgid "Stripe Event ID"
+msgstr "ID de Evento Stripe"
+
+msgid "Stripe Monthly Price ID (price_...)"
+msgstr "Stripe Price ID Mensual (price_...)"
+
+msgid "Stripe Offer Coupon ID"
+msgstr "ID de Cupón de Oferta Stripe"
+
+msgid "Stripe Webhook Event"
+msgstr "Evento Webhook de Stripe"
+
+msgid "Stripe Webhook Events"
+msgstr "Eventos Webhook de Stripe"
+
+msgid "Stripe amount is %(actual)s cents (DB expects %(expected)s cents)"
+msgstr ""
+"El importe en Stripe es de %(actual)s céntimos (la BD espera %(expected)s "
+"céntimos)"
+
+msgid "Stripe billing is not configured yet (missing STRIPE_SECRET_KEY)."
+msgstr ""
+"La facturación de Stripe aún no está configurada (falta STRIPE_SECRET_KEY)."
+
+msgid "Stripe parity check found items requiring attention below."
+msgstr ""
+"La comprobación de paridad con Stripe encontró puntos a revisar abajo."
+
+msgid "Stripe returned an invalid customer identifier."
+msgstr "Stripe devolvió un identificador de cliente inválido."
+
+msgid "Stripe webhook event missing ID."
+msgstr "El evento webhook de Stripe no tiene ID."
+
+msgid "Subscribe for %(price)s €/mo + IVA"
+msgstr "Suscribirse por %(price)s €/mes + IVA"
+
+msgid "Subscription activated on %(plan)s. Thank you!"
+msgstr "Suscripción activada en %(plan)s. ¡Gracias!"
+
+msgid "Summary / Error"
+msgstr "Resumen / Error"
+
+msgid "Tax rate is inactive"
+msgstr "El tipo impositivo está inactivo"
+
+msgid "Tax rate is inclusive (expected tax-exclusive)"
+msgstr "El tipo impositivo es incluido (se esperaba no incluido)"
+
+msgid "The selected plan is not available for self-service checkout."
+msgstr "El plan seleccionado no está disponible para contratación directa."
+
+msgid "Trial AI Credits"
+msgstr "Créditos IA de Prueba"
+
+msgid "Trial AI Credits Cap"
+msgstr "Tope de Créditos IA de Prueba"
+
+msgid ""
+"Trial AI credits must be blank or a whole integer between 0 and "
+"2,147,483,647."
+msgstr ""
+"Los créditos IA de prueba deben quedar vacíos o ser un entero entre 0 y "
+"2,147,483,647."
+
+msgid "Trial End"
+msgstr "Fin de Prueba"
+
+msgid "Trial Period (Days)"
+msgstr "Periodo de Prueba (Días)"
+
+msgid "Trial Redemption"
+msgstr "Canje de Prueba"
+
+msgid "Trial Redemptions"
+msgstr "Canjes de Prueba"
+
+msgid "Trial period days must be a whole number between 0 and 90."
+msgstr "Los días de prueba deben ser un número entero entre 0 y 90."
+
+msgid "Trial period days must be between 0 and 90."
+msgstr "Los días de prueba deben estar entre 0 y 90."
+
+msgid "Unable to initialize your billing profile with Stripe."
+msgstr "No se pudo inicializar tu perfil de facturación en Stripe."
+
+msgid "Unable to open the Stripe billing portal right now."
+msgstr "No se pudo abrir el portal de facturación de Stripe en este momento."
+
+msgid "Unable to start Stripe Checkout right now. Please try again."
+msgstr ""
+"No se pudo iniciar Stripe Checkout en este momento. Inténtalo de nuevo."
+
+msgid "Upgrade / Change Plan"
+msgstr "Mejorar / Cambiar Plan"
+
+msgid "Upgrade Plan"
+msgstr "Mejorar Plan"
+
+msgid ""
+"Use 4242 4242 4242 4242 for success, 4000 0000 0000 0341 for post-trial "
+"decline, or 4000 0027 6000 3184 for 3D Secure. To advance a 14-day trial in "
+"seconds, run a Stripe Dashboard Test Clock simulation or forward local "
+"events with Stripe CLI: stripe listen --forward-to "
+"localhost:8000/webhooks/stripe/"
+msgstr ""
+"Usa 4242 4242 4242 4242 para éxito, 4000 0000 0000 0341 para fallo tras la "
+"prueba o 4000 0027 6000 3184 para 3D Secure. Para avanzar una prueba de 14 "
+"días en segundos, ejecuta un Test Clock en el Panel de Stripe o reenvía "
+"eventos locales con Stripe CLI: stripe listen --forward-to "
+"localhost:8000/webhooks/stripe/"
+
+msgid "Valid (%(amt).2f € off)"
+msgstr "Válido (%(amt).2f € de descuento)"
+
+msgid "Valid (%(pct)s%% off)"
+msgstr "Válido (%(pct)s%% de descuento)"
+
+msgid "Valid coupon"
+msgstr "Cupón válido"
+
+msgid "Verify Stripe Parity Now"
+msgstr "Comprobar Paridad con Stripe"
+
+msgid ""
+"Verify Stripe Price and 21%% IVA Tax Rate parity, launch isolated Sandbox "
+"Checkout runs, and inspect received webhook events."
+msgstr ""
+"Comprueba la paridad de precios y del IVA del 21%% en Stripe, lanza pruebas "
+"aisladas de Checkout en Sandbox e inspecciona los webhooks recibidos."
+
+msgid "Webhook Event Inspector"
+msgstr "Inspector de Eventos Webhook"
+
+msgid "Webhook status"
+msgstr "Estado del webhook"
+
+msgid "Your %(plan)s trial is now active! Your workspace is ready."
+msgstr "¡Tu prueba de %(plan)s ya está activa! Tu espacio está listo."
+
+msgid ""
+"Your account is verified. Complete your Stripe subscription setup below to "
+"unlock your workspace, inventory pipeline, and AI credits."
+msgstr ""
+"Tu cuenta está verificada. Completa la configuración de tu suscripción en "
+"Stripe abajo para desbloquear tu espacio, flujo de inventario y créditos IA."
+
+msgid ""
+"Your subscription is canceled. Choose a plan to reactivate AI generation and"
+" workspace updates."
+msgstr ""
+"Tu suscripción está cancelada. Elige un plan para reactivar la generación "
+"con IA y las actualizaciones del espacio."
+
+msgid ""
+"Your subscription is set to cancel at the end of the current period and will"
+" not renew."
+msgstr ""
+"Tu suscripción está programada para cancelarse al final del periodo actual y"
+" no se renovará."
+
+msgid ""
+"__STRIPE_COUNT__ workspace(s) on this plan have active Stripe subscriptions."
+" Local migration is blocked unless you confirm detaching Stripe billing."
+msgstr ""
+"__STRIPE_COUNT__ espacio(s) en este plan tienen suscripciones activas en "
+"Stripe. La migración local está bloqueada salvo que confirmes desvincular la"
+" facturación de Stripe."
+
+msgid "e.g. Launch Offer: 20% off"
+msgstr "ej. Oferta de lanzamiento: 20% dto."
+
+msgid "e.g. Oferta de lanzamiento: 20% dto."
+msgstr "ej. Oferta de lanzamiento: 20% dto."
+
+msgid "shortly"
+msgstr "en breve"
+
+msgid ""
+"Ask your workspace Owner or Manager to complete or change the Stripe "
+"subscription."
+msgstr ""
+"Pide al Propietario o Gestor de tu espacio de trabajo que complete o cambie "
+"la suscripción de Stripe."
+
+msgid "Owner or Manager required"
+msgstr "Requiere Propietario o Gestor"
+
+msgid "Switch to %(plan_name)s in Portal"
+msgstr "Cambiar a %(plan_name)s en el Portal"
+
+msgid "%(price)s €/mo"
+msgstr "%(price)s €/mes"
+
+msgid "%(days)sd trial"
+msgstr "%(days)s días de prueba"
+
+msgid ""
+"Detach active Stripe subscriptions and switch them to Manual billing before "
+"disabling."
+msgstr ""
+"Desvincular las suscripciones activas de Stripe y pasarlas a facturación "
+"manual antes de deshabilitar."
+
+msgid ""
+"__STRIPE_COUNT__ workspace(s) on this plan have active Stripe subscriptions."
+" Disabling is blocked unless you confirm detaching Stripe billing."
+msgstr ""
+"__STRIPE_COUNT__ espacio(s) en este plan tienen suscripciones activas en "
+"Stripe. La deshabilitación está bloqueada salvo que confirmes desvincular la"
+" facturación de Stripe."
+
 msgid ""
 "Snap your items from your phone, let AI turn photos and brief notes into "
 "complete, ready-to-publish listings, and launch whenever you want."
@@ -8569,20 +9267,8 @@ msgstr ""
 msgid "One clear plan for professional resale"
 msgstr "Un plan claro para vender en serio"
 
-msgid "Start with a 14-day trial on Basic. Card required, cancel anytime."
-msgstr ""
-"Empieza con 14 días de prueba en Básico. Tarjeta requerida, cancela cuando "
-"quieras."
-
 msgid "What is included"
 msgstr "Qué incluye"
-
-msgid ""
-"Start with a 14-day trial on Basic. Upgrade to paid plans anytime without a "
-"trial."
-msgstr ""
-"Empieza con 14 días de prueba en Básico. Cambia a planes de pago en "
-"cualquier momento sin prueba."
 
 msgid "14-day trial on Essential · Card required · Cancel anytime"
 msgstr ""
@@ -8599,8 +9285,3 @@ msgid ""
 msgstr ""
 "Empieza con 14 días de prueba en Esencial. Cambia a planes de pago en "
 "cualquier momento sin prueba."
-
-msgid "Start your 14-day Essential trial. Card required · Cancel anytime."
-msgstr ""
-"Empieza tu prueba de 14 días en Esencial. Tarjeta requerida · Cancela cuando"
-" quieras."

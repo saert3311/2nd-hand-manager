@@ -25,6 +25,20 @@
       background-color: #0D1B3E;
       background-image: radial-gradient(ellipse 75% 60% at 50% 0%, rgba(18, 179, 176, 0.22), transparent 72%);
     }
+    #landingHeader.is-scrolled #headerLangWrap {
+      background-color: #F1F5F9;
+      border-color: #CBD5E1;
+    }
+    #landingHeader.is-scrolled #headerLangWrap button[data-lang-active="false"] {
+      color: #1E293B !important;
+    }
+    #landingHeader.is-scrolled #headerLangWrap button[data-lang-active="false"]:hover {
+      color: #0D1B3E !important;
+    }
+    #landingHeader.is-scrolled #headerLangWrap button[data-lang-active="true"] {
+      background-color: #0D1B3E !important;
+      color: #FFFFFF !important;
+    }
     @media (prefers-reduced-motion: reduce) {
       html {
         scroll-behavior: auto;
@@ -47,7 +61,7 @@
 
   <!-- Single-Row Sticky Header (Seamless dark navy at y=0, crisp white on scroll) -->
   <header id="landingHeader"
-          class="bg-[#0D1B3E] border-b border-transparent sticky top-0 z-30 transition-[background-color,border-color,box-shadow] duration-200">
+          class="bg-[#0D1B3E] border-b border-transparent sticky top-0 z-30">
     <div class="max-w-6xl mx-auto px-2 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-1 sm:gap-3">
       <a href="{% url 'saas_landing' %}"
          class="inline-flex items-center bg-white rounded-xl px-1.5 sm:px-2.5 py-1 shadow-sm min-w-0 shrink-0"
@@ -65,20 +79,22 @@
           {% csrf_token %}
           <input name="next" type="hidden" value="{{ request.get_full_path }}">
           {% get_current_language as CURRENT_LANG %}
+          {% with CURRENT_LANG|slice:":2"|lower as LANG_SHORT %}
           <div id="headerLangWrap" class="flex items-center bg-white/10 rounded-lg p-0.5 text-[13px] sm:text-sm font-bold border border-white/15">
             <button type="submit" name="language" value="en"
-                    data-lang-active="{% if CURRENT_LANG == 'en' %}true{% else %}false{% endif %}"
-                    class="px-1.5 sm:px-2 py-1 rounded-md transition-colors min-h-[34px] {% if CURRENT_LANG == 'en' %}bg-white text-[#0D1B3E] shadow-sm{% else %}text-slate-200 hover:text-white{% endif %}"
+                    data-lang-active="{% if LANG_SHORT == 'en' %}true{% else %}false{% endif %}"
+                    class="px-1.5 sm:px-2 py-1 rounded-md transition-colors min-h-[34px] {% if LANG_SHORT == 'en' %}bg-white text-[#0D1B3E] shadow-sm{% else %}text-slate-200 hover:text-white{% endif %}"
                     title="English">
               EN
             </button>
             <button type="submit" name="language" value="es"
-                    data-lang-active="{% if CURRENT_LANG == 'es' %}true{% else %}false{% endif %}"
-                    class="px-1.5 sm:px-2 py-1 rounded-md transition-colors min-h-[34px] {% if CURRENT_LANG == 'es' %}bg-white text-[#0D1B3E] shadow-sm{% else %}text-slate-200 hover:text-white{% endif %}"
+                    data-lang-active="{% if LANG_SHORT == 'es' %}true{% else %}false{% endif %}"
+                    class="px-1.5 sm:px-2 py-1 rounded-md transition-colors min-h-[34px] {% if LANG_SHORT == 'es' %}bg-white text-[#0D1B3E] shadow-sm{% else %}text-slate-200 hover:text-white{% endif %}"
                     title="Español">
               ES
             </button>
           </div>
+          {% endwith %}
         </form>
 
         {% if user.is_authenticated %}
@@ -221,18 +237,23 @@
              class="mt-10 max-w-5xl mx-auto rounded-2xl border {% if plan.is_default %}border-[#12B3B0] ring-1 ring-[#12B3B0]{% else %}border-slate-200{% endif %} bg-white p-6 sm:p-8 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-center min-w-0">
           <div id="basicPlanSummary" class="md:col-span-5 flex flex-col justify-between min-w-0">
             <div>
+              {% if plan.promo_badge %}
+              <p class="mb-1.5 text-xs font-extrabold text-emerald-800">{{ plan.promo_badge }}</p>
+              {% endif %}
               <h3 class="font-display text-base font-bold text-[#0D1B3E] break-words">{{ plan.display_name }}</h3>
-              {% if plan.is_default %}
-              <p class="mt-1 text-sm font-semibold text-[#0A7B79]">{% trans "14-day trial · Card required" %}</p>
+              {% if plan.trial_period_days > 0 %}
+              <p class="mt-1 text-sm font-semibold text-[#0A7B79]">
+                {% blocktrans with days=plan.trial_period_days %}{{ days }}-day trial · Card required{% endblocktrans %}
+              </p>
               {% else %}
               <p class="mt-1 text-sm font-semibold text-[#4A5568]">{% trans "Paid upfront · No trial" %}</p>
               {% endif %}
 
-              <div class="mt-4 flex items-baseline gap-1.5 font-display text-2xl sm:text-3xl font-extrabold text-[#0D1B3E] tabular-nums">
+              <div class="mt-4 flex flex-wrap items-baseline gap-1.5 font-display text-2xl sm:text-3xl font-extrabold text-[#0D1B3E] tabular-nums">
                 <span>{{ plan.monthly_price_eur }} €</span>
-                <span class="text-sm font-medium text-[#4A5568]">/ {% trans "month" %}</span>
+                <span class="text-sm font-medium text-[#4A5568]">/ {% trans "month" %} + 21% IVA</span>
               </div>
-              {% if plan.is_default %}
+              {% if plan.trial_period_days > 0 %}
               <p class="mt-1 text-sm text-[#4A5568]">{% trans "Cancel anytime during trial" %}</p>
               {% endif %}
 
@@ -243,11 +264,11 @@
               {% endif %}
             </div>
 
-            <div class="mt-6">
+            <div class="mt-6 w-full">
               <a href="{% url 'inventory:register' %}"
                  data-meta-cta="plan_{{ plan.code }}"
                  class="w-full py-3 px-5 rounded-xl text-center font-extrabold text-base transition-colors min-h-[48px] inline-flex items-center justify-center {% if plan.is_default %}bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] shadow-sm{% else %}border border-[#0D1B3E]/25 hover:bg-[#F7FAFC] text-[#0D1B3E]{% endif %}">
-                {% if plan.is_default %}{% trans "Start 14-day trial" %}{% else %}{% trans "Subscribe now" %}{% endif %}
+                {% if plan.trial_period_days > 0 %}{% blocktrans with days=plan.trial_period_days %}Start {{ days }}-day trial{% endblocktrans %}{% else %}{% trans "Subscribe now" %}{% endif %}
               </a>
             </div>
           </div>
@@ -265,20 +286,25 @@
           {% for plan in plans %}
           <div class="rounded-2xl border {% if plan.is_default %}border-[#12B3B0] ring-1 ring-[#12B3B0]{% else %}border-slate-200{% endif %} bg-white p-6 flex flex-col md:grid md:row-span-5 md:grid-rows-subgrid md:gap-y-0 min-w-0 shadow-sm">
             <div class="self-start">
+              {% if plan.promo_badge %}
+              <p class="mb-1.5 text-xs font-extrabold text-emerald-800">{{ plan.promo_badge }}</p>
+              {% endif %}
               <h3 class="font-display text-base font-bold text-[#0D1B3E] break-words">{{ plan.display_name }}</h3>
-              {% if plan.is_default %}
-              <p class="mt-1 text-sm font-semibold text-[#0A7B79]">{% trans "14-day trial · Card required" %}</p>
+              {% if plan.trial_period_days > 0 %}
+              <p class="mt-1 text-sm font-semibold text-[#0A7B79]">
+                {% blocktrans with days=plan.trial_period_days %}{{ days }}-day trial · Card required{% endblocktrans %}
+              </p>
               {% else %}
               <p class="mt-1 text-sm font-semibold text-[#4A5568]">{% trans "Paid upfront · No trial" %}</p>
               {% endif %}
             </div>
 
             <div class="mt-4">
-              <div class="flex items-baseline gap-1.5 font-display text-2xl sm:text-3xl font-extrabold text-[#0D1B3E] tabular-nums">
+              <div class="flex flex-wrap items-baseline gap-1.5 font-display text-2xl sm:text-3xl font-extrabold text-[#0D1B3E] tabular-nums">
                 <span>{{ plan.monthly_price_eur }} €</span>
-                <span class="text-sm font-medium text-[#4A5568]">/ {% trans "month" %}</span>
+                <span class="text-sm font-medium text-[#4A5568]">/ {% trans "month" %} + 21% IVA</span>
               </div>
-              {% if plan.is_default %}
+              {% if plan.trial_period_days > 0 %}
               <p class="mt-1 text-sm text-[#4A5568]">{% trans "Cancel anytime during trial" %}</p>
               {% endif %}
             </div>
@@ -297,11 +323,11 @@
               {% endif %}
             </div>
 
-            <div class="mt-6 self-end">
+            <div class="mt-6 w-full md:self-end">
               <a href="{% url 'inventory:register' %}"
                  data-meta-cta="plan_{{ plan.code }}"
                  class="w-full py-3 px-4 rounded-xl text-center font-extrabold text-base transition-colors min-h-[48px] inline-flex items-center justify-center {% if plan.is_default %}bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] shadow-sm{% else %}border border-[#0D1B3E]/25 hover:bg-[#F7FAFC] text-[#0D1B3E]{% endif %}">
-                {% if plan.is_default %}{% trans "Start 14-day trial" %}{% else %}{% trans "Subscribe now" %}{% endif %}
+                {% if plan.trial_period_days > 0 %}{% blocktrans with days=plan.trial_period_days %}Start {{ days }}-day trial{% endblocktrans %}{% else %}{% trans "Subscribe now" %}{% endif %}
               </a>
             </div>
           </div>
@@ -403,15 +429,16 @@
       const langWrap = document.getElementById('headerLangWrap');
       const signInLink = document.getElementById('navSignInLink');
       let isScrolledHeader = null;
-      let headerTicking = false;
+      let scrollTicking = false;
 
       function syncHeaderSurface() {
-        headerTicking = false;
+        scrollTicking = false;
         if (!headerEl) return;
         const scrolled = window.scrollY > 24;
         if (isScrolledHeader === scrolled) return;
         isScrolledHeader = scrolled;
 
+        headerEl.classList.toggle('is-scrolled', scrolled);
         headerEl.classList.toggle('bg-[#0D1B3E]', !scrolled);
         headerEl.classList.toggle('border-transparent', !scrolled);
         headerEl.classList.toggle('bg-white/95', scrolled);
@@ -443,14 +470,14 @@
         }
       }
 
-      function scheduleHeaderUpdate() {
-        if (headerTicking) return;
-        headerTicking = true;
+      function scheduleScrollUpdate() {
+        if (scrollTicking) return;
+        scrollTicking = true;
         window.requestAnimationFrame(syncHeaderSurface);
       }
 
-      window.addEventListener('scroll', scheduleHeaderUpdate, { passive: true });
-      window.addEventListener('resize', scheduleHeaderUpdate, { passive: true });
+      window.addEventListener('scroll', scheduleScrollUpdate, { passive: true });
+      window.addEventListener('resize', scheduleScrollUpdate, { passive: true });
       syncHeaderSurface();
     })();
   </script>

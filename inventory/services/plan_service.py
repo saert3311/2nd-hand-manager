@@ -11,8 +11,10 @@ from inventory.models import (
     CANONICAL_FEATURE_FLAGS,
     DEFAULT_CREDIT_WEIGHTS,
     AICreditLedger,
+    BillingProvider,
     Plan,
     Subscription,
+    SubscriptionStatus,
 )
 
 
@@ -142,6 +144,11 @@ def _validate_plan_attributes(
     display_order: int,
     feature_flags: dict | None,
     credit_weights: dict | None,
+    trial_period_days: int = 0,
+    trial_ai_credits: int | str | None = None,
+    stripe_coupon_id: str = "",
+    promo_badge_en: str = "",
+    promo_badge_es: str = "",
 ) -> dict:
     clean_name = " ".join((name or "").split())[:100]
     if not clean_name:
@@ -151,6 +158,9 @@ def _validate_plan_attributes(
     clean_desc = (description or "").strip()
     clean_desc_es = (description_es or "").strip()
     clean_stripe = (stripe_price_id or "").strip()[:120]
+    clean_coupon = (stripe_coupon_id or "").strip()[:120]
+    clean_promo_en = " ".join((promo_badge_en or "").split())[:60]
+    clean_promo_es = " ".join((promo_badge_es or "").split())[:60]
 
     try:
         raw_price = Decimal(str(monthly_price_eur))
@@ -186,6 +196,27 @@ def _validate_plan_attributes(
     if clean_order < 0 or clean_order > 999:
         raise PlanValidationError(_("Display order must be between 0 and 999."))
 
+    try:
+        clean_trial_days = int(trial_period_days if trial_period_days not in (None, "") else 0)
+    except (TypeError, ValueError) as exc:
+        raise PlanValidationError(_("Trial period days must be a whole number between 0 and 90.")) from exc
+    if clean_trial_days < 0 or clean_trial_days > 90:
+        raise PlanValidationError(_("Trial period days must be between 0 and 90."))
+
+    if trial_ai_credits is None or str(trial_ai_credits).strip() == "":
+        clean_trial_credits = None
+    else:
+        try:
+            clean_trial_credits = int(trial_ai_credits)
+        except (TypeError, ValueError) as exc:
+            raise PlanValidationError(
+                _("Trial AI credits must be blank or a whole integer between 0 and 2,147,483,647.")
+            ) from exc
+        if clean_trial_credits < 0 or clean_trial_credits > 2_147_483_647:
+            raise PlanValidationError(
+                _("Trial AI credits must be blank or a whole integer between 0 and 2,147,483,647.")
+            )
+
     return {
         "name": clean_name,
         "name_es": clean_name_es,
@@ -193,6 +224,11 @@ def _validate_plan_attributes(
         "description_es": clean_desc_es,
         "monthly_price_eur": price,
         "stripe_price_id": clean_stripe,
+        "trial_period_days": clean_trial_days,
+        "trial_ai_credits": clean_trial_credits,
+        "stripe_coupon_id": clean_coupon,
+        "promo_badge_en": clean_promo_en,
+        "promo_badge_es": clean_promo_es,
         "max_active_products": cleaned_ints["max_active_products"],
         "monthly_ai_credits": cleaned_ints["monthly_ai_credits"],
         "max_photos_per_product": cleaned_ints["max_photos_per_product"],
@@ -221,6 +257,11 @@ def create_plan(
     display_order: int = 10,
     feature_flags: dict | None = None,
     credit_weights: dict | None = None,
+    trial_period_days: int = 0,
+    trial_ai_credits: int | str | None = None,
+    stripe_coupon_id: str = "",
+    promo_badge_en: str = "",
+    promo_badge_es: str = "",
     is_active: bool = False,
     is_public: bool = False,
     is_default: bool = False,
@@ -251,6 +292,11 @@ def create_plan(
         display_order=display_order,
         feature_flags=feature_flags,
         credit_weights=credit_weights,
+        trial_period_days=trial_period_days,
+        trial_ai_credits=trial_ai_credits,
+        stripe_coupon_id=stripe_coupon_id,
+        promo_badge_en=promo_badge_en,
+        promo_badge_es=promo_badge_es,
     )
 
     clean_active = bool(is_active)
@@ -294,6 +340,11 @@ def update_plan(
     display_order: int = 10,
     feature_flags: dict | None = None,
     credit_weights: dict | None = None,
+    trial_period_days: int = 0,
+    trial_ai_credits: int | str | None = None,
+    stripe_coupon_id: str = "",
+    promo_badge_en: str = "",
+    promo_badge_es: str = "",
 ) -> Plan:
     """Updates editable attributes of an existing plan without mutating `code` or `is_unlimited`."""
     attrs = _validate_plan_attributes(
@@ -311,6 +362,11 @@ def update_plan(
         display_order=display_order,
         feature_flags=feature_flags,
         credit_weights=credit_weights,
+        trial_period_days=trial_period_days,
+        trial_ai_credits=trial_ai_credits,
+        stripe_coupon_id=stripe_coupon_id,
+        promo_badge_en=promo_badge_en,
+        promo_badge_es=promo_badge_es,
     )
     with transaction.atomic():
         locked_plan = Plan.objects.select_for_update().get(pk=plan.pk)
@@ -322,12 +378,94 @@ def update_plan(
     return plan
 
 
+def _migrate_subscriptions_in_tx(
+    subs: list[Subscription],
+    *,
+    source_plan: Plan,
+    target_plan: Plan,
+    sync_credits: bool = False,
+    detach_stripe: bool = False,
+    acting=None,
+) -> tuple[int, int]:
+    """
+    Shared atomic helper that moves `subs` from `source_plan` to `target_plan`.
+    Blocks silent overwrites on active Stripe-billed subscriptions unless `detach_stripe=True`.
+    """
+    if not subs:
+        return 0, 0
+
+    active_stripe_subs = [
+        sub
+        for sub in subs
+        if sub.billing_provider == BillingProvider.STRIPE
+        and sub.status in (SubscriptionStatus.TRIALING, SubscriptionStatus.ACTIVE, SubscriptionStatus.PAST_DUE)
+        and bool(sub.stripe_subscription_id)
+    ]
+    if active_stripe_subs and not detach_stripe:
+        raise PlanValidationError(
+            _(
+                "%(count)d workspace(s) have active Stripe subscriptions. "
+                "Migrate them in Stripe or confirm detaching Stripe billing before local migration."
+            )
+            % {"count": len(active_stripe_subs)}
+        )
+
+    now = timezone.now()
+    update_cols = ["plan", "updated_at"]
+    detached_count = 0
+    if active_stripe_subs and detach_stripe:
+        update_cols.extend(["billing_provider", "stripe_subscription_id", "stripe_price_id"])
+    if sync_credits:
+        update_cols.append("ai_credits_balance")
+
+    ledger_rows: list[AICreditLedger] = []
+    for sub in subs:
+        was_stripe_detached = sub in active_stripe_subs and detach_stripe
+        if was_stripe_detached:
+            sub.billing_provider = BillingProvider.MANUAL
+            sub.stripe_subscription_id = None
+            sub.stripe_price_id = None
+            detached_count += 1
+
+        sub.plan = target_plan
+        sub.updated_at = now
+
+        if sync_credits:
+            old_balance = int(sub.ai_credits_balance)
+            new_balance = (
+                target_plan.effective_trial_ai_credits
+                if sub.status == SubscriptionStatus.TRIALING
+                else int(target_plan.monthly_ai_credits)
+            )
+            sub.ai_credits_balance = new_balance
+            ledger_rows.append(
+                AICreditLedger(
+                    organization=sub.organization,
+                    user=acting,
+                    action_key="plan_migration_sync",
+                    delta=new_balance - old_balance,
+                    balance_after=new_balance,
+                    metadata={
+                        "from_plan": source_plan.code,
+                        "to_plan": target_plan.code,
+                        "detached_stripe": was_stripe_detached,
+                    },
+                )
+            )
+
+    Subscription.objects.bulk_update(subs, update_cols)
+    if ledger_rows:
+        AICreditLedger.objects.bulk_create(ledger_rows)
+    return len(subs), detached_count
+
+
 def set_plan_active(
     plan: Plan,
     *,
     active: bool,
     target_plan: Plan | None = None,
     sync_credits: bool = False,
+    detach_stripe: bool = False,
     acting_user=None,
 ) -> dict:
     """
@@ -365,6 +503,7 @@ def set_plan_active(
         )
 
         locked_target = None
+        migrated_count = 0
         if subs:
             if target_plan is None:
                 raise PlanValidationError(
@@ -376,34 +515,14 @@ def set_plan_active(
             if locked_target is None or not locked_target.is_active or locked_target.is_unlimited:
                 raise PlanValidationError(_("Destination migration plan must be an active SaaS plan."))
 
-            now = timezone.now()
-            update_cols = ["plan", "updated_at"]
-            ledger_rows: list[AICreditLedger] = []
-            if sync_credits:
-                update_cols.append("ai_credits_balance")
-                new_balance = int(locked_target.monthly_ai_credits)
-            for sub in subs:
-                sub.plan = locked_target
-                sub.updated_at = now
-                if sync_credits:
-                    old_balance = int(sub.ai_credits_balance)
-                    sub.ai_credits_balance = new_balance
-                    ledger_rows.append(
-                        AICreditLedger(
-                            organization=sub.organization,
-                            user=acting,
-                            action_key="plan_migration_sync",
-                            delta=new_balance - old_balance,
-                            balance_after=new_balance,
-                            metadata={
-                                "from_plan": locked_plan.code,
-                                "to_plan": locked_target.code,
-                            },
-                        )
-                    )
-            Subscription.objects.bulk_update(subs, update_cols)
-            if ledger_rows:
-                AICreditLedger.objects.bulk_create(ledger_rows)
+            migrated_count, _detached = _migrate_subscriptions_in_tx(
+                subs,
+                source_plan=locked_plan,
+                target_plan=locked_target,
+                sync_credits=sync_credits,
+                detach_stripe=detach_stripe,
+                acting=acting,
+            )
 
         new_default_plan = None
         if locked_plan.is_default:
@@ -423,7 +542,7 @@ def set_plan_active(
 
         return {
             "plan": locked_plan,
-            "migrated_count": len(subs),
+            "migrated_count": migrated_count,
             "new_default_plan": new_default_plan,
         }
 
@@ -491,7 +610,74 @@ def clone_plan(source_plan: Plan) -> Plan:
         display_order=min(999, int(source_plan.display_order) + 1),
         feature_flags=source_plan.feature_flags,
         credit_weights=source_plan.credit_weights,
+        trial_period_days=source_plan.trial_period_days,
+        trial_ai_credits=source_plan.trial_ai_credits,
+        stripe_coupon_id="",
+        promo_badge_en=source_plan.promo_badge_en,
+        promo_badge_es=source_plan.promo_badge_es,
         is_active=False,
         is_public=False,
         is_default=False,
     )
+
+
+def migrate_plan_workspaces(
+    source_plan: Plan,
+    target_plan: Plan,
+    *,
+    organization_ids: list[int] | None = None,
+    sync_credits: bool = False,
+    detach_stripe: bool = False,
+    acting_user=None,
+) -> dict:
+    """
+    Migrates selected or all workspaces from `source_plan` to an active non-unlimited
+    `target_plan` without disabling `source_plan`. Enforces an explicit safeguard
+    blocking silent local overwrites on active Stripe-billed subscriptions unless
+    `detach_stripe=True`.
+    """
+    acting = acting_user if (acting_user and getattr(acting_user, "is_authenticated", False)) else None
+
+    with transaction.atomic():
+        locked_source = Plan.objects.select_for_update().get(pk=source_plan.pk)
+        if target_plan is None:
+            raise PlanValidationError(_("Select an active destination plan for migration."))
+        if target_plan.pk == locked_source.pk:
+            raise PlanValidationError(_("Destination migration plan must be different from the source plan."))
+
+        locked_target = Plan.objects.select_for_update().filter(pk=target_plan.pk).first()
+        if locked_target is None or not locked_target.is_active or locked_target.is_unlimited:
+            raise PlanValidationError(_("Destination migration plan must be an active SaaS plan."))
+
+        subs_qs = (
+            Subscription.objects.select_for_update()
+            .select_related("organization")
+            .filter(plan=locked_source)
+        )
+        if organization_ids is not None:
+            clean_ids = [int(oid) for oid in organization_ids if str(oid).strip()]
+            if not clean_ids:
+                return {
+                    "source_plan": locked_source,
+                    "target_plan": locked_target,
+                    "migrated_count": 0,
+                    "detached_stripe_count": 0,
+                }
+            subs_qs = subs_qs.filter(organization_id__in=clean_ids)
+
+        subs = list(subs_qs)
+        migrated_count, detached_count = _migrate_subscriptions_in_tx(
+            subs,
+            source_plan=locked_source,
+            target_plan=locked_target,
+            sync_credits=sync_credits,
+            detach_stripe=detach_stripe,
+            acting=acting,
+        )
+
+        return {
+            "source_plan": locked_source,
+            "target_plan": locked_target,
+            "migrated_count": migrated_count,
+            "detached_stripe_count": detached_count,
+        }
