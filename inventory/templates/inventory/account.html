@@ -114,9 +114,30 @@
 
     {% if IS_SAAS_MODE and entitlements %}
       {% if entitlements.subscription_status == 'trialing' and entitlements.trial_end %}
-      <div id="accountTrialBanner" role="status" class="rounded-xl border border-[#12B3B0]/40 bg-[#E6F8F7] px-4 py-3 text-xs sm:text-sm text-[#0D1B3E]">
-        <strong>{% trans "Free trial active:" %}</strong>
-        {% blocktrans with days=entitlements.trial_days_remaining|default:0 end=entitlements.trial_end|date:"SHORT_DATE_FORMAT" price=entitlements.monthly_price_eur %}{{ days }} day(s) left (ends {{ end }}). Trial AI credits do not recharge; full monthly credits unlock after your first {{ price }} € + 21% VAT invoice.{% endblocktrans %}
+      <div id="accountTrialBanner"
+           role="status"
+           class="rounded-xl border px-4 py-3 text-xs sm:text-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 {% if entitlements.trial_credits_exhausted %}border-amber-300 bg-amber-50 text-amber-950{% else %}border-[#12B3B0]/40 bg-[#E6F8F7] text-[#0D1B3E]{% endif %}">
+        <div class="min-w-0 leading-relaxed">
+          {% if entitlements.trial_credits_exhausted %}
+            <strong>{% trans "Trial AI credits used up:" %}</strong>
+            {% if can_manage and entitlements.can_end_trial_early %}
+              {% blocktrans with days=entitlements.trial_days_remaining|default:0 end=entitlements.trial_end|date:"SHORT_DATE_FORMAT" price=entitlements.monthly_price_eur credits=entitlements.monthly_ai_credits %}{{ days }} day(s) left (ends {{ end }}). Activate your full plan now for {{ price }} € + 21% VAT to unlock {{ credits }} monthly AI credits immediately.{% endblocktrans %}
+            {% else %}
+              {% blocktrans with days=entitlements.trial_days_remaining|default:0 end=entitlements.trial_end|date:"SHORT_DATE_FORMAT" %}{{ days }} day(s) left (ends {{ end }}). Ask your workspace manager to activate the full plan to unlock monthly AI credits now.{% endblocktrans %}
+            {% endif %}
+          {% else %}
+            <strong>{% trans "Free trial active:" %}</strong>
+            {% blocktrans with days=entitlements.trial_days_remaining|default:0 end=entitlements.trial_end|date:"SHORT_DATE_FORMAT" price=entitlements.monthly_price_eur %}{{ days }} day(s) left (ends {{ end }}). Trial AI credits do not recharge; full monthly credits unlock after your first {{ price }} € + 21% VAT invoice.{% endblocktrans %}
+          {% endif %}
+        </div>
+        {% if can_manage and entitlements.can_end_trial_early %}
+        <button type="button"
+                id="openEndTrialModalBtn"
+                data-open-end-trial-modal
+                class="px-4 py-2.5 min-h-[44px] rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] text-xs sm:text-sm font-extrabold transition-colors shrink-0 self-start sm:self-center shadow-xs">
+          {% trans "Activate Full Plan Now" %}
+        </button>
+        {% endif %}
       </div>
       {% endif %}
       {% if entitlements.cancel_at_period_end %}
@@ -398,4 +419,7 @@
     </div>
   </div>
 </div>
+{% if IS_SAAS_MODE and can_manage and entitlements.can_end_trial_early %}
+  {% include "saas/_end_trial_modal.html" %}
+{% endif %}
 {% endblock %}

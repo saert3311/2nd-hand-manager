@@ -49,6 +49,7 @@ from .views_account import (
 )
 from .views_billing import (
     billing_checkout_view,
+    billing_end_trial_view,
     billing_portal_view,
     billing_subscribe_view,
     billing_success_view,
@@ -73,6 +74,7 @@ from .views_platform_billing import (
     platform_admin_billing_lab_view,
     platform_admin_billing_reset_sandbox_view,
     platform_admin_billing_test_checkout_view,
+    platform_admin_billing_test_end_trial_view,
     platform_admin_billing_test_portal_view,
     platform_admin_billing_verify_plans_view,
 )
@@ -115,6 +117,7 @@ urlpatterns = [
     path("webhooks/stripe/", stripe_webhook_view, name="stripe_webhook"),
     path("billing/subscribe/", billing_subscribe_view, name="billing_subscribe"),
     path("billing/checkout/", billing_checkout_view, name="billing_checkout"),
+    path("billing/end-trial/", billing_end_trial_view, name="billing_end_trial"),
     path("billing/success/", billing_success_view, name="billing_success"),
     path("billing/portal/", billing_portal_view, name="billing_portal"),
     path("login/", CustomLoginView.as_view(), name="login"),
@@ -262,6 +265,11 @@ urlpatterns = [
         "platform-admin/billing-lab/reset-sandbox/",
         platform_admin_billing_reset_sandbox_view,
         name="platform_admin_billing_reset_sandbox",
+    ),
+    path(
+        "platform-admin/billing-lab/end-trial/",
+        platform_admin_billing_test_end_trial_view,
+        name="platform_admin_billing_test_end_trial",
     ),
     path("intake/", product_intake_view, name="intake"),
     path("intake/identify/", intake_identify_view, name="intake_identify"),

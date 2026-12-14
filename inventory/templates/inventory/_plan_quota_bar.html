@@ -44,7 +44,11 @@
       {% if org_entitlements.plan_quota_bottleneck == 'products' %}
         {% trans "Catalog full. Mark sold items to free space." %}
       {% elif org_entitlements.plan_quota_bottleneck == 'ai' %}
-        {% trans "Monthly AI limit reached. Manual saving still works." %}
+        {% if org_entitlements.subscription_status == 'trialing' and org_entitlements.can_end_trial_early %}
+          {% trans "Trial AI limit reached. Manual saving stays unlimited; activate the full plan on Account to unlock monthly credits." %}
+        {% else %}
+          {% trans "Monthly AI limit reached. Manual saving still works." %}
+        {% endif %}
       {% else %}
         {% trans "Plan quota reached. Manage your plan or mark sold items." %}
       {% endif %}

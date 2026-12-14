@@ -196,6 +196,15 @@
               {% trans "Open Sandbox Portal" %}
             </button>
           </form>
+          <form method="post" action="{% url 'inventory:platform_admin_billing_test_end_trial' %}">
+            {% csrf_token %}
+            <button type="submit"
+                    id="endSandboxTrialBtn"
+                    {% if not sandbox_sub or sandbox_sub.status != 'trialing' or not sandbox_sub.stripe_subscription_id %}disabled{% endif %}
+                    class="px-4 py-2.5 min-h-[44px] rounded-xl bg-[#0D1B3E] hover:bg-[#162A5A] disabled:opacity-50 text-white text-xs sm:text-sm font-bold transition-colors">
+              {% trans "Test End Trial Now" %}
+            </button>
+          </form>
           <form method="post" action="{% url 'inventory:platform_admin_billing_reset_sandbox' %}">
             {% csrf_token %}
             <button type="submit"

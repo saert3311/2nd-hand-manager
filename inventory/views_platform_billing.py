@@ -31,6 +31,7 @@ from .services.stripe_service import (
     StripeBillingError,
     create_checkout_session,
     create_portal_session,
+    end_trial_and_pay_now,
     get_stripe_config_status,
     hash_trial_email,
     is_stripe_test_mode,
@@ -292,4 +293,41 @@ def platform_admin_billing_reset_sandbox_view(request):
         request,
         _("Reset the Sandbox scratch workspace to Pending Checkout and cleared its trial redemption record."),
     )
+    return redirect("inventory:platform_admin_billing_lab")
+
+
+@platform_admin_required
+@require_POST
+def platform_admin_billing_test_end_trial_view(request):
+    """Terminates the Sandbox scratch workspace trial immediately and pays its first invoice."""
+    _require_saas_mode()
+    _require_sandbox_mode()
+
+    sandbox_org = _get_or_create_sandbox_lab_org(request.user)
+    try:
+        result = end_trial_and_pay_now(sandbox_org)
+    except StripeBillingError as exc:
+        messages.error(request, str(exc))
+        return redirect("inventory:platform_admin_billing_lab")
+
+    if result.get("outcome") == "action_required" and result.get("hosted_invoice_url"):
+        response = HttpResponseRedirect(result["hosted_invoice_url"])
+        response.status_code = 303
+        return response
+
+    updated_sub = result["subscription"]
+    if result.get("outcome") == "already_active":
+        messages.info(
+            request,
+            _("Sandbox workspace subscription is already active."),
+        )
+    else:
+        messages.success(
+            request,
+            _("Sandbox trial ended early on %(plan)s and %(credits)s monthly credits are now active.")
+            % {
+                "plan": updated_sub.plan.get_localized_name(),
+                "credits": updated_sub.ai_credits_balance,
+            },
+        )
     return redirect("inventory:platform_admin_billing_lab")

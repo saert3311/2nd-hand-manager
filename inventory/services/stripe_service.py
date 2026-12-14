@@ -6,6 +6,7 @@ from decimal import Decimal
 
 import stripe
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
 from django.db import IntegrityError, transaction
 from django.urls import reverse
@@ -13,6 +14,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from inventory.models import (
+    HTTP_URL_VALIDATOR,
     AICreditLedger,
     BillingProvider,
     Organization,
@@ -726,6 +728,212 @@ def _extract_invoice_subscription_id(obj) -> str:
     return ""
 
 
+def _apply_paid_invoice_to_subscription(
+    locked_sub: Subscription,
+    *,
+    org: Organization,
+    stripe_sub,
+    invoice_id: str,
+    amount_paid: int,
+    customer_id: str = "",
+    sub_id: str = "",
+    early_conversion: bool = False,
+) -> bool:
+    """
+    Idempotently applies a settled first/recurring invoice inside an active row lock,
+    resetting monthly AI credits and activating the subscription.
+    Returns False when `invoice_id` was already applied.
+    """
+    if invoice_id and locked_sub.last_paid_invoice_id == invoice_id:
+        return False
+
+    if stripe_sub is not None:
+        price_id, period_start, period_end = _extract_stripe_sub_price_and_periods(stripe_sub)
+        matched_plan = _resolve_plan_for_stripe(
+            _nested_get(stripe_sub, "metadata", "plan_code"),
+            price_id,
+        )
+        if matched_plan is not None:
+            locked_sub.plan = matched_plan
+        if price_id:
+            locked_sub.stripe_price_id = price_id
+        if period_start is not None:
+            locked_sub.current_period_start = period_start
+        if period_end is not None:
+            locked_sub.current_period_end = period_end
+        locked_sub.trial_end = _from_unix_ts(_obj_get(stripe_sub, "trial_end"))
+        locked_sub.cancel_at_period_end = bool(_obj_get(stripe_sub, "cancel_at_period_end", False))
+
+    if early_conversion:
+        locked_sub.cancel_at_period_end = False
+
+    new_balance = int(locked_sub.plan.monthly_ai_credits)
+    old_balance = int(locked_sub.ai_credits_balance)
+    locked_sub.billing_provider = BillingProvider.STRIPE
+    if customer_id:
+        locked_sub.stripe_customer_id = customer_id
+    if sub_id:
+        locked_sub.stripe_subscription_id = sub_id
+    locked_sub.status = SubscriptionStatus.ACTIVE
+    locked_sub.ai_credits_balance = new_balance
+    locked_sub.ai_credits_used_period = 0
+    if invoice_id:
+        locked_sub.last_paid_invoice_id = invoice_id
+    locked_sub.save()
+
+    metadata = {
+        "invoice_id": invoice_id,
+        "plan_code": locked_sub.plan.code,
+        "amount_paid": amount_paid,
+    }
+    if early_conversion:
+        metadata["early_trial_conversion"] = True
+
+    AICreditLedger.objects.create(
+        organization=org,
+        action_key="stripe_cycle_reset",
+        delta=new_balance - old_balance,
+        balance_after=new_balance,
+        metadata=metadata,
+    )
+    return True
+
+
+def end_trial_and_pay_now(organization: Organization) -> dict:
+    """
+    Terminates an active Stripe TRIALING subscription immediately (`trial_end='now'`),
+    attempts collection of the first recurring invoice, and either unlocks full monthly
+    AI credits idempotently or returns a `hosted_invoice_url` for 3DS/SCA action.
+    """
+    if not getattr(settings, "IS_SAAS_MODE", False):
+        raise StripeBillingError(_("Online billing is only active in SaaS mode."))
+
+    secret_key = _require_secret_key()
+    sub = get_or_create_subscription(organization)
+    sub_id = (sub.stripe_subscription_id or "").strip()
+    if (
+        sub.billing_provider != BillingProvider.STRIPE
+        or not sub_id
+        or sub.plan.is_unlimited
+    ):
+        raise StripeBillingError(_("Early plan activation is only available for online trial subscriptions."))
+
+    if sub.status == SubscriptionStatus.ACTIVE:
+        return {"outcome": "already_active", "invoice_id": None, "hosted_invoice_url": None, "subscription": sub}
+    if sub.status not in (SubscriptionStatus.TRIALING, SubscriptionStatus.PAST_DUE):
+        raise StripeBillingError(_("Your workspace does not have an active trial eligible for early activation."))
+
+    try:
+        if sub.status == SubscriptionStatus.TRIALING:
+            try:
+                stripe_sub = stripe.Subscription.modify(
+                    sub_id,
+                    trial_end="now",
+                    proration_behavior="none",
+                    cancel_at_period_end=False,
+                    expand=["latest_invoice"],
+                    idempotency_key=f"end_trial_now:{sub.pk}:{sub_id}",
+                    api_key=secret_key,
+                )
+            except stripe.InvalidRequestError:
+                stripe_sub = stripe.Subscription.retrieve(
+                    sub_id,
+                    expand=["latest_invoice"],
+                    api_key=secret_key,
+                )
+        else:
+            stripe_sub = stripe.Subscription.retrieve(
+                sub_id,
+                expand=["latest_invoice"],
+                api_key=secret_key,
+            )
+    except stripe.StripeError as exc:
+        logger.error("Stripe end_trial_and_pay_now failed loading sub=%s: %s", sub_id, exc)
+        raise StripeBillingError(_("Unable to activate your full plan right now. Please try again.")) from exc
+
+    invoice = _obj_get(stripe_sub, "latest_invoice")
+    if isinstance(invoice, str):
+        inv_id = invoice
+        try:
+            invoice = stripe.Invoice.retrieve(inv_id, api_key=secret_key)
+        except stripe.StripeError as exc:
+            logger.error("Stripe Invoice.retrieve failed inv=%s: %s", inv_id, exc)
+            raise StripeBillingError(_("Unable to prepare your first invoice right now. Please try again.")) from exc
+    elif invoice is None:
+        raise StripeBillingError(_("Unable to prepare your first invoice right now. Please try again."))
+
+    inv_id = str(_obj_get(invoice, "id", "") or "")
+    inv_status = str(_obj_get(invoice, "status", "") or "").lower()
+
+    try:
+        if inv_status == "draft" and inv_id:
+            invoice = stripe.Invoice.finalize_invoice(inv_id, api_key=secret_key)
+            inv_status = str(_obj_get(invoice, "status", "") or "").lower()
+        if inv_status == "open" and inv_id:
+            try:
+                invoice = stripe.Invoice.pay(inv_id, api_key=secret_key)
+                inv_status = str(_obj_get(invoice, "status", "") or "").lower()
+            except (stripe.CardError, stripe.InvalidRequestError):
+                invoice = stripe.Invoice.retrieve(inv_id, api_key=secret_key)
+                inv_status = str(_obj_get(invoice, "status", "") or "").lower()
+    except stripe.StripeError as exc:
+        logger.error("Stripe invoice settlement error inv=%s sub=%s: %s", inv_id, sub_id, exc)
+        raise StripeBillingError(
+            _("Unable to process payment automatically. Please check your payment method in the billing portal.")
+        ) from exc
+
+    if inv_status == "paid":
+        try:
+            fresh_sub = stripe.Subscription.retrieve(sub_id, api_key=secret_key)
+        except stripe.StripeError:
+            fresh_sub = stripe_sub
+        amount_paid = int(_obj_get(invoice, "amount_paid", 0) or 0)
+        with transaction.atomic():
+            locked_sub = Subscription.objects.select_for_update().select_related("plan").get(pk=sub.pk)
+            _apply_paid_invoice_to_subscription(
+                locked_sub,
+                org=organization,
+                stripe_sub=fresh_sub,
+                invoice_id=inv_id,
+                amount_paid=amount_paid,
+                customer_id=str(_obj_get(fresh_sub, "customer", "") or sub.stripe_customer_id or ""),
+                sub_id=sub_id,
+                early_conversion=True,
+            )
+        return {"outcome": "paid", "invoice_id": inv_id, "hosted_invoice_url": None, "subscription": locked_sub}
+
+    hosted_url = str(_obj_get(invoice, "hosted_invoice_url", "") or "").strip()
+    if inv_status == "open" and hosted_url:
+        try:
+            HTTP_URL_VALIDATOR(hosted_url)
+        except ValidationError as exc:
+            raise StripeBillingError(_("Invalid payment confirmation link returned.")) from exc
+
+        with transaction.atomic():
+            locked_sub = Subscription.objects.select_for_update().get(pk=sub.pk)
+            _price_id, period_start, period_end = _extract_stripe_sub_price_and_periods(stripe_sub)
+            if period_start is not None:
+                locked_sub.current_period_start = period_start
+            if period_end is not None:
+                locked_sub.current_period_end = period_end
+            locked_sub.trial_end = _from_unix_ts(_obj_get(stripe_sub, "trial_end"))
+            locked_sub.cancel_at_period_end = False
+            locked_sub.save(
+                update_fields=[
+                    "current_period_start",
+                    "current_period_end",
+                    "trial_end",
+                    "cancel_at_period_end",
+                    "updated_at",
+                ]
+            )
+        return {"outcome": "action_required", "invoice_id": inv_id, "hosted_invoice_url": hosted_url, "subscription": locked_sub}
+
+    raise StripeBillingError(
+        _("Unable to charge the first invoice automatically. Please update your payment method in the billing portal.")
+    )
+
+
 def _handle_invoice_paid(obj, secret_key: str) -> tuple[Organization | None, dict]:
     invoice_id = str(_obj_get(obj, "id", "") or "")
     customer_id = str(_obj_get(obj, "customer", "") or "")
@@ -779,48 +987,19 @@ def _handle_invoice_paid(obj, secret_key: str) -> tuple[Organization | None, dic
             summary["credit_action"] = "trial_zero_invoice_ignored"
             return org, summary
 
-        if stripe_sub is not None:
-            price_id, period_start, period_end = _extract_stripe_sub_price_and_periods(stripe_sub)
-            matched_plan = _resolve_plan_for_stripe(
-                _nested_get(stripe_sub, "metadata", "plan_code"),
-                price_id,
-            )
-            if matched_plan is not None:
-                locked_sub.plan = matched_plan
-            if price_id:
-                locked_sub.stripe_price_id = price_id
-            if period_start is not None:
-                locked_sub.current_period_start = period_start
-            if period_end is not None:
-                locked_sub.current_period_end = period_end
-            locked_sub.trial_end = _from_unix_ts(_obj_get(stripe_sub, "trial_end"))
-            locked_sub.cancel_at_period_end = bool(_obj_get(stripe_sub, "cancel_at_period_end", False))
-
-        new_balance = int(locked_sub.plan.monthly_ai_credits)
-        old_balance = int(locked_sub.ai_credits_balance)
-        locked_sub.billing_provider = BillingProvider.STRIPE
-        if customer_id:
-            locked_sub.stripe_customer_id = customer_id
-        if sub_id:
-            locked_sub.stripe_subscription_id = sub_id
-        locked_sub.status = SubscriptionStatus.ACTIVE
-        locked_sub.ai_credits_balance = new_balance
-        locked_sub.ai_credits_used_period = 0
-        if invoice_id:
-            locked_sub.last_paid_invoice_id = invoice_id
-        locked_sub.save()
-
-        AICreditLedger.objects.create(
-            organization=org,
-            action_key="stripe_cycle_reset",
-            delta=new_balance - old_balance,
-            balance_after=new_balance,
-            metadata={
-                "invoice_id": invoice_id,
-                "plan_code": locked_sub.plan.code,
-                "amount_paid": amount_paid,
-            },
+        applied = _apply_paid_invoice_to_subscription(
+            locked_sub,
+            org=org,
+            stripe_sub=stripe_sub,
+            invoice_id=invoice_id,
+            amount_paid=amount_paid,
+            customer_id=customer_id,
+            sub_id=sub_id,
+            early_conversion=False,
         )
+        if not applied:
+            summary["dedup"] = "already_applied"
+            return org, summary
     summary["credit_action"] = "monthly_credits_unlocked"
     return org, summary
 
