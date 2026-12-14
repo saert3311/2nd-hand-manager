@@ -5449,17 +5449,17 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 #### Task 335: Protect Password Reset Confirmation (`/reset/<uidb64>/<token>/`) With Fail-Closed Turnstile
 **Description:** Import `SetPasswordForm` in `inventory/forms.py`, add `TurnstileSetPasswordForm(SetPasswordForm)` (`turnstile_action = "password_reset_confirm"`, per-IP rate limit `pw_reset_confirm:{ip}`, `validate_form_turnstile` prior to `super().clean()`), add `CustomPasswordResetConfirmView` in `inventory/views_saas.py` injecting `request` via `get_form_kwargs()`, wire it at `reset/<uidb64>/<token>/` in `inventory/urls.py`, and load Cloudflare Turnstile JS + `_turnstile_widget.html` + `form.non_field_errors` alert box in `inventory/templates/saas/password_reset_confirm.html`.
 **Acceptance criteria:**
-- [ ] `POST /reset/<uidb64>/<token>/` rejects missing/failed/mismatched Turnstile tokens cleanly while keeping password reset working end-to-end with `DUMMY_SECRET_ALWAYS_PASS` or when `TURNSTILE_ENABLED=False`.
+- [x] `POST /reset/<uidb64>/<token>/` rejects missing/failed/mismatched Turnstile tokens cleanly while keeping password reset working end-to-end with `DUMMY_SECRET_ALWAYS_PASS` or when `TURNSTILE_ENABLED=False`.
 **Verify:** `C:\Users\Jose\antigravity\epic-tesla\.venv\Scripts\python.exe manage.py check` and `C:\Users\Jose\antigravity\epic-tesla\.venv\Scripts\ruff.exe check inventory/forms.py inventory/views_saas.py inventory/urls.py`.
 
 #### Task 336: Turnstile Widget Expiry/Error UX, Privacy Notice Update & Auth Turnstile Tests
 **Description:** Consult `gemini-frontend-design` first. Enhance `inventory/templates/inventory/_turnstile_widget.html` with localized inline status/retry UI for `data-callback`, `data-expired-callback`, `data-error-callback`, and `data-timeout-callback` (OPPO A74 `320×711` zero overflow), update `inventory/templates/saas/privacy.html` line 64 to cover account recovery alongside registration and login, add ES translations, and expand `tests/test_turnstile.py` + `tests/test_saas_auth.py` (including Playwright 4-viewport verification across auth pages with Turnstile enabled).
 **Acceptance criteria:**
-- [ ] All 6 SaaS auth/recovery forms render Turnstile when enabled, show accessible bilingual retry feedback on challenge expiry/error, and pass multi-viewport checks with `0` horizontal overflow.
+- [x] All 6 SaaS auth/recovery forms render Turnstile when enabled, show accessible bilingual retry feedback on challenge expiry/error, and pass multi-viewport checks with `0` horizontal overflow.
 **Verify:** `C:\Users\Jose\antigravity\epic-tesla\.venv\Scripts\python.exe manage.py test tests.test_turnstile tests.test_saas_auth tests.test_auth`.
 
 ### Checkpoint 62: Module `saas-auth-turnstile` Verified
-- [ ] `tests.test_turnstile`, `tests.test_saas_auth`, and `tests.test_auth` pass 100%.
+- [x] `tests.test_turnstile`, `tests.test_saas_auth`, and `tests.test_auth` pass 100%.
 
 ---
 
@@ -5468,31 +5468,31 @@ Full audit specification: [`docs/prds/PRD-ui-ux-accessibility-audit.md`](../docs
 #### Task 337: Stripe `end_trial_and_pay_now()`, Shared Idempotent Settlement & Entitlement Flags
 **Description:** Refactor `_handle_invoice_paid` in `inventory/services/stripe_service.py` to call shared atomic `_apply_paid_invoice_to_subscription()`, implement `end_trial_and_pay_now(organization)` (`trial_end="now"`, `proration_behavior="none"`, `cancel_at_period_end=False`, `finalize_invoice()`, `pay()`, 3DS/SCA `hosted_invoice_url` `action_required` fallback, and strict `TRIALING`/`PAST_DUE` STRIPE guards), and expose `can_end_trial_early` and `trial_credits_exhausted` in `inventory/services/entitlements_service.py`.
 **Acceptance criteria:**
-- [ ] Early conversion resets `ai_credits_balance` to `plan.monthly_ai_credits` (no rollover) idempotently across sync settlement and duplicate `invoice.paid` webhooks, and safely hands back `hosted_invoice_url` when 3DS/SCA action is needed.
+- [x] Early conversion resets `ai_credits_balance` to `plan.monthly_ai_credits` (no rollover) idempotently across sync settlement and duplicate `invoice.paid` webhooks, and safely hands back `hosted_invoice_url` when 3DS/SCA action is needed.
 **Verify:** `C:\Users\Jose\antigravity\epic-tesla\.venv\Scripts\python.exe manage.py test tests.test_stripe_billing tests.test_entitlements_credits`.
 
 #### Task 338: Billing End-Trial Endpoint (`POST /billing/end-trial/`) & Sandbox Billing Lab Trigger
 **Description:** Add `@manager_required` `POST` `billing_end_trial_view` in `inventory/views_billing.py`, expose `is_current_trial_plan` in `billing_subscribe_view`, add `@platform_admin_required` Sandbox-only `POST /platform-admin/billing-lab/end-trial/` (`platform_admin_billing_test_end_trial_view`) in `inventory/views_platform_billing.py`, register both routes in `inventory/urls.py`, and add `#endSandboxTrialBtn` in `inventory/templates/platform_admin/billing_lab.html`.
 **Acceptance criteria:**
-- [ ] Owners/Managers can convert active trials (`paid` -> `/account/` success, `action_required` -> `303` `hosted_invoice_url`), Assistants receive `403`, non-SaaS returns `404`, and Billing Lab end-trial enforces `@platform_admin_required` + Sandbox lock.
+- [x] Owners/Managers can convert active trials (`paid` -> `/account/` success, `action_required` -> `303` `hosted_invoice_url`), Assistants receive `403`, non-SaaS returns `404`, and Billing Lab end-trial enforces `@platform_admin_required` + Sandbox lock.
 **Verify:** `C:\Users\Jose\antigravity\epic-tesla\.venv\Scripts\python.exe manage.py check` and `C:\Users\Jose\antigravity\epic-tesla\.venv\Scripts\ruff.exe check inventory/views_billing.py inventory/views_platform_billing.py inventory/urls.py`.
 
 #### Task 339: Confirmation Modal, Trial-Exhausted Banners & Quota Guidance UI
 **Description:** Read `gemini-frontend-design` first. Build generic-payment-copy `<dialog id="endTrialConfirmModal">` (`inventory/templates/saas/_end_trial_modal.html`), wire `#openEndTrialModalBtn` and urgent `trial_credits_exhausted` banner styling on `inventory/templates/inventory/account.html`, replace dead-end `"Current Active Plan"` on active trials with `#openEndTrialSubscribeBtn` on `inventory/templates/saas/billing_subscribe.html`, and add trial-exhausted cues to `inventory/templates/inventory/_plan_quota_bar.html` and `inventory/templates/inventory/entitlement_denied.html` (OPPO A74 `360×800` & `320×711`, zero `"Stripe"` wording to customers, zero `storefront/` edits).
 **Acceptance criteria:**
-- [ ] Confirmation dialog and banners render cleanly across Desktop, `390×844`, `360×800`, and `320×711` with zero horizontal overflow, zero `"Stripe"` customer strings, and Assistant non-billing copy preserved.
+- [x] Confirmation dialog and banners render cleanly across Desktop, `390×844`, `360×800`, and `320×711` with zero horizontal overflow, zero `"Stripe"` customer strings, and Assistant non-billing copy preserved.
 **Verify:** `C:\Users\Jose\antigravity\epic-tesla\.venv\Scripts\python.exe manage.py test tests.test_stripe_billing tests.test_entitlements_credits`.
 
 #### Task 340: Bilingual EN/ES Translations & Comprehensive Phase 63 Tests
 **Description:** Add all new Spanish strings to `locale/es/LC_MESSAGES/django.po` and compile `django.mo` via `manage.py compile_locales`; add comprehensive unit, webhook idempotency, 3DS redirect, RBAC, Billing Lab Sandbox, EN/ES UI, and Playwright 4-viewport tests in `tests/test_stripe_billing.py` and `tests/test_entitlements_credits.py`.
 **Acceptance criteria:**
-- [ ] `compile_locales` compiles cleanly with zero missing non-admin template entries and 100% of targeted suites pass in both EN and ES.
+- [x] `compile_locales` compiles cleanly with zero missing non-admin template entries and 100% of targeted suites pass in both EN and ES.
 **Verify:** `C:\Users\Jose\antigravity\epic-tesla\.venv\Scripts\python.exe manage.py compile_locales` and `C:\Users\Jose\antigravity\epic-tesla\.venv\Scripts\python.exe manage.py test tests.test_stripe_billing tests.test_entitlements_credits tests.test_i18n`.
 
 #### Task 341: Changelog, Task Sign-Off & Full CLI Quality Gates
 **Description:** Document Phase 62 (`saas-auth-turnstile`) and Phase 63 (`early-trial-conversion`) in `CHANGELOG.md`, check off `Task 335`–`Task 341` in `tasks/todo.md`, and pass all 5 mandatory CLI quality gates (`ruff check .`, `manage.py check`, `manage.py makemigrations --check --dry-run`, `manage.py compile_locales`, full `manage.py test`).
 **Acceptance criteria:**
-- [ ] All 5 CLI checks pass 100% with zero errors or warnings.
+- [x] All 5 CLI checks pass 100% with zero errors or warnings.
 **Verify:** `C:\Users\Jose\antigravity\epic-tesla\.venv\Scripts\ruff.exe check .`, `C:\Users\Jose\antigravity\epic-tesla\.venv\Scripts\python.exe manage.py check`, `C:\Users\Jose\antigravity\epic-tesla\.venv\Scripts\python.exe manage.py makemigrations --check --dry-run`, `C:\Users\Jose\antigravity\epic-tesla\.venv\Scripts\python.exe manage.py compile_locales`, `C:\Users\Jose\antigravity\epic-tesla\.venv\Scripts\python.exe manage.py test`.
 
 #### Task 342: Tier 2 Post-Implementation Audit & Step 6 Merge Readiness Packet
