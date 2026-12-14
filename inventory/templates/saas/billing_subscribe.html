@@ -16,7 +16,7 @@
         {% endif %}
       </h1>
       <p class="text-sm text-[#4A5568] leading-relaxed">
-        {% trans "Secure online payment. All prices exclude 21% Spanish IVA. Invoices and NIF/CIF tax details are collected cleanly at checkout." %}
+        {% trans "Secure online payment. All prices exclude 21% Spanish VAT. Invoices and NIF/CIF tax details are collected cleanly at checkout." %}
       </p>
     </div>
 
@@ -93,7 +93,7 @@
         <div>
           <div class="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-2xl sm:text-3xl font-black text-[#0D1B3E] tabular-nums">
             <span>{{ plan.monthly_price_eur }} €</span>
-            <span class="text-sm font-semibold text-[#4A5568]">/ {% trans "month" %} + 21% IVA</span>
+            <span class="text-sm font-semibold text-[#4A5568]">/ {% trans "month" %} + {% trans "21% VAT" %}</span>
           </div>
           {% if plan.trial_period_days > 0 and card.trial_eligible %}
           <p class="mt-1 text-xs text-[#4A5568]">
@@ -150,7 +150,7 @@
             {% if plan.trial_period_days > 0 and card.trial_eligible %}
               {% blocktrans with days=plan.trial_period_days %}Start {{ days }}-day trial{% endblocktrans %}
             {% else %}
-              {% blocktrans with price=plan.monthly_price_eur %}Subscribe for {{ price }} €/mo + IVA{% endblocktrans %}
+              {% blocktrans with price=plan.monthly_price_eur %}Subscribe for {{ price }} €/mo + VAT{% endblocktrans %}
             {% endif %}
           </button>
         </form>

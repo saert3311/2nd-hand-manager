@@ -404,7 +404,7 @@ class StripeBillingWave1Tests(TestCase):
         # Account & Billing Subscribe remain accessible
         sub_page = self.client.get(reverse("inventory:billing_subscribe"))
         self.assertEqual(sub_page.status_code, 200)
-        self.assertContains(sub_page, "+ 21% IVA")
+        self.assertContains(sub_page, "+ 21% VAT")
         self.assertContains(sub_page, "9.90")
         self.assertEqual(self.client.get(reverse("inventory:account_dashboard")).status_code, 200)
 
@@ -1016,19 +1016,43 @@ class StripeBillingWave1Tests(TestCase):
                 self.client.cookies["django_language"] = lang_code
                 resp_sub = self.client.get(reverse("inventory:billing_subscribe"), HTTP_ACCEPT_LANGUAGE=lang_code)
                 self.assertEqual(resp_sub.status_code, 200)
+                self.assertContains(resp_sub, expected_text)
+                html_sub = resp_sub.content.decode("utf-8")
+                self.assertNotIn("stripe", html_sub.lower())
                 if lang_code == "es":
-                    self.assertContains(resp_sub, expected_text)
                     self.assertNotContains(resp_sub, "Secure online payment")
-                self.assertNotIn("stripe", resp_sub.content.decode("utf-8").lower())
+                    self.assertIn("21% IVA", html_sub)
+                    self.assertNotIn("21% VAT", html_sub)
+                else:
+                    self.assertIn("21% VAT", html_sub)
+                    self.assertNotIn("21% IVA", html_sub)
 
                 resp_acc = self.client.get(reverse("inventory:account_dashboard"), HTTP_ACCEPT_LANGUAGE=lang_code)
                 self.assertEqual(resp_acc.status_code, 200)
-                self.assertNotIn("stripe", resp_acc.content.decode("utf-8").lower())
+                html_acc = resp_acc.content.decode("utf-8")
+                self.assertNotIn("stripe", html_acc.lower())
+                if lang_code == "es":
+                    self.assertContains(resp_acc, "Propietario")
+                    self.assertNotIn(">Owner<", html_acc)
+                    self.assertNotIn(">ACTIVE<", html_acc)
+                else:
+                    self.assertContains(resp_acc, "Owner")
+                    self.assertNotIn("21% IVA", html_acc)
 
             self.client.logout()
             for lang_code in ("es", "en"):
                 self.client.cookies["django_language"] = lang_code
-                for url in (reverse("saas_landing"), reverse("inventory:register")):
+                for url in (
+                    reverse("saas_landing"),
+                    reverse("inventory:register"),
+                    reverse("inventory:password_reset"),
+                ):
                     pub_resp = self.client.get(url, HTTP_ACCEPT_LANGUAGE=lang_code)
                     self.assertEqual(pub_resp.status_code, 200)
-                    self.assertNotIn("stripe", pub_resp.content.decode("utf-8").lower())
+                    html_pub = pub_resp.content.decode("utf-8")
+                    self.assertNotIn("stripe", html_pub.lower())
+                    self.assertNotIn("tu@tienda.es", html_pub)
+                    if lang_code == "en":
+                        self.assertNotIn("IVA", html_pub)
+                    else:
+                        self.assertNotIn("VAT", html_pub)

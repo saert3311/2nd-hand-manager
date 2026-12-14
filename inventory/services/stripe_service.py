@@ -661,7 +661,7 @@ def _send_trial_will_end_email(organization: Organization, subscription: Subscri
     body = _(
         "Hello %(name)s,\n\n"
         "Your %(plan)s free trial for %(workspace)s ends on %(end_date)s.\n"
-        "Your saved payment method will then be charged %(price)s € + 21%% IVA/month and your full monthly AI allowance will unlock.\n\n"
+        "Your saved payment method will then be charged %(price)s € + 21%% VAT/month and your full monthly AI allowance will unlock.\n\n"
         "Manage or cancel anytime from your account:\n%(url)s\n"
     ) % {
         "name": getattr(organization.owner, "first_name", "") or owner_email,

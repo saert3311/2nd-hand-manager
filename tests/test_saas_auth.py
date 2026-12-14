@@ -737,10 +737,12 @@ class SaaSLandingRevampAndLegalTests(TestCase):
             set_plan_active(pro_plan, active=False)
 
         reg_en = self.client.get(reverse("inventory:register"), HTTP_ACCEPT_LANGUAGE="en")
-        self.assertContains(reg_en, "Start your 14-day Essential trial (9.90 €/mo + 21% IVA after trial). Card required · Cancel anytime.")
+        self.assertContains(reg_en, "Start your 14-day Essential trial (9.90 €/mo + 21% VAT after trial). Card required · Cancel anytime.")
         self.assertNotContains(reg_en, "free")
+        self.assertNotContains(reg_en, "IVA")
         reg_es = self.client.get(reverse("inventory:register"), HTTP_ACCEPT_LANGUAGE="es")
         self.assertContains(reg_es, "Empieza tu prueba de 14 días en Esencial (9,90 €/mes + 21% IVA después). Tarjeta requerida · Cancela cuando quieras.")
         self.assertNotContains(reg_es, "gratis")
+        self.assertNotContains(reg_es, "VAT")
 
 

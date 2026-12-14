@@ -915,7 +915,7 @@ msgid "Scheduled / CLI"
 msgstr "Programada / CLI"
 
 msgid "Manual / Admin"
-msgstr "Manual / Admin"
+msgstr "Manual / Administrador"
 
 msgid "Backup"
 msgstr "Copia de seguridad"
@@ -1040,10 +1040,10 @@ msgid "Please attach at least one photo of the product before saving."
 msgstr "Por favor, adjunta al menos una foto del producto antes de guardar."
 
 msgid ""
-"The file '%(name)s' exceeds the 10MB limit (%(size)s MB). Please select "
+"The file '%%(name)s' exceeds the 10MB limit (%%(size)s MB). Please select "
 "photos under 10MB."
 msgstr ""
-"El archivo '%(name)s' supera el límite de 10MB (%(size)s MB). Por favor, "
+"El archivo '%%(name)s' supera el límite de 10MB (%%(size)s MB). Por favor, "
 "selecciona fotos menores de 10MB."
 
 msgid "Please enter a valid, non-negative price."
@@ -1621,7 +1621,7 @@ msgid ""
 "Indicates a direct clarification note rather than a pending manager doubt"
 msgstr ""
 "Indica una nota de aclaración directa en vez de una duda pendiente del "
-"manager"
+"gestor"
 
 msgid "Identify product with AI first to enable saving"
 msgstr "Identifica primero el producto con IA para habilitar el guardado"
@@ -2595,12 +2595,12 @@ msgstr "Aplicar reventa (€{{ price }})"
 msgid "Apply resale (€%(price)s)"
 msgstr "Aplicar reventa (€%(price)s)"
 
-msgid "E.g., Pit-to-pit: 54cm, length: 70cm, YKK zipper, 100% heavy cotton."
+msgid "E.g., Pit-to-pit: 54cm, length: 70cm, YKK zipper, 100%% heavy cotton."
 msgstr ""
-"Ej., Sisa a sisa: 54cm, largo: 70cm, cremallera YKK, 100% algodón grueso."
+"Ej., Sisa a sisa: 54cm, largo: 70cm, cremallera YKK, 100%% algodón grueso."
 
-msgid "E.g., Pit-to-pit: 54cm, length: 70cm, composition: 100% cotton."
-msgstr "Ej., Sisa a sisa: 54cm, largo: 70cm, composición: 100% algodón."
+msgid "E.g., Pit-to-pit: 54cm, length: 70cm, composition: 100%% cotton."
+msgstr "Ej., Sisa a sisa: 54cm, largo: 70cm, composición: 100%% algodón."
 
 msgid "Platform Clicks"
 msgstr "Clics en Plataforma"
@@ -3149,7 +3149,7 @@ msgid "physical establishment located at"
 msgstr "establecimiento físico ubicado en"
 
 msgid "Close dialog"
-msgstr "Cerrar ventana modal"
+msgstr "Cerrar diálogo"
 
 msgid "Open full guide"
 msgstr "Abrir guía completa"
@@ -3416,19 +3416,19 @@ msgid "Purged / Deleted"
 msgstr "Purgado / Eliminado"
 
 msgid "Pallet Attribution"
-msgstr "Atribución de Pallet"
+msgstr "Atribución de Palet"
 
 msgid "— No Pallet (Individual Item) —"
-msgstr "— Sin Pallet (Artículo individual) —"
+msgstr "— Sin Palet (Artículo individual) —"
 
 msgid "Origin Pallet"
-msgstr "Pallet de origen"
+msgstr "Palet de origen"
 
 msgid "Pallet Number"
-msgstr "Número de Pallet"
+msgstr "Número de Palet"
 
 msgid "Pallet #"
-msgstr "Pallet #"
+msgstr "Palet #"
 
 msgid "Received Date"
 msgstr "Fecha de recepción"
@@ -3443,35 +3443,35 @@ msgid "Supplier, condition notes, manifest details (optional)"
 msgstr "Proveedor, estado del lote, detalles del manifiesto (opcional)"
 
 msgid "Pallet #%(number)s created successfully."
-msgstr "Pallet #%(number)s creado con éxito."
+msgstr "Palet #%(number)s creado con éxito."
 
 msgid "Pallet #%(number)s updated successfully."
-msgstr "Pallet #%(number)s actualizado con éxito."
+msgstr "Palet #%(number)s actualizado con éxito."
 
 msgid "Pallet #%(number)s deleted."
-msgstr "Pallet #%(number)s eliminado."
+msgstr "Palet #%(number)s eliminado."
 
 msgid "Liquidation Pallets"
-msgstr "Pallets de liquidación"
+msgstr "Palets de liquidación"
 
 msgid ""
 "Create and track pallets, acquisition costs, estimated values, and item "
 "counts."
 msgstr ""
-"Crea y gestiona pallets, costes de adquisición, valores estimados y recuento"
+"Crea y gestiona palets, costes de adquisición, valores estimados y recuento"
 " de productos."
 
 msgid "Go to Intake"
 msgstr "Ir a Entrada"
 
 msgid "Register New Pallet"
-msgstr "Registrar Nuevo Pallet"
+msgstr "Registrar Nuevo Palet"
 
 msgid ""
 "Auto-numbers the next sequential pallet. Financial amounts are optional and "
 "strictly confidential to managers."
 msgstr ""
-"Autonumera el siguiente pallet secuencial. Los importes financieros son "
+"Autonumera el siguiente palet secuencial. Los importes financieros son "
 "opcionales y estrictamente confidenciales para encargados."
 
 msgid "Cost (€)"
@@ -3484,13 +3484,13 @@ msgid "Notes & Manifest Details"
 msgstr "Notas y detalles del manifiesto"
 
 msgid "Create Pallet"
-msgstr "Crear Pallet"
+msgstr "Crear Palet"
 
 msgid "Recorded Pallets"
-msgstr "Pallets Registrados"
+msgstr "Palets Registrados"
 
 msgid "Pallet"
-msgstr "Pallet"
+msgstr "Palet"
 
 msgid "Received:"
 msgstr "Recibido:"
@@ -3502,17 +3502,17 @@ msgid "Est. Value"
 msgstr "Valor est."
 
 msgid "No pallets recorded yet"
-msgstr "Aún no hay pallets registrados"
+msgstr "Aún no hay palets registrados"
 
 msgid ""
 "Create your first liquidation pallet above to start attributing intake "
 "products."
 msgstr ""
-"Crea tu primer pallet de liquidación arriba para empezar a atribuir "
+"Crea tu primer palet de liquidación arriba para empezar a atribuir "
 "productos en entrada."
 
 msgid "Delete Pallet"
-msgstr "Eliminar Pallet"
+msgstr "Eliminar Palet"
 
 msgid "Are you sure you want to delete"
 msgstr "¿Estás seguro de que deseas eliminar el"
@@ -3527,29 +3527,29 @@ msgid "Confirm Delete"
 msgstr "Confirmar eliminación"
 
 msgid "Edit Pallet"
-msgstr "Editar Pallet"
+msgstr "Editar Palet"
 
 msgid "Back to Pallets"
-msgstr "Volver a Pallets"
+msgstr "Volver a Palets"
 
 msgid ""
 "Pre-selected based on last item cataloged. Change if this item belongs to a "
 "different pallet or standalone."
 msgstr ""
 "Preseleccionado según el último producto catalogado. Cámbialo si este "
-"producto pertenece a otro pallet o es individual."
+"producto pertenece a otro palet o es individual."
 
 msgid "Pallets"
-msgstr "Pallets"
+msgstr "Palets"
 
 msgid "Filter by pallet"
-msgstr "Filtrar por pallet"
+msgstr "Filtrar por palet"
 
 msgid "All Pallets"
-msgstr "Todos los pallets"
+msgstr "Todos los palets"
 
 msgid "— Standalone / No Pallet —"
-msgstr "— Sueltos / Sin pallet —"
+msgstr "— Sueltos / Sin palet —"
 
 msgid "Clear filters"
 msgstr "Limpiar filtros"
@@ -5210,10 +5210,10 @@ msgstr ""
 "administrador antes del primer acceso."
 
 msgid "OFF"
-msgstr "OFF"
+msgstr "INACTIVO"
 
 msgid "ON"
-msgstr "ON"
+msgstr "ACTIVO"
 
 msgid ""
 "Pallets & Providers ROI Hub is a Pro feature not enabled on your current "
@@ -7358,7 +7358,7 @@ msgid "Max AI Photos / Product"
 msgstr "Máx. fotos IA / producto"
 
 msgid "Max AI Photos / Product Override"
-msgstr "Límite fotos IA / producto (override)"
+msgstr "Límite fotos IA / producto (anulación)"
 
 msgid "Max AI Photos per Product"
 msgstr "Máximo de fotos IA por producto"
@@ -7904,9 +7904,9 @@ msgstr ""
 msgid "Deep AI"
 msgstr "IA profunda"
 
-msgid "Manual editing, photos, and inventory tracking stay 100% unlimited."
+msgid "Manual editing, photos, and inventory tracking stay 100%% unlimited."
 msgstr ""
-"La edición manual, las fotos y el control de inventario siguen siendo 100 % "
+"La edición manual, las fotos y el control de inventario siguen siendo 100 %% "
 "ilimitados."
 
 msgid "View Plan & Capacity"
@@ -8574,7 +8574,7 @@ msgstr ""
 
 msgid ""
 "%(days)s day(s) left (ends %(end)s). Trial AI credits do not recharge; full "
-"monthly credits unlock after your first %(price)s € + 21%% IVA invoice."
+"monthly credits unlock after your first %(price)s € + 21%% VAT invoice."
 msgstr ""
 "Quedan %(days)s día(s) (termina el %(end)s). Los créditos IA de prueba no se"
 " recargan; la capacidad mensual completa se desbloquea tras tu primera "
@@ -8746,7 +8746,7 @@ msgid ""
 "Hello %(name)s,\n"
 "\n"
 "Your %(plan)s free trial for %(workspace)s ends on %(end_date)s.\n"
-"Your saved payment method will then be charged %(price)s € + 21%% IVA/month and your full monthly AI allowance will unlock.\n"
+"Your saved payment method will then be charged %(price)s € + 21%% VAT/month and your full monthly AI allowance will unlock.\n"
 "\n"
 "Manage or cancel anytime from your account:\n"
 "%(url)s\n"
@@ -9003,7 +9003,7 @@ msgid "Sanitized Payload Summary"
 msgstr "Resumen de Carga Sanitizado"
 
 msgid ""
-"Secure online payment. All prices exclude 21%% Spanish IVA. Invoices and "
+"Secure online payment. All prices exclude 21%% Spanish VAT. Invoices and "
 "NIF/CIF tax details are collected cleanly at checkout."
 msgstr ""
 "Pago online seguro. Todos los precios no incluyen el 21%% de IVA español. "
@@ -9023,13 +9023,13 @@ msgid ""
 "Simulate repeat email (skip trial and test direct payment even on Basic)"
 msgstr ""
 "Simular correo repetido (omitir prueba y probar pago directo incluso en "
-"Básico)"
+"Esencial)"
 
 msgid "Start %(days)s-day trial"
 msgstr "Empezar prueba de %(days)s días"
 
 msgid ""
-"Start your %(days)s-day %(name)s trial (%(price)s €/mo + 21%% IVA after "
+"Start your %(days)s-day %(name)s trial (%(price)s €/mo + 21%% VAT after "
 "trial). Card required · Cancel anytime."
 msgstr ""
 "Empieza tu prueba de %(days)s días en %(name)s (%(price)s €/mes + 21%% IVA "
@@ -9042,7 +9042,7 @@ msgid "Stripe Billing Test Bench"
 msgstr "Banco de Pruebas de Cobros Stripe"
 
 msgid "Checkout did not return a payment link."
-msgstr "El pago no devolvió un enlace de confirmación."
+msgstr "El pago no devolvió un enlace de pago."
 
 msgid "Stripe Event ID"
 msgstr "ID de Evento Stripe"
@@ -9077,7 +9077,7 @@ msgstr "La pasarela de pago devolvió un identificador de perfil inválido."
 msgid "Stripe webhook event missing ID."
 msgstr "El evento webhook de Stripe no tiene ID."
 
-msgid "Subscribe for %(price)s €/mo + IVA"
+msgid "Subscribe for %(price)s €/mo + VAT"
 msgstr "Suscribirse por %(price)s €/mes + IVA"
 
 msgid "Subscription activated on %(plan)s. Thank you!"
@@ -9167,7 +9167,7 @@ msgid "Verify Stripe Parity Now"
 msgstr "Comprobar Paridad con Stripe"
 
 msgid ""
-"Verify Stripe Price and 21%% IVA Tax Rate parity, launch isolated Sandbox "
+"Verify Stripe Price and 21%% VAT Tax Rate parity, launch isolated Sandbox "
 "Checkout runs, and inspect received webhook events."
 msgstr ""
 "Comprueba la paridad de precios y del IVA del 21%% en Stripe, lanza pruebas "
@@ -9212,8 +9212,8 @@ msgstr ""
 "Stripe. La migración local está bloqueada salvo que confirmes desvincular la"
 " facturación de Stripe."
 
-msgid "e.g. Launch Offer: 20% off"
-msgstr "ej. Oferta de lanzamiento: 20% dto."
+msgid "e.g. Launch Offer: 20%% off"
+msgstr "ej. Oferta de lanzamiento: 20%% dto."
 
 msgid "e.g. Oferta de lanzamiento: 20% dto."
 msgstr "ej. Oferta de lanzamiento: 20% dto."
@@ -9283,3 +9283,75 @@ msgid ""
 msgstr ""
 "Empieza con 14 días de prueba en Esencial. Cambia a planes de pago en "
 "cualquier momento sin prueba."
+
+msgid "21%% VAT"
+msgstr "21%% IVA"
+
+msgid "Owner"
+msgstr "Propietario"
+
+msgid "Trialing"
+msgstr "En prueba"
+
+msgid "Quick Intake"
+msgstr "Entrada Rápida"
+
+msgid "Pallets & Providers"
+msgstr "Palets y Proveedores"
+
+msgid "Are you sure you want to proceed?"
+msgstr "¿Estás seguro de que quieres continuar?"
+
+msgid "Inspect photo"
+msgstr "Inspeccionar foto"
+
+msgid "Copy URL for"
+msgstr "Copiar enlace de"
+
+msgid "Copy Link"
+msgstr "Copiar enlace"
+
+msgid "Open listing for"
+msgstr "Abrir anuncio de"
+
+msgid "Close modal"
+msgstr "Cerrar ventana"
+
+msgid "Didn't receive the email? Resend verification link"
+msgstr "¿No has recibido el correo? Reenviar enlace de verificación"
+
+msgid "Forgotten your password or username?"
+msgstr "¿Olvidaste tu contraseña o usuario?"
+
+msgid "All doubts resolved!"
+msgstr "¡Todas las dudas resueltas!"
+
+msgid "Organization"
+msgstr "Organización"
+
+msgid "Organizations"
+msgstr "Organizaciones"
+
+msgid "Subscription"
+msgstr "Suscripción"
+
+msgid "Subscriptions"
+msgstr "Suscripciones"
+
+msgid "Purchase Price"
+msgstr "Precio de compra"
+
+msgid "Estimated Value"
+msgstr "Valor estimado"
+
+msgid "Matched Rules"
+msgstr "Reglas coincidentes"
+
+msgid "View"
+msgstr "Ver"
+
+msgid "Page %(current)s of %(total)s"
+msgstr "Página %(current)s de %(total)s"
+
+msgid "Purged Item"
+msgstr "Artículo purgado"

@@ -85,7 +85,7 @@
         <span>&bull;</span>
         <span id="product-pallet-badge" class="product-pallet-badge text-xs sm:text-sm font-bold text-[#0D1B3E] bg-[#F7FAFC] border border-slate-300 px-2.5 py-0.5 rounded-full shadow-2xs inline-flex items-center gap-1">
           <span aria-hidden="true">📦</span>
-          <span>Pallet #{{ product.pallet.number }} ({{ product.pallet.received_date|date:"Y-m-d" }})</span>
+          <span>{% trans "Pallet #" %}{{ product.pallet.number }} ({{ product.pallet.received_date|date:"Y-m-d" }})</span>
         </span>
         {% endif %}
         {% if can_use_pallets and product.provider %}

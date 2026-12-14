@@ -765,6 +765,7 @@ def get_entitlement_snapshot(organization: Organization) -> dict:
         "trial_ai_credits": sub.plan.trial_ai_credits,
         "promo_badge": sub.plan.get_localized_promo_badge(),
         "subscription_status": sub.status,
+        "subscription_status_display": str(sub.get_status_display()),
         "billing_provider": sub.billing_provider,
         "is_pending_checkout": sub.status == SubscriptionStatus.PENDING_CHECKOUT,
         "is_past_due": sub.status == SubscriptionStatus.PAST_DUE,

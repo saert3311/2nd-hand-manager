@@ -251,7 +251,7 @@
 
               <div class="mt-4 flex flex-wrap items-baseline gap-1.5 font-display text-2xl sm:text-3xl font-extrabold text-[#0D1B3E] tabular-nums">
                 <span>{{ plan.monthly_price_eur }} €</span>
-                <span class="text-sm font-medium text-[#4A5568]">/ {% trans "month" %} + 21% IVA</span>
+                <span class="text-sm font-medium text-[#4A5568]">/ {% trans "month" %} + {% trans "21% VAT" %}</span>
               </div>
               {% if plan.trial_period_days > 0 %}
               <p class="mt-1 text-sm text-[#4A5568]">{% trans "Cancel anytime during trial" %}</p>
@@ -302,7 +302,7 @@
             <div class="mt-4">
               <div class="flex flex-wrap items-baseline gap-1.5 font-display text-2xl sm:text-3xl font-extrabold text-[#0D1B3E] tabular-nums">
                 <span>{{ plan.monthly_price_eur }} €</span>
-                <span class="text-sm font-medium text-[#4A5568]">/ {% trans "month" %} + 21% IVA</span>
+                <span class="text-sm font-medium text-[#4A5568]">/ {% trans "month" %} + {% trans "21% VAT" %}</span>
               </div>
               {% if plan.trial_period_days > 0 %}
               <p class="mt-1 text-sm text-[#4A5568]">{% trans "Cancel anytime during trial" %}</p>

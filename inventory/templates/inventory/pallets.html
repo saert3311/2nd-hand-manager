@@ -215,7 +215,7 @@
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
                 <span class="text-xs uppercase font-extrabold tracking-wider text-slate-600">{% trans "Pallet" %}</span>
-                <h3 class="text-xl font-black text-slate-900 tracking-tight">Pallet #{{ pallet.number }}</h3>
+                <h3 class="text-xl font-black text-slate-900 tracking-tight">{% trans "Pallet #" %}{{ pallet.number }}</h3>
               </div>
               <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200 shrink-0">
                 <span aria-hidden="true">📦</span>
@@ -629,11 +629,12 @@
   }
 
   function confirmDeletePallet(palletId, palletNumber, itemCount) {
+    {% trans "Pallet #" as pallet_prefix %}
     openDeleteOriginModal(
       "{% trans 'Delete Pallet' %}",
       `/pallets/${palletId}/delete/`,
       "{% trans 'Are you sure you want to delete' %}",
-      `Pallet #${palletNumber}`,
+      `{{ pallet_prefix|escapejs }}${palletNumber}`,
       `{% trans "Its" %} ${itemCount} {% trans "associated products will remain intact and will become unassigned." %}`
     );
   }

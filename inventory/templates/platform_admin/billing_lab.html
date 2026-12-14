@@ -31,7 +31,7 @@
         {% endif %}
       </div>
       <p class="text-sm text-[#4A5568] mt-1">
-        {% trans "Verify Stripe Price and 21% IVA Tax Rate parity, launch isolated Sandbox Checkout runs, and inspect received webhook events." %}
+        {% trans "Verify Stripe Price and 21% VAT Tax Rate parity, launch isolated Sandbox Checkout runs, and inspect received webhook events." %}
       </p>
     </div>
 
@@ -92,7 +92,7 @@
           {% trans "Live Stripe API Parity Result" %}
         </span>
         <span class="text-xs font-bold {% if parity_report.tax_rate.ok %}text-emerald-900{% else %}text-amber-900{% endif %}">
-          21% IVA: {{ parity_report.tax_rate.message }}
+          {% trans "21% VAT" %}: {{ parity_report.tax_rate.message }}
         </span>
       </div>
       <div class="overflow-x-auto">
@@ -134,7 +134,7 @@
       </div>
       {% if sandbox_entitlements %}
       <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-[#E6F8F7] text-[#0D1B3E] border border-[#12B3B0]/40 self-start sm:self-center">
-        {{ sandbox_entitlements.plan_localized_name|default:sandbox_entitlements.plan_name }} · {{ sandbox_entitlements.subscription_status|upper }} · {{ sandbox_entitlements.ai_credits_balance }} cr
+        {{ sandbox_entitlements.plan_localized_name|default:sandbox_entitlements.plan_name }} · {{ sandbox_entitlements.subscription_status_display|default:sandbox_entitlements.subscription_status|upper }} · {{ sandbox_entitlements.ai_credits_balance }} {% trans "cr" %}
       </span>
       {% endif %}
     </div>
