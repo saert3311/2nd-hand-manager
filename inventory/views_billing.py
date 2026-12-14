@@ -20,6 +20,7 @@ from .services.stripe_service import (
     StripeConfigError,
     create_checkout_session,
     create_portal_session,
+    end_trial_and_pay_now,
     is_stripe_configured,
     is_trial_eligible,
     process_stripe_webhook,
@@ -104,6 +105,12 @@ def billing_subscribe_view(request):
                 "is_current_plan": (
                     sub.plan_id == plan.pk
                     and sub.status in (SubscriptionStatus.TRIALING, SubscriptionStatus.ACTIVE)
+                ),
+                "is_current_trial_plan": (
+                    sub.plan_id == plan.pk
+                    and sub.status == SubscriptionStatus.TRIALING
+                    and sub.billing_provider == BillingProvider.STRIPE
+                    and bool((sub.stripe_subscription_id or "").strip())
                 ),
             }
         )
@@ -260,3 +267,43 @@ def billing_portal_view(request):
     response = HttpResponseRedirect(session["url"])
     response.status_code = 303
     return response
+
+
+@manager_required
+@require_POST
+def billing_end_trial_view(request):
+    """Terminates an active Stripe trial early, pays the first invoice, and unlocks monthly AI credits."""
+    _require_saas_mode()
+    org = _resolve_billing_org(request)
+    next_target = (request.POST.get("next") or "").strip()
+    fallback_url = "inventory:billing_subscribe" if next_target == "subscribe" else "inventory:account_dashboard"
+
+    try:
+        result = end_trial_and_pay_now(org)
+    except StripeBillingError as exc:
+        messages.error(request, str(exc))
+        return redirect(fallback_url)
+
+    outcome = result.get("outcome")
+    if outcome == "action_required" and result.get("hosted_invoice_url"):
+        response = HttpResponseRedirect(result["hosted_invoice_url"])
+        response.status_code = 303
+        return response
+
+    updated_sub = result["subscription"]
+    if outcome == "already_active":
+        messages.info(
+            request,
+            _("Your %(plan)s subscription is already active.")
+            % {"plan": updated_sub.plan.get_localized_name()},
+        )
+    else:
+        messages.success(
+            request,
+            _("Your %(plan)s subscription is now active and %(credits)s monthly AI credits have been unlocked.")
+            % {
+                "plan": updated_sub.plan.get_localized_name(),
+                "credits": updated_sub.ai_credits_balance,
+            },
+        )
+    return redirect("inventory:account_dashboard")

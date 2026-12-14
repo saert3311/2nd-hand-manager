@@ -23,7 +23,11 @@
     </div>
     {% if denied_code == "insufficient_credits" %}
     <p class="text-xs sm:text-sm text-[#4A5568]">
-      {% trans "Manual editing, photos, and inventory tracking stay 100% unlimited." %}
+      {% if org_entitlements and org_entitlements.subscription_status == 'trialing' and org_entitlements.can_end_trial_early %}
+        {% trans "Trial AI credits used up. Manual editing stays unlimited; workspace managers can activate the full plan on Account to unlock monthly AI credits immediately." %}
+      {% else %}
+        {% trans "Manual editing, photos, and inventory tracking stay 100% unlimited." %}
+      {% endif %}
     </p>
     {% endif %}
     <div class="flex flex-wrap items-center justify-center gap-3 pt-1">

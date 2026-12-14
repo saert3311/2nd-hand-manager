@@ -115,8 +115,24 @@
         {% endif %}
       </div>
 
-      <div class="pt-2">
-        {% if card.is_current_plan %}
+      <div class="pt-2 space-y-2">
+        {% if card.is_current_trial_plan %}
+        <div class="text-center text-xs sm:text-sm font-bold text-[#0A7B79]">
+          {% trans "Current Trial Plan" %}
+        </div>
+          {% if can_manage and stripe_configured %}
+          <button type="button"
+                  id="openEndTrialSubscribeBtn"
+                  data-open-end-trial-modal
+                  class="w-full py-3 px-4 min-h-[48px] rounded-xl text-center font-extrabold text-sm sm:text-base transition-colors inline-flex items-center justify-center bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] shadow-sm">
+            {% trans "End Trial & Activate Now" %}
+          </button>
+          {% else %}
+          <div class="w-full py-3 px-4 min-h-[48px] rounded-xl bg-slate-100 border border-slate-200 text-center text-xs sm:text-sm font-semibold text-[#4A5568] inline-flex items-center justify-center">
+            {% if not can_manage %}{% trans "Owner or Manager required" %}{% else %}{% trans "Checkout coming soon" %}{% endif %}
+          </div>
+          {% endif %}
+        {% elif card.is_current_plan %}
         <div class="w-full py-3 px-4 min-h-[48px] rounded-xl bg-[#F7FAFC] border border-slate-300 text-center text-sm font-bold text-[#0D1B3E] inline-flex items-center justify-center">
           {% trans "Current Active Plan" %}
         </div>
@@ -161,4 +177,7 @@
     {% endfor %}
   </div>
 </div>
+{% if can_manage and entitlements.can_end_trial_early %}
+  {% include "saas/_end_trial_modal.html" with end_trial_next="subscribe" %}
+{% endif %}
 {% endblock %}

@@ -4,7 +4,7 @@ from unittest.mock import patch
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from inventory.models import (
@@ -424,3 +424,71 @@ class EntitlementsAndCreditsTests(TestCase):
         free_trial.refresh_from_db()
         self.assertEqual(free_trial.description, "Custom operator description")
         self.assertEqual(free_trial.description_es, "Descripción personalizada")
+
+    @override_settings(ROOT_URLCONF="config.urls_saas", IS_SAAS_MODE=True)
+    def test_trial_exhausted_snapshot_and_quota_bar_and_denied_copy(self):
+        from django.contrib.auth import get_user_model
+
+        from inventory.models import (
+            BillingProvider,
+            Organization,
+            OrganizationApprovalStatus,
+            OrganizationMembership,
+            OrganizationRole,
+            SubscriptionStatus,
+        )
+        from inventory.services.entitlements_service import get_entitlement_snapshot, get_or_create_subscription
+
+        User = get_user_model()
+        owner = User.objects.create_user(username="trial_bar@shop.es", email="trial_bar@shop.es", password="pw")
+        org = Organization.objects.create(
+            name="Trial Bar Shop",
+            slug="trial-bar-shop",
+            owner=owner,
+            is_internal_store=False,
+            is_active=True,
+            approval_status=OrganizationApprovalStatus.APPROVED,
+        )
+        OrganizationMembership.objects.create(
+            organization=org,
+            user=owner,
+            role=OrganizationRole.OWNER,
+            is_active=True,
+        )
+        basic_plan = Plan.objects.get(code="basic")
+        sub = get_or_create_subscription(org)
+        sub.plan = basic_plan
+        sub.billing_provider = BillingProvider.STRIPE
+        sub.stripe_subscription_id = "sub_trial_bar_1"
+        sub.status = SubscriptionStatus.TRIALING
+        sub.ai_credits_balance = 0
+        sub.save()
+
+        snap = get_entitlement_snapshot(org)
+        self.assertTrue(snap["can_end_trial_early"])
+        self.assertTrue(snap["trial_credits_exhausted"])
+
+        self.client.force_login(owner)
+        self.client.cookies["django_language"] = "en"
+        dash = self.client.get(reverse("inventory:dashboard"), HTTP_ACCEPT_LANGUAGE="en")
+        self.assertEqual(dash.status_code, 200)
+        self.assertContains(
+            dash,
+            "Trial AI limit reached. Manual saving stays unlimited; activate the full plan on Account to unlock monthly credits.",
+        )
+
+        prod = Product.objects.create(
+            organization=org,
+            raw_note="Vintage lamp test",
+            created_by=owner,
+        )
+        denied = self.client.post(
+            reverse("inventory:generate_ai", kwargs={"pk": prod.pk}),
+            HTTP_ACCEPT_LANGUAGE="en",
+        )
+        self.assertEqual(denied.status_code, 402)
+        self.assertContains(
+            denied,
+            "Trial AI credits used up. Manual editing stays unlimited; workspace managers can activate the full plan on Account to unlock monthly AI credits immediately.",
+            status_code=402,
+        )

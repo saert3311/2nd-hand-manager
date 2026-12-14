@@ -1,10 +1,86 @@
+{% load i18n %}
 {% if TURNSTILE_ENABLED %}
-<div class="my-3 w-full min-w-0 flex justify-center overflow-x-auto">
-  <div class="cf-turnstile"
-       data-sitekey="{{ TURNSTILE_SITE_KEY }}"
-       data-theme="light"
-       data-size="flexible"
-       data-language="{{ TURNSTILE_LANGUAGE|default:'es' }}"
-       {% if turnstile_action %}data-action="{{ turnstile_action }}"{% endif %}></div>
+<div class="rp-turnstile-wrap my-3 w-full min-w-0 flex flex-col items-center gap-2"
+     data-msg-expired="{% trans 'Security check expired. Please verify again before continuing.' %}"
+     data-msg-error="{% trans 'Security check failed to load. Please retry before submitting.' %}"
+     data-msg-timeout="{% trans 'Security check timed out. Please complete it again.' %}">
+  <div class="w-full min-w-0 flex justify-center overflow-x-auto">
+    <div class="cf-turnstile"
+         data-sitekey="{{ TURNSTILE_SITE_KEY }}"
+         data-theme="light"
+         data-size="flexible"
+         data-language="{{ TURNSTILE_LANGUAGE|default:'es' }}"
+         data-callback="rpTurnstileOnSuccess"
+         data-expired-callback="rpTurnstileOnExpired"
+         data-error-callback="rpTurnstileOnError"
+         data-timeout-callback="rpTurnstileOnTimeout"
+         {% if turnstile_action %}data-action="{{ turnstile_action }}"{% endif %}></div>
+  </div>
+  <div class="rp-turnstile-status hidden w-full rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs sm:text-sm font-medium text-amber-950 flex-wrap items-center justify-between gap-2 min-w-0"
+       role="alert"
+       aria-live="polite">
+    <span class="rp-turnstile-status-text break-words min-w-0"></span>
+    <button type="button"
+            class="rp-turnstile-retry px-2.5 py-1.5 min-h-[44px] rounded-lg border border-amber-400 bg-white hover:bg-amber-100 text-amber-950 text-xs font-bold transition-colors shrink-0">
+      {% trans "Retry check" %}
+    </button>
+  </div>
 </div>
+<script>
+  (function() {
+    if (window.__rpTurnstileHandlersBound) return;
+    window.__rpTurnstileHandlersBound = true;
+
+    function updateTurnstileStatus(msgKey) {
+      document.querySelectorAll('.rp-turnstile-wrap').forEach(function(wrap) {
+        var box = wrap.querySelector('.rp-turnstile-status');
+        var textEl = wrap.querySelector('.rp-turnstile-status-text');
+        if (!box || !textEl) return;
+        if (!msgKey) {
+          textEl.textContent = '';
+          box.classList.add('hidden');
+          box.classList.remove('flex');
+          return;
+        }
+        var msg = wrap.getAttribute('data-msg-' + msgKey) || '';
+        if (msg) {
+          textEl.textContent = msg;
+          box.classList.remove('hidden');
+          box.classList.add('flex');
+        }
+      });
+    }
+
+    window.rpTurnstileOnSuccess = function() {
+      updateTurnstileStatus(null);
+    };
+    window.rpTurnstileOnExpired = function() {
+      updateTurnstileStatus('expired');
+    };
+    window.rpTurnstileOnError = function() {
+      updateTurnstileStatus('error');
+    };
+    window.rpTurnstileOnTimeout = function() {
+      updateTurnstileStatus('timeout');
+    };
+
+    document.addEventListener('click', function(e) {
+      var btn = e.target.closest('.rp-turnstile-retry');
+      if (!btn) return;
+      var wrap = btn.closest('.rp-turnstile-wrap');
+      if (!wrap) return;
+      var widget = wrap.querySelector('.cf-turnstile');
+      updateTurnstileStatus(null);
+      if (window.turnstile && typeof window.turnstile.reset === 'function') {
+        try {
+          window.turnstile.reset(widget || undefined);
+        } catch (_err) {
+          try {
+            window.turnstile.reset();
+          } catch (_err2) {}
+        }
+      }
+    });
+  })();
+</script>
 {% endif %}

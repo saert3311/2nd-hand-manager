@@ -771,6 +771,16 @@ def get_entitlement_snapshot(organization: Organization) -> dict:
         "is_past_due": sub.status == SubscriptionStatus.PAST_DUE,
         "is_canceled": sub.status in (SubscriptionStatus.CANCELED, SubscriptionStatus.PAUSED),
         "has_stripe_customer": bool(sub.stripe_customer_id),
+        "can_end_trial_early": (
+            sub.billing_provider == BillingProvider.STRIPE
+            and bool((sub.stripe_subscription_id or "").strip())
+            and sub.status == SubscriptionStatus.TRIALING
+            and not sub.plan.is_unlimited
+        ),
+        "trial_credits_exhausted": (
+            sub.status == SubscriptionStatus.TRIALING
+            and ai_balance_val <= 0
+        ),
         "trial_end": sub.trial_end,
         "trial_days_remaining": trial_days_remaining,
         "cancel_at_period_end": bool(sub.cancel_at_period_end),

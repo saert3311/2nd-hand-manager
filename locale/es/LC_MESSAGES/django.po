@@ -9362,3 +9362,170 @@ msgid ""
 msgstr ""
 "Origen integrado para compras directas en tienda a particulares (datos del "
 "vendedor registrados por artículo)."
+
+msgid "Security check expired. Please verify again before continuing."
+msgstr ""
+"La verificación de seguridad ha caducado. Vuelve a verificar antes de "
+"continuar."
+
+msgid "Security check failed to load. Please retry before submitting."
+msgstr ""
+"No se pudo cargar la verificación de seguridad. Inténtalo de nuevo antes de "
+"enviar."
+
+msgid "Security check timed out. Please complete it again."
+msgstr ""
+"Se agotó el tiempo de la verificación de seguridad. Complétala de nuevo."
+
+msgid "Retry check"
+msgstr "Reintentar verificación"
+
+msgid ""
+"Protects registration, login, and account recovery forms against automated "
+"bots."
+msgstr ""
+"Protege los formularios de registro, inicio de sesión y recuperación de "
+"cuenta frente a bots automatizados."
+
+msgid ""
+"Too many password reset attempts. Please wait a few minutes and try again."
+msgstr ""
+"Demasiados intentos de restablecer la contraseña. Espera unos minutos e "
+"inténtalo de nuevo."
+
+msgid "Activate your full plan now?"
+msgstr "¿Activar tu plan completo ahora?"
+
+msgid "Immediate charge"
+msgstr "Cobro inmediato"
+
+msgid "AI capacity unlocked today"
+msgstr "Capacidad de IA desbloqueada hoy"
+
+msgid "%(credits)s monthly AI credits"
+msgstr "%(credits)s créditos de IA al mes"
+
+msgid ""
+"Confirming ends your free trial today, charges your first monthly invoice "
+"on your saved payment method, and immediately unlocks your full monthly AI "
+"credit allowance. Remaining trial credits do not roll over."
+msgstr ""
+"Al confirmar, finalizas tu prueba gratuita hoy, se cobra tu primera factura "
+"mensual en tu método de pago guardado y se desbloquea de inmediato tu "
+"capacidad mensual completa de IA. Los créditos de prueba restantes no se "
+"acumulan."
+
+msgid "Confirm & Pay First Invoice"
+msgstr "Confirmar y pagar primera factura"
+
+msgid "Trial AI credits used up:"
+msgstr "Créditos de IA de prueba agotados:"
+
+msgid ""
+"%(days)s day(s) left (ends %(end)s). Activate your full plan now for "
+"%(price)s € + 21%% VAT to unlock %(credits)s monthly AI credits "
+"immediately."
+msgstr ""
+"Queda(n) %(days)s día(s) (termina el %(end)s). Activa tu plan completo "
+"ahora por %(price)s € + 21%% IVA para desbloquear %(credits)s créditos de IA "
+"al mes de inmediato."
+
+msgid ""
+"%(days)s day(s) left (ends %(end)s). Ask your workspace manager to activate "
+"the full plan to unlock monthly AI credits now."
+msgstr ""
+"Queda(n) %(days)s día(s) (termina el %(end)s). Pide al encargado de tu "
+"espacio que active el plan completo para desbloquear los créditos de IA "
+"mensuales ahora."
+
+msgid "Activate Full Plan Now"
+msgstr "Activar plan completo ahora"
+
+msgid "Current Trial Plan"
+msgstr "Plan en prueba actual"
+
+msgid "End Trial & Activate Now"
+msgstr "Finalizar prueba y activar ahora"
+
+msgid ""
+"Trial AI limit reached. Manual saving stays unlimited; activate the full "
+"plan on Account to unlock monthly credits."
+msgstr ""
+"Límite de IA de prueba alcanzado. El guardado manual sigue siendo ilimitado; "
+"activa el plan completo en Cuenta para desbloquear los créditos mensuales."
+
+msgid ""
+"Trial AI credits used up. Manual editing stays unlimited; workspace managers "
+"can activate the full plan on Account to unlock monthly AI credits "
+"immediately."
+msgstr ""
+"Créditos de IA de prueba agotados. La edición manual sigue siendo ilimitada; "
+"los encargados del espacio pueden activar el plan completo en Cuenta para "
+"desbloquear los créditos de IA mensuales de inmediato."
+
+msgid "Test End Trial Now"
+msgstr "Probar fin de prueba ahora"
+
+msgid "Online billing is only active in SaaS mode."
+msgstr "La facturación online solo está activa en modo SaaS."
+
+msgid "Early plan activation is only available for online trial subscriptions."
+msgstr ""
+"La activación anticipada del plan solo está disponible para suscripciones de "
+"prueba online."
+
+msgid "Your workspace does not have an active trial eligible for early activation."
+msgstr ""
+"Tu espacio no tiene una prueba activa apta para activación anticipada."
+
+msgid "Unable to activate your full plan right now. Please try again."
+msgstr ""
+"No se pudo activar tu plan completo en este momento. Inténtalo de nuevo."
+
+msgid "Unable to prepare your first invoice right now. Please try again."
+msgstr ""
+"No se pudo preparar tu primera factura en este momento. Inténtalo de nuevo."
+
+msgid ""
+"Unable to process payment automatically. Please check your payment method in "
+"the billing portal."
+msgstr ""
+"No se pudo procesar el pago automáticamente. Revisa tu método de pago en el "
+"portal de facturación."
+
+msgid "Invalid payment confirmation link returned."
+msgstr "Enlace de confirmación de pago no válido."
+
+msgid ""
+"Unable to charge the first invoice automatically. Please update your payment "
+"method in the billing portal."
+msgstr ""
+"No se pudo cobrar la primera factura automáticamente. Actualiza tu método de "
+"pago en el portal de facturación."
+
+msgid "Your %(plan)s subscription is already active."
+msgstr "Tu suscripción %(plan)s ya está activa."
+
+msgid ""
+"Your %(plan)s subscription is now active and %(credits)s monthly AI credits "
+"have been unlocked."
+msgstr ""
+"Tu suscripción %(plan)s ya está activa y se han desbloqueado %(credits)s "
+"créditos de IA al mes."
+
+msgid "Sandbox workspace subscription is already active."
+msgstr "La suscripción del espacio Sandbox ya está activa."
+
+msgid ""
+"Sandbox trial ended early on %(plan)s and %(credits)s monthly credits are "
+"now active."
+msgstr ""
+"La prueba Sandbox finalizó antes en %(plan)s y ya hay %(credits)s créditos "
+"mensuales activos."
+
+msgid ""
+"Trial AI limit reached. Manual saving stays unlimited; ask your workspace "
+"manager to unlock monthly credits."
+msgstr ""
+"Límite de IA de prueba alcanzado. El guardado manual sigue siendo ilimitado; "
+"pide al encargado de tu espacio que desbloquee los créditos mensuales."
