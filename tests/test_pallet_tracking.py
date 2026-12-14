@@ -304,6 +304,7 @@ class PalletTrackingTests(TestCase):
         response = self.client.get(reverse("inventory:pallets"))
         self.assertEqual(response.status_code, 200)
         content = response.content.decode("utf-8")
+        self.assertIn("Palet #1", content)
         self.assertIn("Palets de liquidación", content)
         self.assertIn("Registrar Nuevo Palet", content)
         self.assertIn("Fecha de recepción", content)

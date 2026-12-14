@@ -698,7 +698,7 @@ class OriginInteractiveBrowserTests(StaticLiveServerTestCase):
             page.locator(f"#pallet-card-{self.pallet.pk} button").first.click()
             modal = page.locator("#deleteOriginModal")
             self.assertTrue(modal.is_visible())
-            self.assertRegex(page.locator("#deleteOriginModalWarning").inner_text(), r"Pal+et #77")
+            self.assertRegex(page.locator("#deleteOriginModalWarning").inner_text(), r"(Pallet|Palet) #77")
             page.locator("#deleteOriginModal button:has-text('Cancel')").first.click()
             self.assertFalse(modal.is_visible())
 

@@ -579,6 +579,18 @@ class Provider(models.Model):
             return "🏢"
         return "🏷️"
 
+    _DEFAULT_WALKIN_NOTES_SEEDS = frozenset({
+        "Built-in origin for walk-in in-store individual buyouts (seller details recorded per item).",
+        "Origen predeterminado para compras directas en tienda o a particulares.",
+    })
+
+    @property
+    def localized_notes(self) -> str:
+        notes = (self.notes or "").strip()
+        if self.slug == self.WALK_IN_DEFAULT_SLUG and notes in self._DEFAULT_WALKIN_NOTES_SEEDS:
+            return str(_("Built-in origin for walk-in in-store individual buyouts (seller details recorded per item)."))
+        return self.notes
+
     @property
     def display_label(self) -> str:
         return f"{self.type_icon} {self.name}"

@@ -264,8 +264,8 @@ class BrowserDailyWorkflowValuationTests(StaticLiveServerTestCase):
             with page.expect_response(lambda r: r.request.method == "POST" and "/pallets/" in r.url):
                 page.locator("#btnCreatePallet").click()
             page.wait_for_load_state("domcontentloaded")
-            expect(page.locator("text=/Pal+et #1/").first).to_be_visible()
-            self.assertTrue(page.locator("text=/Pal+et #1/").first.is_visible())
+            expect(page.locator("text=/(Pallet|Palet) #1/").first).to_be_visible()
+            self.assertTrue(page.locator("text=/(Pallet|Palet) #1/").first.is_visible())
             self.assertIn("350", page.content())
             self.assertIn("900", page.content())
 
@@ -323,7 +323,7 @@ class BrowserDailyWorkflowValuationTests(StaticLiveServerTestCase):
 
             card_badge = page.locator(".product-card-pallet-badge").first
             self.assertTrue(card_badge.is_visible())
-            self.assertRegex(card_badge.inner_text(), r"Pal+et #1")
+            self.assertRegex(card_badge.inner_text(), r"(Pallet|Palet) #1")
 
             self.assertTrue(page.locator("#palletFilterForm").is_visible())
             pallet_select = page.locator("#palletFilterForm select[name='pallet']")
@@ -380,7 +380,7 @@ class BrowserDailyWorkflowValuationTests(StaticLiveServerTestCase):
 
             pallet_badge = page.locator("#product-pallet-badge")
             self.assertTrue(pallet_badge.is_visible())
-            self.assertRegex(pallet_badge.inner_text(), r"Pal+et #1")
+            self.assertRegex(pallet_badge.inner_text(), r"(Pallet|Palet) #1")
 
             self.assertTrue(page.locator("#detail-valuation-benchmarks").is_visible())
             self.assertIn("435", page.locator("#ref-retail-price").inner_text())
@@ -419,7 +419,7 @@ class BrowserDailyWorkflowValuationTests(StaticLiveServerTestCase):
 
             # Pallet Hub shows linked product
             goto_authenticated(page, f"{self.live_server_url}{reverse('inventory:pallets')}")
-            expect(page.locator("text=/Pal+et #1/").first).to_be_visible()
+            expect(page.locator("text=/(Pallet|Palet) #1/").first).to_be_visible()
             self.assertTrue(page.locator('text="1"').first.is_visible())
 
             # Attach marketplace link -> PUBLISHED

@@ -606,7 +606,7 @@ class StripeBillingWave1Tests(TestCase):
                 )
                 self.assertEqual(parity_resp.status_code, 200)
                 self.assertContains(parity_resp, 'id="parityReportBox"')
-                self.assertContains(parity_resp, "OK (21% IVA tax-exclusive active)")
+                self.assertContains(parity_resp, "OK (21% VAT tax-exclusive active)")
 
             with (
                 patch("inventory.services.stripe_service.stripe.Customer.create", return_value={"id": "cus_sb_1"}),

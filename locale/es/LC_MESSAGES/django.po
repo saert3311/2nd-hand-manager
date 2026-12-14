@@ -7906,7 +7906,7 @@ msgstr "IA profunda"
 
 msgid "Manual editing, photos, and inventory tracking stay 100%% unlimited."
 msgstr ""
-"La edición manual, las fotos y el control de inventario siguen siendo 100 %% "
+"La edición manual, las fotos y el control de inventario siguen siendo 100%% "
 "ilimitados."
 
 msgid "View Plan & Capacity"
@@ -8591,9 +8591,9 @@ msgstr "Prueba de %(days)s días · Tarjeta requerida"
 msgid "%(days)sd trial · %(credits)s cr"
 msgstr "Prueba %(days)sd · %(credits)s cr"
 
-msgid "0 = direct pay (no trial). Default Basic trial is 14 days."
+msgid "0 = direct pay (no trial). Default Essential trial is 14 days."
 msgstr ""
-"0 = pago directo (sin prueba). La prueba por defecto de Básico es de 14 "
+"0 = pago directo (sin prueba). La prueba por defecto de Esencial es de 14 "
 "días."
 
 msgid ""
@@ -8616,7 +8616,7 @@ msgstr "Activar Plan"
 msgid "Activate your workspace"
 msgstr "Activa tu espacio de trabajo"
 
-msgid "All active plans and the 21% IVA Tax Rate match Stripe."
+msgid "All active plans and the 21% VAT Tax Rate match Stripe."
 msgstr ""
 "Todos los planes activos y el tipo de IVA del 21% coinciden con Stripe."
 
@@ -8857,7 +8857,7 @@ msgstr "Hash de Correo Normalizado"
 msgid "OK (%(amt).2f €/mo EUR)"
 msgstr "OK (%(amt).2f €/mes EUR)"
 
-msgid "OK (21% IVA tax-exclusive active)"
+msgid "OK (21% VAT tax-exclusive active)"
 msgstr "OK (IVA 21% no incluido activo)"
 
 msgid "Offer Badge (EN)"
@@ -8981,7 +8981,7 @@ msgstr ""
 msgid "SANDBOX TEST MODE"
 msgstr "MODO PRUEBAS SANDBOX"
 
-msgid "STRIPE_IVA_TAX_RATE_ID is empty (21% IVA will not be attached)."
+msgid "STRIPE_IVA_TAX_RATE_ID is empty (21% VAT will not be attached)."
 msgstr "STRIPE_IVA_TAX_RATE_ID está vacío (no se adjuntará el 21% de IVA)."
 
 msgid "STRIPE_WEBHOOK_SECRET is not configured."
@@ -9020,7 +9020,7 @@ msgstr ""
 "Selecciona un plan activo para iniciar un Checkout de prueba en Sandbox."
 
 msgid ""
-"Simulate repeat email (skip trial and test direct payment even on Basic)"
+"Simulate repeat email (skip trial and test direct payment even on Essential)"
 msgstr ""
 "Simular correo repetido (omitir prueba y probar pago directo incluso en "
 "Esencial)"
@@ -9355,3 +9355,10 @@ msgstr "Página %(current)s de %(total)s"
 
 msgid "Purged Item"
 msgstr "Artículo purgado"
+
+msgid ""
+"Built-in origin for walk-in in-store individual buyouts (seller details "
+"recorded per item)."
+msgstr ""
+"Origen integrado para compras directas en tienda a particulares (datos del "
+"vendedor registrados por artículo)."

@@ -288,7 +288,7 @@ def create_checkout_session(
         raise StripeBillingError(_("The selected plan is not available for self-service checkout."))
     if not (plan.stripe_price_id or "").strip():
         raise StripeConfigError(
-            _("Plan '%(name)s' is not yet available for online checkout.") % {"name": plan.name}
+            _("Plan '%(name)s' is not yet available for online checkout.") % {"name": plan.get_localized_name()}
         )
 
     customer_id = ensure_stripe_customer(organization, email=user_email, name=organization.name)
@@ -1014,7 +1014,7 @@ def verify_stripe_catalog_parity(plans=None) -> dict:
         row: dict = {
             "plan_id": plan.pk,
             "code": plan.code,
-            "name": plan.name,
+            "name": plan.get_localized_name(),
             "monthly_price_eur": plan.monthly_price_eur,
             "stripe_price_id": price_id,
             "stripe_coupon_id": coupon_id,
@@ -1075,7 +1075,7 @@ def verify_stripe_catalog_parity(plans=None) -> dict:
     tax_rate_id = get_stripe_iva_tax_rate_id()
     tax_result = {"tax_rate_id": tax_rate_id, "ok": False, "message": ""}
     if not tax_rate_id:
-        tax_result["message"] = _("STRIPE_IVA_TAX_RATE_ID is empty (21% IVA will not be attached).")
+        tax_result["message"] = _("STRIPE_IVA_TAX_RATE_ID is empty (21% VAT will not be attached).")
     else:
         try:
             tax_obj = stripe.TaxRate.retrieve(tax_rate_id, api_key=secret_key)
@@ -1093,7 +1093,7 @@ def verify_stripe_catalog_parity(plans=None) -> dict:
                 tax_result["message"] = "; ".join(str(x) for x in issues)
             else:
                 tax_result["ok"] = True
-                tax_result["message"] = _("OK (21% IVA tax-exclusive active)")
+                tax_result["message"] = _("OK (21% VAT tax-exclusive active)")
         except stripe.StripeError as exc:
             tax_result["message"] = str(exc)
 
