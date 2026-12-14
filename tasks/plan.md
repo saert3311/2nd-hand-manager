@@ -1528,3 +1528,44 @@ Implement [`docs/prds/PRD-stripe-subscriptions-wave1.md`](file:///C:/Users/Jose/
    - Build `saas/billing_subscribe.html` and update `landing.html`, `register.html`, `account.html`, `_paywall_modal.html`, and `base.html` with `+ 21% IVA` disclosures, offer badges, repeat-trial notices, trial countdown banner, and Customer Portal controls—all OPPO A74 `360×800` & `320×711` compliant.
 7. **Localization, Comprehensive Tests, Changelog & Tier 2 Post-Impl Audit:**
    - Complete `locale/es/LC_MESSAGES/django.po` + `compile_locales`, author `tests/test_stripe_billing.py`, update any legacy `free-trial` test fixtures affected by `basic` default plan, update `CHANGELOG.md`, pass all CLI quality gates, and execute `.agents/skills/post-impl-audit/SKILL.md` Tier 2 before requesting merge approval.
+
+---
+
+## Phase 62 & 63: SaaS Auth Cloudflare Turnstile Completion & Early Trial Conversion (`feat/saas-turnstile-and-early-trial-conversion`)
+
+### Overview
+Implement [`docs/prds/CAPABILITY-MAP-saas-turnstile-and-early-trial.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/stripe_subscription_trials_setup/docs/prds/CAPABILITY-MAP-saas-turnstile-and-early-trial.md), [`docs/prds/PRD-saas-auth-turnstile.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/stripe_subscription_trials_setup/docs/prds/PRD-saas-auth-turnstile.md), and [`docs/prds/PRD-early-trial-conversion.md`](file:///C:/Users/Jose/.gemini/antigravity/worktrees/epic-tesla/stripe_subscription_trials_setup/docs/prds/PRD-early-trial-conversion.md) (`SPEC.md` items 81 & 82) with zero DB migrations and zero `storefront/` edits.
+
+### Architecture Decisions & Vertical Slices
+1. **Module 1 — `saas-auth-turnstile` (`Task 335`–`Task 336`):**
+   - Add `TurnstileSetPasswordForm(SetPasswordForm)` (`turnstile_action = "password_reset_confirm"`, per-IP throttle `pw_reset_confirm:<ip>`, fail-closed `validate_form_turnstile()`) and `CustomPasswordResetConfirmView` wired at `reset/<uidb64>/<token>/`.
+   - Embed Cloudflare Turnstile in `saas/password_reset_confirm.html`, add localized inline expired/error/timeout status + reset UI inside `inventory/_turnstile_widget.html`, and update `saas/privacy.html` to include account/password recovery.
+2. **Module 2 — `early-trial-conversion` (`Task 337`–`Task 339`):**
+   - Extract `_apply_paid_invoice_to_subscription()` in `inventory/services/stripe_service.py` shared between `_handle_invoice_paid` and `end_trial_and_pay_now(organization)` (`trial_end="now"`, `proration_behavior="none"`, `cancel_at_period_end=False`, draft `finalize_invoice()`, `pay()`, and `303` `hosted_invoice_url` redirect on 3DS/SCA `CardError` or `open` invoice) with strict `last_paid_invoice_id` idempotency.
+   - Expose `can_end_trial_early` and `trial_credits_exhausted` in `entitlements_service.py`, add `@manager_required` `POST /billing/end-trial/` (`billing_end_trial_view`), and add Sandbox-only `POST /platform-admin/billing-lab/end-trial/` (`platform_admin_billing_test_end_trial_view`).
+   - Build semantic `<dialog id="endTrialConfirmModal">` (`saas/_end_trial_modal.html`) with generic payment copy (zero `"Stripe"` wording to customers), upgrade `#accountTrialBanner` in `account.html`, replace `"Current Active Plan"` on active trials in `billing_subscribe.html`, surface trialing quota hints in `_plan_quota_bar.html` & `entitlement_denied.html`, and add `#endSandboxTrialBtn` in `platform_admin/billing_lab.html`.
+3. **Localization, Tests, Changelog & Tier 2 Audit (`Task 340`–`Task 342`):**
+   - Complete EN/ES translations in `locale/es/LC_MESSAGES/django.po` + `compile_locales`, add full unit + Playwright responsive tests (`1440×900`, `390×844`, `360×800`, `320×711`) in `tests/test_turnstile.py`, `tests/test_saas_auth.py`, `tests/test_stripe_billing.py`, and `tests/test_entitlements_credits.py`, update `CHANGELOG.md`, pass all 5 CLI quality gates, and execute Tier 2 `post-impl-audit` (`code-reviewer` + live bilingual 4-viewport `browser` audit).
+
+### Dependency Graph
+```text
+Task 335 (TurnstileSetPasswordForm + CustomPasswordResetConfirmView + URL Wiring)
+    └── Task 336 (Widget Expiry/Error UX + Privacy Copy + Auth Turnstile Tests)
+            └── Checkpoint 62 (saas-auth-turnstile Verified)
+                    └── Task 337 (Stripe end_trial_and_pay_now & Shared Idempotent Helper + Entitlements Flags)
+                            └── Task 338 (Billing End-Trial View & Sandbox Billing Lab Test Trigger)
+                                    └── Task 339 (Subscriber Confirmation Dialog, Trial-Exhausted Banners & Quota Cues)
+                                            └── Task 340 (ES/EN Localization + Comprehensive Tests)
+                                                    └── Task 341 (Changelog + Task Sign-Off + Full CLI Gates)
+                                                            └── Task 342 (Tier 2 Audit & Merge Readiness Packet)
+```
+
+### Risks and Mitigations
+| Risk | Impact | Mitigation |
+|---|---|---|
+| Synchronous `Invoice.pay()` AND webhook `invoice.paid` both fire for the same first invoice | High | Share `_apply_paid_invoice_to_subscription()` under `select_for_update()` guarded by `last_paid_invoice_id == invoice_id`. |
+| EU 3DS/SCA `CardError` leaves trial ended without payment | High | Catch `(CardError, InvalidRequestError)`, re-retrieve invoice, redirect `303` to `hosted_invoice_url` without pre-granting monthly credits; retry path handles existing `open` invoice gracefully. |
+| Turnstile widget callbacks break when multiple widgets or blocked external scripts occur | Med | Lookup sibling `.rp-turnstile-status` relative to widget element and guard JS handler registration with `window.__rpTurnstileHandlersBound`. |
+
+### Open Questions
+- None — all product, tax, credit, and Billing Lab decisions confirmed by the user.

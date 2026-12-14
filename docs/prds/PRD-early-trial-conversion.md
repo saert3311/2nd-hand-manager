@@ -56,6 +56,9 @@ Enable Workspace Owners/Managers on an active Stripe `TRIALING` subscription (su
   - Handle `"already_active"` -> info flash -> redirect to `inventory:account_dashboard`.
   - Handle `StripeBillingError` -> error flash -> redirect safely.
   - Extend `billing_subscribe_view`: compute `is_current_trial_plan` on `plan_cards` (`is_current_plan and sub.status == SubscriptionStatus.TRIALING and sub.billing_provider == BillingProvider.STRIPE and bool(sub.stripe_subscription_id)`) and `stripe_configured`.
+  - **Sandbox Billing Lab Test Trigger (`inventory/views_platform_billing.py`, `inventory/urls.py`, `platform_admin/billing_lab.html`):**
+    - Add `POST /platform-admin/billing-lab/end-trial/` (`platform_admin_billing_test_end_trial_view`, `@platform_admin_required`, `@require_POST`, `_require_saas_mode()`, `_require_sandbox_mode()`), invoking `end_trial_and_pay_now(sandbox_org)` on the Sandbox scratch workspace (handling `"paid"`, `"action_required"` `303` redirect to `hosted_invoice_url`, `"already_active"`, and `StripeBillingError`).
+    - Render `#endSandboxTrialBtn` (**"Test End Trial Now"**) inside the Sandbox card on `platform_admin/billing_lab.html`, disabled unless `sandbox_sub and sandbox_sub.status == 'trialing' and sandbox_sub.stripe_subscription_id`.
 - **UI Templates (Mobile-First, OPPO A74 `360×800` & `320×711`, Bilingual EN/ES, Zero `"Stripe"` Public Copy):**
   - `inventory/templates/saas/_end_trial_modal.html`: Reusable semantic `<dialog id="endTrialConfirmModal" closedby="any">` summarizing:
     - Plan name (`{{ entitlements.plan_localized_name|default:entitlements.plan_name }}`)
@@ -107,13 +110,15 @@ inventory/
     stripe_service.py                              -> Shared _apply_paid_invoice_to_subscription() + end_trial_and_pay_now()
     entitlements_service.py                        -> Add can_end_trial_early and trial_credits_exhausted to get_entitlement_snapshot()
   views_billing.py                                 -> Add billing_end_trial_view (POST) & expose is_current_trial_plan on billing_subscribe_view
-  urls.py                                          -> Register path("billing/end-trial/", ...)
+  views_platform_billing.py                        -> Add platform_admin_billing_test_end_trial_view (POST Sandbox-only)
+  urls.py                                          -> Register billing_end_trial and platform_admin_billing_test_end_trial
   templates/
     saas/_end_trial_modal.html                     -> Semantic <dialog> confirming immediate charge & monthly credit unlock
     saas/billing_subscribe.html                    -> Render "End Trial & Activate Now" button on trialing card + include modal
     inventory/account.html                         -> Upgrade #accountTrialBanner CTA + include modal
     inventory/_plan_quota_bar.html                 -> Trial-exhausted prompt when subscription_status == 'trialing'
     inventory/entitlement_denied.html              -> Trial-exhausted helper link to /account/ for managers
+    platform_admin/billing_lab.html                -> Add #endSandboxTrialBtn ("Test End Trial Now") in Sandbox card
 locale/es/LC_MESSAGES/
   django.po & django.mo                            -> Bilingual ES strings for modal, banners, & flash messages
 tests/
@@ -194,10 +199,11 @@ def end_trial_and_pay_now(organization) -> dict:
 - [ ] Synchronous invoice payment sets `status=ACTIVE`, clears `cancel_at_period_end`, resets `ai_credits_balance` to `plan.monthly_ai_credits` (`100` for Essential), records a single `AICreditLedger` entry, and ignores duplicate `invoice.paid` webhook delivery.
 - [ ] If payment requires 3DS/SCA or updated card confirmation, `POST /billing/end-trial/` returns a `303` redirect to Stripe's `hosted_invoice_url` without pre-granting monthly credits.
 - [ ] Zero `"Stripe"` strings appear in customer-facing templates or user-visible error messages in EN or ES.
+- [ ] Platform Admin Sandbox Billing Lab exposes `"Test End Trial Now"` (`POST /platform-admin/billing-lab/end-trial/`) locked to `is_stripe_test_mode()` and `@platform_admin_required`.
 - [ ] All UI banners, buttons, and `<dialog>` render with `0` horizontal overflow at `1440×900`, `390×844`, `360×800`, and `320×711`, and 100% of automated tests pass.
 
 ---
 
 ## 9. Open Questions
 
-1. **Optional Platform Admin Billing Lab helper:** Would you also like a small *"Test End Trial Now"* button on the internal `/platform-admin/billing-lab/` Sandbox card so you can test early trial conversion on the scratch workspace in 1 click without switching accounts? *(Can be omitted to keep scope minimal, or included cleanly at low cost.)*
+- Resolved: `"Test End Trial Now"` helper approved for `/platform-admin/billing-lab/` in Sandbox mode.
