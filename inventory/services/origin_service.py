@@ -55,7 +55,7 @@ def build_intake_origin_choices(organization=None) -> list:
     if pallets:
         pallet_options = []
         for pallet in pallets:
-            label = f"Pallet #{pallet.number} ({pallet.received_date.strftime('%Y-%m-%d')})"
+            label = f"{_('Pallet #')}{pallet.number} ({pallet.received_date.strftime('%Y-%m-%d')})"
             if pallet.provider_id and pallet.provider:
                 label = f"{label} · {pallet.provider.name}"
             pallet_options.append((f"pallet:{pallet.pk}", label))

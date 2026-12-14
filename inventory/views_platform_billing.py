@@ -189,7 +189,7 @@ def platform_admin_billing_verify_plans_view(request):
     }
     request.session["billing_lab_parity"] = serializable
     if serializable["all_ok"]:
-        messages.success(request, _("All active plans and the 21% IVA Tax Rate match Stripe."))
+        messages.success(request, _("All active plans and the 21% VAT Tax Rate match Stripe."))
     else:
         messages.warning(request, _("Stripe parity check found items requiring attention below."))
     return redirect("inventory:platform_admin_billing_lab")

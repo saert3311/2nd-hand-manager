@@ -579,6 +579,18 @@ class Provider(models.Model):
             return "🏢"
         return "🏷️"
 
+    _DEFAULT_WALKIN_NOTES_SEEDS = frozenset({
+        "Built-in origin for walk-in in-store individual buyouts (seller details recorded per item).",
+        "Origen predeterminado para compras directas en tienda o a particulares.",
+    })
+
+    @property
+    def localized_notes(self) -> str:
+        notes = (self.notes or "").strip()
+        if self.slug == self.WALK_IN_DEFAULT_SLUG and notes in self._DEFAULT_WALKIN_NOTES_SEEDS:
+            return str(_("Built-in origin for walk-in in-store individual buyouts (seller details recorded per item)."))
+        return self.notes
+
     @property
     def display_label(self) -> str:
         return f"{self.type_icon} {self.name}"
@@ -695,11 +707,11 @@ class Pallet(models.Model):
         self._initial_provider_id = self.__dict__.get("provider_id")
 
     def __str__(self):
-        return f"Pallet #{self.number} ({self.received_date})"
+        return f"{_('Pallet #')}{self.number} ({self.received_date})"
 
     @property
     def display_name(self) -> str:
-        return f"Pallet #{self.number} ({self.received_date})"
+        return f"{_('Pallet #')}{self.number} ({self.received_date})"
 
     def save(self, *args, **kwargs):
         if not self.organization_id:
@@ -1419,8 +1431,8 @@ class Product(models.Model):
     def origin_display(self) -> str:
         if self.pallet_id and self.pallet:
             if self.provider_id and self.provider:
-                return f"Pallet #{self.pallet.number} · {self.provider.name}"
-            return f"Pallet #{self.pallet.number}"
+                return f"{_('Pallet #')}{self.pallet.number} · {self.provider.name}"
+            return f"{_('Pallet #')}{self.pallet.number}"
         if self.provider_id and self.provider:
             return self.provider.name
         return ""

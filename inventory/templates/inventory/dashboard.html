@@ -267,7 +267,7 @@
             {% endif %}
             {% for p in available_pallets %}
             <option value="{{ p.id }}" {% if pallet_filter == p.id|stringformat:"s" %}selected{% endif %}>
-              Pallet #{{ p.number }} ({{ p.received_date|date:"Y-m-d" }}) ({{ p.products_count }})
+              {% trans "Pallet #" %}{{ p.number }} ({{ p.received_date|date:"Y-m-d" }}) ({{ p.products_count }})
             </option>
             {% endfor %}
           </select>
@@ -581,7 +581,7 @@
           {% endif %}
           {% if can_use_pallets and product.pallet %}
           <span class="product-card-pallet-badge text-xs font-bold px-2 py-0.5 rounded-md bg-white/95 text-[#0D1B3E] border border-slate-300 shadow-xs flex items-center gap-1 backdrop-blur-xs">
-            <span aria-hidden="true">📦</span> Pallet #{{ product.pallet.number }}
+            <span aria-hidden="true">📦</span> {% trans "Pallet #" %}{{ product.pallet.number }}
           </span>
           {% endif %}
           {% if can_use_pallets and product.provider %}

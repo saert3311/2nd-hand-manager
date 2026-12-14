@@ -25,7 +25,7 @@
       </h1>
       <p class="text-sm text-[#4A5568] mt-1">
         {% if default_plan and default_plan.trial_period_days > 0 %}
-          {% blocktrans with days=default_plan.trial_period_days name=default_plan.get_localized_name price=default_plan.monthly_price_eur %}Start your {{ days }}-day {{ name }} trial ({{ price }} €/mo + 21% IVA after trial). Card required · Cancel anytime.{% endblocktrans %}
+          {% blocktrans with days=default_plan.trial_period_days name=default_plan.get_localized_name price=default_plan.monthly_price_eur %}Start your {{ days }}-day {{ name }} trial ({{ price }} €/mo + 21% VAT after trial). Card required · Cancel anytime.{% endblocktrans %}
         {% else %}
           {% trans "Create your workspace and activate your subscription." %}
         {% endif %}

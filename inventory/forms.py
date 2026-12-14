@@ -37,7 +37,7 @@ from .services.turnstile_service import verify_turnstile_token
 
 class PalletChoiceField(forms.ModelChoiceField):
     def label_from_instance(self, obj):
-        base = f"Pallet #{obj.number} ({obj.received_date.strftime('%Y-%m-%d')})"
+        base = f"{_('Pallet #')}{obj.number} ({obj.received_date.strftime('%Y-%m-%d')})"
         if obj.provider_id and obj.provider:
             return f"{base} · {obj.provider.name}"
         return base
@@ -904,7 +904,7 @@ class SaaSRegistrationForm(forms.Form):
     )
     email = forms.EmailField(
         max_length=150,
-        label=_("Work Email"),
+        label=_("Email address"),
         widget=forms.EmailInput(attrs={
             "id": "id_email",
             "autocomplete": "username",
@@ -913,7 +913,7 @@ class SaaSRegistrationForm(forms.Form):
             "autocapitalize": "none",
             "enterkeyhint": "next",
             "maxlength": "150",
-            "placeholder": "tu@tienda.es",
+            "placeholder": _("you@email.com"),
             "class": "w-full px-4 py-3 rounded-xl border border-slate-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#12B3B0] focus:border-transparent bg-[#F7FAFC] focus:bg-white",
         }),
     )

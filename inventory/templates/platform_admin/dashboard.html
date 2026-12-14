@@ -149,7 +149,7 @@
               </div>
             </td>
             <td class="px-3.5 py-3 font-semibold text-[#0D1B3E] whitespace-nowrap">
-              {% if org.subscription %}{{ org.subscription.plan.name }}{% else %}—{% endif %}
+              {% if org.subscription %}{{ org.subscription.plan.get_localized_name }}{% else %}—{% endif %}
             </td>
             <td class="px-3.5 py-3 whitespace-nowrap">
               {% if org.approval_status == 'approved' and org.is_active %}
@@ -215,7 +215,7 @@
         </div>
 
         <div class="grid grid-cols-2 gap-2 text-xs text-[#4A5568] pt-1 border-t border-slate-200/80">
-          <div class="min-w-0 break-words"><strong class="text-[#0D1B3E]">{% trans "Plan" %}:</strong> {% if org.subscription %}{{ org.subscription.plan.name }}{% else %}—{% endif %}</div>
+          <div class="min-w-0 break-words"><strong class="text-[#0D1B3E]">{% trans "Plan" %}:</strong> {% if org.subscription %}{{ org.subscription.plan.get_localized_name }}{% else %}—{% endif %}</div>
           <div class="tabular-nums"><strong class="text-[#0D1B3E]">{% trans "Seats" %}:</strong> {{ org.members_count }}</div>
           <div class="tabular-nums"><strong class="text-[#0D1B3E]">{% trans "Active Items" %}:</strong> {{ org.active_products_count }}</div>
           <div class="tabular-nums">

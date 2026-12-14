@@ -289,14 +289,14 @@ class PalletTrackingTests(TestCase):
         with translation.override("es"):
             from django.utils.translation import gettext as _
 
-            self.assertEqual(_("Pallet Attribution"), "Atribución de Pallet")
-            self.assertEqual(_("Liquidation Pallets"), "Pallets de liquidación")
-            self.assertEqual(_("Register New Pallet"), "Registrar Nuevo Pallet")
+            self.assertEqual(_("Pallet Attribution"), "Atribución de Palet")
+            self.assertEqual(_("Liquidation Pallets"), "Palets de liquidación")
+            self.assertEqual(_("Register New Pallet"), "Registrar Nuevo Palet")
             self.assertEqual(_("Received Date"), "Fecha de recepción")
-            self.assertEqual(_("Create Pallet"), "Crear Pallet")
-            self.assertEqual(_("Filter by pallet"), "Filtrar por pallet")
-            self.assertEqual(_("All Pallets"), "Todos los pallets")
-            self.assertEqual(_("— Standalone / No Pallet —"), "— Sueltos / Sin pallet —")
+            self.assertEqual(_("Create Pallet"), "Crear Palet")
+            self.assertEqual(_("Filter by pallet"), "Filtrar por palet")
+            self.assertEqual(_("All Pallets"), "Todos los palets")
+            self.assertEqual(_("— Standalone / No Pallet —"), "— Sueltos / Sin palet —")
             self.assertEqual(_("Clear filters"), "Limpiar filtros")
 
         self.client.force_login(self.manager)
@@ -304,10 +304,11 @@ class PalletTrackingTests(TestCase):
         response = self.client.get(reverse("inventory:pallets"))
         self.assertEqual(response.status_code, 200)
         content = response.content.decode("utf-8")
-        self.assertIn("Pallets de liquidación", content)
-        self.assertIn("Registrar Nuevo Pallet", content)
+        self.assertIn("Palet #1", content)
+        self.assertIn("Palets de liquidación", content)
+        self.assertIn("Registrar Nuevo Palet", content)
         self.assertIn("Fecha de recepción", content)
-        self.assertIn("Crear Pallet", content)
+        self.assertIn("Crear Palet", content)
 
     def test_dashboard_pallet_filtering_and_card_badges(self):
         """Dashboard renders pallet badges on product cards and supports filtering by pallet ID and 'none'."""

@@ -229,7 +229,7 @@ def record_trial_redemption(
 def _require_secret_key() -> str:
     secret_key = get_stripe_secret_key()
     if not secret_key:
-        raise StripeConfigError(_("Stripe billing is not configured yet (missing STRIPE_SECRET_KEY)."))
+        raise StripeConfigError(_("Online payments are not configured yet."))
     return secret_key
 
 
@@ -254,11 +254,11 @@ def ensure_stripe_customer(organization: Organization, *, email: str, name: str 
         )
     except stripe.StripeError as exc:
         logger.error("Stripe Customer.create failed for org=%s: %s", organization.pk, exc)
-        raise StripeBillingError(_("Unable to initialize your billing profile with Stripe.")) from exc
+        raise StripeBillingError(_("Unable to initialize your billing profile right now.")) from exc
 
     customer_id = str(_obj_get(customer, "id", "") or "")
     if not customer_id:
-        raise StripeBillingError(_("Stripe returned an invalid customer identifier."))
+        raise StripeBillingError(_("Payment provider returned an invalid billing profile identifier."))
 
     with transaction.atomic():
         locked_sub = Subscription.objects.select_for_update().get(pk=sub.pk)
@@ -288,7 +288,7 @@ def create_checkout_session(
         raise StripeBillingError(_("The selected plan is not available for self-service checkout."))
     if not (plan.stripe_price_id or "").strip():
         raise StripeConfigError(
-            _("Plan '%(name)s' does not have a Stripe Price ID configured yet.") % {"name": plan.name}
+            _("Plan '%(name)s' is not yet available for online checkout.") % {"name": plan.get_localized_name()}
         )
 
     customer_id = ensure_stripe_customer(organization, email=user_email, name=organization.name)
@@ -345,12 +345,12 @@ def create_checkout_session(
         session = stripe.checkout.Session.create(**checkout_kwargs)
     except stripe.StripeError as exc:
         logger.error("Stripe checkout.Session.create failed for org=%s plan=%s: %s", organization.pk, plan.code, exc)
-        raise StripeBillingError(_("Unable to start Stripe Checkout right now. Please try again.")) from exc
+        raise StripeBillingError(_("Unable to start online checkout right now. Please try again.")) from exc
 
     session_url = str(_obj_get(session, "url", "") or "")
     session_id = str(_obj_get(session, "id", "") or "")
     if not session_url:
-        raise StripeBillingError(_("Stripe Checkout did not return a redirect URL."))
+        raise StripeBillingError(_("Checkout did not return a payment link."))
     return {
         "id": session_id,
         "url": session_url,
@@ -369,7 +369,7 @@ def create_portal_session(
     secret_key = _require_secret_key()
     sub = get_or_create_subscription(organization)
     if not sub.stripe_customer_id:
-        raise StripeBillingError(_("No Stripe customer profile exists for this workspace yet."))
+        raise StripeBillingError(_("No billing profile exists for this workspace yet."))
 
     portal_kwargs: dict = {
         "api_key": secret_key,
@@ -410,7 +410,7 @@ def create_portal_session(
         session = stripe.billing_portal.Session.create(**portal_kwargs)
     except stripe.StripeError as exc:
         logger.error("Stripe billing_portal.Session.create failed for org=%s: %s", organization.pk, exc)
-        raise StripeBillingError(_("Unable to open the Stripe billing portal right now.")) from exc
+        raise StripeBillingError(_("Unable to open the billing portal right now.")) from exc
 
     return {
         "id": str(_obj_get(session, "id", "") or ""),
@@ -661,7 +661,7 @@ def _send_trial_will_end_email(organization: Organization, subscription: Subscri
     body = _(
         "Hello %(name)s,\n\n"
         "Your %(plan)s free trial for %(workspace)s ends on %(end_date)s.\n"
-        "Your saved payment method will then be charged %(price)s € + 21%% IVA/month and your full monthly AI allowance will unlock.\n\n"
+        "Your saved payment method will then be charged %(price)s € + 21%% VAT/month and your full monthly AI allowance will unlock.\n\n"
         "Manage or cancel anytime from your account:\n%(url)s\n"
     ) % {
         "name": getattr(organization.owner, "first_name", "") or owner_email,
@@ -1014,7 +1014,7 @@ def verify_stripe_catalog_parity(plans=None) -> dict:
         row: dict = {
             "plan_id": plan.pk,
             "code": plan.code,
-            "name": plan.name,
+            "name": plan.get_localized_name(),
             "monthly_price_eur": plan.monthly_price_eur,
             "stripe_price_id": price_id,
             "stripe_coupon_id": coupon_id,
@@ -1075,7 +1075,7 @@ def verify_stripe_catalog_parity(plans=None) -> dict:
     tax_rate_id = get_stripe_iva_tax_rate_id()
     tax_result = {"tax_rate_id": tax_rate_id, "ok": False, "message": ""}
     if not tax_rate_id:
-        tax_result["message"] = _("STRIPE_IVA_TAX_RATE_ID is empty (21% IVA will not be attached).")
+        tax_result["message"] = _("STRIPE_IVA_TAX_RATE_ID is empty (21% VAT will not be attached).")
     else:
         try:
             tax_obj = stripe.TaxRate.retrieve(tax_rate_id, api_key=secret_key)
@@ -1093,7 +1093,7 @@ def verify_stripe_catalog_parity(plans=None) -> dict:
                 tax_result["message"] = "; ".join(str(x) for x in issues)
             else:
                 tax_result["ok"] = True
-                tax_result["message"] = _("OK (21% IVA tax-exclusive active)")
+                tax_result["message"] = _("OK (21% VAT tax-exclusive active)")
         except stripe.StripeError as exc:
             tax_result["message"] = str(exc)
 
