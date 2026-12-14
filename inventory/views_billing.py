@@ -228,7 +228,7 @@ def billing_success_view(request):
 
     messages.info(
         request,
-        _("Checkout completed. Confirming your subscription status with Stripe."),
+        _("Payment completed. Confirming your subscription status now."),
     )
     return redirect("inventory:account_dashboard")
 

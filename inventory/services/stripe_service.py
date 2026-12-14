@@ -229,7 +229,7 @@ def record_trial_redemption(
 def _require_secret_key() -> str:
     secret_key = get_stripe_secret_key()
     if not secret_key:
-        raise StripeConfigError(_("Stripe billing is not configured yet (missing STRIPE_SECRET_KEY)."))
+        raise StripeConfigError(_("Online payments are not configured yet."))
     return secret_key
 
 
@@ -254,11 +254,11 @@ def ensure_stripe_customer(organization: Organization, *, email: str, name: str 
         )
     except stripe.StripeError as exc:
         logger.error("Stripe Customer.create failed for org=%s: %s", organization.pk, exc)
-        raise StripeBillingError(_("Unable to initialize your billing profile with Stripe.")) from exc
+        raise StripeBillingError(_("Unable to initialize your billing profile right now.")) from exc
 
     customer_id = str(_obj_get(customer, "id", "") or "")
     if not customer_id:
-        raise StripeBillingError(_("Stripe returned an invalid customer identifier."))
+        raise StripeBillingError(_("Payment provider returned an invalid billing profile identifier."))
 
     with transaction.atomic():
         locked_sub = Subscription.objects.select_for_update().get(pk=sub.pk)
@@ -288,7 +288,7 @@ def create_checkout_session(
         raise StripeBillingError(_("The selected plan is not available for self-service checkout."))
     if not (plan.stripe_price_id or "").strip():
         raise StripeConfigError(
-            _("Plan '%(name)s' does not have a Stripe Price ID configured yet.") % {"name": plan.name}
+            _("Plan '%(name)s' is not yet available for online checkout.") % {"name": plan.name}
         )
 
     customer_id = ensure_stripe_customer(organization, email=user_email, name=organization.name)
@@ -345,12 +345,12 @@ def create_checkout_session(
         session = stripe.checkout.Session.create(**checkout_kwargs)
     except stripe.StripeError as exc:
         logger.error("Stripe checkout.Session.create failed for org=%s plan=%s: %s", organization.pk, plan.code, exc)
-        raise StripeBillingError(_("Unable to start Stripe Checkout right now. Please try again.")) from exc
+        raise StripeBillingError(_("Unable to start online checkout right now. Please try again.")) from exc
 
     session_url = str(_obj_get(session, "url", "") or "")
     session_id = str(_obj_get(session, "id", "") or "")
     if not session_url:
-        raise StripeBillingError(_("Stripe Checkout did not return a redirect URL."))
+        raise StripeBillingError(_("Checkout did not return a payment link."))
     return {
         "id": session_id,
         "url": session_url,
@@ -369,7 +369,7 @@ def create_portal_session(
     secret_key = _require_secret_key()
     sub = get_or_create_subscription(organization)
     if not sub.stripe_customer_id:
-        raise StripeBillingError(_("No Stripe customer profile exists for this workspace yet."))
+        raise StripeBillingError(_("No billing profile exists for this workspace yet."))
 
     portal_kwargs: dict = {
         "api_key": secret_key,
@@ -410,7 +410,7 @@ def create_portal_session(
         session = stripe.billing_portal.Session.create(**portal_kwargs)
     except stripe.StripeError as exc:
         logger.error("Stripe billing_portal.Session.create failed for org=%s: %s", organization.pk, exc)
-        raise StripeBillingError(_("Unable to open the Stripe billing portal right now.")) from exc
+        raise StripeBillingError(_("Unable to open the billing portal right now.")) from exc
 
     return {
         "id": str(_obj_get(session, "id", "") or ""),

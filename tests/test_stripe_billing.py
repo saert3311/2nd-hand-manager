@@ -1009,11 +1009,26 @@ class StripeBillingWave1Tests(TestCase):
         self.assertIsNone(sub.stripe_subscription_id)
 
     @override_settings(ROOT_URLCONF="config.urls_saas", IS_SAAS_MODE=True)
-    def test_billing_subscribe_spanish_translates_iva_subtitle(self):
+    def test_billing_subscribe_spanish_translates_iva_subtitle_and_hides_provider_name(self):
         self.client.force_login(self.owner)
-        self.client.cookies["django_language"] = "es"
         with override_settings(STRIPE_SECRET_KEY="sk_test_123"):
-            resp = self.client.get(reverse("inventory:billing_subscribe"), HTTP_ACCEPT_LANGUAGE="es")
-        self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, "Pago seguro con Stripe")
-        self.assertNotContains(resp, "Secure checkout powered by Stripe")
+            for lang_code, expected_text in (("es", "Pago online seguro"), ("en", "Secure online payment")):
+                self.client.cookies["django_language"] = lang_code
+                resp_sub = self.client.get(reverse("inventory:billing_subscribe"), HTTP_ACCEPT_LANGUAGE=lang_code)
+                self.assertEqual(resp_sub.status_code, 200)
+                if lang_code == "es":
+                    self.assertContains(resp_sub, expected_text)
+                    self.assertNotContains(resp_sub, "Secure online payment")
+                self.assertNotIn("stripe", resp_sub.content.decode("utf-8").lower())
+
+                resp_acc = self.client.get(reverse("inventory:account_dashboard"), HTTP_ACCEPT_LANGUAGE=lang_code)
+                self.assertEqual(resp_acc.status_code, 200)
+                self.assertNotIn("stripe", resp_acc.content.decode("utf-8").lower())
+
+            self.client.logout()
+            for lang_code in ("es", "en"):
+                self.client.cookies["django_language"] = lang_code
+                for url in (reverse("saas_landing"), reverse("inventory:register")):
+                    pub_resp = self.client.get(url, HTTP_ACCEPT_LANGUAGE=lang_code)
+                    self.assertEqual(pub_resp.status_code, 200)
+                    self.assertNotIn("stripe", pub_resp.content.decode("utf-8").lower())

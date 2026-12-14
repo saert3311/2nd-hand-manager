@@ -16,7 +16,7 @@
         {% endif %}
       </h1>
       <p class="text-sm text-[#4A5568] leading-relaxed">
-        {% trans "Secure checkout powered by Stripe. All prices exclude 21% Spanish IVA. Invoices and NIF/CIF tax details are collected cleanly at checkout." %}
+        {% trans "Secure online payment. All prices exclude 21% Spanish IVA. Invoices and NIF/CIF tax details are collected cleanly at checkout." %}
       </p>
     </div>
 
@@ -38,7 +38,7 @@
 
   {% if entitlements.is_pending_checkout %}
   <div id="pendingCheckoutGateNotice" role="status" class="rounded-2xl border border-[#12B3B0]/50 bg-[#E6F8F7] px-4 py-3.5 text-sm font-medium text-[#0D1B3E]">
-    {% trans "Your account is verified. Complete your Stripe subscription setup below to unlock your workspace, inventory pipeline, and AI credits." %}
+    {% trans "Your account is verified. Complete your subscription payment setup below to unlock your workspace, inventory pipeline, and AI credits." %}
   </div>
   {% endif %}
 
@@ -50,13 +50,13 @@
 
   {% if not can_manage %}
   <div id="billingManagerOnlyNotice" role="alert" class="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3.5 text-sm font-semibold text-amber-950">
-    {% trans "Ask your workspace Owner or Manager to complete or change the Stripe subscription." %}
+    {% trans "Ask your workspace Owner or Manager to complete or change the subscription." %}
   </div>
   {% endif %}
 
   {% if not stripe_configured %}
   <div role="alert" class="rounded-2xl border border-rose-300 bg-rose-50 px-4 py-3.5 text-sm font-semibold text-rose-900">
-    {% trans "Online Stripe checkout is currently unavailable. Please contact support or try again shortly." %}
+    {% trans "Online checkout is currently unavailable. Please contact support or try again shortly." %}
   </div>
   {% endif %}
 
