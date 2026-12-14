@@ -1,5 +1,5 @@
 from django.contrib.auth import views as auth_views
-from django.urls import path, reverse_lazy
+from django.urls import path
 
 from .views import (
     CustomLoginView,
@@ -87,6 +87,7 @@ from .views_platform_plans import (
     platform_admin_plans_list_view,
 )
 from .views_saas import (
+    CustomPasswordResetConfirmView,
     CustomPasswordResetView,
     feature_demand_interest_view,
     register_view,
@@ -136,10 +137,7 @@ urlpatterns = [
     ),
     path(
         "reset/<uidb64>/<token>/",
-        auth_views.PasswordResetConfirmView.as_view(
-            template_name="saas/password_reset_confirm.html",
-            success_url=reverse_lazy("inventory:password_reset_complete"),
-        ),
+        CustomPasswordResetConfirmView.as_view(),
         name="password_reset_confirm",
     ),
     path(

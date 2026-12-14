@@ -24,6 +24,7 @@ from django.views.decorators.http import require_POST
 from .forms import (
     SaaSRegistrationForm,
     TurnstilePasswordResetForm,
+    TurnstileSetPasswordForm,
     extract_validated_client_ip,
     validate_form_turnstile,
 )
@@ -414,6 +415,19 @@ class CustomPasswordResetView(auth_views.PasswordResetView):
     email_template_name = "saas/password_reset_email.txt"
     subject_template_name = "saas/password_reset_subject.txt"
     success_url = reverse_lazy("inventory:password_reset_done")
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["request"] = self.request
+        return kwargs
+
+
+class CustomPasswordResetConfirmView(auth_views.PasswordResetConfirmView):
+    """Password reset confirmation view passing the HTTP request to TurnstileSetPasswordForm."""
+
+    form_class = TurnstileSetPasswordForm
+    template_name = "saas/password_reset_confirm.html"
+    success_url = reverse_lazy("inventory:password_reset_complete")
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()

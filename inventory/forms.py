@@ -5,7 +5,7 @@ from django import forms
 from django.conf import settings
 from django.contrib.admin.forms import AdminAuthenticationForm
 from django.contrib.auth import get_user_model
-from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm
+from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm, SetPasswordForm
 from django.contrib.auth.password_validation import validate_password
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
@@ -181,6 +181,38 @@ class TurnstilePasswordResetForm(PasswordResetForm):
         if attempts >= rate_limit:
             raise forms.ValidationError(
                 _("Too many password reset requests. Please wait a few minutes and try again."),
+                code="rate_limited",
+            )
+
+        try:
+            validate_form_turnstile(
+                self.data,
+                remote_ip=remote_ip,
+                expected_action=self.turnstile_action,
+            )
+            return super().clean()
+        finally:
+            _increment_rate_limit(rate_key, rate_window)
+
+
+class TurnstileSetPasswordForm(SetPasswordForm):
+    """Password reset confirmation form protected by Cloudflare Turnstile and per-IP throttling."""
+
+    turnstile_action = "password_reset_confirm"
+
+    def __init__(self, user, *args, request=None, **kwargs):
+        self.request = request
+        super().__init__(user, *args, **kwargs)
+
+    def clean(self):
+        remote_ip = extract_validated_client_ip(self.request)
+        rate_limit = getattr(settings, "PASSWORD_RESET_RATE_LIMIT_ATTEMPTS", 5)
+        rate_window = getattr(settings, "PASSWORD_RESET_RATE_LIMIT_WINDOW_SECONDS", 300)
+        rate_key = f"pw_reset_confirm:{remote_ip or 'local'}"
+        attempts = cache.get(rate_key, 0)
+        if attempts >= rate_limit:
+            raise forms.ValidationError(
+                _("Too many password reset attempts. Please wait a few minutes and try again."),
                 code="rate_limited",
             )
 
