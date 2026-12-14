@@ -656,6 +656,43 @@ class TurnstilePasswordResetConfirmAndUXTests(TestCase):
             self.assertEqual(priv.status_code, 200)
             self.assertContains(priv, expected_privacy)
 
+    @override_settings(
+        ROOT_URLCONF="config.urls_saas",
+        IS_SAAS_MODE=True,
+        TURNSTILE_ENABLED=True,
+        TURNSTILE_SITE_KEY="1x00000000000000000000AA",
+        TURNSTILE_SECRET_KEY=DUMMY_SECRET_ALWAYS_PASS,
+        PASSWORD_RESET_RATE_LIMIT_ATTEMPTS=2,
+    )
+    def test_password_reset_confirm_rate_limit_blocks_excessive_attempts(self):
+        reset_url = self._build_reset_url()
+        get_resp = self.client.get(reset_url, follow=True)
+        confirm_path = get_resp.request["PATH_INFO"]
+
+        # Exhaust rate limit with mismatched passwords so token stays valid
+        for _ in range(2):
+            self.client.post(
+                confirm_path,
+                {
+                    "new_password1": "Mismatch!Pass1",
+                    "new_password2": "Different!Pass2",
+                    "cf-turnstile-response": "valid-tok",
+                },
+            )
+
+        throttled = self.client.post(
+            confirm_path,
+            {
+                "new_password1": "Updated!Pass2026",
+                "new_password2": "Updated!Pass2026",
+                "cf-turnstile-response": "valid-tok",
+            },
+        )
+        self.assertEqual(throttled.status_code, 200)
+        self.assertContains(throttled, "Too many password reset attempts", html=False)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password("Initial!Password1"))
+
 
 @override_settings(
     ROOT_URLCONF="config.urls_saas",
@@ -734,9 +771,15 @@ class TurnstileMultiViewportPlaywrightTests(StaticLiveServerTestCase):
                         )
                         self.assertGreaterEqual(min_font, 16.0, f"Input font < 16px on {path} at {vp_name}")
 
-                # Verify expiry / success callback feedback on reset confirmation page
+                # Verify expiry / error / timeout / retry callback feedback on /login/
                 page.goto(f"{self.live_server_url}/login/", wait_until="domcontentloaded")
                 page.evaluate("() => window.rpTurnstileOnExpired && window.rpTurnstileOnExpired()")
+                self.assertTrue(page.locator(".rp-turnstile-status").first.is_visible())
+                page.locator(".rp-turnstile-retry").first.click()
+                self.assertFalse(page.locator(".rp-turnstile-status").first.is_visible())
+                page.evaluate("() => window.rpTurnstileOnError && window.rpTurnstileOnError()")
+                self.assertTrue(page.locator(".rp-turnstile-status").first.is_visible())
+                page.evaluate("() => window.rpTurnstileOnTimeout && window.rpTurnstileOnTimeout()")
                 self.assertTrue(page.locator(".rp-turnstile-status").first.is_visible())
                 page.evaluate("() => window.rpTurnstileOnSuccess && window.rpTurnstileOnSuccess('tok')")
                 self.assertFalse(page.locator(".rp-turnstile-status").first.is_visible())

@@ -21,7 +21,7 @@
        aria-live="polite">
     <span class="rp-turnstile-status-text break-words min-w-0"></span>
     <button type="button"
-            class="rp-turnstile-retry px-2.5 py-1 min-h-[36px] rounded-lg border border-amber-400 bg-white hover:bg-amber-100 text-amber-950 text-xs font-bold transition-colors shrink-0">
+            class="rp-turnstile-retry px-2.5 py-1.5 min-h-[44px] rounded-lg border border-amber-400 bg-white hover:bg-amber-100 text-amber-950 text-xs font-bold transition-colors shrink-0">
       {% trans "Retry check" %}
     </button>
   </div>
@@ -75,7 +75,9 @@
         try {
           window.turnstile.reset(widget || undefined);
         } catch (_err) {
-          window.turnstile.reset();
+          try {
+            window.turnstile.reset();
+          } catch (_err2) {}
         }
       }
     });

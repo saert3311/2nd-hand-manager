@@ -1234,6 +1234,42 @@ class EarlyTrialConversionTests(TestCase):
         self.assertEqual(sub.ai_credits_balance, 100)
 
     @override_settings(ROOT_URLCONF="config.urls_saas", IS_SAAS_MODE=True, STRIPE_SECRET_KEY="sk_test_123")
+    def test_end_trial_replayed_draft_invoice_recovers_via_invoice_retrieve(self):
+        from inventory.services.stripe_service import end_trial_and_pay_now
+
+        sub = self._make_trialing_sub(credits=0)
+        now_ts = int(timezone.now().timestamp())
+        mock_cached_sub = {
+            "id": "sub_early_1",
+            "customer": "cus_early_1",
+            "status": "active",
+            "current_period_start": now_ts,
+            "current_period_end": now_ts + 30 * 86400,
+            "trial_end": now_ts,
+            "cancel_at_period_end": False,
+            "latest_invoice": {"id": "in_cached_draft_1", "status": "draft", "amount_paid": 0},
+        }
+        with (
+            patch("inventory.services.stripe_service.stripe.Subscription.modify", return_value=mock_cached_sub),
+            patch("inventory.services.stripe_service.stripe.Subscription.retrieve", return_value=mock_cached_sub),
+            patch(
+                "inventory.services.stripe_service.stripe.Invoice.finalize_invoice",
+                side_effect=stripe.InvalidRequestError("Invoice is already finalized", param=""),
+            ),
+            patch(
+                "inventory.services.stripe_service.stripe.Invoice.retrieve",
+                return_value={"id": "in_cached_draft_1", "status": "paid", "amount_paid": 1198},
+            ) as mock_inv_ret,
+        ):
+            result = end_trial_and_pay_now(self.org)
+
+        self.assertEqual(result["outcome"], "paid")
+        mock_inv_ret.assert_called_once()
+        sub.refresh_from_db()
+        self.assertEqual(sub.status, SubscriptionStatus.ACTIVE)
+        self.assertEqual(sub.ai_credits_balance, 100)
+
+    @override_settings(ROOT_URLCONF="config.urls_saas", IS_SAAS_MODE=True, STRIPE_SECRET_KEY="sk_test_123")
     def test_end_trial_3ds_card_error_redirects_to_hosted_invoice_without_unlocking_credits(self):
         sub = self._make_trialing_sub(credits=0)
         now_ts = int(timezone.now().timestamp())
@@ -1286,6 +1322,13 @@ class EarlyTrialConversionTests(TestCase):
         resp = self.client.post(reverse("inventory:billing_end_trial"), follow=True)
         self.assertRedirects(resp, reverse("inventory:account_dashboard"))
         self.assertContains(resp, "only available for online trial subscriptions")
+
+        resp_sub_err = self.client.post(
+            reverse("inventory:billing_end_trial"),
+            {"next": "subscribe"},
+            follow=True,
+        )
+        self.assertRedirects(resp_sub_err, reverse("inventory:billing_subscribe"))
 
         # Disabled completely in storefront mode (404)
         with override_settings(ROOT_URLCONF="config.urls", IS_SAAS_MODE=False):

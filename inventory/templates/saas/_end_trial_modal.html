@@ -39,22 +39,22 @@
       {% trans "Confirming ends your free trial today, charges your first monthly invoice on your saved payment method, and immediately unlocks your full monthly AI credit allowance. Remaining trial credits do not roll over." %}
     </p>
 
-    <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
-      <form method="dialog">
+    <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 pt-1">
+      <form method="dialog" class="w-full sm:w-auto">
         <button type="submit"
                 value="close"
-                class="px-4 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-[#F7FAFC] text-[#0D1B3E] text-xs sm:text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#12B3B0]">
+                class="w-full sm:w-auto px-4 py-2.5 min-h-[44px] rounded-xl border border-slate-300 bg-white hover:bg-[#F7FAFC] text-[#0D1B3E] text-xs sm:text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#12B3B0]">
           {% trans "Cancel" %}
         </button>
       </form>
-      <form method="post" action="{% url 'inventory:billing_end_trial' %}">
+      <form method="post" action="{% url 'inventory:billing_end_trial' %}" class="w-full sm:w-auto">
         {% csrf_token %}
         {% if end_trial_next %}
         <input type="hidden" name="next" value="{{ end_trial_next }}">
         {% endif %}
         <button type="submit"
                 id="confirmEndTrialSubmitBtn"
-                class="px-4 py-2.5 min-h-[44px] rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] text-xs sm:text-sm font-extrabold transition-colors shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#12B3B0]">
+                class="w-full sm:w-auto px-4 py-2.5 min-h-[44px] rounded-xl bg-[#3FE8A3] hover:bg-[#2BD993] text-[#0D1B3E] text-xs sm:text-sm font-extrabold transition-colors shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#12B3B0]">
           {% trans "Confirm & Pay First Invoice" %}
         </button>
       </form>

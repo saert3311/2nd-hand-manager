@@ -867,8 +867,12 @@ def end_trial_and_pay_now(organization: Organization) -> dict:
 
     try:
         if inv_status == "draft" and inv_id:
-            invoice = stripe.Invoice.finalize_invoice(inv_id, api_key=secret_key)
-            inv_status = str(_obj_get(invoice, "status", "") or "").lower()
+            try:
+                invoice = stripe.Invoice.finalize_invoice(inv_id, api_key=secret_key)
+                inv_status = str(_obj_get(invoice, "status", "") or "").lower()
+            except stripe.InvalidRequestError:
+                invoice = stripe.Invoice.retrieve(inv_id, api_key=secret_key)
+                inv_status = str(_obj_get(invoice, "status", "") or "").lower()
         if inv_status == "open" and inv_id:
             try:
                 invoice = stripe.Invoice.pay(inv_id, api_key=secret_key)
@@ -906,6 +910,8 @@ def end_trial_and_pay_now(organization: Organization) -> dict:
     if inv_status == "open" and hosted_url:
         try:
             HTTP_URL_VALIDATOR(hosted_url)
+            if not hosted_url.lower().startswith("https://"):
+                raise ValidationError("HTTPS required for hosted payment URL.")
         except ValidationError as exc:
             raise StripeBillingError(_("Invalid payment confirmation link returned.")) from exc
 
