@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.12.0] - 2026-12-15
+
+### Summary
+- **Pre-Release Polish, Navbar Responsive Hardening & CI/CD Security Gates:** Replaced customer-facing payment provider branding with generic localized payment copy and complete EN/ES translation parity (`inventory/templates/saas/*.html`, `locale/es/LC_MESSAGES/django.po`), bolded natural card-required trial disclosures, highlighted `#nav-feedback-btn` / `#mobile-top-feedback-btn` triggers, unified desktop `lg:`/`xl:` navbar spacing with a cross-OS flex-slack regression guard (`inventory/templates/inventory/_navbar.html`, `tests/test_mobile_overflow_audit.py`), added outermost `@saas_mode_required` fail-closed Storefront isolation (`inventory/permissions.py`, `views_billing.py`, `views_platform_billing.py`), decoupled Playwright suites from PostgreSQL CI (`tests/test_browser_turnstile_and_billing.py`), and added `Gate 1b` (`pip-audit`), `Gate 2c` translation sync, and `Gate 6a`/`6b` Turnstile and webhook smoke gates (`.github/workflows/ci.yml`, `tests/test_deployment_safety.py`).
+
 ### Added
 - **SaaS Auth Cloudflare Turnstile Audit & Completion (Phase 62, `saas-auth-turnstile`):**
   - **Password Reset Confirmation Hardening (`inventory/forms.py`, `inventory/views_saas.py`, `inventory/urls.py`, `saas/password_reset_confirm.html`):** Added `TurnstileSetPasswordForm(SetPasswordForm)` (`turnstile_action="password_reset_confirm"`, per-IP throttling `pw_reset_confirm:<ip>`) and `CustomPasswordResetConfirmView` at `/reset/<uidb64>/<token>/`, surfacing `form.non_field_errors` and embedded Turnstile widgets when `TURNSTILE_ENABLED=True`.
