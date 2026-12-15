@@ -143,8 +143,8 @@
           </a>
         </div>
 
-        <p class="mt-4 text-sm font-medium text-slate-300 break-words">
-          {% trans "14-day trial on Essential · Card required · Cancel anytime" %}
+        <p class="mt-4 text-sm font-medium text-slate-300 break-words leading-relaxed [&_strong]:font-bold [&_strong]:text-white">
+          {% blocktrans trimmed %}14-day trial on Essential. A <strong>credit card is required</strong> to get started, and you can cancel anytime.{% endblocktrans %}
         </p>
       </div>
     </section>
@@ -222,9 +222,9 @@
               {% trans "Plans built for serious resale operations" %}
             {% endif %}
           </h2>
-          <p class="mt-2 text-base text-[#4A5568] leading-relaxed">
+          <p class="mt-2 text-base text-[#4A5568] leading-relaxed [&_strong]:font-bold [&_strong]:text-[#0D1B3E]">
             {% if public_plan_count == 1 %}
-              {% trans "Start with a 14-day trial on Essential. Card required, cancel anytime." %}
+              {% blocktrans trimmed %}Try Essential for 14 days before paying. A <strong>credit card is required</strong> to activate your trial, and you can cancel anytime.{% endblocktrans %}
             {% else %}
               {% trans "Start with a 14-day trial on Essential. Upgrade to paid plans anytime without a trial." %}
             {% endif %}
@@ -242,8 +242,8 @@
               {% endif %}
               <h3 class="font-display text-base font-bold text-[#0D1B3E] break-words">{{ plan.display_name }}</h3>
               {% if plan.trial_period_days > 0 %}
-              <p class="mt-1 text-sm font-semibold text-[#0A7B79]">
-                {% blocktrans with days=plan.trial_period_days %}{{ days }}-day trial · Card required{% endblocktrans %}
+              <p class="mt-1 text-sm font-semibold text-[#0A7B79] [&_strong]:font-extrabold [&_strong]:text-[#0D1B3E]">
+                {% blocktrans with days=plan.trial_period_days trimmed %}{{ days }}-day trial · <strong>Credit card required</strong>{% endblocktrans %}
               </p>
               {% else %}
               <p class="mt-1 text-sm font-semibold text-[#4A5568]">{% trans "Paid upfront · No trial" %}</p>
@@ -291,8 +291,8 @@
               {% endif %}
               <h3 class="font-display text-base font-bold text-[#0D1B3E] break-words">{{ plan.display_name }}</h3>
               {% if plan.trial_period_days > 0 %}
-              <p class="mt-1 text-sm font-semibold text-[#0A7B79]">
-                {% blocktrans with days=plan.trial_period_days %}{{ days }}-day trial · Card required{% endblocktrans %}
+              <p class="mt-1 text-sm font-semibold text-[#0A7B79] [&_strong]:font-extrabold [&_strong]:text-[#0D1B3E]">
+                {% blocktrans with days=plan.trial_period_days trimmed %}{{ days }}-day trial · <strong>Credit card required</strong>{% endblocktrans %}
               </p>
               {% else %}
               <p class="mt-1 text-sm font-semibold text-[#4A5568]">{% trans "Paid upfront · No trial" %}</p>

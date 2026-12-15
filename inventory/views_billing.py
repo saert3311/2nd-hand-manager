@@ -1,9 +1,8 @@
 import logging
 
-from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.http import Http404, HttpResponseRedirect, JsonResponse
+from django.http import HttpResponseRedirect, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.translation import get_language
@@ -13,7 +12,13 @@ from django.views.decorators.http import require_POST
 
 from .middleware import resolve_user_organization
 from .models import BillingProvider, Plan, SubscriptionStatus, get_default_organization
-from .permissions import is_manager, is_platform_admin, manager_required, require_active_organization
+from .permissions import (
+    is_manager,
+    is_platform_admin,
+    manager_required,
+    require_active_organization,
+    saas_mode_required,
+)
 from .services.entitlements_service import get_entitlement_snapshot, get_or_create_subscription
 from .services.stripe_service import (
     StripeBillingError,
@@ -31,11 +36,6 @@ from .views_saas import _annotate_landing_plan
 logger = logging.getLogger(__name__)
 
 
-def _require_saas_mode() -> None:
-    if not getattr(settings, "IS_SAAS_MODE", False):
-        raise Http404("Not found")
-
-
 def _resolve_billing_org(request):
     """Resolves the active workspace for billing routes, allowing platform admins a safe fallback."""
     if is_platform_admin(request.user):
@@ -47,10 +47,10 @@ def _resolve_billing_org(request):
 
 
 @csrf_exempt
+@saas_mode_required
 @require_POST
 def stripe_webhook_view(request):
     """Idempotent public Stripe webhook receiver (active strictly in APP_MODE=saas)."""
-    _require_saas_mode()
     sig_header = request.META.get("HTTP_STRIPE_SIGNATURE", "")
     try:
         evt = process_stripe_webhook(request.body, sig_header)
@@ -66,10 +66,10 @@ def stripe_webhook_view(request):
     return JsonResponse({"received": True, "event_id": evt.event_id, "status": evt.status}, status=200)
 
 
+@saas_mode_required
 @login_required
 def billing_subscribe_view(request):
     """Dedicated plan activation & upgrade screen for PENDING_CHECKOUT and plan upgrades."""
-    _require_saas_mode()
     org = _resolve_billing_org(request)
     sub = get_or_create_subscription(org)
     entitlements = get_entitlement_snapshot(org)
@@ -139,11 +139,11 @@ def billing_subscribe_view(request):
     )
 
 
+@saas_mode_required
 @manager_required
 @require_POST
 def billing_checkout_view(request):
     """Creates a Stripe Checkout Session (or Portal upgrade flow if already Stripe-subscribed)."""
-    _require_saas_mode()
     org = _resolve_billing_org(request)
 
     plan_id = (request.POST.get("plan_id") or "").strip()
@@ -204,10 +204,10 @@ def billing_checkout_view(request):
     return response
 
 
+@saas_mode_required
 @login_required
 def billing_success_view(request):
     """Handles Stripe Checkout return redirect with idempotent server-side fallback sync."""
-    _require_saas_mode()
     org = _resolve_billing_org(request)
     session_id = (request.GET.get("session_id") or "").strip()
 
@@ -240,11 +240,11 @@ def billing_success_view(request):
     return redirect("inventory:account_dashboard")
 
 
+@saas_mode_required
 @manager_required
 @require_POST
 def billing_portal_view(request):
     """Launches Stripe Billing Customer Portal for payment method updates, invoices, and cancellation."""
-    _require_saas_mode()
     org = _resolve_billing_org(request)
     target_plan_code = (request.POST.get("target_plan_code") or "").strip()
     target_plan = (
@@ -269,11 +269,11 @@ def billing_portal_view(request):
     return response
 
 
+@saas_mode_required
 @manager_required
 @require_POST
 def billing_end_trial_view(request):
     """Terminates an active Stripe trial early, pays the first invoice, and unlocks monthly AI credits."""
-    _require_saas_mode()
     org = _resolve_billing_org(request)
     next_target = (request.POST.get("next") or "").strip()
     fallback_url = "inventory:billing_subscribe" if next_target == "subscribe" else "inventory:account_dashboard"

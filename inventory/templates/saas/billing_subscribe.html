@@ -76,8 +76,8 @@
             {{ plan.display_name }}
           </h2>
           {% if plan.trial_period_days > 0 and card.trial_eligible %}
-          <p class="text-xs sm:text-sm font-semibold text-[#0A7B79]">
-            {% blocktrans with days=plan.trial_period_days credits=card.effective_trial_credits %}{{ days }}-day free trial · {{ credits }} trial AI credits · Card required{% endblocktrans %}
+          <p class="text-xs sm:text-sm font-semibold text-[#0A7B79] [&_strong]:font-extrabold [&_strong]:text-[#0D1B3E]">
+            {% blocktrans with days=plan.trial_period_days credits=card.effective_trial_credits trimmed %}{{ days }}-day trial with {{ credits }} trial AI credits · <strong>Credit card required</strong>{% endblocktrans %}
           </p>
           {% elif plan.trial_period_days > 0 %}
           <p class="text-xs sm:text-sm font-semibold text-[#4A5568]">

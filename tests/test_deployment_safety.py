@@ -1,5 +1,6 @@
 import importlib
 import io
+import re
 from decimal import Decimal
 from pathlib import Path
 
@@ -111,10 +112,11 @@ class DeploymentSafetyTests(TestCase):
         IS_SAAS_MODE=True,
         APP_MODE="saas",
         TURNSTILE_ENABLED=False,
+        STRIPE_WEBHOOK_SECRET="",
     )
     def test_saas_mode_healthcheck_public_isolation_and_auth_matrix(self):
-        """Verify Docker HEALTHCHECK root 200, public auth routes, storefront 404s, and protected 302s."""
-        for public_path in ("/", "/register/", "/login/", "/privacy/", "/terms/"):
+        """Verify Docker HEALTHCHECK root 200, public auth routes, storefront 404s, protected 302s, and webhooks."""
+        for public_path in ("/", "/register/", "/login/", "/password-reset/", "/privacy/", "/terms/"):
             with self.subTest(public_path=public_path):
                 resp = self.client.get(public_path)
                 self.assertEqual(resp.status_code, 200)
@@ -135,13 +137,45 @@ class DeploymentSafetyTests(TestCase):
             "/dashboard/",
             "/intake/",
             "/account/",
+            "/billing/subscribe/",
+            "/billing/end-trial/",
             "/platform-admin/",
             "/platform-admin/plans/",
             "/platform-admin/feedback/",
+            "/platform-admin/billing-lab/",
+            "/platform-admin/billing-lab/end-trial/",
         ):
             with self.subTest(protected_path=protected_path):
                 resp = self.client.get(protected_path)
                 self.assertEqual(resp.status_code, 302)
+
+        webhook_post = self.client.post("/webhooks/stripe/", data="{}", content_type="application/json")
+        self.assertEqual(webhook_post.status_code, 503)
+        webhook_get = self.client.get("/webhooks/stripe/")
+        self.assertEqual(webhook_get.status_code, 405)
+
+    @override_settings(
+        ROOT_URLCONF="config.urls",
+        IS_SAAS_MODE=False,
+        APP_MODE="storefront",
+    )
+    def test_storefront_mode_isolates_saas_billing_and_webhook_routes(self):
+        """Verify Storefront mode fails closed with HTTP 404 on anonymous SaaS billing, webhook, and lab routes."""
+        for path in (
+            "/billing/subscribe/",
+            "/billing/end-trial/",
+            "/webhooks/stripe/",
+            "/platform-admin/billing-lab/",
+            "/platform-admin/billing-lab/end-trial/",
+        ):
+            with self.subTest(method="GET", path=path):
+                self.assertEqual(self.client.get(path).status_code, 404)
+
+        self.assertEqual(
+            self.client.post("/webhooks/stripe/", data="{}", content_type="application/json").status_code,
+            404,
+        )
+        self.assertEqual(self.client.post("/billing/end-trial/").status_code, 404)
 
     def test_ci_workflow_enforces_twin_deployment_and_safe_concurrency(self):
         """Verify ci.yml enforces deploy checks, PostgreSQL 16 integration, SaaS smoke tests, and safe concurrency."""
@@ -159,7 +193,17 @@ class DeploymentSafetyTests(TestCase):
             "postgres-integration",
             "docker-build-and-smoke-test",
             "tests.test_subscriber_feedback",
+            "tests.test_stripe_billing",
+            "tests.test_turnstile",
             "/platform-admin/feedback/",
+            "/billing/end-trial/",
+            "/platform-admin/billing-lab/end-trial/",
+            "/webhooks/stripe/",
+            "/password-reset/",
+            'TURNSTILE_ENABLED="True"',
+            "cf-turnstile",
+            "pip-audit",
+            "untranslated_entries()",
             "footer-app-mode",
             "(github.ref == 'refs/heads/master' || github.ref == 'refs/heads/staging' || startsWith(github.ref, 'refs/tags/v')) && github.event_name == 'push'",
             "type=raw,value=latest,enable=${{ github.ref == 'refs/heads/master' }}",
@@ -172,6 +216,24 @@ class DeploymentSafetyTests(TestCase):
         ]
         for snippet in required_snippets:
             self.assertIn(snippet, content, f"Missing expected CI safety gate snippet: {snippet}")
+
+        # Ensure postgres-integration (no Playwright Chromium installed) never pulls in browser test suites.
+        pg_match = re.search(r"Gate 3b-2a(.*?)\n  [a-z0-9-]+:", content, re.DOTALL)
+        self.assertIsNotNone(pg_match, "Missing Gate 3b-2a/2b section in ci.yml")
+        pg_modules = sorted(set(re.findall(r"tests\.test_[a-z0-9_]+", pg_match.group(1))))
+        self.assertIn("tests.test_turnstile", pg_modules)
+        self.assertIn("tests.test_stripe_billing", pg_modules)
+        for mod_path in pg_modules:
+            if mod_path == "tests.test_deployment_safety":
+                continue
+            source_path = Path(settings.BASE_DIR) / f"{mod_path.replace('.', '/')}.py"
+            self.assertTrue(source_path.exists(), f"Missing CI module {source_path}")
+            mod_source = source_path.read_text(encoding="utf-8")
+            self.assertIsNone(
+                re.search(r"class\s+\w+\([^)]*StaticLiveServerTestCase", mod_source),
+                f"{mod_path} must not define a StaticLiveServerTestCase suite",
+            )
+            self.assertNotIn("start_shared_browser", mod_source, f"{mod_path} must not launch Playwright browser")
 
         self.assertEqual(content.count("branches: [ master, main, staging ]"), 2)
         self.assertNotIn("grep -q 'id=\"heroPhoneMockup\"'", content)

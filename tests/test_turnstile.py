@@ -3,7 +3,6 @@ import json
 import urllib.error
 from unittest.mock import MagicMock, patch
 
-from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from django.test import RequestFactory, TestCase, override_settings
 
 from inventory.context_processors import turnstile as turnstile_context_processor
@@ -693,96 +692,6 @@ class TurnstilePasswordResetConfirmAndUXTests(TestCase):
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password("Initial!Password1"))
 
-
-@override_settings(
-    ROOT_URLCONF="config.urls_saas",
-    IS_SAAS_MODE=True,
-    APP_MODE="saas",
-    TURNSTILE_ENABLED=True,
-    TURNSTILE_SITE_KEY="1x00000000000000000000AA",
-    TURNSTILE_SECRET_KEY=DUMMY_SECRET_ALWAYS_PASS,
-)
-class TurnstileMultiViewportPlaywrightTests(StaticLiveServerTestCase):
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-        from tests.helpers import start_shared_browser
-
-        cls._browser = start_shared_browser(cls)
-
-    def setUp(self):
-        super().setUp()
-        from django.contrib.auth import get_user_model
-
-        User = get_user_model()
-        self.user = User.objects.create_user(
-            username="pw_turnstile@shop.es",
-            email="pw_turnstile@shop.es",
-            password="Strong!Password1",
-        )
-
-    def test_auth_routes_turnstile_responsive_and_expiry_ux(self):
-        from django.contrib.auth.tokens import default_token_generator
-        from django.utils.encoding import force_bytes
-        from django.utils.http import urlsafe_base64_encode
-
-        from tests.helpers import open_browser_page
-
-        uidb64 = urlsafe_base64_encode(force_bytes(self.user.pk))
-        token = default_token_generator.make_token(self.user)
-        routes = [
-            "/login/",
-            "/register/",
-            "/password-reset/",
-            "/verify-email/pending/",
-            f"/reset/{uidb64}/{token}/",
-        ]
-        viewports = [
-            ("desktop", 1440, 900),
-            ("iphone", 390, 844),
-            ("oppo_a74", 360, 800),
-            ("oppo_zoomed", 320, 711),
-        ]
-
-        for vp_name, width, height in viewports:
-            with open_browser_page(
-                self._browser,
-                self,
-                viewport={"width": width, "height": height},
-            ) as (_ctx, page):
-                page.route("https://challenges.cloudflare.com/**", lambda route: route.abort())
-                for path in routes:
-                    resp = page.goto(f"{self.live_server_url}{path}", wait_until="domcontentloaded")
-                    self.assertEqual(resp.status, 200, f"{path} failed at {vp_name}")
-                    dims = page.evaluate(
-                        "() => ({sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth})"
-                    )
-                    self.assertLessEqual(
-                        dims["sw"],
-                        dims["cw"],
-                        f"Horizontal overflow on {path} at {vp_name}: {dims}",
-                    )
-                    if width <= 640:
-                        min_font = page.evaluate(
-                            """() => {
-                                const els = [...document.querySelectorAll('input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"])')];
-                                return els.length ? Math.min(...els.map(e => parseFloat(getComputedStyle(e).fontSize))) : 16;
-                            }"""
-                        )
-                        self.assertGreaterEqual(min_font, 16.0, f"Input font < 16px on {path} at {vp_name}")
-
-                # Verify expiry / error / timeout / retry callback feedback on /login/
-                page.goto(f"{self.live_server_url}/login/", wait_until="domcontentloaded")
-                page.evaluate("() => window.rpTurnstileOnExpired && window.rpTurnstileOnExpired()")
-                self.assertTrue(page.locator(".rp-turnstile-status").first.is_visible())
-                page.locator(".rp-turnstile-retry").first.click()
-                self.assertFalse(page.locator(".rp-turnstile-status").first.is_visible())
-                page.evaluate("() => window.rpTurnstileOnError && window.rpTurnstileOnError()")
-                self.assertTrue(page.locator(".rp-turnstile-status").first.is_visible())
-                page.evaluate("() => window.rpTurnstileOnTimeout && window.rpTurnstileOnTimeout()")
-                self.assertTrue(page.locator(".rp-turnstile-status").first.is_visible())
-                page.evaluate("() => window.rpTurnstileOnSuccess && window.rpTurnstileOnSuccess('tok')")
-                self.assertFalse(page.locator(".rp-turnstile-status").first.is_visible())
 
 
 

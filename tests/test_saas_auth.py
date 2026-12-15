@@ -282,7 +282,10 @@ class SaaSAuthAndRoutingTests(TestCase):
             "Controla tu inventario, crea anuncios con IA de verdad y vende en Marketplaces sin bots ni bloqueos.",
         )
         self.assertContains(landing_es, "De tu móvil a Marketplaces en tres pasos")
-        self.assertContains(landing_es, "Prueba de 14 días en Esencial · Tarjeta requerida · Cancela cuando quieras")
+        self.assertContains(
+            landing_es,
+            "Prueba de 14 días en Esencial. <strong>Se requiere tarjeta de crédito</strong> para empezar y puedes cancelar cuando quieras.",
+        )
         self.assertContains(landing_es, "Un plan claro para vender en serio")
         self.assertContains(landing_es, "Empezar prueba de 14 días")
         self.assertContains(landing_es, 'id="basicPlanCard"')
@@ -530,7 +533,7 @@ class SaaSLandingRevampAndLegalTests(TestCase):
         # Core simplified structure & trial positioning present in ES
         self.assertContains(resp_es, "50 productos activos")
         self.assertContains(resp_es, "Hasta ~50 anuncios con IA / mes")
-        self.assertContains(resp_es, "Prueba de 14 días · Tarjeta requerida")
+        self.assertContains(resp_es, "Prueba de 14 días · <strong>Tarjeta de crédito requerida</strong>")
         self.assertContains(resp_es, "Qué incluye")
         self.assertContains(resp_es, 'id="basicPlanCard"')
         self.assertNotContains(resp_es, 'id="landingSectionNav"')
@@ -547,7 +550,10 @@ class SaaSLandingRevampAndLegalTests(TestCase):
             resp_en,
             "Control your inventory, create real AI listings, and sell on Marketplaces without bots or account blocks.",
         )
-        self.assertContains(resp_en, "14-day trial on Essential · Card required · Cancel anytime")
+        self.assertContains(
+            resp_en,
+            "14-day trial on Essential. A <strong>credit card is required</strong> to get started, and you can cancel anytime.",
+        )
         self.assertContains(resp_en, "Privacy Policy")
         self.assertContains(resp_en, "Terms of Service")
         self.assertNotContains(resp_en, 'id="landingSectionNav"')
@@ -679,7 +685,10 @@ class SaaSLandingRevampAndLegalTests(TestCase):
             resp_en,
             "Snap your items from your phone, let AI turn photos and brief notes into complete, ready-to-publish listings, and launch whenever you want.",
         )
-        self.assertContains(resp_en, "14-day trial on Essential · Card required · Cancel anytime")
+        self.assertContains(
+            resp_en,
+            "14-day trial on Essential. A <strong>credit card is required</strong> to get started, and you can cancel anytime.",
+        )
         self.assertContains(resp_en, "Zero automated bots, zero risk of account blocks")
 
         resp_es = self.client.get("/", HTTP_ACCEPT_LANGUAGE="es")
@@ -737,11 +746,17 @@ class SaaSLandingRevampAndLegalTests(TestCase):
             set_plan_active(pro_plan, active=False)
 
         reg_en = self.client.get(reverse("inventory:register"), HTTP_ACCEPT_LANGUAGE="en")
-        self.assertContains(reg_en, "Start your 14-day Essential trial (9.90 €/mo + 21% VAT after trial). Card required · Cancel anytime.")
+        self.assertContains(
+            reg_en,
+            "Start your 14-day Essential trial, then 9.90 €/mo + 21% VAT. A <strong>credit card is required</strong> to activate it, and you can cancel anytime.",
+        )
         self.assertNotContains(reg_en, "free")
         self.assertNotContains(reg_en, "IVA")
         reg_es = self.client.get(reverse("inventory:register"), HTTP_ACCEPT_LANGUAGE="es")
-        self.assertContains(reg_es, "Empieza tu prueba de 14 días en Esencial (9,90 €/mes + 21% IVA después). Tarjeta requerida · Cancela cuando quieras.")
+        self.assertContains(
+            reg_es,
+            "Empieza tu prueba de 14 días en Esencial y después serán 9,90 €/mes + 21% IVA. <strong>Se requiere tarjeta de crédito</strong> para activarla y puedes cancelar cuando quieras.",
+        )
         self.assertNotContains(reg_es, "gratis")
         self.assertNotContains(reg_es, "VAT")
 

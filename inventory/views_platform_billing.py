@@ -1,11 +1,10 @@
 import logging
 
-from django.conf import settings
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db.models import Q
-from django.http import Http404, HttpResponseRedirect
+from django.http import HttpResponseRedirect
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.translation import get_language
@@ -24,7 +23,7 @@ from .models import (
     SubscriptionStatus,
     TrialRedemption,
 )
-from .permissions import platform_admin_required
+from .permissions import platform_admin_required, saas_mode_required
 from .services.entitlements_service import get_default_plan, get_entitlement_snapshot, get_or_create_subscription
 from .services.origin_service import ensure_walkin_provider
 from .services.stripe_service import (
@@ -42,11 +41,6 @@ from .services.stripe_service import (
 logger = logging.getLogger(__name__)
 
 SANDBOX_LAB_ORG_SLUG = "stripe-sandbox-lab"
-
-
-def _require_saas_mode() -> None:
-    if not getattr(settings, "IS_SAAS_MODE", False):
-        raise Http404("Not found")
 
 
 def _require_sandbox_mode() -> None:
@@ -83,6 +77,7 @@ def _get_or_create_sandbox_lab_org(user) -> Organization:
     return org
 
 
+@saas_mode_required
 @platform_admin_required
 def platform_admin_billing_lab_view(request):
     """
@@ -90,7 +85,6 @@ def platform_admin_billing_lab_view(request):
     displays Stripe environment readiness, Plan-to-Stripe price parity,
     Sandbox-locked Checkout/Portal/Reset runners, and paginated StripeWebhookEvent logs.
     """
-    _require_saas_mode()
     stripe_config = get_stripe_config_status()
 
     test_result = (request.GET.get("test_result") or "").strip().lower()
@@ -154,11 +148,11 @@ def platform_admin_billing_lab_view(request):
     )
 
 
+@saas_mode_required
 @platform_admin_required
 @require_POST
 def platform_admin_billing_verify_plans_view(request):
     """Runs live Stripe API price, coupon, and 21% IVA tax-rate parity checks."""
-    _require_saas_mode()
     try:
         report = verify_stripe_catalog_parity()
     except StripeBillingError as exc:
@@ -196,11 +190,11 @@ def platform_admin_billing_verify_plans_view(request):
     return redirect("inventory:platform_admin_billing_lab")
 
 
+@saas_mode_required
 @platform_admin_required
 @require_POST
 def platform_admin_billing_test_checkout_view(request):
     """Launches a Sandbox-only Stripe Checkout Session on the isolated scratch workspace."""
-    _require_saas_mode()
     _require_sandbox_mode()
 
     sandbox_org = _get_or_create_sandbox_lab_org(request.user)
@@ -240,11 +234,11 @@ def platform_admin_billing_test_checkout_view(request):
     return response
 
 
+@saas_mode_required
 @platform_admin_required
 @require_POST
 def platform_admin_billing_test_portal_view(request):
     """Launches a Sandbox-only Stripe Customer Portal session for the scratch workspace."""
-    _require_saas_mode()
     _require_sandbox_mode()
 
     sandbox_org = _get_or_create_sandbox_lab_org(request.user)
@@ -260,11 +254,11 @@ def platform_admin_billing_test_portal_view(request):
     return response
 
 
+@saas_mode_required
 @platform_admin_required
 @require_POST
 def platform_admin_billing_reset_sandbox_view(request):
     """Resets the scratch workspace subscription and clears its TrialRedemption rows in Sandbox mode."""
-    _require_saas_mode()
     _require_sandbox_mode()
 
     sandbox_org = _get_or_create_sandbox_lab_org(request.user)
@@ -296,11 +290,11 @@ def platform_admin_billing_reset_sandbox_view(request):
     return redirect("inventory:platform_admin_billing_lab")
 
 
+@saas_mode_required
 @platform_admin_required
 @require_POST
 def platform_admin_billing_test_end_trial_view(request):
     """Terminates the Sandbox scratch workspace trial immediately and pays its first invoice."""
-    _require_saas_mode()
     _require_sandbox_mode()
 
     sandbox_org = _get_or_create_sandbox_lab_org(request.user)
