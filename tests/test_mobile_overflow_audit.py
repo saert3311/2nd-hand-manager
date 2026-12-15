@@ -507,6 +507,19 @@ class MobileOverflowAuditTests(StaticLiveServerTestCase):
                                 res["ok"],
                                 f"[{lang_code}] {route_label} desktop navbar @ {vp_label} overflow: {res}",
                             )
+                            slack_px = page.evaluate(
+                                """() => {
+                                    const row = document.querySelector('header .flex.justify-between');
+                                    const logo = row.children[0].getBoundingClientRect();
+                                    const right = row.children[1].getBoundingClientRect();
+                                    return Math.round(right.left - logo.right);
+                                }"""
+                            )
+                            self.assertGreaterEqual(
+                                slack_px,
+                                20,
+                                f"[{lang_code}] {route_label} desktop navbar @ {vp_label} too tight ({slack_px}px slack)",
+                            )
                             self.assertTrue(
                                 page.locator("#badge-pending-clarifications").is_visible(),
                                 f"[{lang_code}] #badge-pending-clarifications should be visible @ {vp_label}",
