@@ -41,6 +41,12 @@ jobs:
         run: |
           ruff check .
 
+      - name: Gate 1b - Production Dependency Vulnerability Audit (pip-audit)
+        continue-on-error: true
+        run: |
+          pip install --no-cache-dir pip-audit
+          pip-audit -r requirements.txt --desc on
+
       - name: Gate 2 - Django System & Deployment Security Checks (Storefront & SaaS)
         run: |
           APP_MODE=storefront python -W error::DeprecationWarning manage.py check
@@ -56,6 +62,36 @@ jobs:
         run: |
           python manage.py compile_locales
           git diff --exit-code locale/
+          python - <<'PY'
+          import os
+          import re
+          import sys
+          from pathlib import Path
+
+          import django
+          import polib
+
+          os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
+          django.setup()
+          from django.utils.translation.template import templatize
+
+          po = polib.pofile("locale/es/LC_MESSAGES/django.po")
+          untranslated = [e.msgid for e in po.untranslated_entries()]
+          fuzzy = [e.msgid for e in po.fuzzy_entries()]
+          if untranslated or fuzzy:
+              sys.exit(f"ERROR: Incomplete Spanish PO catalog (untranslated={len(untranslated)}, fuzzy={len(fuzzy)})")
+
+          catalog = {e.msgid: e.msgstr for e in po if not e.obsolete}
+          missing = []
+          for tpl in sorted(Path("inventory/templates/saas").rglob("*.html")):
+              src = tpl.read_text(encoding="utf-8")
+              for _q, msgid in re.findall(r'gettext\(([\x27\x22])(.*?)\1\)', templatize(src, origin=str(tpl))):
+                  if not catalog.get(msgid):
+                      missing.append(f"{tpl}: {msgid}")
+          if missing:
+              sys.exit("ERROR: Missing Spanish translations in SaaS templates:\n" + "\n".join(missing[:20]))
+          print("PASS: All PO entries translated and SaaS templates covered in Spanish catalog.")
+          PY
 
       - name: Resolve Application Version
         id: app_version
@@ -456,10 +492,10 @@ jobs:
             exit 1
           fi
 
-          if ! echo "$RESPONSE_STAFF" | grep -qiE 'rel=["'\'']manifest["'\'']|/sw\.js|GTM-CI000001|subscriberFeedbackModal'; then
-            echo "PASS: Unauthenticated login portal (/panel/) omits manifest, /sw.js registration, SaaS GTM, and feedback modal."
+          if ! echo "$RESPONSE_STAFF" | grep -qiE 'rel=["'\'']manifest["'\'']|/sw\.js|GTM-CI000001|subscriberFeedbackModal|nav-feedback-btn|mobile-top-feedback-btn'; then
+            echo "PASS: Unauthenticated login portal (/panel/) omits manifest, /sw.js registration, SaaS GTM, feedback button, and feedback modal."
           else
-            echo "ERROR: Unauthenticated login portal unexpectedly rendered manifest, /sw.js, SaaS GTM, or feedback modal."
+            echo "ERROR: Unauthenticated login portal unexpectedly rendered manifest, /sw.js, SaaS GTM, feedback button, or feedback modal."
             exit 1
           fi
 
@@ -491,6 +527,24 @@ jobs:
             exit 1
           fi
 
+          for saas_only_path in /billing/subscribe/ /billing/end-trial/ /webhooks/stripe/ /platform-admin/billing-lab/; do
+            STATUS_SAAS_ONLY=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:8000${saas_only_path}")
+            if [ "$STATUS_SAAS_ONLY" -eq 404 ]; then
+              echo "PASS: SaaS billing/webhook path ${saas_only_path} isolated in Storefront mode (HTTP 404)."
+            else
+              echo "ERROR: SaaS path ${saas_only_path} returned HTTP $STATUS_SAAS_ONLY instead of 404 in Storefront mode."
+              exit 1
+            fi
+          done
+
+          STATUS_STOREFRONT_WEBHOOK_POST=$(curl -s -o /dev/null -w "%{http_code}" -X POST -H "Content-Type: application/json" -d '{}' "http://127.0.0.1:8000/webhooks/stripe/")
+          if [ "$STATUS_STOREFRONT_WEBHOOK_POST" -eq 404 ]; then
+            echo "PASS: Storefront POST /webhooks/stripe/ isolated cleanly (HTTP 404)."
+          else
+            echo "ERROR: Storefront POST /webhooks/stripe/ returned HTTP $STATUS_STOREFRONT_WEBHOOK_POST instead of 404."
+            exit 1
+          fi
+
       - name: Gate 6b - Launch & Container Smoke Test (SaaS Mode)
         run: |
           docker run -d \
@@ -504,6 +558,9 @@ jobs:
             -e META_PIXEL_ID="123456789012345" \
             -e SAAS_GTM_ENABLED="True" \
             -e SAAS_GTM_CONTAINER_ID="GTM-CI000001" \
+            -e TURNSTILE_ENABLED="True" \
+            -e TURNSTILE_SITE_KEY="1x00000000000000000000AA" \
+            -e TURNSTILE_SECRET_KEY="1x0000000000000000000000000000000AA" \
             secondhand-staging:ci
 
           echo "Waiting for SaaS container and migrations..."
@@ -544,10 +601,17 @@ jobs:
             exit 1
           fi
 
-          if ! echo "$RESPONSE_SAAS" | grep -qE 'landingSectionNav|Plan Pro|Plan Negocios|heroPhoneMockup|volumeGrowthSection|id="preguntas"|id="registro"|Sin tarjeta|heroTabInventory|100 créditos de IA|GTM-PGBXBVXJ|googletagmanager\.com/gtag/js|footer-build-(time|sha|env)|footer-app-mode|desktop-account-mode|mobile-account-mode|WebP|Plan Equipo|un toque|1 toque|subscriberFeedbackModal'; then
-            echo "PASS: Retired nav links, Pro/Business previews, phone simulation, tabs/credit math, legacy Team/1-tap/WebP copy, storefront GTM, gtag.js, superadmin footer, and feedback modal omitted from SaaS root."
+          if ! echo "$RESPONSE_SAAS" | grep -qE 'landingSectionNav|Plan Pro|Plan Negocios|heroPhoneMockup|volumeGrowthSection|id="preguntas"|id="registro"|Sin tarjeta|heroTabInventory|100 créditos de IA|GTM-PGBXBVXJ|googletagmanager\.com/gtag/js|footer-build-(time|sha|env)|footer-app-mode|desktop-account-mode|mobile-account-mode|WebP|Plan Equipo|un toque|1 toque|subscriberFeedbackModal|nav-feedback-btn|mobile-top-feedback-btn'; then
+            echo "PASS: Retired nav links, Pro/Business previews, phone simulation, tabs/credit math, legacy Team/1-tap/WebP copy, storefront GTM, gtag.js, superadmin footer, feedback button, and feedback modal omitted from SaaS root."
           else
-            echo "ERROR: Retired nav links, Pro/Business previews, legacy UI/copy, Team/1-tap/WebP jargon, storefront GTM, gtag.js, superadmin footer, or feedback modal leaked on SaaS root response."
+            echo "ERROR: Retired nav links, Pro/Business previews, legacy UI/copy, Team/1-tap/WebP jargon, storefront GTM, gtag.js, superadmin footer, feedback button, or feedback modal leaked on SaaS root response."
+            exit 1
+          fi
+
+          if ! echo "$RESPONSE_SAAS" | grep -qi "stripe"; then
+            echo "PASS: Public SaaS root (/) keeps payment terminology generic (no Stripe branding)."
+          else
+            echo "ERROR: Public SaaS root (/) leaked internal Stripe branding."
             exit 1
           fi
 
@@ -599,10 +663,27 @@ jobs:
             STATUS_PUB=$(echo "$BODY_PUB" | tail -n1)
             if [ "$STATUS_PUB" -eq 200 ] && \
                echo "$BODY_PUB" | grep -q "googletagmanager.com/ns.html?id=GTM-CI000001" && \
-               ! echo "$BODY_PUB" | grep -qE "GTM-PGBXBVXJ|subscriberFeedbackModal|footer-build-(time|sha|env)|footer-app-mode|desktop-account-mode|mobile-account-mode"; then
-              echo "PASS: Public SaaS route ${public_saas} responded HTTP 200 with isolated SaaS GTM and no feedback modal or internal metadata."
+               ! echo "$BODY_PUB" | grep -qE "GTM-PGBXBVXJ|subscriberFeedbackModal|nav-feedback-btn|mobile-top-feedback-btn|footer-build-(time|sha|env)|footer-app-mode|desktop-account-mode|mobile-account-mode"; then
+              echo "PASS: Public SaaS route ${public_saas} responded HTTP 200 with isolated SaaS GTM and no feedback UI or internal metadata."
             else
-              echo "ERROR: Public SaaS route ${public_saas} failed status $STATUS_PUB, SaaS GTM, feedback modal, or internal metadata isolation check."
+              echo "ERROR: Public SaaS route ${public_saas} failed status $STATUS_PUB, SaaS GTM, feedback UI, or internal metadata isolation check."
+              exit 1
+            fi
+          done
+
+          for turnstile_route in /register/ /login/ /password-reset/; do
+            BODY_TS_WITH_STATUS=$(curl -sS -L -w "\n%{http_code}" "http://127.0.0.1:8001${turnstile_route}")
+            STATUS_TS=$(echo "$BODY_TS_WITH_STATUS" | tail -n1)
+            BODY_TS=$(echo "$BODY_TS_WITH_STATUS" | sed '$d')
+            if [ "$STATUS_TS" -eq 200 ] && \
+               echo "$BODY_TS" | grep -q "cf-turnstile" && \
+               echo "$BODY_TS" | grep -q "rp-turnstile-wrap" && \
+               echo "$BODY_TS" | grep -q "1x00000000000000000000AA" && \
+               ! echo "$BODY_TS" | grep -qi "stripe" && \
+               ! echo "$BODY_TS" | grep -qE "GTM-PGBXBVXJ|subscriberFeedbackModal|nav-feedback-btn|mobile-top-feedback-btn|footer-build-(time|sha|env)|footer-app-mode|desktop-account-mode|mobile-account-mode"; then
+              echo "PASS: SaaS ${turnstile_route} responded HTTP 200, rendered Turnstile widget, omitted Stripe branding, and preserved isolation."
+            else
+              echo "ERROR: SaaS ${turnstile_route} failed HTTP $STATUS_TS, Turnstile widget, Stripe omission, or isolation verification."
               exit 1
             fi
           done
@@ -617,7 +698,7 @@ jobs:
             exit 1
           fi
 
-          for protected_saas in /dashboard/ /intake/ /account/ /billing/subscribe/ /platform-admin/ /platform-admin/plans/ /platform-admin/feedback/ /platform-admin/billing-lab/; do
+          for protected_saas in /dashboard/ /intake/ /account/ /billing/subscribe/ /billing/end-trial/ /platform-admin/ /platform-admin/plans/ /platform-admin/feedback/ /platform-admin/billing-lab/ /platform-admin/billing-lab/end-trial/; do
             STATUS_PROT=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:8001${protected_saas}")
             if [ "$STATUS_PROT" -eq 302 ]; then
               echo "PASS: Protected SaaS route ${protected_saas} requires authentication (HTTP 302)."
@@ -626,6 +707,22 @@ jobs:
               exit 1
             fi
           done
+
+          STATUS_WEBHOOK_POST=$(curl -s -o /dev/null -w "%{http_code}" -X POST -H "Content-Type: application/json" -d '{}' "http://127.0.0.1:8001/webhooks/stripe/")
+          if [ "$STATUS_WEBHOOK_POST" -eq 503 ]; then
+            echo "PASS: SaaS POST /webhooks/stripe/ reached webhook handler without CSRF block (HTTP 503 unconfigured)."
+          else
+            echo "ERROR: SaaS POST /webhooks/stripe/ returned HTTP $STATUS_WEBHOOK_POST instead of 503."
+            exit 1
+          fi
+
+          STATUS_WEBHOOK_GET=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:8001/webhooks/stripe/")
+          if [ "$STATUS_WEBHOOK_GET" -eq 405 ]; then
+            echo "PASS: SaaS GET /webhooks/stripe/ rejected with HTTP 405."
+          else
+            echo "ERROR: SaaS GET /webhooks/stripe/ returned HTTP $STATUS_WEBHOOK_GET instead of 405."
+            exit 1
+          fi
 
       - name: Dump Smoke Test Container Logs on Failure
         if: failure()

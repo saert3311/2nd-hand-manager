@@ -1,7 +1,9 @@
 from functools import wraps
 
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.http import Http404
 from django.utils.translation import gettext as _
 
 ROLE_ASSISTANT = "assistants"
@@ -102,6 +104,16 @@ def manager_required(view_func):
         org = getattr(request, "organization", None)
         if not is_manager(request.user, organization=org):
             raise PermissionDenied(_("Manager privileges required to access this action."))
+        return view_func(request, *args, **kwargs)
+    return _wrapped_view
+
+
+def saas_mode_required(view_func):
+    """Decorator failing closed with HTTP 404 when APP_MODE != saas (runs before auth/method decorators)."""
+    @wraps(view_func)
+    def _wrapped_view(request, *args, **kwargs):
+        if not getattr(settings, "IS_SAAS_MODE", False):
+            raise Http404("Not found")
         return view_func(request, *args, **kwargs)
     return _wrapped_view
 
