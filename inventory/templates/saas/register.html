@@ -23,9 +23,9 @@
       <h1 id="registerHeading" class="text-2xl font-extrabold text-[#0D1B3E]">
         {% trans "Create your workspace" %}
       </h1>
-      <p class="text-sm text-[#4A5568] mt-1">
+      <p class="text-sm text-[#4A5568] mt-1 leading-relaxed [&_strong]:font-bold [&_strong]:text-[#0D1B3E]">
         {% if default_plan and default_plan.trial_period_days > 0 %}
-          {% blocktrans with days=default_plan.trial_period_days name=default_plan.get_localized_name price=default_plan.monthly_price_eur %}Start your {{ days }}-day {{ name }} trial ({{ price }} €/mo + 21% VAT after trial). Card required · Cancel anytime.{% endblocktrans %}
+          {% blocktrans with days=default_plan.trial_period_days name=default_plan.get_localized_name price=default_plan.monthly_price_eur trimmed %}Start your {{ days }}-day {{ name }} trial, then {{ price }} €/mo + 21% VAT. A <strong>credit card is required</strong> to activate it, and you can cancel anytime.{% endblocktrans %}
         {% else %}
           {% trans "Create your workspace and activate your subscription." %}
         {% endif %}

@@ -155,18 +155,25 @@ class SubscriberFeedbackIntegrationTests(TestCase):
         self.assertEqual(dash_resp.status_code, 200)
         self.assertNotContains(dash_resp, 'id="subscriberFeedbackModal"')
         self.assertNotContains(dash_resp, 'id="nav-feedback-btn"')
+        self.assertNotContains(dash_resp, 'id="mobile-top-feedback-btn"')
         self.assertNotContains(dash_resp, 'id="mobile-link-feedback"')
         self.assertNotContains(dash_resp, 'id="footer-feedback-btn"')
 
     def test_ui_triggers_and_modal_render_in_saas_mode_for_owner_and_assistant(self):
         for user in (self.owner, self.assistant):
             self.client.force_login(user)
-            resp = self.client.get(reverse("inventory:intake"))
+            resp = self.client.get(reverse("inventory:intake"), HTTP_ACCEPT_LANGUAGE="en")
             self.assertEqual(resp.status_code, 200)
             self.assertContains(resp, 'id="subscriberFeedbackModal"')
             self.assertContains(resp, 'id="nav-feedback-btn"')
+            self.assertContains(resp, 'id="mobile-top-feedback-btn"')
             self.assertContains(resp, 'id="mobile-link-feedback"')
             self.assertContains(resp, 'id="footer-feedback-btn"')
+            self.assertContains(resp, "Feedback")
+
+        self.client.cookies["django_language"] = "es"
+        es_resp = self.client.get(reverse("inventory:dashboard"), HTTP_ACCEPT_LANGUAGE="es")
+        self.assertContains(es_resp, "Comentarios")
 
     def test_owner_submission_persists_server_context_and_emails_support_with_reply_to(self):
         self.client.force_login(self.owner)
