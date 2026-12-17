@@ -9563,3 +9563,9 @@ msgid ""
 msgstr ""
 "Prueba de %(days)s días con %(credits)s créditos de IA · <strong>Tarjeta de "
 "crédito requerida</strong>"
+
+msgid "Image '%(filename)s' appears completely blank or transparent. Please try uploading the photo again."
+msgstr "La imagen '%(filename)s' aparece completamente vacía o transparente. Intenta subir la foto de nuevo."
+
+msgid "Could not process the edited photo. Please try again."
+msgstr "No se pudo procesar la foto editada. Inténtalo de nuevo."

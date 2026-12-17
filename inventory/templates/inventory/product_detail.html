@@ -2023,6 +2023,7 @@
 
 {% block extra_scripts %}
 <script src="{% static 'inventory/vendor/cropper.min.js' %}"></script>
+<script src="{% static 'inventory/js/image_optimizer.js' %}"></script>
 <script>
   // =========================================================================
   // Workspace Category Tabs Engine (ARIA Tablist + hidden="until-found" + URL Hash)
@@ -2939,93 +2940,6 @@
     }
   }
 
-  async function compressDetailImageFile(file, maxDimension = 2560, quality = 0.82) {
-    if (!file || !file.type.startsWith('image/')) return file;
-    if (file.type === 'image/svg+xml' || file.type === 'image/gif') return file;
-
-    try {
-      let imageSource = null;
-      let width = 0;
-      let height = 0;
-      let closeSource = () => {};
-
-      if (typeof createImageBitmap === 'function') {
-        try {
-          imageSource = await createImageBitmap(file, { imageOrientation: 'from-image' });
-          width = imageSource.width;
-          height = imageSource.height;
-          closeSource = () => { if (imageSource.close) imageSource.close(); };
-        } catch (bitmapErr) {
-          imageSource = null;
-        }
-      }
-
-      if (!imageSource) {
-        imageSource = await new Promise((resolve, reject) => {
-          const img = new Image();
-          const objUrl = URL.createObjectURL(file);
-          img.onload = () => {
-            URL.revokeObjectURL(objUrl);
-            resolve(img);
-          };
-          img.onerror = (err) => {
-            URL.revokeObjectURL(objUrl);
-            reject(err);
-          };
-          img.src = objUrl;
-        });
-        width = imageSource.naturalWidth || imageSource.width;
-        height = imageSource.naturalHeight || imageSource.height;
-      }
-
-      let targetWidth = width;
-      let targetHeight = height;
-      if (width > maxDimension || height > maxDimension) {
-        if (width >= height) {
-          targetWidth = maxDimension;
-          targetHeight = Math.round((height * maxDimension) / width);
-        } else {
-          targetHeight = maxDimension;
-          targetWidth = Math.round((width * maxDimension) / height);
-        }
-      }
-
-      const canvas = document.createElement('canvas');
-      canvas.width = targetWidth;
-      canvas.height = targetHeight;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(imageSource, 0, 0, targetWidth, targetHeight);
-      closeSource();
-
-      const blob = await new Promise((resolve) => {
-        canvas.toBlob((b) => {
-          if (b && b.type === 'image/webp' && b.size > 0) {
-            resolve(b);
-          } else {
-            canvas.toBlob((fallbackBlob) => {
-              resolve(fallbackBlob || null);
-            }, 'image/jpeg', 0.85);
-          }
-        }, 'image/webp', quality);
-      });
-
-      if (!blob) return file;
-
-      const originalName = file.name || 'photo.webp';
-      const cleanStem = originalName.replace(/\.[^/.]+$/, "").replace(/[^a-zA-Z0-9_\-]/g, "_") || "photo";
-      const ext = (blob.type === 'image/webp') ? '.webp' : '.jpg';
-      const finalName = `${cleanStem}_opt${ext}`;
-
-      return new File([blob], finalName, {
-        type: blob.type,
-        lastModified: Date.now()
-      });
-    } catch (err) {
-      console.warn("Client-side image optimization fallback to original:", err);
-      return file;
-    }
-  }
-
   async function handleIncomingDetailFiles(filesList) {
     const incoming = Array.from(filesList || []);
     if (incoming.length === 0) return;
@@ -3042,7 +2956,9 @@
         if (incoming.length > 1) {
           showDetailCompression(true, `{% trans 'Optimizing photo' %} ${i + 1} / ${incoming.length}...`);
         }
-        const opt = await compressDetailImageFile(f, 2560, 0.82);
+        const opt = (window.InventoryImageOptimizer && typeof window.InventoryImageOptimizer.compressImageFile === 'function')
+          ? await window.InventoryImageOptimizer.compressImageFile(f, 2560, 0.82)
+          : f;
         optimizedFiles.push(opt);
       }
 
@@ -3468,23 +3384,26 @@
         imageSmoothingEnabled: true,
         imageSmoothingQuality: 'high',
       });
-      if (!canvas) return;
 
       applyCropBtn.disabled = true;
       if (applyCropBtnText) applyCropBtnText.textContent = "{% trans 'Saving...' %}";
 
       try {
-        const blob = await new Promise((resolve) => {
-          canvas.toBlob((b) => {
-            if (b && b.type === 'image/webp' && b.size > 0) {
-              resolve(b);
-            } else {
-              canvas.toBlob((fallbackBlob) => resolve(fallbackBlob || null), 'image/jpeg', 0.85);
-            }
-          }, 'image/webp', 0.82);
-        });
+        const optimizer = window.InventoryImageOptimizer;
+        const blob = (canvas && optimizer && typeof optimizer.exportCroppedCanvas === 'function')
+          ? await optimizer.exportCroppedCanvas(canvas, 0.82)
+          : null;
 
-        if (!blob) return;
+        if (!blob) {
+          const cropErrMsg = "{% trans 'Could not process the edited photo. Please try again.' %}";
+          if (currentLightboxMode === 'pending') {
+            showDetailUploadAlert(cropErrMsg);
+          } else if (typeof showReorderFeedback === 'function') {
+            showReorderFeedback(cropErrMsg, false);
+          }
+          closeLightbox();
+          return;
+        }
 
         if (currentLightboxMode === 'existing') {
           const items = getExistingThumbItems();
@@ -3493,8 +3412,9 @@
           const imageId = item.getAttribute('data-image-id');
           const editUrl = `/products/{{ product.pk }}/images/${imageId}/edit/`;
 
+          const ext = (blob.type === 'image/webp') ? '.webp' : '.jpg';
           const formData = new FormData();
-          formData.append('image', blob, 'edited.webp');
+          formData.append('image', blob, `edited${ext}`);
           formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
 
           const response = await fetch(editUrl, {
@@ -3533,12 +3453,9 @@
           // Pending mode
           const currentFile = detailPendingFiles[currentLightboxIndex];
           const origName = (currentFile && currentFile.name) ? currentFile.name : `photo_${currentLightboxIndex + 1}.webp`;
-          const cleanStem = origName.replace(/\.[^/.]+$/, '').replace(/[^a-zA-Z0-9_\-]/g, '_') || 'photo';
-          const ext = (blob.type === 'image/webp') ? '.webp' : '.jpg';
-          const editedFile = new File([blob], `${cleanStem}${ext}`, {
-            type: blob.type,
-            lastModified: Date.now(),
-          });
+          const editedFile = (optimizer && typeof optimizer.buildFileFromBlob === 'function')
+            ? optimizer.buildFileFromBlob(blob, origName, '')
+            : new File([blob], origName, { type: blob.type, lastModified: Date.now() });
           detailPendingFiles[currentLightboxIndex] = editedFile;
           syncDetailFileInput();
           renderDetailPendingPreviews();

@@ -12,9 +12,32 @@ MAX_IMAGES_PER_PRODUCT = 10
 DEFAULT_WEBP_QUALITY = 82
 MAX_DIMENSION = 2560
 ALLOWED_IMAGE_FORMATS = {"JPEG", "PNG", "WEBP", "GIF", "TIFF", "BMP", "MPO"}
+ALPHA_CAPABLE_FORMATS = {"PNG", "WEBP", "GIF", "TIFF", "BMP"}
 
 # Protect against decompression bomb (pixel flood) DoS attacks while supporting high-res 50MP mobile cameras
 Image.MAX_IMAGE_PIXELS = 100_000_000
+
+
+def _is_fully_transparent(img: Image.Image) -> bool:
+    """
+    Returns True if an image has an alpha/transparency channel whose pixels are
+    100% transparent (max alpha == 0), indicating a blank canvas export.
+    """
+    has_alpha_band = "A" in img.getbands()
+    has_palette_transparency = img.mode == "P" and "transparency" in img.info
+    if not has_alpha_band and not has_palette_transparency:
+        return False
+
+    alpha_channel = img.getchannel("A") if has_alpha_band else img.convert("RGBA").getchannel("A")
+    _, max_alpha = alpha_channel.getextrema()
+    return max_alpha == 0
+
+
+def _blank_image_error(filename: str) -> ValidationError:
+    return ValidationError(
+        _("Image '%(filename)s' appears completely blank or transparent. Please try uploading the photo again.")
+        % {"filename": filename}
+    )
 
 
 def validate_image_file(uploaded_file):
@@ -38,18 +61,23 @@ def validate_image_file(uploaded_file):
         )
 
     # Verify that Pillow can read the image header and format
+    current_pos = uploaded_file.tell() if hasattr(uploaded_file, "tell") else 0
     try:
-        current_pos = uploaded_file.tell() if hasattr(uploaded_file, "tell") else 0
-        img = Image.open(uploaded_file)
-        fmt = (img.format or "").upper()
-        if fmt not in ALLOWED_IMAGE_FORMATS:
-            raise ValidationError(
-                _("Image format '%(format)s' is not supported. Please upload JPEG, PNG, or WebP.")
-                % {"format": fmt or "unknown"}
-            )
-        img.verify()
+        with Image.open(uploaded_file) as img:
+            fmt = (img.format or "").upper()
+            if fmt not in ALLOWED_IMAGE_FORMATS:
+                raise ValidationError(
+                    _("Image format '%(format)s' is not supported. Please upload JPEG, PNG, or WebP.")
+                    % {"format": fmt or "unknown"}
+                )
+            img.verify()
         if hasattr(uploaded_file, "seek"):
             uploaded_file.seek(current_pos)
+
+        if fmt in ALPHA_CAPABLE_FORMATS:
+            with Image.open(uploaded_file) as check_img:
+                if _is_fully_transparent(check_img):
+                    raise _blank_image_error(filename)
     except Image.DecompressionBombError as dbe:
         raise ValidationError(
             _("File '%(filename)s' is too large in pixel dimensions (possible decompression bomb).")
@@ -62,6 +90,9 @@ def validate_image_file(uploaded_file):
             _("File '%(filename)s' is not a valid or readable image.")
             % {"filename": filename}
         ) from exc
+    finally:
+        if hasattr(uploaded_file, "seek"):
+            uploaded_file.seek(current_pos)
 
 
 def validate_images_count(images_list):
@@ -100,8 +131,12 @@ def process_and_convert_to_webp(uploaded_file, quality=DEFAULT_WEBP_QUALITY, max
             except Exception:
                 pass  # Fall back if no EXIF or transpose error
 
-            # Ensure color mode is compatible with WebP (RGB or RGBA)
-            if img.mode not in ("RGB", "RGBA"):
+            # Strip redundant opaque alpha channel or convert unsupported color modes for WebP
+            if img.mode == "RGBA":
+                min_alpha, _ = img.getchannel("A").getextrema()
+                if min_alpha == 255:
+                    img = img.convert("RGB")
+            elif img.mode != "RGB":
                 img = img.convert("RGB")
 
             # Downscale if image is excessively large

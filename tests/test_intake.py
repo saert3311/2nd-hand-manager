@@ -1,9 +1,13 @@
+import io
 from decimal import Decimal
 from unittest.mock import patch
 
+from django.core.cache import cache
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import translation
+from PIL import Image
 
 from inventory.models import Product
 from tests.helpers import create_user_with_group, make_test_image_file
@@ -269,6 +273,7 @@ class IntakeLowDPITests(TestCase):
         cls.url = reverse("inventory:intake")
 
     def setUp(self):
+        cache.clear()
         self.client.force_login(self.user)
 
     def test_preview_grid_and_advisory_banner_structure(self):
@@ -392,6 +397,7 @@ class IntakeIdentificationGateTests(TestCase):
         cls.identify_url = reverse("inventory:intake_identify")
 
     def setUp(self):
+        cache.clear()
         self.client.force_login(self.user)
 
     def test_submit_button_initially_disabled_in_html(self):
@@ -499,5 +505,40 @@ class IntakeIdentificationGateTests(TestCase):
         self.assertEqual(prod.estimated_retail_price, Decimal("120.00"))
         self.assertEqual(prod.estimated_resale_price, Decimal("60.00"))
         self.assertEqual(prod.sale_price, Decimal("55.00"))
+
+    def test_intake_page_includes_shared_image_optimizer(self):
+        resp = self.client.get(self.url)
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("inventory/js/image_optimizer.js", resp.content.decode("utf-8"))
+
+    def test_intake_rejects_fully_transparent_webp_upload(self):
+        buf = io.BytesIO()
+        Image.new("RGBA", (120, 160), (0, 0, 0, 0)).save(buf, format="WEBP")
+        blank_webp = SimpleUploadedFile("blank_opt.webp", buf.getvalue(), content_type="image/webp")
+
+        resp = self.client.post(
+            self.url,
+            {
+                "raw_note": "Should reject blank photo",
+                "images": [blank_webp],
+                "ai_title": "Test Item",
+            },
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(Product.objects.count(), 0)
+        self.assertIn("blank or transparent", resp.content.decode("utf-8"))
+
+    @patch("inventory.views.identify_intake_product")
+    def test_intake_identify_rejects_fully_transparent_webp_without_calling_ai(self, mock_identify):
+        buf = io.BytesIO()
+        Image.new("RGBA", (120, 160), (0, 0, 0, 0)).save(buf, format="WEBP")
+        blank_webp = SimpleUploadedFile("blank_opt.webp", buf.getvalue(), content_type="image/webp")
+
+        resp = self.client.post(self.identify_url, {"images": [blank_webp], "raw_note": "Blank test"})
+        self.assertEqual(resp.status_code, 400)
+        data = resp.json()
+        self.assertFalse(data["success"])
+        self.assertIn("blank or transparent", data["error"])
+        mock_identify.assert_not_called()
 
 
