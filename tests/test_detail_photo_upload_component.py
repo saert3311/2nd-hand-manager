@@ -1,6 +1,10 @@
+import io
+
 from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client, TestCase
 from django.urls import reverse
+from PIL import Image
 
 from inventory.models import MarketplaceSite, Product, ProductImage, ProductListingLink, ProductStatus
 from tests.helpers import create_role_users, make_test_image_file
@@ -214,3 +218,30 @@ class DetailPhotoUploadComponentTests(TestCase):
         self.assertIn("Take Photo", content)
         self.assertIn("Choose from Gallery", content)
         self.assertIn("Upload Selected Photos", content)
+
+    def test_detail_page_includes_shared_image_optimizer(self):
+        url = reverse("inventory:product_detail", kwargs={"pk": self.product.pk})
+        resp = self.client_manager.get(url)
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("inventory/js/image_optimizer.js", resp.content.decode("utf-8"))
+
+    def test_edit_image_rejects_fully_transparent_webp_and_keeps_original(self):
+        primary = self.product.images.order_by("order").first()
+        original_name = primary.image.name
+
+        buf = io.BytesIO()
+        Image.new("RGBA", (120, 160), (0, 0, 0, 0)).save(buf, format="WEBP")
+        blank_webp = SimpleUploadedFile("edited.webp", buf.getvalue(), content_type="image/webp")
+
+        edit_url = reverse(
+            "inventory:product_edit_image",
+            kwargs={"pk": self.product.pk, "image_id": primary.id},
+        )
+        resp = self.client_manager.post(edit_url, {"image": blank_webp})
+        self.assertEqual(resp.status_code, 400)
+        data = resp.json()
+        self.assertFalse(data["success"])
+        self.assertIn("blank or transparent", data["error"])
+
+        primary.refresh_from_db()
+        self.assertEqual(primary.image.name, original_name)

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Intake & Detail Photo Processing Blank/Transparent WebP Guard (`inventory/static/inventory/js/image_optimizer.js`, `inventory/templates/inventory/intake.html`, `inventory/templates/inventory/product_detail.html`, `inventory/services/image_service.py`, `locale/es/LC_MESSAGES/django.po`):**
+  - Extracted shared client-side `window.InventoryImageOptimizer` helper fixing premature `ImageBitmap.close()` and premature `URL.revokeObjectURL()` before `canvas.toBlob()` flushes on GPU-accelerated/mobile browsers, adding `willReadFrequently: true` 2D contexts, `img.decode()` synchronization, explicit canvas memory release (`width = height = 0`), a `16×16` alpha blankness probe (`isCanvasBlankTransparent`) before replacing any file or applying a crop, automatic `ImageBitmap` -> `HTMLImageElement` -> original file fallback, and localized EN/ES alerts when a crop canvas renders blank.
+  - Added server-side `_is_fully_transparent()` validation in `validate_image_file()` and `process_and_convert_to_webp()` (with guaranteed stream rewinding and RGB stripping for opaque RGBA uploads) so 100%-transparent WebP/PNG uploads are rejected across `/intake/`, `/intake/identify/`, and `/products/<pk>/images/<id>/edit/` with regression coverage in `tests/test_image_service.py`, `tests/test_intake.py`, and `tests/test_detail_photo_upload_component.py`.
+
 ## [2.12.0] - 2026-12-15
 
 ### Summary
