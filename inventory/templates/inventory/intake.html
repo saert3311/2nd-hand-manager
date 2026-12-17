@@ -458,6 +458,7 @@
 
 {% block extra_scripts %}
 <script src="{% static 'inventory/vendor/cropper.min.js' %}"></script>
+<script src="{% static 'inventory/js/image_optimizer.js' %}"></script>
 <script>
   const intakeForm = document.getElementById('intakeForm');
   const dropZone = document.getElementById('dropZone');
@@ -985,103 +986,6 @@
     }
   }
 
-  async function compressImageFile(file, maxDimension = 2560, quality = 0.82) {
-    if (!file || !file.type.startsWith('image/')) {
-      return file;
-    }
-    if (file.type === 'image/svg+xml' || file.type === 'image/gif') {
-      return file;
-    }
-
-    try {
-      let imageSource = null;
-      let width = 0;
-      let height = 0;
-      let closeSource = () => {};
-
-      // Strategy 1: createImageBitmap with hardware EXIF orientation handling
-      if (typeof createImageBitmap === 'function') {
-        try {
-          imageSource = await createImageBitmap(file, { imageOrientation: 'from-image' });
-          width = imageSource.width;
-          height = imageSource.height;
-          closeSource = () => { if (imageSource.close) imageSource.close(); };
-        } catch (bitmapErr) {
-          imageSource = null;
-        }
-      }
-
-      // Strategy 2: HTMLImageElement fallback
-      if (!imageSource) {
-        imageSource = await new Promise((resolve, reject) => {
-          const img = new Image();
-          const objUrl = URL.createObjectURL(file);
-          img.onload = () => {
-            URL.revokeObjectURL(objUrl);
-            resolve(img);
-          };
-          img.onerror = (err) => {
-            URL.revokeObjectURL(objUrl);
-            reject(err);
-          };
-          img.src = objUrl;
-        });
-        width = imageSource.naturalWidth || imageSource.width;
-        height = imageSource.naturalHeight || imageSource.height;
-      }
-
-      // Proportional downscale if dimensions exceed maxDimension
-      let targetWidth = width;
-      let targetHeight = height;
-      if (width > maxDimension || height > maxDimension) {
-        if (width >= height) {
-          targetWidth = maxDimension;
-          targetHeight = Math.round((height * maxDimension) / width);
-        } else {
-          targetHeight = maxDimension;
-          targetWidth = Math.round((width * maxDimension) / height);
-        }
-      }
-
-      const canvas = document.createElement('canvas');
-      canvas.width = targetWidth;
-      canvas.height = targetHeight;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(imageSource, 0, 0, targetWidth, targetHeight);
-      closeSource();
-
-      // Export as WebP with quality 0.82; fallback to JPEG if WebP canvas export is unsupported
-      const blob = await new Promise((resolve) => {
-        canvas.toBlob((b) => {
-          if (b && b.type === 'image/webp' && b.size > 0) {
-            resolve(b);
-          } else {
-            canvas.toBlob((fallbackBlob) => {
-              resolve(fallbackBlob || null);
-            }, 'image/jpeg', 0.85);
-          }
-        }, 'image/webp', quality);
-      });
-
-      if (!blob) {
-        return file;
-      }
-
-      const originalName = file.name || 'photo.webp';
-      const cleanStem = originalName.replace(/\.[^/.]+$/, "").replace(/[^a-zA-Z0-9_\-]/g, "_") || "photo";
-      const ext = (blob.type === 'image/webp') ? '.webp' : '.jpg';
-      const finalName = `${cleanStem}_opt${ext}`;
-
-      return new File([blob], finalName, {
-        type: blob.type,
-        lastModified: Date.now()
-      });
-    } catch (err) {
-      console.warn("Client-side image optimization error, using original file:", err);
-      return file;
-    }
-  }
-
   async function handleIncomingFiles(filesList) {
     if (formState === 'identifying' || formState === 'submitting') return;
 
@@ -1098,7 +1002,9 @@
         if (incoming.length > 1) {
           showCompressionIndicator(true, `{% trans "Optimizing photo" %} ${i + 1} / ${incoming.length}...`);
         }
-        const optimized = await compressImageFile(f, 2560, 0.82);
+        const optimized = (window.InventoryImageOptimizer && typeof window.InventoryImageOptimizer.compressImageFile === 'function')
+          ? await window.InventoryImageOptimizer.compressImageFile(f, 2560, 0.82)
+          : f;
         optimizedFiles.push(optimized);
       }
 
@@ -1710,30 +1616,24 @@
         imageSmoothingEnabled: true,
         imageSmoothingQuality: 'high',
       });
-      if (!canvas) return;
       applyCropBtn.disabled = true;
       try {
-        const blob = await new Promise((resolve) => {
-          canvas.toBlob((b) => {
-            if (b && b.type === 'image/webp' && b.size > 0) {
-              resolve(b);
-            } else {
-              canvas.toBlob((fallbackBlob) => resolve(fallbackBlob || null), 'image/jpeg', 0.85);
-            }
-          }, 'image/webp', 0.82);
-        });
-        if (blob) {
-          const origName = (currentFile && currentFile.name) ? currentFile.name : `photo_${currentLightboxIndex + 1}.webp`;
-          const cleanStem = origName.replace(/\.[^/.]+$/, '').replace(/[^a-zA-Z0-9_\-]/g, '_') || 'photo';
-          const ext = (blob.type === 'image/webp') ? '.webp' : '.jpg';
-          const editedFile = new File([blob], `${cleanStem}${ext}`, {
-            type: blob.type,
-            lastModified: Date.now(),
-          });
-          selectedFiles[currentLightboxIndex] = editedFile;
-          syncFileInput();
-          renderPreviews();
+        const optimizer = window.InventoryImageOptimizer;
+        const blob = (canvas && optimizer && typeof optimizer.exportCroppedCanvas === 'function')
+          ? await optimizer.exportCroppedCanvas(canvas, 0.82)
+          : null;
+        if (!blob) {
+          showClientAlert("{% trans 'Could not process the edited photo. Please try again.' %}", false);
+          closeLightbox();
+          return;
         }
+        const origName = (currentFile && currentFile.name) ? currentFile.name : `photo_${currentLightboxIndex + 1}.webp`;
+        const editedFile = (optimizer && typeof optimizer.buildFileFromBlob === 'function')
+          ? optimizer.buildFileFromBlob(blob, origName, '')
+          : new File([blob], origName, { type: blob.type, lastModified: Date.now() });
+        selectedFiles[currentLightboxIndex] = editedFile;
+        syncFileInput();
+        renderPreviews();
         closeLightbox();
       } finally {
         applyCropBtn.disabled = false;
