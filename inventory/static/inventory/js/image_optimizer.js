@@ -27,7 +27,7 @@
     try {
       const probeCtx = probe.getContext('2d', { willReadFrequently: true });
       if (!probeCtx) {
-        return true;
+        return false;
       }
       probeCtx.clearRect(0, 0, PROBE_SIZE, PROBE_SIZE);
       probeCtx.drawImage(canvas, 0, 0, PROBE_SIZE, PROBE_SIZE);
@@ -151,6 +151,17 @@
     }
   }
 
+  function buildFileFromBlob(blob, originalName, suffix) {
+    const baseName = originalName || 'photo.webp';
+    const cleanStem = baseName.replace(/\.[^/.]+$/, '').replace(/[^a-zA-Z0-9_\-]/g, '_') || 'photo';
+    const ext = (blob && blob.type === 'image/webp') ? '.webp' : '.jpg';
+    const nameSuffix = suffix || '';
+    return new File([blob], `${cleanStem}${nameSuffix}${ext}`, {
+      type: blob.type,
+      lastModified: Date.now(),
+    });
+  }
+
   async function compressImageFile(file, maxDimension, quality) {
     if (!file || !file.type || !file.type.startsWith('image/')) {
       return file;
@@ -172,13 +183,7 @@
         return file;
       }
 
-      const originalName = file.name || 'photo.webp';
-      const cleanStem = originalName.replace(/\.[^/.]+$/, '').replace(/[^a-zA-Z0-9_\-]/g, '_') || 'photo';
-      const ext = (blob.type === 'image/webp') ? '.webp' : '.jpg';
-      return new File([blob], `${cleanStem}_opt${ext}`, {
-        type: blob.type,
-        lastModified: Date.now(),
-      });
+      return buildFileFromBlob(blob, file.name, '_opt');
     } catch (err) {
       console.warn('Client-side image optimization error, using original file:', err);
       return file;
@@ -204,6 +209,7 @@
   global.InventoryImageOptimizer = {
     isCanvasBlankTransparent,
     exportCanvasToBlob,
+    buildFileFromBlob,
     compressImageFile,
     exportCroppedCanvas,
   };

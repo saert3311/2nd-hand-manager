@@ -2940,13 +2940,6 @@
     }
   }
 
-  async function compressDetailImageFile(file, maxDimension = 2560, quality = 0.82) {
-    if (window.InventoryImageOptimizer && typeof window.InventoryImageOptimizer.compressImageFile === 'function') {
-      return window.InventoryImageOptimizer.compressImageFile(file, maxDimension, quality);
-    }
-    return file;
-  }
-
   async function handleIncomingDetailFiles(filesList) {
     const incoming = Array.from(filesList || []);
     if (incoming.length === 0) return;
@@ -2963,7 +2956,9 @@
         if (incoming.length > 1) {
           showDetailCompression(true, `{% trans 'Optimizing photo' %} ${i + 1} / ${incoming.length}...`);
         }
-        const opt = await compressDetailImageFile(f, 2560, 0.82);
+        const opt = (window.InventoryImageOptimizer && typeof window.InventoryImageOptimizer.compressImageFile === 'function')
+          ? await window.InventoryImageOptimizer.compressImageFile(f, 2560, 0.82)
+          : f;
         optimizedFiles.push(opt);
       }
 
@@ -3389,19 +3384,22 @@
         imageSmoothingEnabled: true,
         imageSmoothingQuality: 'high',
       });
-      if (!canvas) return;
 
       applyCropBtn.disabled = true;
       if (applyCropBtnText) applyCropBtnText.textContent = "{% trans 'Saving...' %}";
 
       try {
-        const blob = (window.InventoryImageOptimizer && typeof window.InventoryImageOptimizer.exportCroppedCanvas === 'function')
-          ? await window.InventoryImageOptimizer.exportCroppedCanvas(canvas, 0.82)
+        const optimizer = window.InventoryImageOptimizer;
+        const blob = (canvas && optimizer && typeof optimizer.exportCroppedCanvas === 'function')
+          ? await optimizer.exportCroppedCanvas(canvas, 0.82)
           : null;
 
         if (!blob) {
-          if (typeof showReorderFeedback === 'function') {
-            showReorderFeedback("{% trans 'Could not process the edited photo. Please try again.' %}", false);
+          const cropErrMsg = "{% trans 'Could not process the edited photo. Please try again.' %}";
+          if (currentLightboxMode === 'pending') {
+            showDetailUploadAlert(cropErrMsg);
+          } else if (typeof showReorderFeedback === 'function') {
+            showReorderFeedback(cropErrMsg, false);
           }
           closeLightbox();
           return;
@@ -3455,12 +3453,9 @@
           // Pending mode
           const currentFile = detailPendingFiles[currentLightboxIndex];
           const origName = (currentFile && currentFile.name) ? currentFile.name : `photo_${currentLightboxIndex + 1}.webp`;
-          const cleanStem = origName.replace(/\.[^/.]+$/, '').replace(/[^a-zA-Z0-9_\-]/g, '_') || 'photo';
-          const ext = (blob.type === 'image/webp') ? '.webp' : '.jpg';
-          const editedFile = new File([blob], `${cleanStem}${ext}`, {
-            type: blob.type,
-            lastModified: Date.now(),
-          });
+          const editedFile = (optimizer && typeof optimizer.buildFileFromBlob === 'function')
+            ? optimizer.buildFileFromBlob(blob, origName, '')
+            : new File([blob], origName, { type: blob.type, lastModified: Date.now() });
           detailPendingFiles[currentLightboxIndex] = editedFile;
           syncDetailFileInput();
           renderDetailPendingPreviews();

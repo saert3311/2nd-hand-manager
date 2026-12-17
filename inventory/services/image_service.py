@@ -12,7 +12,7 @@ MAX_IMAGES_PER_PRODUCT = 10
 DEFAULT_WEBP_QUALITY = 82
 MAX_DIMENSION = 2560
 ALLOWED_IMAGE_FORMATS = {"JPEG", "PNG", "WEBP", "GIF", "TIFF", "BMP", "MPO"}
-ALPHA_CAPABLE_FORMATS = {"PNG", "WEBP", "GIF", "TIFF"}
+ALPHA_CAPABLE_FORMATS = {"PNG", "WEBP", "GIF", "TIFF", "BMP"}
 
 # Protect against decompression bomb (pixel flood) DoS attacks while supporting high-res 50MP mobile cameras
 Image.MAX_IMAGE_PIXELS = 100_000_000
@@ -63,14 +63,14 @@ def validate_image_file(uploaded_file):
     # Verify that Pillow can read the image header and format
     current_pos = uploaded_file.tell() if hasattr(uploaded_file, "tell") else 0
     try:
-        img = Image.open(uploaded_file)
-        fmt = (img.format or "").upper()
-        if fmt not in ALLOWED_IMAGE_FORMATS:
-            raise ValidationError(
-                _("Image format '%(format)s' is not supported. Please upload JPEG, PNG, or WebP.")
-                % {"format": fmt or "unknown"}
-            )
-        img.verify()
+        with Image.open(uploaded_file) as img:
+            fmt = (img.format or "").upper()
+            if fmt not in ALLOWED_IMAGE_FORMATS:
+                raise ValidationError(
+                    _("Image format '%(format)s' is not supported. Please upload JPEG, PNG, or WebP.")
+                    % {"format": fmt or "unknown"}
+                )
+            img.verify()
         if hasattr(uploaded_file, "seek"):
             uploaded_file.seek(current_pos)
 
@@ -130,9 +130,6 @@ def process_and_convert_to_webp(uploaded_file, quality=DEFAULT_WEBP_QUALITY, max
                 img = ImageOps.exif_transpose(img)
             except Exception:
                 pass  # Fall back if no EXIF or transpose error
-
-            if _is_fully_transparent(img):
-                raise _blank_image_error(filename)
 
             # Strip redundant opaque alpha channel or convert unsupported color modes for WebP
             if img.mode == "RGBA":

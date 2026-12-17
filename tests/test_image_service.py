@@ -1,4 +1,5 @@
 import io
+import struct
 
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -114,10 +115,10 @@ class ImageServiceTests(TestCase):
             "blank_canvas.webp",
             "image/webp",
         )
-        with self.assertRaises(ValidationError):
+        with self.assertRaisesMessage(ValidationError, "blank or transparent"):
             validate_image_file(blank_webp)
-        blank_webp.seek(0)
-        with self.assertRaises(ValidationError):
+        self.assertEqual(blank_webp.tell(), 0)
+        with self.assertRaisesMessage(ValidationError, "blank or transparent"):
             process_and_convert_to_webp(blank_webp)
 
     def test_rejects_fully_transparent_png(self):
@@ -127,7 +128,7 @@ class ImageServiceTests(TestCase):
             "blank_canvas.png",
             "image/png",
         )
-        with self.assertRaises(ValidationError):
+        with self.assertRaisesMessage(ValidationError, "blank or transparent"):
             validate_image_file(blank_png)
 
         # Palette mode P with single transparent palette index
@@ -140,8 +141,39 @@ class ImageServiceTests(TestCase):
             "image/png",
             transparency=0,
         )
-        with self.assertRaises(ValidationError):
+        with self.assertRaisesMessage(ValidationError, "blank or transparent"):
             validate_image_file(blank_palette_png)
+
+    def test_rejects_fully_transparent_bmp(self):
+        # Craft a 2x2 32-bit BGRA BMP with BITMAPV4HEADER (Pillow's BMP encoder omits alpha)
+        w, h = 2, 2
+        pixel_data = b"\x00\x00\x00\x00" * (w * h)
+        dib_size = 108
+        file_header = struct.pack("<2sIHHI", b"BM", 14 + dib_size + len(pixel_data), 0, 0, 14 + dib_size)
+        v4_header = struct.pack(
+            "<IiiHHIIIIII4I4s36s3I",
+            dib_size, w, h, 1, 32, 3, len(pixel_data), 2835, 2835, 0, 0,
+            0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000,
+            b"BGRs", b"\x00" * 36, 0, 0, 0,
+        )
+        blank_bmp = SimpleUploadedFile("blank_canvas.bmp", file_header + v4_header + pixel_data, content_type="image/bmp")
+        with self.assertRaisesMessage(ValidationError, "blank or transparent"):
+            validate_image_file(blank_bmp)
+        self.assertEqual(blank_bmp.tell(), 0)
+        with self.assertRaisesMessage(ValidationError, "blank or transparent"):
+            process_and_convert_to_webp(blank_bmp)
+
+    def test_validate_image_file_rewinds_stream_on_validation_error(self):
+        blank_webp = self._make_raw_image(
+            Image.new("RGBA", (60, 60), (0, 0, 0, 0)),
+            "WEBP",
+            "blank_rewind.webp",
+            "image/webp",
+        )
+        blank_webp.seek(0)
+        with self.assertRaisesMessage(ValidationError, "blank or transparent"):
+            validate_image_file(blank_webp)
+        self.assertEqual(blank_webp.tell(), 0)
 
     def test_accepts_partially_transparent_png_and_preserves_visible_pixels(self):
         img = Image.new("RGBA", (120, 120), (0, 0, 0, 0))
